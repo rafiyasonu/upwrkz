@@ -145,7 +145,7 @@ class _AddEducationSheetState extends State<AddEducationSheet> {
                   const SizedBox(height: 30),
 
                   FullWidthButton(
-                    title: "Save",
+                    title: "Add Education",
                     onTap: () {
                       Navigator.pop(context, {
                         'school': _schoolCtrl.text.trim(),

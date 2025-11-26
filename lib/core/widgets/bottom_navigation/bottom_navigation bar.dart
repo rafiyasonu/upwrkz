@@ -4,15 +4,18 @@ class BottomNavItem {
   final String label;
   final IconData? icon;
   final String? imagePath;
-  final Widget screen;
+  final Widget? screen;
+  final Function(BuildContext context)? onTap;
 
   BottomNavItem({
     required this.label,
-    required this.screen,
     this.icon,
     this.imagePath,
+    this.screen,
+    this.onTap,
   });
 }
+
 
 class AppBottomNavigationBar extends StatelessWidget {
   final int selectedIndex;
@@ -55,11 +58,21 @@ class AppBottomNavigationBar extends StatelessWidget {
             onTap: () {
               onItemSelected(index);
 
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => item.screen),
-              );
+              // Case 1: item has custom onTap (example: Profile bottom sheet)
+              if (item.onTap != null) {
+                item.onTap!(context);
+                return;
+              }
+
+              // Case 2: navigate to screen (screen is required here)
+              if (item.screen != null) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => item.screen!),
+                );
+              }
             },
+
             child: SizedBox(
               width: 70,
               child: Column(

@@ -1,18 +1,16 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/profile/edit_profile.dart';
-import 'package:upwrkz/features/profile/profile.dart';
 
 import '../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../core/widgets/bottom_sheets/add_education_sheet.dart';
 import '../../core/widgets/bottom_sheets/add_experience_sheet.dart';
+import '../../core/widgets/bottom_sheets/add_language_sheet.dart';
+import '../../core/widgets/bottom_sheets/add_skill_sheet.dart';
 import '../../core/widgets/bottom_sheets/edit_about_sheet.dart';
 import '../../core/widgets/bottom_sheets/edit_basic_info_sheet.dart';
 import '../../core/widgets/bottom_sheets/edit_education_sheet.dart';
 import '../../core/widgets/bottom_sheets/edit_experience_sheet.dart';
-import '../../core/widgets/buttons/full_width_button.dart';
 import '../../core/widgets/bottom_navigation/nav_item.dart';
 
 class EditProfile extends StatefulWidget {
@@ -741,21 +739,31 @@ class _EditProfileState extends State<EditProfile>
                 const SizedBox(height: 22),
 
                 // + Add Skill Button
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: AppColors.primary, width: 1.5),
-                    color: Colors.white.withOpacity(0.6),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      "+Add Skill",
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                GestureDetector(
+                  onTap: () {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => const AddSkillSheet(), // <-- Your new popup
+                    );
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: AppColors.primary, width: 1.5),
+                      color: Colors.white.withOpacity(0.6),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        "+Add Skill",
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
@@ -863,113 +871,6 @@ class _EditProfileState extends State<EditProfile>
     );
   }
 
-  // Widget _languageTab() {
-  //   // Sample dynamic data
-  //   List<Map<String, String>> languages = [
-  //     {"name": "English", "level": "Conversational"},
-  //     {"name": "Hindi", "level": "Fluent"},
-  //     {"name": "Bengali", "level": "Beginner"},
-  //   ];
-  //
-  //   return Padding(
-  //     padding: const EdgeInsets.only(top: 12),
-  //     child: Column(
-  //       crossAxisAlignment: CrossAxisAlignment.start,
-  //       children: [
-  //         // Language list cards
-  //         ...languages.map(
-  //               (lang) => Padding(
-  //             padding: const EdgeInsets.symmetric(vertical: 6),
-  //             child: Container(
-  //               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-  //               decoration: BoxDecoration(
-  //                 color: Colors.white,
-  //                 borderRadius: BorderRadius.circular(16),
-  //                 boxShadow: [
-  //                   BoxShadow(
-  //                     color: Colors.grey.withOpacity(0.15),
-  //                     spreadRadius: 1,
-  //                     blurRadius: 6,
-  //                     offset: const Offset(0, 2),
-  //                   ),
-  //                 ],
-  //               ),
-  //               child: Row(
-  //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                 children: [
-  //                   RichText(
-  //                     text: TextSpan(
-  //                       text: lang["name"]!,
-  //                       style: const TextStyle(
-  //                         fontWeight: FontWeight.w600,
-  //                         fontSize: 17,
-  //                         color: Colors.black,
-  //                       ),
-  //                       children: [
-  //                         TextSpan(
-  //                           text: " - ${lang["level"]}",
-  //                           style: const TextStyle(
-  //                             fontWeight: FontWeight.w400,
-  //                             fontSize: 15,
-  //                             color: Colors.black54,
-  //                           ),
-  //                         ),
-  //                       ],
-  //                     ),
-  //                   ),
-  //
-  //                   // Delete icon
-  //                   GestureDetector(
-  //                     onTap: () {
-  //                       // Delete action
-  //                     },
-  //                     child: Container(
-  //                       width: 30,
-  //                       height: 30,
-  //                       decoration: BoxDecoration(
-  //                         color: Colors.red.withOpacity(0.12),
-  //                         shape: BoxShape.circle,
-  //                       ),
-  //                       child: const Icon(
-  //                         Icons.delete_outline,
-  //                         color: Colors.red,
-  //                         size: 20,
-  //                       ),
-  //                     ),
-  //                   )
-  //                 ],
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //
-  //         const SizedBox(height: 12),
-  //
-  //         // Add Language button
-  //         Center(
-  //           child: GestureDetector(
-  //             onTap: () {},
-  //             child: Container(
-  //               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-  //               decoration: BoxDecoration(
-  //                 borderRadius: BorderRadius.circular(26),
-  //                 border: Border.all(color: AppColors.primary, width: 1.5),
-  //               ),
-  //               child: const Text(
-  //                 "+Add Language",
-  //                 style: TextStyle(
-  //                   color: AppColors.primary,
-  //                   fontWeight: FontWeight.w600,
-  //                   fontSize: 16,
-  //                 ),
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 
   Widget _languageTab() {
     return Padding(
@@ -993,21 +894,31 @@ class _EditProfileState extends State<EditProfile>
                 const SizedBox(height: 22),
 
                 // + Add Skill Button
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: AppColors.primary, width: 1.5),
-                    color: Colors.white.withOpacity(0.6),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      "+Add Language",
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                GestureDetector(
+                  onTap: () {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => const AddLanguageSheet(), // <-- Your new popup
+                    );
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: AppColors.primary, width: 1.5),
+                      color: Colors.white.withOpacity(0.6),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        "+Add Language",
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),

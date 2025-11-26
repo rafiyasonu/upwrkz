@@ -55,7 +55,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
             // Header
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.only(
@@ -97,7 +97,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
 
                   // Submit button
                   FullWidthButton(
-                    title: "Submit",
+                    title: "Save",
                     onTap: () {
                       // Handle navigation here
                       // Navigator.push(

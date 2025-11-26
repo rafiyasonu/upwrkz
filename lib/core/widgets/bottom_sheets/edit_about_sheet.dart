@@ -105,7 +105,7 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
 
                   // Submit button
                   FullWidthButton(
-                    title: "Submit",
+                    title: "Save",
                     onTap: () {
                       Navigator.pop(context, {
                         'hourlyRate': _hourlyRateCtrl.text.trim(),
