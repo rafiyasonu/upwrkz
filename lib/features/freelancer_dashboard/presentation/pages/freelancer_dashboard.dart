@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
-import '../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
-import '../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../core/widgets/cards/activity_card.dart';
-import '../../core/widgets/cards/bid_card.dart';
-import '../../core/widgets/cards/contract_card.dart';
-import '../../core/widgets/cards/offer_card.dart';
-import '../../core/widgets/header/header.dart';
+import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
+import '../../../../core/widgets/bottom_navigation/nav_item.dart';
+import '../../../../core/widgets/cards/activity_card.dart';
+import '../../../../core/widgets/cards/bid_card.dart';
+import '../../../../core/widgets/cards/contract_card.dart';
+import '../../../../core/widgets/cards/offer_card.dart';
+import '../../../../core/widgets/header/header.dart';
+import '../../../../core/widgets/sidebar/sidebar.dart';
 
 class FreelancerDashboard extends StatefulWidget {
   const FreelancerDashboard({Key? key}) : super(key: key);
@@ -22,17 +23,22 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
 
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: AppColors.backgroundColor, // green background
-
+      drawer: const Sidebar(),
       body: Column(
         children: [
 
           // --- REUSABLE HEADER ---
           AppHeader(
-            onMenuTap: () {},
+            onMenuTap: () {
+              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
+            },
             onNotificationTap: () {},
             onLanguageTap: () {
               // Open language selection popup

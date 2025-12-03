@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
-import '../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
-import '../../core/widgets/bottom_sheets/add_education_sheet.dart';
-import '../../core/widgets/bottom_sheets/add_experience_sheet.dart';
-import '../../core/widgets/bottom_sheets/add_language_sheet.dart';
-import '../../core/widgets/bottom_sheets/add_skill_sheet.dart';
-import '../../core/widgets/bottom_sheets/edit_about_sheet.dart';
-import '../../core/widgets/bottom_sheets/edit_basic_info_sheet.dart';
-import '../../core/widgets/bottom_sheets/edit_education_sheet.dart';
-import '../../core/widgets/bottom_sheets/edit_experience_sheet.dart';
-import '../../core/widgets/bottom_navigation/nav_item.dart';
+import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
+import '../../../../core/widgets/bottom_sheets/add_education_sheet.dart';
+import '../../../../core/widgets/bottom_sheets/add_experience_sheet.dart';
+import '../../../../core/widgets/bottom_sheets/add_language_sheet.dart';
+import '../../../../core/widgets/bottom_sheets/add_skill_sheet.dart';
+import '../../../../core/widgets/bottom_sheets/edit_about_sheet.dart';
+import '../../../../core/widgets/bottom_sheets/edit_basic_info_sheet.dart';
+import '../../../../core/widgets/bottom_sheets/edit_education_sheet.dart';
+import '../../../../core/widgets/bottom_sheets/edit_experience_sheet.dart';
+import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
 class EditProfile extends StatefulWidget {
   const EditProfile({Key? key}) : super(key: key);

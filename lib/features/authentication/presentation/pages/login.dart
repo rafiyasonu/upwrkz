@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
+import 'package:upwrkz/features/freelancer_dashboard/presentation/pages/freelancer_dashboard.dart';
 
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
 import 'forgot_password.dart';
@@ -37,10 +39,17 @@ class _LoginState extends State<Login> {
   }
 
   void _login() {
-    // Navigator.pushReplacement(
-    //   context,
-    //   MaterialPageRoute(builder: (context) => const Home()),
-    // );
+    if (isButtonEnabled) {
+
+      // 🔥 Save user type for logged-in user
+      userSession.isFreelancer = true;   // or false, depending on login
+
+      // 🔥 Navigate to home / dashboard
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const FreelancerDashboard()),
+      );
+    }
   }
 
   @override

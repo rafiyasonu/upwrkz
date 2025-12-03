@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/features/profile_onboarding/about.dart';
+import 'package:upwrkz/features/profile_onboarding/presentation/pages/about.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
 import 'login.dart';
@@ -60,6 +61,7 @@ class _SignupState extends State<Signup> {
 
   void _createAccount() {
     if (isButtonEnabled) {
+      userSession.isFreelancer = isFreelancer;
       Navigator.push(
         context,
         MaterialPageRoute(

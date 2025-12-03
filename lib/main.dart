@@ -3,15 +3,6 @@ import 'package:upwrkz/features/introduction/presentation/pages/post_job.dart';
 
 import 'core/theme/theme.dart';
 
-// void main() {
-//   runApp(
-//     MultiProvider(
-//       providers: [ChangeNotifierProvider(create: (_) => AuthProvider())],
-//       child: const MyApp(),
-//     ),
-//   );
-// }
-
 void main() {
   runApp(const MyApp());
 }

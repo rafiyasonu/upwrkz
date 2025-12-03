@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/profile_onboarding/add_education.dart';
-import 'package:upwrkz/features/profile_onboarding/personal_details.dart';
+import 'package:upwrkz/features/profile_onboarding/presentation/pages/add_education.dart';
 
-import '../../core/widgets/buttons/onboaring_button.dart';
+import '../../../../core/widgets/buttons/two_action_button.dart';
 import 'add_experience.dart';
 
-class Education extends StatelessWidget {
-  const Education({super.key});
+class Experience extends StatelessWidget {
+  const Experience({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +24,7 @@ class Education extends StatelessWidget {
 
               // ---------- TITLE ----------
               const Text(
-                "Education",
+                "Experience",
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
@@ -65,7 +64,7 @@ class Education extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(40),
                       child: Image.asset(
-                        "assets/images/ranchi_university.png",
+                        "assets/images/originate.png",
                       ),
                     ),
 
@@ -77,7 +76,7 @@ class Education extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: const [
                           Text(
-                            "Ranchi University, Ranchi",
+                            "Mobile App Developer",
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -85,12 +84,17 @@ class Education extends StatelessWidget {
                           ),
                           SizedBox(height: 3),
                           Text(
-                            "Master of Computer Application - MCA",
+                            "Originate Soft Pvt Ltd - Full time",
                             style: TextStyle(fontSize: 14, color: Colors.black87, fontWeight: FontWeight.w600),
                           ),
                           SizedBox(height: 3),
                           Text(
-                            "Dec 2020 - Aug 2022",
+                            "Nov 2025 - Present - 5 days",
+                            style: TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w600),
+                          ),
+                          SizedBox(height: 3),
+                          Text(
+                            "Kolkata, West Bengal, India - On-site",
                             style: TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w600),
                           ),
                         ],
@@ -116,8 +120,8 @@ class Education extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const AddEducation(),
-                      settings: const RouteSettings(name: '/add_education'),
+                      builder: (_) => const AddExperience(),
+                      settings: const RouteSettings(name: '/add_experience'),
                     ),
                   );
                 },
@@ -125,8 +129,8 @@ class Education extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => PersonalDetails(),
-                      settings: const RouteSettings(name: '/personal_details'),
+                      builder: (_) => const AddEducation(),
+                      settings: const RouteSettings(name: '/add_education'),
                     ),
                   );
                 },

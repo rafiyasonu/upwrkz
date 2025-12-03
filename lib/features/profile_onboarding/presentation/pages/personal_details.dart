@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/features/profile/profile.dart';
-import 'package:upwrkz/features/profile_onboarding/skills.dart';
+import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
+import 'package:upwrkz/features/profile_onboarding/presentation/pages/skills.dart';
 
-import '../../core/constants/colors.dart';
-import '../../core/widgets/buttons/full_width_button.dart';
-import '../../core/widgets/textfields/my_text_field.dart';
-import '../../core/widgets/textfields/onboarding_textfield.dart';
+import '../../../../core/constants/colors.dart';
+import '../../../../core/widgets/buttons/full_width_button.dart';
+import '../../../../core/widgets/textfields/my_text_field.dart';
+import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 
 import 'package:intl/intl.dart';
 
-import '../profile/edit_profile.dart';
+import '../../../profile/presentation/pages/edit_profile.dart';
 
 
 class PersonalDetails extends StatefulWidget {

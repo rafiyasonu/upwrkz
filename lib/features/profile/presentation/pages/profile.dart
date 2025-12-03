@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
-import '../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
-import '../../core/widgets/buttons/full_width_button.dart';
-import '../../core/widgets/bottom_navigation/nav_item.dart';
+import '../../../../core/widgets/popups/about_popup.dart';
+import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
+import '../../../../core/widgets/buttons/full_width_button.dart';
+import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import 'edit_profile.dart';
 
 class Profile extends StatefulWidget {
@@ -161,23 +162,32 @@ class _ProfileState extends State<Profile>
                       _infoCard(
                         child: Padding(
                           padding: const EdgeInsets.all(14.0),
-                          child:   RichText(
-                            text: const TextSpan(
-                              text: "Hi, I am Mobile App Developer with total experience of 3 years. I build apps using Flutter and... ",
-                              style: TextStyle(
-                                color: Colors.black87,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              children: [
-                                TextSpan(
-                                  text: "Read more",
-                                  style: TextStyle(
-                                    color: Color(0xFF5DBB63),
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          child:   GestureDetector(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) => const AboutPopup(),
+                              );
+                            },
+                            child: RichText(
+                              text: const TextSpan(
+                                text:
+                                "Hi, I am Mobile App Developer with total experience of 3 years. I build apps using Flutter and... ",
+                                style: TextStyle(
+                                  color: Colors.black87,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
                                 ),
-                              ],
+                                children: [
+                                  TextSpan(
+                                    text: "Read more",
+                                    style: TextStyle(
+                                      color: Color(0xFF5DBB63),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

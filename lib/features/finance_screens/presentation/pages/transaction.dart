@@ -1,0 +1,418 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/constants/colors.dart';
+import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
+import '../../../../core/widgets/bottom_navigation/nav_item.dart';
+import '../../../../core/widgets/buttons/full_width_button.dart';
+import '../../../../core/widgets/header/header.dart';
+import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../../core/widgets/title/section_title.dart';
+
+class Transaction extends StatefulWidget {
+  const Transaction({super.key});
+
+  @override
+  State<Transaction> createState() => _TransactionState();
+}
+
+class _TransactionState extends State<Transaction> {
+  int selectedIndex = 0;
+  final navItems = buildNavItems();
+  DateTime? startDate;
+  DateTime? endDate;
+
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  Widget _label(String text) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 2),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            color: Colors.black87,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: AppColors.backgroundColor, // Light Green Background
+      drawer: const Sidebar(),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppHeader(
+            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
+            onNotificationTap: () {},
+            onLanguageTap: () {},
+          ),
+          // ---------------- PAGE TITLE ----------------
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsetsGeometry.fromSTEB(15, 20, 15, 30),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SectionTitle(
+                      normalText: "Transaction ",
+                      boldText: "History",
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    // ---------------- DATE FILTER LABEL ----------------
+                    _label("Select duration"),
+
+                    const SizedBox(height: 8),
+
+                    // ---------------- DATE FIELDS ----------------
+                    Row(
+                      children: [
+                        // ------------ START DATE ------------
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                initialDate: DateTime.now(),
+                                firstDate: DateTime(2020),
+                                lastDate: DateTime(2035),
+                              );
+                              if (picked != null) {
+                                setState(() => startDate = picked);
+                              }
+                            },
+                            child: Container(
+                              height: 52,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: Colors.black12),
+                              ),
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                startDate == null
+                                    ? "From"
+                                    : "${startDate!.day}/${startDate!.month}/${startDate!.year}",
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 10),
+
+                        // ------------ END DATE ------------
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                initialDate: DateTime.now(),
+                                firstDate: DateTime(2020),
+                                lastDate: DateTime(2035),
+                              );
+                              if (picked != null) {
+                                setState(() => endDate = picked);
+                              }
+                            },
+                            child: Container(
+                              height: 52,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: Colors.black12),
+                              ),
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                endDate == null
+                                    ? "To"
+                                    : "${endDate!.day}/${endDate!.month}/${endDate!.year}",
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // ---------------- SHOW TRANSACTION BUTTON ----------------
+
+                    FullWidthButton(
+                      title: "Show Transaction History",
+                      onTap: () {
+                        // Navigator.pop(context, {
+                        //
+                        // });
+                      },
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // ---------------- DOWNLOAD CSV DISABLED ----------------
+                    _mainButton(
+                      text: "Download CSV",
+                      bg: Colors.transparent,
+                      border: AppColors.primary,
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // ---------------- SUMMARY CARDS ----------------
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _summaryCard(
+                          imagePath: "assets/images/money1.png",
+                          title: "Balance",
+                          amount: "\$110.70",
+                        ),
+                        _summaryCard(
+                          imagePath: "assets/images/money2.png",
+                          title: "Total Credit",
+                          amount: "\$123.00",
+                        ),
+                        _summaryCard(
+                          imagePath: "assets/images/money3.png",
+                          title: "Total Debit",
+                          amount: "\$12.30",
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 25),
+
+                    // ---------------- TRANSACTION DETAILS HEADING ----------------
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "Transaction Details",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        ),
+                        Text(
+                          "View All",
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    // ---------------- TRANSACTION LIST ----------------
+                    transactionCard(
+                      title: "Project Payment Release From Escrow (T331)",
+                      amountText: "Credit: \$9.00, Date: 2025-09-28 15:50:36",
+                      status: "Success",
+                      statusBg: const Color(0xFFD7EECE),
+                      statusColor: const Color(0xFF64BE43),
+                    ),
+
+                    const SizedBox(height: 15),
+                    transactionCard(
+                      title: "Withdrawal to Bank",
+                      amountText: "Debit: \$50.00, Date: 2025-09-29 11:22:10",
+                      status: "Success",
+                      statusBg: const Color(0xFFD7EECE),
+                      statusColor: const Color(0xFF64BE43),
+                    ),
+
+                    const SizedBox(height: 15),
+                    transactionCard(
+                      title: "Project Payment Release From Escrow (T331)",
+                      amountText: "Credit: \$9.00, Date: 2025-09-28 15:50:36",
+                      status: "Success",
+                      statusBg: const Color(0xFFD7EECE),
+                      statusColor: const Color(0xFF64BE43),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: AppBottomNavigationBar(
+        selectedIndex: selectedIndex,
+        items: navItems,
+        onItemSelected: (index) => setState(() => selectedIndex = index),
+      ),
+    );
+  }
+
+  // ---------------- MAIN BUTTON ----------------
+  Widget _mainButton({
+    required String text,
+    required Color bg,
+    required Color border,
+  }) {
+    return Container(
+      height: 55,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(40),
+        border: Border.all(color: border, width: 2),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        text,
+        style: TextStyle(
+          color: AppColors.primary,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  // ---------------- SUMMARY CARD ----------------
+  Widget _summaryCard({
+    required String imagePath,   // <-- replaced IconData with imagePath
+    required String title,
+    required String amount,
+  }) {
+    return Container(
+      width: 120,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 10,
+            spreadRadius: 1,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Image.asset(
+            imagePath,
+            height: 28,
+            width: 28,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: 5),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            amount,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 17,
+              color: Colors.black,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------- TRANSACTION CARD ----------------
+  Widget transactionCard({
+    required String title,
+    required String amountText,
+    required String status,
+    required Color statusBg,
+    required Color statusColor,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 10,
+            spreadRadius: 1,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: Colors.black,
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          Text(
+            amountText,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.black87,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+            decoration: BoxDecoration(
+              color: statusBg,
+              borderRadius: BorderRadius.circular(40),
+            ),
+            child: Text(
+              status,
+              style: TextStyle(
+                color: statusColor,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+}

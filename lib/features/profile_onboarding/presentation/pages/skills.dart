@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
-import '../../core/widgets/buttons/back_continue_button.dart';
-import '../../core/widgets/buttons/onboaring_button.dart';
+import '../../../../core/widgets/buttons/back_continue_button.dart';
+import '../../../../core/widgets/buttons/two_action_button.dart';
 import 'add_experience.dart';
 
 class Skills extends StatefulWidget {

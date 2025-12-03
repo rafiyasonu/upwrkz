@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/profile_onboarding/education.dart';
+import 'package:upwrkz/features/profile_onboarding/presentation/pages/education.dart';
 
-import '../../core/widgets/textfields/my_text_field.dart';
-import '../../core/widgets/textfields/onboarding_textfield.dart';
-import '../../core/widgets/buttons/onboaring_button.dart';
+import '../../../../core/widgets/textfields/my_text_field.dart';
+import '../../../../core/widgets/textfields/onboarding_textfield.dart';
+import '../../../../core/widgets/buttons/two_action_button.dart';
 
 class AddEducation extends StatefulWidget {
   const AddEducation({super.key});
