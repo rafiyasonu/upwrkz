@@ -14,15 +14,12 @@ class MilestoneContract extends StatefulWidget {
 }
 
 class _MilestoneContractState extends State<MilestoneContract>
-    with SingleTickerProviderStateMixin{
-
+    with SingleTickerProviderStateMixin {
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
   int tabIndex = 0;
   late TabController _tabController;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
-
 
   @override
   void initState() {
@@ -33,8 +30,6 @@ class _MilestoneContractState extends State<MilestoneContract>
         setState(() {});
       }
     });
-
-
   }
 
   @override
@@ -68,22 +63,22 @@ class _MilestoneContractState extends State<MilestoneContract>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _sectionTitle("Looking for an Experienced Web Developer to Build a Modern Responsive Website"),
+                    _sectionTitle(
+                      "Looking for an Experienced Web Developer to Build a Modern Responsive Website",
+                    ),
                     const SizedBox(height: 15),
                     _buildTabs(),
                     const SizedBox(height: 10),
                     (tabIndex == 0)
-                        ? _buildDetailsContent()
+                        ? _milestonesContent()
                         : (tabIndex == 1)
-                        ? _comingSoon()
-                        : _comingSoon(),
-
+                        ? _messageContent()
+                        : _termsContent(),
                   ],
                 ),
               ),
             ),
           ),
-
         ],
       ),
       bottomNavigationBar: AppBottomNavigationBar(
@@ -113,9 +108,14 @@ class _MilestoneContractState extends State<MilestoneContract>
             style: TextStyle(fontSize: 14, color: Colors.black54),
           ),
           SizedBox(height: 12),
-          Text("Fixed Budget:  \$100.00",
-              style: TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary)),
+          Text(
+            "Fixed Budget:  \$100.00",
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.primary,
+            ),
+          ),
         ],
       ),
     );
@@ -181,18 +181,12 @@ class _MilestoneContractState extends State<MilestoneContract>
     padding: const EdgeInsets.only(bottom: 6),
     child: Row(
       children: [
-        Icon(icon, size: 20, color: iconColor),   // <-- custom color added
+        Icon(icon, size: 20, color: iconColor), // <-- custom color added
         const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(fontSize: 15),
-          ),
-        ),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 15))),
       ],
     ),
   );
-
 
   Widget _buildTabs() {
     return Container(
@@ -213,6 +207,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _tabItem(String title, int index) {
     final bool isActive = tabIndex == index;
 
@@ -232,12 +227,9 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _verticalDivider() {
-    return Container(
-      width: 1,
-      height: 25,
-      color: Colors.black12,
-    );
+    return Container(width: 1, height: 25, color: Colors.black12);
   }
 
   Widget _statCard(String title, String value, Color color) {
@@ -260,13 +252,21 @@ class _MilestoneContractState extends State<MilestoneContract>
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 13, color: Colors.black87, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              fontSize: 13,
+              color: Colors.black87,
+              fontWeight: FontWeight.w600,
+            ),
             textAlign: TextAlign.left,
           ),
           const SizedBox(height: 6),
           Text(
             value,
-            style: TextStyle(fontSize: 14, color: color, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 14,
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
             textAlign: TextAlign.left,
           ),
         ],
@@ -274,200 +274,236 @@ class _MilestoneContractState extends State<MilestoneContract>
     );
   }
 
-  Widget _buildDetailsContent() {
+  Widget _milestonesContent() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _whiteCard(
-          child: Column(
+        Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 6,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _sectionTitle("Project description"),
-              Divider(),
-              SizedBox(height: 2),
-              const Text(
-                "I need a digital marketing specialist for my business "
-                    "social media marketing. I want a experienced digital "
-                    "marketer for my long term goals.",
-                style: TextStyle(fontSize: 15),
+              /// PROFILE IMAGE
+              Padding(
+                padding: const EdgeInsetsGeometry.fromSTEB(15, 15, 0, 0),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(40),
+                  child: Image.asset(
+                    "assets/images/profileimg.png",
+                    width: 45,
+                    height: 45,
+                    fit: BoxFit.cover,
+                  ),
+                ),
               ),
-              SizedBox(height: 10),
-              const Row(
-                children: [
-                  Icon(Icons.access_time, size: 18, color: Colors.black54),
-                  SizedBox(width: 6),
-                  Text("Posted 3 days ago",
-                      style: TextStyle(color: Colors.black54)),
-                ],
+
+              const SizedBox(width: 12),
+
+              /// MAIN CONTENT
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    /// NAME + FLAG + STATUS BADGE
+                    Padding(
+                      padding: const EdgeInsetsGeometry.fromSTEB(
+                        0,
+                        15,
+                        10,
+                        0,
+                      ),                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                "Rafiya Parween",
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Image.asset("assets/images/flag.png", width: 20, height: 20),
+                            ],
+                          ),
+                          /// MENU BUTTON
+                          GestureDetector(
+                            onTapDown: (TapDownDetails details) {
+                              _showInvoiceMenu(context, details.globalPosition);
+                            },
+                            child: const Icon(
+                              Icons.more_vert,
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    Padding(
+                      padding: const EdgeInsetsGeometry.fromSTEB(0, 0, 10, 0),
+                      child: Text(
+                        "Mobile App Developer",
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 15),
+                  ],
+                ),
               ),
             ],
           ),
         ),
+        Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _activityRow("Budget", "\$12.00"),
+              _activityRow("In Escrow", "\$12.00"),
+              _activityRow("Milestones Paid:", "\$0"),
+              _activityRow("Remaining", "\$12.00"),
+              _activityRow("Total Spent", "\$0"),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
-        const SizedBox(height: 15),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+  void _showInvoiceMenu(BuildContext context, Offset position) async {
+    final selected = await showMenu(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy,
+        position.dx,
+        position.dy,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(2),
+      ),
+      color: Colors.white,
+      items: [
+        PopupMenuItem(
+          value: "view",
           child: Row(
             children: [
-              _statCard('Payment type', 'Fixed', Color(0xFF64BE43)),
-              SizedBox(width: 10),
-              _statCard('Experience level', 'Expert', Color(0xFF02A9E5)),
-              SizedBox(width: 10),
-              _statCard('Type of project', 'One time', Color(0xFFFFA91D)),
-              SizedBox(width: 10),
-              _statCard('No. of freelancer', '3', Color(0xFFFFA91D)),
+              Icon(Icons.close, size: 20, color: Colors.black54),
+              const SizedBox(width: 6),
+              Text(
+                "Close Project",
+                style: TextStyle(
+                    color: Colors.black54,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 16
+                ),
+              ),
             ],
           ),
         ),
-
-        const SizedBox(height: 15),
-        _whiteCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        PopupMenuItem(
+          value: "accept",
+          child: Row(
             children: [
-              _sectionTitle("Skills"),
-              Divider(),
-              SizedBox(height: 8),
-              Wrap(
-                spacing: 10,
-                runSpacing: 12,
-                children: [
-                  _skillChip("Content Creation"),
-                  _skillChip("Strategic Planning"),
-                  _skillChip("Analytics & Optimization"),
-                ],
+              Icon(Icons.add, size: 20, color: Colors.black54),
+              const SizedBox(width: 6),
+              Text(
+                "New Contract",
+                style: TextStyle(
+                  color: Colors.black54,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: "reject",
+          child: Row(
+            children: [
+              Icon(Icons.error_outline, size: 20, color: Colors.black54),
+              const SizedBox(width: 6),
+              Text(
+                "Make Dispute",
+                style: TextStyle(
+                  color: Colors.black54,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
         ),
 
-        const SizedBox(height: 15),
-        _whiteCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionTitle("Activities on this job"),
-              Divider(),
-              SizedBox(height: 4),
-              _activityRow("Proposals:", "5 to 10"),
-              _activityRow("Invite:", "2"),
-              _activityRow("Interview:", "1"),
-              _activityRow("Hires:", "0"),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 15),
-        _whiteCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionTitle("Client details"),
-              Divider(),
-              SizedBox(height: 4),
-              _clientRow(Icons.business, "Originate Soft Pvt. Ltd", Colors.blue),
-              _clientRow(Icons.location_on, "India", Colors.red),
-              _clientRow(Icons.verified, "Payment Verified", Colors.green),
-              _clientRow(Icons.wallet, "\$1499.00 Spent", Colors.purple),
-              _clientRow(Icons.file_copy,
-                  "167 Project posted • 74 hires", Colors.yellow),
-              _clientRow(Icons.star,
-                  "4.4 rating • 239 reviews", Colors.orange),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 15),
-        _whiteCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionTitle("Attachments"),
-              Divider(),
-              SizedBox(height: 2),
-              Row(
-                children: const [
-                  Icon(Icons.insert_drive_file,
-                      size: 40, color: Colors.black54),
-                  SizedBox(width: 6),
-                  Text("Project.pdf", style: TextStyle(fontSize: 18)),
-                ],
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 15),
-        _whiteCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionTitle("Screening questions"),
-              Divider(),
-              SizedBox(height: 6),
-              Text("1. Are you experienced ?",
-                  style: TextStyle(fontSize: 15)),
-              SizedBox(height: 8),
-              Text("2. How many years of experience do you have?",
-                  style: TextStyle(fontSize: 15)),
-            ],
-          ),
-        ),
       ],
     );
+
+    if (selected == null) return;
+
+    if (selected == "view") {
+      print("View Invoice");
+    } else if (selected == "accept") {
+      print("Accept Invoice");
+    } else if (selected == "reject") {
+      print("Reject Invoice");
+    }
   }
-  Widget _comingSoon() {
+
+
+  Widget _messageContent() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _segmentedTabs(),
-        const SizedBox(height: 15),
-
-      ],
+      children: [Text("message"), const SizedBox(height: 15)],
     );
   }
 
-  Widget _segmentedTabs() {
-    return Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            )
-          ],
-        ),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            dividerColor: Colors.transparent,
-            tabAlignment: TabAlignment.start,
-            labelPadding: EdgeInsets.zero,
-            indicator: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.black87,
-            tabs: const [
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Proposals'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Archive'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Shortlisted'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Interview'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Invite'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Hire'))),
-            ],
-          ),
-        )
-
+  Widget _termsContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [Text("message"), const SizedBox(height: 15)],
     );
   }
+}
 
+// ---------- Activity Row ----------
+class _activityRow extends StatelessWidget {
+  final String title;
+  final String value;
 
+  const _activityRow(this.title, this.value, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(title, style: const TextStyle(fontSize: 15)),
+          Text(value,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+        ],
+      ),
+    );
+  }
 }

@@ -74,7 +74,7 @@ class _ActivityFeedState extends State<ActivityFeed>
                     const SizedBox(height: 10),
                     tabIndex == 0
                         ? _buildDetailsContent()       // <-- your existing UI
-                        : _comingSoon(),
+                        : _application(),
                   ],
                 ),
               ),
@@ -411,7 +411,7 @@ class _ActivityFeedState extends State<ActivityFeed>
       ],
     );
   }
-  Widget _comingSoon() {
+  Widget _application() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
