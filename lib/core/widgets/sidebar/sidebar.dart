@@ -8,8 +8,8 @@ import 'package:upwrkz/features/project_screens/presentation/pages/my_offers.dar
 import 'package:upwrkz/features/project_screens/presentation/pages/my_proposals.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
+import '../../../features/dashboard/presentation/pages/freelancer_dashboard.dart';
 import '../../../features/finance_screens/presentation/pages/add_fund.dart';
-import '../../../features/freelancer_dashboard/presentation/pages/freelancer_dashboard.dart';
 
 class Sidebar extends StatefulWidget {
   const Sidebar({super.key});

@@ -47,7 +47,7 @@ class _MyContractsState extends State<MyContracts> {
                 children: [
                   const SizedBox(height: 25),
 
-                  _sectionTitle("My ", "Offers"),
+                  _sectionTitle("My ", "Contracts"),
                   const SizedBox(height: 15),
 
                   /// ---------- TAB BAR ----------

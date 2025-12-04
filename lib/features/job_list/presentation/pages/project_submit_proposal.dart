@@ -140,7 +140,10 @@ class _SubmitProposalState extends State<SubmitProposal> {
             Expanded(
               child: GestureDetector(
                 onTap: () {
-                  Success.show(context);   // <-- Works perfect
+                  SuccessDialog.show(
+                    context,
+                    title: "Project Submitted Successfully",
+                  );// <-- Works perfect  // <-- Works perfect
                 },
                 child: Container(
                   alignment: Alignment.center,

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-
 import '../../constants/colors.dart';
 
-class Success {
-  static void show(BuildContext context) {
+class SuccessDialog {
+  static void show(
+      BuildContext context, {
+        required String title,
+      }) {
     showDialog(
       context: context,
       barrierDismissible: true,
@@ -11,7 +13,7 @@ class Success {
         return Dialog(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          child: IntrinsicHeight(   // <-- Prevents full-screen height
+          child: IntrinsicHeight(
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -25,24 +27,24 @@ class Success {
                 ],
               ),
               child: Stack(
-                alignment: Alignment.center, // <-- Centers all children
+                alignment: Alignment.center,
                 children: [
-                  /// MAIN CONTENT CENTERED
+                  /// MAIN CONTENT
                   Padding(
                     padding: const EdgeInsets.all(30),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(
+                      children: [
+                        const Icon(
                           Icons.check_circle,
                           size: 50,
                           color: AppColors.primary,
                         ),
-                        SizedBox(height: 15),
+                        const SizedBox(height: 15),
                         Text(
-                          "Project Submitted\nSuccessfully",
+                          title,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: AppColors.primary,
                             fontSize: 20,
                             fontWeight: FontWeight.w600,

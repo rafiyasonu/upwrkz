@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/job_list.dart';
-import '../../../features/freelancer_dashboard/presentation/pages/freelancer_dashboard.dart';
+import '../../../features/dashboard/presentation/pages/freelancer_dashboard.dart';
 import '../../../features/job_post/presentation/pages/job_post_step_one.dart';
 import '../../../features/profile/presentation/pages/profile.dart';
 import '../../session/session.dart';

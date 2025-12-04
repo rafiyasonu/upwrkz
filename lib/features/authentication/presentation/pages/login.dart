@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
-import 'package:upwrkz/features/freelancer_dashboard/presentation/pages/freelancer_dashboard.dart';
 
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
+import '../../../dashboard/presentation/pages/freelancer_dashboard.dart';
 import 'forgot_password.dart';
 
 class Login extends StatefulWidget {

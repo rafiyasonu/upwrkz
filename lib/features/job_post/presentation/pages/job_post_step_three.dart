@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/features/job_post/presentation/pages/review_post.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/buttons/back_continue_button.dart';
@@ -29,7 +30,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
   List<String> freelancer = ["One Freelancer", "More than one freelancer"];
   List<String> paymenttype = ["Hourly", "Fixed"];
   List<String> timerequired = ["More than 30hrs/week", "Less than 30hrs/week", "Not sure"];
-  List<String> experiencelevel = ["Entry", "Intermediate", "Expert"];
+  List<String> experiencelevel = ["Entry level", "Intermediate level", "Expert level"];
   List<String> duration = ["Less than 1 month", "1-2 months", "More than 3 months"];
 
   @override
@@ -152,7 +153,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                       children: [
                         Expanded(
                           child: JobPostDropdownField(
-                            label: "Experience level",
+                            label: "Experience",
                             selectedValue: selectedExperience,
                             items: experiencelevel,
                             onChanged: (value) {
@@ -163,7 +164,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: JobPostDropdownField(
-                            label: "Project duration",
+                            label: "Duration",
                             selectedValue: selectedDuration,
                             items: duration,
                             onChanged: (value) {
@@ -195,8 +196,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
       bottomNavigationBar: BackContinueButton(
         onBack: () => Navigator.pop(context),
         onContinue: () {
-          // Add your next step navigation here
-          // Navigator.push(context, MaterialPageRoute(builder: (_) => NextPage()));
+          Navigator.push(context, MaterialPageRoute(builder: (_) => ReviewPost()));
         },
       ),
     );

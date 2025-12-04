@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed.dart';
 
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
@@ -142,6 +143,14 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                     message: 'Work',
                     date: '2023-02-02 09:51:17',
                     timeAgo: '1 Month ago',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ActivityFeed(),
+                        ),
+                      );
+                    },
                   ),
 
                   ActivityCard(
@@ -150,6 +159,14 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                     message: 'Work',
                     date: '2023-02-02 09:51:17',
                     timeAgo: '1 Month ago',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ActivityFeed(),
+                        ),
+                      );
+                    },
                   ),
 
                   ActivityCard(
@@ -158,6 +175,14 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                     message: 'Work',
                     date: '2023-02-02 09:51:17',
                     timeAgo: '1 Month ago',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ActivityFeed(),
+                        ),
+                      );
+                    },
                   ),
 
                   const SizedBox(height: 10),
