@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/job_list.dart';
 import '../../../features/dashboard/presentation/pages/freelancer_dashboard.dart';
 import '../../../features/job_post/presentation/pages/job_post_step_one.dart';
@@ -13,7 +14,7 @@ List<BottomNavItem> buildNavItems() {
       BottomNavItem(
           label: "Home", icon: Icons.home_outlined, screen: Profile()),
       BottomNavItem(
-          label: "Chats", icon: Icons.chat_bubble_outline, screen: Profile()),
+          label: "Chats", icon: Icons.chat_bubble_outline, screen: ChatListScreen()),
       BottomNavItem(label: "Dashboard",
           icon: Icons.grid_view,
           screen: FreelancerDashboard()),
@@ -34,7 +35,7 @@ List<BottomNavItem> buildNavItems() {
       BottomNavItem(
           label: "Home", icon: Icons.home_outlined, screen: Profile()),
       BottomNavItem(
-          label: "Chats", icon: Icons.chat_bubble_outline, screen: Profile()),
+          label: "Chats", icon: Icons.chat_bubble_outline, screen: ChatListScreen()),
       BottomNavItem(label: "Dashboard",
           icon: Icons.grid_view,
           screen: FreelancerDashboard()),

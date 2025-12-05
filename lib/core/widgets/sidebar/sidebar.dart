@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dart';
 import 'package:upwrkz/features/finance_screens/presentation/pages/invoice.dart';
 import 'package:upwrkz/features/finance_screens/presentation/pages/transaction.dart';
 import 'package:upwrkz/features/finance_screens/presentation/pages/widthraw.dart';
@@ -7,9 +8,11 @@ import 'package:upwrkz/features/project_screens/presentation/pages/my_contracts.
 import 'package:upwrkz/features/project_screens/presentation/pages/my_offers.dart';
 import 'package:upwrkz/features/project_screens/presentation/pages/my_proposals.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
+import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/settings.dart';
 
 import '../../../features/dashboard/presentation/pages/freelancer_dashboard.dart';
 import '../../../features/finance_screens/presentation/pages/add_fund.dart';
+import '../../../features/sidebar_menu_screens/presentation/pages/reviews.dart';
 
 class Sidebar extends StatefulWidget {
   const Sidebar({super.key});
@@ -129,15 +132,15 @@ class _SidebarState extends State<Sidebar> {
               SidebarItem(
                 icon: Icons.message_outlined,
                 label: "Message",
-                // onTap: () {
-                //   Navigator.pop(context); // close sidebar first
-                //   Navigator.push(
-                //     context,
-                //     MaterialPageRoute(
-                //       builder: (context) => const FreelancerDashboard(),
-                //     ),
-                //   );
-                // },
+                onTap: () {
+                  Navigator.pop(context); // close sidebar first
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ChatListScreen(),
+                    ),
+                  );
+                },
               ),
 
               SidebarItem(
@@ -175,15 +178,15 @@ class _SidebarState extends State<Sidebar> {
                 label: "Reviews",
                 badgeCount: 209,
                 color: Color(0xFF27AE60),
-                // onTap: () {
-                //   Navigator.pop(context); // close sidebar first
-                //   Navigator.push(
-                //     context,
-                //     MaterialPageRoute(
-                //       builder: (context) => const FreelancerDashboard(),
-                //     ),
-                //   );
-                // },
+                onTap: () {
+                  Navigator.pop(context); // close sidebar first
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const Reviews(),
+                    ),
+                  );
+                },
               ),
 
               // ---------------------------------------
@@ -304,19 +307,18 @@ class _SidebarState extends State<Sidebar> {
               // SETTINGS (WITH SUBMENU)
               // ---------------------------------------
               SidebarItem(
-                icon: Icons.settings_outlined,
+                icon: Icons.dashboard_outlined,
                 label: "Settings",
-                onTap: () => toggleMenu("settings"),
-                showArrow: true,
-                isExpanded: expandedMenu == "settings",
+                onTap: () {
+                  Navigator.pop(context); // close sidebar first
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const Settings(),
+                    ),
+                  );
+                },
               ),
-
-              if (expandedMenu == "settings")
-                SubmenuList(items: const [
-                  "Contact Info",
-                  "Password & Security",
-                  "My Profile",
-                ]),
 
               SidebarItem(
                 icon: Icons.logout,
