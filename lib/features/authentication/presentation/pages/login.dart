@@ -58,178 +58,175 @@ class _LoginState extends State<Login> {
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 20),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 90),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
+          padding: const EdgeInsetsDirectional.fromSTEB(15, 10, 15, 0),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 60),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.pop(context); // ← Go back
+                        },
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 4,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              6,
+                              0,
+                              0,
+                              0,
+                            ),
+                            child: Icon(
+                              Icons.arrow_back_ios,
+                              size: 18, // optional: reduce size so it fits nicely
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Text(
+                  "Log In",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  "Enter your email and password to securely access and manage your account.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.textColor, fontSize: 14, fontWeight: FontWeight.w500,),
+                ),
+                const SizedBox(height: 30),
+            
+                // Email Field
+                MyTextField(
+                  controller: emailController,
+                  label: "Email Address",
+                  prefixIcon: Icons.email,
+                  keyboardType: TextInputType.emailAddress,
+                ),
+            
+            
+                const SizedBox(height: 15),
+            
+                // Password Field
+                MyTextField(
+                  controller: passwordController,
+                  label: "Your Password",
+                  prefixIcon: Icons.lock,
+                  suffixIcon: Icons.visibility_off_outlined,
+                  obscureText: true,
+                ),
+            
+                // Forget Password
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ForgotPassword(),
+                        ),
+                      );
+                    },
+                    child: const Text(
+                      "Forgot Password",
+                      style: TextStyle(
+                        color: AppColors.textColor,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 13
+                      ),
+                    ),
+                  ),
+                ),
+            
+                const SizedBox(height: 12),
+            
+                // Login Button
+                DynamicButton(
+                  text: "Login",
+                  isEnabled: isButtonEnabled,
+                  onPressed: () {
+                    _login();
+                  },
+                ),
+            
+                const SizedBox(height: 15),
+            
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    const Text(
+                      "Do not have an account? ",
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500,),
+                    ),
                     GestureDetector(
                       onTap: () {
-                        Navigator.pop(context); // ← Go back
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const Signup()),
+                        );
                       },
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            6,
-                            0,
-                            0,
-                            0,
-                          ),
-                          child: Icon(
-                            Icons.arrow_back_ios,
-                            size: 20, // optional: reduce size so it fits nicely
-                            color: Colors.black,
-                          ),
+                      child: const Text(
+                        "Sign up now",
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   ],
                 ),
-              ),
-              const Text(
-                "Log In",
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textColor,
-                ),
-              ),
-              const SizedBox(height: 15),
-              const Text(
-                "Enter your email and password to securely access and manage your account.",
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textColor, fontSize: 16, fontWeight: FontWeight.w600,),
-              ),
-              const SizedBox(height: 40),
-
-              // Email Field
-              MyTextField(
-                controller: emailController,
-                label: "Email Address",
-                prefixIcon: Icons.email,
-                keyboardType: TextInputType.emailAddress,
-              ),
-
-
-              const SizedBox(height: 20),
-
-              // Password Field
-              MyTextField(
-                controller: passwordController,
-                label: "Your Password",
-                prefixIcon: Icons.lock,
-                suffixIcon: Icons.visibility_off_outlined,
-                obscureText: true,
-              ),
-
-
-              const SizedBox(height: 10),
-
-              // Forget Password
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const ForgotPassword(),
-                      ),
-                    );
-                  },
-                  child: const Text(
-                    "Forget Password",
-                    style: TextStyle(
-                      color: AppColors.textColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // Login Button
-              DynamicButton(
-                text: "Login",
-                isEnabled: isButtonEnabled,
-                onPressed: () {
-                  _login();
-                },
-              ),
-
-              const SizedBox(height: 20),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    "Do not have an account? ",
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600,),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const Signup()),
-                      );
-                    },
-                    child: const Text(
-                      "Sign up now",
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Divider(
+                const SizedBox(height: 20),
+                Divider(
                   thickness: 1,
-                  color: Color(0xFFBDBDBD), // you can use AppColors.subtitleColor.withOpacity(0.3)
+                  color: Colors.black12, // you can use AppColors.subtitleColor.withOpacity(0.3)
                 ),
-              ),
-
-              const Text(
-                "Or continue with",
-                style: TextStyle(
-                  color: AppColors.subtitleColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(height: 15),
+                const Text(
+                  "Or continue with",
+                  style: TextStyle(
+                    color: AppColors.subtitleColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Social Buttons
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _socialButton('assets/images/facebook.png'),
-                  const SizedBox(width: 20),
-                  _socialButton('assets/images/google.png'),
-                ],
-              ),
-            ],
+            
+                const SizedBox(height: 15),
+            
+                // Social Buttons
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _socialButton('assets/images/facebook.png'),
+                    const SizedBox(width: 15),
+                    _socialButton('assets/images/google.png'),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -238,8 +235,8 @@ class _LoginState extends State<Login> {
 
   Widget _socialButton(String asset) {
     return Container(
-      height: 50,
-      width: 50,
+      height: 40,
+      width: 40,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/introduction/presentation/pages/choose_talent.dart';
 import '../../../../core/widgets/buttons/next_button.dart';
 import '../../../authentication/presentation/pages/login.dart';
@@ -12,32 +13,70 @@ class EvaluateBids extends StatelessWidget {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
 
               /// Skip Button
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const Login(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(context); // ← Go back
+                    },
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
                       ),
-                    );
-                  },
-                  child: const Text(
-                    "Skip",
-                    style: TextStyle(
-                      color: Colors.black87,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          6,
+                          0,
+                          0,
+                          0,
+                        ),
+                        child: Icon(
+                          Icons.arrow_back_ios,
+                          size: 18, // optional: reduce size so it fits nicely
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const Login(),
+                          ),
+                        );
+                      },
+                      child: const Text(
+                        "Skip",
+                        style: TextStyle(
+                          color: Colors.black87,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
 
               const SizedBox(height: 50),

@@ -21,7 +21,7 @@ class FullWidthButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 55,
+        height: 50,
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(30),

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
-import '../../../../core/widgets/buttons/back_continue_button.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
+import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
 import 'add_experience.dart';
 
 class Skills extends StatefulWidget {
@@ -66,9 +66,26 @@ class _SkillsState extends State<Skills> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
+      resizeToAvoidBottomInset: false,   // ⭐ prevents pushing UI up
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(15, 0, 15, 40),
+        child: TwoActionButtons(
+          leftText: "<  Back",
+          rightText: "Continue",
+          onLeftTap: () => Navigator.pop(context),
+          onRightTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const AddExperience(),
+              ),
+            );
+          },
+        ),
+      ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical:10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -80,8 +97,8 @@ class _SkillsState extends State<Skills> {
                       Navigator.pop(context); // ← Go back
                     },
                     child: Container(
-                      width: 30,
-                      height: 30,
+                      width: 28,
+                      height: 28,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
@@ -102,7 +119,7 @@ class _SkillsState extends State<Skills> {
                         ),
                         child: Icon(
                           Icons.arrow_back_ios,
-                          size: 20, // optional: reduce size so it fits nicely
+                          size: 18, // optional: reduce size so it fits nicely
                           color: Colors.black,
                         ),
                       ),
@@ -111,12 +128,12 @@ class _SkillsState extends State<Skills> {
                 ],
               ),
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
+                padding: const EdgeInsetsDirectional.fromSTEB(0, 20, 0, 0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(8),
                       decoration: const BoxDecoration(
                         color: AppColors.primary,
                         shape: BoxShape.circle,
@@ -124,7 +141,7 @@ class _SkillsState extends State<Skills> {
                       child: const Text(
                         "1",
                         style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: Colors.white
                         ),
@@ -136,8 +153,8 @@ class _SkillsState extends State<Skills> {
                       child: const Text(
                         "/",
                         style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -145,7 +162,7 @@ class _SkillsState extends State<Skills> {
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
                       child: Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(8),
                         decoration: const BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
@@ -153,7 +170,7 @@ class _SkillsState extends State<Skills> {
                         child: const Text(
                           "4",
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -163,14 +180,12 @@ class _SkillsState extends State<Skills> {
                 ),
               ),
 
-              const SizedBox(height: 5),
-
               // Section Title
               Center(
                 child: const Text(
                   "Add your skills",
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -178,69 +193,100 @@ class _SkillsState extends State<Skills> {
 
               const SizedBox(height: 25),
               // CATEGORY FIELD
-              categoryField(),
+              OnboardingDropdownField(
+                value: selectedCategory,
+                hintText: "Select category",
+                items: categories,
+                onChanged: (value) {
+                  setState(() {
+                    selectedCategory = value!;
+                  });
+                },
+              ),
 
-              const SizedBox(height: 20),
+
+              const SizedBox(height: 15),
 
               // SKILL INPUT WITH SUGGESTIONS
-            TypeAheadField<String>(
-              suggestionsCallback: (pattern) {
-                return allSkills.where((skill) {
-                  return skill.toLowerCase().contains(pattern.toLowerCase()) &&
-                      !selectedSkills.contains(skill);
-                }).toList();
-              },
+              TypeAheadField<String>(
+                suggestionsCallback: (pattern) {
+                  return allSkills.where((skill) {
+                    return skill.toLowerCase().contains(pattern.toLowerCase()) &&
+                        !selectedSkills.contains(skill);
+                  }).toList();
+                },
 
-              itemBuilder: (context, suggestion) {
-                return ListTile(
-                  title: Text(suggestion),
-                );
-              },
-
-              onSelected: (suggestion) {
-                if (!selectedSkills.contains(suggestion)) {
-                  setState(() => selectedSkills.add(suggestion));
-                }
-                skillController.clear();
-              },
-
-              builder: (context, controller, focusNode) {
-                return TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: Colors.white,
-
-                    // Label
-                    labelText: "Add skills",
-                    floatingLabelBehavior: FloatingLabelBehavior.never,
-                    labelStyle: const TextStyle(
-                      color: Colors.grey, // <-- Changed label text color
+                builder: (context, controller, focusNode) {
+                  return TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: Colors.white,
+                      labelText: "Add skills",
+                      floatingLabelBehavior: FloatingLabelBehavior.never,
+                      labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide: const BorderSide(color: Colors.black12, width: 1),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide: const BorderSide(color: Colors.black12, width: 1),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide: const BorderSide(color: Colors.black12, width: 1),
+                      ),
+                      contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                     ),
+                  );
+                },
 
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: const BorderSide(color: Colors.grey, width: 1.5),
+                itemBuilder: (context, suggestion) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    decoration: const BoxDecoration(
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: const BorderSide(color: Colors.grey, width: 1.5),
+                    child: Text(
+                      suggestion,
+                      style: const TextStyle(fontSize: 14, color: Colors.black87),
                     ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: const BorderSide(color: Colors.grey, width: 1.5),
-                    ),
+                  );
+                },
 
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                  ),
-                );
+                onSelected: (suggestion) {
+                  if (!selectedSkills.contains(suggestion)) {
+                    setState(() => selectedSkills.add(suggestion));
+                  }
+                  skillController.clear();
+                },
 
-              },
-            ),
+                // ⭐ Custom dropdown box (replacement for SuggestionsBoxDecoration)
+                decorationBuilder: (context, child) {
+                  return Material(
+                    elevation: 5,
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxHeight: 185, // scrollable dropdown
+                      ),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: child,
+                      ),
+                    )
 
+                  );
+                },
 
-            const SizedBox(height: 20),
+              ),
+
+              const SizedBox(height: 10),
 
               // SHOW SELECTED SKILLS AS CHIPS
               Wrap(
@@ -261,7 +307,7 @@ class _SkillsState extends State<Skills> {
               // ---------------------------
           // SUGGESTED SKILLS SECTION
           // ---------------------------
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
 
               const Text(
                 "Suggested skills",
@@ -274,8 +320,7 @@ class _SkillsState extends State<Skills> {
               SizedBox(height: 10),
 
               Wrap(
-                spacing: 10,
-                runSpacing: 10,
+                spacing: 8,
                 children: suggestedSkills
                     .where((s) => !selectedSkills.contains(s)) // hide already selected
                     .map((s) {
@@ -290,7 +335,7 @@ class _SkillsState extends State<Skills> {
                     child: Chip(
                       label: Text(s),
                       backgroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
                         side: const BorderSide(color: AppColors.primary),
@@ -299,23 +344,6 @@ class _SkillsState extends State<Skills> {
                   );
                 }).toList(),
               ),
-              const Spacer(),
-              TwoActionButtons(
-                leftText: "<  Back",
-                rightText: "Continue",
-                onLeftTap: () {
-                  Navigator.pop(context);
-                },
-                onRightTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AddExperience(),
-                      settings: const RouteSettings(name: '/add_experience'),
-                    ),
-                  );
-                },
-              ),
             ],
           ),
         ),
@@ -323,42 +351,4 @@ class _SkillsState extends State<Skills> {
     );
   }
 
-  Widget categoryField() {
-    return InputDecorator(
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: Colors.white,
-        labelText: "Select category",
-        floatingLabelBehavior: FloatingLabelBehavior.never,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.grey, width: 1.5),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.grey, width: 1.5),
-          borderRadius: BorderRadius.circular(30),
-        ),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: selectedCategory,
-          isExpanded: true,
-          hint: const Text("Select category", style: TextStyle(color: Colors.black54)),
-          items: categories.map((cat) {
-            return DropdownMenuItem(
-              value: cat,
-              child: Text(cat, style: const TextStyle(color: Colors.black87)),
-            );
-          }).toList(),
-          onChanged: (value) {
-            setState(() {
-              selectedCategory = value;
-            });
-          },
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
-        ),
-      ),
-    );
-  }
 }

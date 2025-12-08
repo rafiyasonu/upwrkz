@@ -1,9 +1,11 @@
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/skills.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
+import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 
 class About extends StatefulWidget {
@@ -25,19 +27,19 @@ class _AboutState extends State<About> {
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Title
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 30, 0, 0),
+                padding: const EdgeInsetsDirectional.fromSTEB(0, 50, 0, 0),
                 child: RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
                     style: const TextStyle(
                       fontSize: 24,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                       color: Colors.black, // default text color
                       height: 1.3
                     ),
@@ -62,7 +64,7 @@ class _AboutState extends State<About> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(8),
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
@@ -70,7 +72,7 @@ class _AboutState extends State<About> {
                     child: const Text(
                       "1",
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Colors.white
                       ),
@@ -82,8 +84,8 @@ class _AboutState extends State<About> {
                     child: const Text(
                       "/",
                       style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
@@ -91,7 +93,7 @@ class _AboutState extends State<About> {
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
                     child: Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(8),
                       decoration: const BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
@@ -99,7 +101,7 @@ class _AboutState extends State<About> {
                       child: const Text(
                         "4",
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -108,14 +110,12 @@ class _AboutState extends State<About> {
                 ],
               ),
 
-              const SizedBox(height: 5),
-
               // Section Title
               Center(
                 child: const Text(
                   "Add about yourself",
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -131,7 +131,16 @@ class _AboutState extends State<About> {
               const SizedBox(height: 15),
 
               // Experience Dropdown
-              experienceField(),
+              OnboardingDropdownField(
+                value: experience,
+                hintText: "Total years of experience",
+                items: List.generate(21, (i) => "$i Years"),
+                onChanged: (value) {
+                  setState(() {
+                    experience = value!;
+                  });
+                },
+              ),
 
               const SizedBox(height: 15),
 
@@ -140,12 +149,12 @@ class _AboutState extends State<About> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(20),
 
             // 👇 Added Border Here
             border: Border.all(
-              color: Colors.grey,
-              width: 1.5,
+              color: Colors.black12,
+              width: 1,
             ),
           ),
           child: TextField(
@@ -156,6 +165,7 @@ class _AboutState extends State<About> {
               hintText: "Write about yourself",
               hintStyle: TextStyle(
                 color: Colors.grey, // change color here
+                fontSize: 14
               ),
             ),
           ),
@@ -182,62 +192,5 @@ class _AboutState extends State<About> {
       ),
     );
   }
-
-  bool _canContinue() {
-    return designationController.text.isNotEmpty &&
-        experience != null &&
-        aboutController.text.isNotEmpty;
-  }
-
-  Widget experienceField() {
-    return InputDecorator(
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: Colors.white,
-        labelText: "Total years of experience",
-        floatingLabelBehavior: FloatingLabelBehavior.never,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-
-        enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.grey, width: 1.5),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.grey, width: 1.5),
-          borderRadius: BorderRadius.circular(30),
-        ),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: experience,
-          isExpanded: true,
-          hint: const Text(
-            "Total years of experience",
-            style: TextStyle(color: Colors.black54),
-          ),
-          items: List.generate(21, (i) => "$i Years")
-              .map((e) => DropdownMenuItem(
-            value: e,
-            child: Text(
-              e,
-              style: const TextStyle(color: Colors.black87),
-            ),
-          ))
-              .toList(),
-          onChanged: (value) {
-            setState(() {
-              experience = value!;
-            });
-          },
-          icon: const Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: Colors.grey,
-          ),
-        ),
-      ),
-    );
-  }
-
-
-
+  
 }

@@ -13,7 +13,7 @@ class PostJob extends StatelessWidget {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -15,6 +15,8 @@ dependencies:
   flutter_typeahead: ^5.2.0
   intl: ^0.20.2
   dotted_border: ^2.0.0
+  dropdown_button2: ^2.3.9
+  country_flags: ^2.2.0
 
 dev_dependencies:
   flutter_test:

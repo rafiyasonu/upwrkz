@@ -1,3 +1,5 @@
+import 'package:country_flags/country_flags.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/about.dart';
 
@@ -15,6 +17,8 @@ class Signup extends StatefulWidget {
 }
 
 class _SignupState extends State<Signup> {
+  final FocusNode countryFocusNode = FocusNode();
+
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
@@ -22,42 +26,155 @@ class _SignupState extends State<Signup> {
   bool isButtonEnabled = false;
   bool isFreelancer = true;
 
-  String selectedCountry = "Select Country";
+  final LayerLink _layerLink = LayerLink();
+  final TextEditingController selectedCountryController = TextEditingController();
 
-  final List<String> countries = [
-    "Select Country",
+  List<String> filteredCountries = [];
+  OverlayEntry? _overlayEntry;
+  void _filterCountries(String query) {
+    setState(() {
+      filteredCountries = countries
+          .where((c) => c.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    });
+  }
+
+  void _showDropdown(BuildContext context, StateSetter setStateMain) {
+    // 1️⃣ Remove existing overlay
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    filteredCountries = selectedCountryController.text.isEmpty
+        ? countries
+        : filteredCountries;
+
+    _overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        width: size.width,
+        child: CompositedTransformFollower(
+          link: _layerLink,
+          offset: Offset(0, size.height + 5),
+          showWhenUnlinked: false,
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: 270,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Scrollbar(
+                thumbVisibility: true,          // 👈 always show scrollbar
+                trackVisibility: false,         // optional
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  itemCount: filteredCountries.length,
+                  itemBuilder: (context, index) {
+                    final country = filteredCountries[index];
+                    final code = countryCodes[country] ?? "";
+
+                    return ListTile(
+                      leading: CountryFlag.fromCountryCode(
+                        code.toUpperCase(),
+                        width: 28,
+                        height: 20,
+                      ),
+                      title: Text(country),
+                      onTap: () {
+                        selectedCountryController.text = country;
+                        selectedCountry = country;
+                        _validateForm();
+                        _overlayEntry?.remove();
+                        _overlayEntry = null;
+                      },
+                    );
+                  },
+                ),
+              ),
+
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+
+
+  final TextEditingController countrySearchController = TextEditingController();
+  String selectedCountry = "";
+
+  List<String> countries = [
     "India",
     "United States",
     "United Kingdom",
     "Canada",
     "Australia",
+    "Germany",
+    "France",
+    "Japan",
+    "China",
+    "Brazil",
+    "Pakistan",
   ];
+
+  Map<String, String> countryCodes = {
+    "India": "IN",
+    "United States": "US",
+    "United Kingdom": "GB",
+    "Canada": "CA",
+    "Australia": "AU",
+    "Germany": "DE",
+    "France": "FR",
+    "Japan": "JP",
+    "China": "CN",
+    "Brazil": "BR",
+    "Pakistan": "PK",
+  };
+
 
   @override
   void initState() {
     super.initState();
-    nameController.addListener(_validateForm);
-    emailController.addListener(_validateForm);
-    passwordController.addListener(_validateForm);
+
+    countryFocusNode.addListener(() {
+      if (!countryFocusNode.hasFocus) {
+        _overlayEntry?.remove();
+        _overlayEntry = null;
+      }
+    });
   }
 
-  /// Email validation regex
+  @override
+  void dispose() {
+    countryFocusNode.dispose();
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    selectedCountryController.dispose(); // dispose here safely
+    super.dispose();
+  }
+
+
   bool _isValidEmail(String email) {
     return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
   }
 
-  /// Main validation function for enabling button
   void _validateForm() {
     setState(() {
-      isButtonEnabled =
-          nameController.text.isNotEmpty &&
-              emailController.text.isNotEmpty &&
-              _isValidEmail(emailController.text) &&
-              passwordController.text.length >= 6 &&
-              selectedCountry != "Select Country";
+      isButtonEnabled = nameController.text.isNotEmpty &&
+          emailController.text.isNotEmpty &&
+          _isValidEmail(emailController.text) &&
+          passwordController.text.length >= 6 &&
+          selectedCountry != "Select Country";
     });
   }
-
 
   void _createAccount() {
     if (isButtonEnabled) {
@@ -74,272 +191,204 @@ class _SignupState extends State<Signup> {
 
   @override
   Widget build(BuildContext context) {
+    final fullWidth = MediaQuery.of(context).size.width - 30;
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pop(context); // ← Go back
-                      },
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            6,
-                            0,
-                            0,
-                            0,
+          padding: const EdgeInsetsDirectional.fromSTEB(15, 10, 15, 0),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 15),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 4,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
                           ),
-                          child: Icon(
-                            Icons.arrow_back_ios,
-                            size: 20, // optional: reduce size so it fits nicely
-                            color: Colors.black,
+                          child: const Padding(
+                            padding:
+                            EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
+                            child: Icon(
+                              Icons.arrow_back_ios,
+                              size: 18,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const Center(
-                child: Text(
-                  "Sign Up",
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                    ],
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 10),
+                const Center(
+                  child: Text(
+                    "Sign Up",
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
 
-              const Center(
-                child: Text(
-                  "Create a new account to get started and enjoy\nseamless access to your account",
+                const SizedBox(height: 10),
+                const Text(
+                  "Create a new account to get started and enjoy seamless access to your account",
                   textAlign: TextAlign.center,
                   style: TextStyle(
+                    color: AppColors.textColor,
                     fontSize: 14,
-                    color: Colors.black87,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 25),
+                const SizedBox(height: 30),
 
-              /// FREELANCER / EMPLOYER TAB
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(40),
+                _userTypeTabs(),
+
+                const SizedBox(height: 15),
+
+                MyTextField(
+                  controller: nameController,
+                  label: "Your Name",
+                  prefixIcon: Icons.person,
                 ),
-                child: Row(
+
+                const SizedBox(height: 15),
+
+                MyTextField(
+                  controller: emailController,
+                  label: "Email Address",
+                  prefixIcon: Icons.email,
+                  keyboardType: TextInputType.emailAddress,
+                ),
+
+                const SizedBox(height: 15),
+
+                MyTextField(
+                  controller: passwordController,
+                  label: "Create Password",
+                  prefixIcon: Icons.lock,
+                  suffixIcon: Icons.visibility_off_outlined,
+                  obscureText: true,
+                ),
+
+                const SizedBox(height: 15),
+
+                countryField(),
+
+                const SizedBox(height: 30),
+
+                DynamicButton(
+                  text: "Signup",
+                  isEnabled: isButtonEnabled,
+                  onPressed: _createAccount,
+                ),
+
+                const SizedBox(height: 15),
+
+                _loginText(),
+
+                const SizedBox(height: 20),
+                Divider(thickness: 1, color: Colors.black12),
+                const SizedBox(height: 15),
+
+                const Center(
+                  child: Text(
+                    "Or continue with",
+                    style: TextStyle(color: AppColors.subtitleColor),
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            isFreelancer = true;
-                          });
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: isFreelancer
-                                ? AppColors.primary
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.engineering,
-                                color: isFreelancer
-                                    ? Colors.white
-                                    : Colors.black87,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                "Freelancer",
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: isFreelancer
-                                      ? Colors.white
-                                      : Colors.black87,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            isFreelancer = false;
-                          });
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: !isFreelancer
-                                ? const Color(0xFF5DBB63)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.business_center,
-                                color: !isFreelancer
-                                    ? Colors.white
-                                    : Colors.black87,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                "Employer",
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: !isFreelancer
-                                      ? Colors.white
-                                      : Colors.black87,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    )
+                    _socialButton('assets/images/facebook.png'),
+                    const SizedBox(width: 15),
+                    _socialButton('assets/images/google.png'),
                   ],
                 ),
-              ),
 
-              const SizedBox(height: 15),
+                const SizedBox(height: 40),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
-              MyTextField(
-                controller: nameController,
-                label: "Your Name",
-                prefixIcon: Icons.person,
-              ),
+  Widget _userTypeTabs() {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(40),
+      ),
+      child: Row(
+        children: [
+          _tabButton("Freelancer", Icons.engineering, true),
+          const SizedBox(width: 6),
+          _tabButton("Employer", Icons.business_center, false),
+        ],
+      ),
+    );
+  }
 
-              const SizedBox(height: 20),
+  Widget _tabButton(String label, IconData icon, bool freelancerTab) {
+    final active = freelancerTab == isFreelancer;
 
-              MyTextField(
-                controller: emailController,
-                label: "Email Address",
-                prefixIcon: Icons.email,
-                keyboardType: TextInputType.emailAddress,
-              ),
-
-              const SizedBox(height: 20),
-
-              MyTextField(
-                controller: passwordController,
-                label: "Create Password",
-                prefixIcon: Icons.lock,
-                suffixIcon: Icons.visibility_off_outlined,
-                obscureText: true,
-              ),
-
-              const SizedBox(height: 20),
-
-              countryField(),
-
-              const SizedBox(height: 30),
-
-              DynamicButton(
-                text: "Signup",
-                isEnabled: isButtonEnabled,
-                onPressed: _createAccount,
-              ),
-
-              const SizedBox(height: 25),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    "Already have an account? ",
-                    style: TextStyle(fontSize: 14),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const Login(),
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      "Sign In",
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Divider(
-                  thickness: 1,
-                  color: Color(0xFFBDBDBD),
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            isFreelancer = freelancerTab;
+          });
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: active
+                ? (freelancerTab ? AppColors.primary : const Color(0xFF5DBB63))
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: active ? Colors.white : Colors.black87, size: 18),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: active ? Colors.white : Colors.black87,
                 ),
               ),
-
-              const Center(
-                child: Text(
-                  "Or continue with",
-                  style: TextStyle(color: AppColors.subtitleColor),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _socialButton('assets/images/facebook.png'),
-                  const SizedBox(width: 20),
-                  _socialButton('assets/images/google.png'),
-                ],
-              ),
-
-              const SizedBox(height: 40),
             ],
           ),
         ),
@@ -347,10 +396,37 @@ class _SignupState extends State<Signup> {
     );
   }
 
+  Widget _loginText() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Text(
+          "Already have an account? ",
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+        ),
+        GestureDetector(
+          onTap: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => const Login()),
+            );
+          },
+          child: const Text(
+            "Sign In",
+            style: TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _socialButton(String asset) {
     return Container(
-      height: 50,
-      width: 50,
+      height: 40,
+      width: 40,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -368,42 +444,47 @@ class _SignupState extends State<Signup> {
   }
 
   Widget countryField() {
-    return InputDecorator(
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: Colors.white,
-        labelText: "Select Country",
-        floatingLabelBehavior: FloatingLabelBehavior.never,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        prefixIcon: const Icon(Icons.public, color: AppColors.subtitleColor),
-        enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.grey, width: 1.5),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.grey, width: 1.5),
-          borderRadius: BorderRadius.circular(30),
-        ),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: selectedCountry,
-          isExpanded: true,
-          items: countries.map((country) {
-            return DropdownMenuItem(
-              value: country,
-              child: Text(country, style: const TextStyle(color: Colors.black87)),
-            );
-          }).toList(),
-          onChanged: (value) {
-            setState(() {
-              selectedCountry = value!;
-              _validateForm();
-            });
-          },
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
-        ),
-      ),
+    return StatefulBuilder(
+      builder: (context, setStatePopup) {
+        return CompositedTransformTarget(
+          link: _layerLink,
+          child: TextField(
+            controller: selectedCountryController,
+            focusNode: countryFocusNode,
+            readOnly: false, // user can type
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.public, color: Colors.grey, size: 18),
+              suffixIcon: Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24,),
+              hintText: "Select Country",
+              hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(30),
+                borderSide: const BorderSide(color: Colors.black12, width: 1),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(30),
+                borderSide: const BorderSide(color: Colors.black12, width: 1),
+              ),
+            ),
+
+
+            onTap: () => _showDropdown(context, setStatePopup),
+
+            onChanged: (value) {
+              _filterCountries(value);
+              _showDropdown(context, setStatePopup); // recreated safely now
+            },
+
+          ),
+        );
+      },
     );
   }
+
+
+
 }

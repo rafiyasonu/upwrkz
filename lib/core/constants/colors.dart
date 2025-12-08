@@ -10,7 +10,7 @@ class AppColors {
   static const Color cardColor = Colors.white; // For white cards
 
   // Text Colors
-  static const Color textColor = Color(0xFF2C2C2C); // Main dark text
+  static const Color textColor = Colors.black54; // Main dark text
   static const Color subtitleColor = Color(0xFF757575); // Secondary text
 
   // Buttons

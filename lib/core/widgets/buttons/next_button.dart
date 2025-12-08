@@ -14,7 +14,7 @@ class NextButton extends StatelessWidget {
     required this.text,
     required this.onTap,
     this.color = AppColors.primary,
-    this.padding = const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+    this.padding = const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
     this.borderRadius = 40,
   });
 
@@ -29,6 +29,7 @@ class NextButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius),
         ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               text,
@@ -38,7 +39,7 @@ class NextButton extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 5),
             const Icon(Icons.arrow_forward, color: Colors.white),
           ],
         ),
