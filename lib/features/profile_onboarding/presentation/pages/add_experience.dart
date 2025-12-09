@@ -1,12 +1,11 @@
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/features/profile_onboarding/presentation/pages/experience.dart';
 
-import '../../../../core/widgets/buttons/back_continue_button.dart';
-import '../../../../core/widgets/textfields/my_text_field.dart';
 import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
-import 'experience.dart';
 
 class AddExperience extends StatefulWidget{
    const AddExperience({super.key});
@@ -66,7 +65,7 @@ return Scaffold(
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => const AddExperience(),
+            builder: (_) => const Experience(),
           ),
         );
       },
@@ -172,7 +171,7 @@ return Scaffold(
               // Section Title
               Center(
                 child: const Text(
-                  "Add your skills",
+                  "Add your experience",
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -304,50 +303,58 @@ return Scaffold(
   }
 
   Widget _dropdown(String? value, List<String> items, Function(String?) onChange) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black12, width: 1),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-      child: DropdownButton(
+    return DropdownButtonHideUnderline(
+      child: DropdownButton2<String>(   // <-- IMPORTANT
         isExpanded: true,
-        underline: const SizedBox(),
-
-        // ⭐ Custom hint
-        hint: Text(
-          items.first,
-          style: const TextStyle(
-            color: Colors.grey,     // ← change hint text color
-            fontSize: 14,
-          ),
-        ),
-
         value: value,
 
-        // ⭐ Custom dropdown arrow
-        icon: const Icon(
-          Icons.arrow_drop_down,
-          color: Colors.grey,     // ← change arrow icon color
-          size: 24,
+        hint: Text(
+          items.first,
+          style: const TextStyle(color: Colors.grey, fontSize: 14),
         ),
 
         items: items
-            .map(
-              (e) => DropdownMenuItem(
-            value: e,
-            child: Text(
-              e,
-              style: const TextStyle(
-                color: Colors.grey,   // item text color
-              ),
-            ),
+            .map((e) => DropdownMenuItem<String>(
+          value: e,
+          child: Text(
+            e,
+            style: const TextStyle(color: Colors.black),
           ),
-        )
+        ))
             .toList(),
 
         onChanged: onChange,
+
+        // BUTTON STYLE
+        buttonStyleData: ButtonStyleData(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.black12),
+          ),
+        ),
+
+        // DROPDOWN STYLE
+        dropdownStyleData: DropdownStyleData(
+          maxHeight: 200,    // <--- FIXED HEIGHT + SCROLL
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+
+          // SCROLLBAR (correct location)
+          scrollbarTheme: ScrollbarThemeData(
+            radius: const Radius.circular(8),
+            thickness: MaterialStateProperty.all(4),
+            thumbColor: MaterialStateProperty.all(Colors.grey.shade400),
+          ),
+        ),
+
+        menuItemStyleData: const MenuItemStyleData(
+          height: 42,
+        ),
       ),
     );
   }

@@ -26,28 +26,28 @@ class Experience extends StatelessWidget {
               const Text(
                 "Experience",
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: Colors.black,
                 ),
               ),
 
-              const SizedBox(height: 6),
+              const SizedBox(height: 5),
 
               // Line divider
               Container(
-                height: 2,
+                height: 1,
                 width: double.infinity,
-                color: Colors.black.withOpacity(0.2),
+                color: Colors.black12,
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
               // -------- Experience Card --------
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  color: AppColors.backgroundColor,
+                  borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.06),
@@ -56,19 +56,24 @@ class Experience extends StatelessWidget {
                     ),
                   ],
                 ),
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(10),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Company Logo
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(40),
-                      child: Image.asset(
-                        "assets/images/originate.png",
+                    Padding(
+                      padding: const EdgeInsetsGeometry.fromSTEB(0, 3, 0, 0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(40),
+                        child: Image.asset(
+                          "assets/images/originate.png",
+                          width: 42,
+                          height: 42,
+                        ),
                       ),
                     ),
 
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
 
                     // Info Text
                     Expanded(
@@ -78,25 +83,26 @@ class Experience extends StatelessWidget {
                           Text(
                             "Mobile App Developer",
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 15,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          SizedBox(height: 3),
+                          SizedBox(height: 1),
                           Text(
                             "Originate Soft Pvt Ltd - Full time",
-                            style: TextStyle(fontSize: 14, color: Colors.black87, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 13, color: Colors.black54, fontWeight: FontWeight.w600),
                           ),
-                          SizedBox(height: 3),
+                          SizedBox(height: 5),
                           Text(
                             "Nov 2025 - Present - 5 days",
-                            style: TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 13, color: Colors.black54, fontWeight: FontWeight.w500),
                           ),
-                          SizedBox(height: 3),
+                          SizedBox(height: 1),
                           Text(
-                            "Kolkata, West Bengal, India - On-site",
-                            style: TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w600),
+                            "Kolkata, West Bengal - On-site",
+                            style: TextStyle(fontSize: 13, color: Colors.black54, fontWeight: FontWeight.w500),
                           ),
+                          SizedBox(height: 2),
                         ],
                       ),
                     ),
