@@ -17,6 +17,9 @@ dependencies:
   dotted_border: ^2.0.0
   dropdown_button2: ^2.3.9
   country_flags: ^2.2.0
+  http: ^1.2.0
+  shared_preferences: ^2.2.0
+  image_picker: ^1.2.1
 
 dev_dependencies:
   flutter_test:

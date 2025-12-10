@@ -1,8 +1,10 @@
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/education.dart';
 
 import '../../../../core/widgets/textfields/my_text_field.dart';
+import '../../../../core/widgets/textfields/onboarding_half_dropdown.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
 
@@ -35,15 +37,29 @@ class _AddEducationState extends State<AddEducation> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-
+      resizeToAvoidBottomInset: false,   // ⭐ prevents pushing UI up
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(15, 0, 15, 40),
+        child: TwoActionButtons(
+          leftText: "<  Back",
+          rightText: "Continue",
+          onLeftTap: () => Navigator.pop(context),
+          onRightTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const Education(),
+              ),
+            );
+          },
+        ),
+      ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
-              // ---- Header Row ----
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
@@ -52,8 +68,8 @@ class _AddEducationState extends State<AddEducation> {
                       Navigator.pop(context); // ← Go back
                     },
                     child: Container(
-                      width: 30,
-                      height: 30,
+                      width: 28,
+                      height: 28,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
@@ -74,7 +90,7 @@ class _AddEducationState extends State<AddEducation> {
                         ),
                         child: Icon(
                           Icons.arrow_back_ios,
-                          size: 20, // optional: reduce size so it fits nicely
+                          size: 18, // optional: reduce size so it fits nicely
                           color: Colors.black,
                         ),
                       ),
@@ -83,12 +99,12 @@ class _AddEducationState extends State<AddEducation> {
                 ],
               ),
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
+                padding: const EdgeInsetsDirectional.fromSTEB(0, 20, 0, 0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(8),
                       decoration: const BoxDecoration(
                         color: AppColors.primary,
                         shape: BoxShape.circle,
@@ -96,7 +112,7 @@ class _AddEducationState extends State<AddEducation> {
                       child: const Text(
                         "1",
                         style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: Colors.white
                         ),
@@ -108,8 +124,8 @@ class _AddEducationState extends State<AddEducation> {
                       child: const Text(
                         "/",
                         style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -117,7 +133,7 @@ class _AddEducationState extends State<AddEducation> {
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
                       child: Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(8),
                         decoration: const BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
@@ -125,7 +141,7 @@ class _AddEducationState extends State<AddEducation> {
                         child: const Text(
                           "4",
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -135,14 +151,12 @@ class _AddEducationState extends State<AddEducation> {
                 ),
               ),
 
-              const SizedBox(height: 5),
-
               // Section Title
               Center(
                 child: const Text(
-                  "Add your Education",
+                  "Add your education",
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -165,58 +179,66 @@ class _AddEducationState extends State<AddEducation> {
               const SizedBox(height: 15),
 
               const Text("Start Date",
-                  style: TextStyle(fontWeight: FontWeight.w600)),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
 
               Row(
                 children: [
-                  Expanded(child: _dropdown(startMonth, months, (value) {
-                    setState(() => startMonth = value);
-                  })),
+                  Expanded(
+                    child: OnboardingHalfDropdown(
+                      value: startMonth,
+                      items: months,
+                      onChanged: (value) {
+                        setState(() => startMonth = value);
+                      },
+                    ),
+                  ),
                   const SizedBox(width: 12),
-                  Expanded(child: _dropdown(startYear, years, (value) {
-                    setState(() => startYear = value);
-                  })),
+                  Expanded(
+                    child: OnboardingHalfDropdown(
+                      value: startYear,
+                      items: years,
+                      onChanged: (value) {
+                        setState(() => startYear = value);
+                      },
+                    ),
+                  ),
                 ],
               ),
+
 
               const SizedBox(height: 15),
 
               const Text("End Date",
-                  style: TextStyle(fontWeight: FontWeight.w600)),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
 
               Row(
                 children: [
-                  Expanded(child: _dropdown(endMonth, months, (value) {
-                    setState(() => endMonth = value);
-                  })),
+                  Expanded(
+                    child: OnboardingHalfDropdown(
+                      value: startMonth,
+                      items: months,
+                      onChanged: (value) {
+                        setState(() => startMonth = value);
+                      },
+                    ),
+                  ),
                   const SizedBox(width: 12),
-                  Expanded(child: _dropdown(endYear, years, (value) {
-                    setState(() => endYear = value);
-                  })),
+                  Expanded(
+                    child: OnboardingHalfDropdown(
+                      value: startYear,
+                      items: years,
+                      onChanged: (value) {
+                        setState(() => startYear = value);
+                      },
+                    ),
+                  ),
                 ],
               ),
 
-              const Spacer(),
-              TwoActionButtons(
-                leftText: "<  Back",
-                rightText: "Continue",
-                onLeftTap: () {
-                  Navigator.pop(context);
-                },
-                onRightTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const Education(),
-                      settings: const RouteSettings(name: '/education'),
-                    ),
-                  );
-                },
-              ),
             ],
           ),
         ),
@@ -224,25 +246,4 @@ class _AddEducationState extends State<AddEducation> {
     );
   }
 
-  // -------------------- Components --------------------
-
-  Widget _dropdown(String? value, List<String> items, Function(String?) onChange) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.grey, width: 1.5),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
-      child: DropdownButton(
-        isExpanded: true,
-        underline: const SizedBox(),
-        value: value,
-        hint: Text(items.first),
-        items: items.map((e) =>
-            DropdownMenuItem(value: e, child: Text(e))).toList(),
-        onChanged: onChange,
-      ),
-    );
-  }
 }

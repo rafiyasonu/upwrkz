@@ -1,5 +1,4 @@
 import 'package:country_flags/country_flags.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/about.dart';
 
@@ -7,6 +6,7 @@ import '../../../../core/constants/colors.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
+import '../../services/country_service.dart';
 import 'login.dart';
 
 class Signup extends StatefulWidget {
@@ -17,150 +17,60 @@ class Signup extends StatefulWidget {
 }
 
 class _SignupState extends State<Signup> {
-  final FocusNode countryFocusNode = FocusNode();
-
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  final TextEditingController selectedCountryController = TextEditingController();
+  final FocusNode countryFocusNode = FocusNode();
 
   bool isButtonEnabled = false;
   bool isFreelancer = true;
 
+  List<Map<String, dynamic>> countryList = [];
+  Map<String, dynamic>? selectedCountry;
+  bool isCountryLoading = true;
+
   final LayerLink _layerLink = LayerLink();
-  final TextEditingController selectedCountryController = TextEditingController();
+  OverlayEntry? _countryOverlayEntry;
 
-  List<String> filteredCountries = [];
-  OverlayEntry? _overlayEntry;
-  void _filterCountries(String query) {
-    setState(() {
-      filteredCountries = countries
-          .where((c) => c.toLowerCase().contains(query.toLowerCase()))
-          .toList();
-    });
-  }
-
-  void _showDropdown(BuildContext context, StateSetter setStateMain) {
-    // 1️⃣ Remove existing overlay
-    _overlayEntry?.remove();
-    _overlayEntry = null;
-
-    final RenderBox renderBox = context.findRenderObject() as RenderBox;
-    final size = renderBox.size;
-
-    filteredCountries = selectedCountryController.text.isEmpty
-        ? countries
-        : filteredCountries;
-
-    _overlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        width: size.width,
-        child: CompositedTransformFollower(
-          link: _layerLink,
-          offset: Offset(0, size.height + 5),
-          showWhenUnlinked: false,
-          child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              height: 270,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Scrollbar(
-                thumbVisibility: true,          // 👈 always show scrollbar
-                trackVisibility: false,         // optional
-                child: ListView.builder(
-                  padding: EdgeInsets.zero,
-                  itemCount: filteredCountries.length,
-                  itemBuilder: (context, index) {
-                    final country = filteredCountries[index];
-                    final code = countryCodes[country] ?? "";
-
-                    return ListTile(
-                      leading: CountryFlag.fromCountryCode(
-                        code.toUpperCase(),
-                        width: 28,
-                        height: 20,
-                      ),
-                      title: Text(country),
-                      onTap: () {
-                        selectedCountryController.text = country;
-                        selectedCountry = country;
-                        _validateForm();
-                        _overlayEntry?.remove();
-                        _overlayEntry = null;
-                      },
-                    );
-                  },
-                ),
-              ),
-
-            ),
-          ),
-        ),
-      ),
-    );
-
-    Overlay.of(context).insert(_overlayEntry!);
-  }
-
-
-
-  final TextEditingController countrySearchController = TextEditingController();
-  String selectedCountry = "";
-
-  List<String> countries = [
-    "India",
-    "United States",
-    "United Kingdom",
-    "Canada",
-    "Australia",
-    "Germany",
-    "France",
-    "Japan",
-    "China",
-    "Brazil",
-    "Pakistan",
-  ];
-
-  Map<String, String> countryCodes = {
-    "India": "IN",
-    "United States": "US",
-    "United Kingdom": "GB",
-    "Canada": "CA",
-    "Australia": "AU",
-    "Germany": "DE",
-    "France": "FR",
-    "Japan": "JP",
-    "China": "CN",
-    "Brazil": "BR",
-    "Pakistan": "PK",
-  };
+  List<Map<String, dynamic>> filteredCountries = [];
 
 
   @override
   void initState() {
     super.initState();
+    loadCountries();
 
-    countryFocusNode.addListener(() {
-      if (!countryFocusNode.hasFocus) {
-        _overlayEntry?.remove();
-        _overlayEntry = null;
-      }
+    nameController.addListener(_validateForm);
+    emailController.addListener(_validateForm);
+    passwordController.addListener(_validateForm);
+  }
+
+  Future<void> loadCountries() async {
+    print("🔵 Fetching countries...");
+
+    countryList = await CountryService.fetchCountries();
+
+    print("🟢 Country list received: ${countryList.length}");
+
+    for (var c in countryList) {
+      print("➡ ${c["name"]} | Code: ${c["code"]}");
+    }
+
+    setState(() {
+      isCountryLoading = false;
     });
   }
 
   @override
   void dispose() {
-    countryFocusNode.dispose();
     nameController.dispose();
     emailController.dispose();
     passwordController.dispose();
-    selectedCountryController.dispose(); // dispose here safely
+    selectedCountryController.dispose();
+    countryFocusNode.dispose();
     super.dispose();
   }
-
 
   bool _isValidEmail(String email) {
     return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
@@ -168,31 +78,31 @@ class _SignupState extends State<Signup> {
 
   void _validateForm() {
     setState(() {
-      isButtonEnabled = nameController.text.isNotEmpty &&
-          emailController.text.isNotEmpty &&
-          _isValidEmail(emailController.text) &&
-          passwordController.text.length >= 6 &&
-          selectedCountry != "Select Country";
+      isButtonEnabled =
+          nameController.text.isNotEmpty &&
+              emailController.text.isNotEmpty &&
+              _isValidEmail(emailController.text) &&
+              passwordController.text.length >= 6 &&
+              selectedCountry != null;
     });
   }
 
   void _createAccount() {
-    if (isButtonEnabled) {
-      userSession.isFreelancer = isFreelancer;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const About(),
-          settings: const RouteSettings(name: '/about'),
-        ),
-      );
-    }
+    if (!isButtonEnabled) return;
+
+    userSession.isFreelancer = isFreelancer;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const About(),
+        settings: const RouteSettings(name: '/about'),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final fullWidth = MediaQuery.of(context).size.width - 30;
-
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
@@ -202,43 +112,7 @@ class _SignupState extends State<Signup> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 15),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pop(context);
-                        },
-                        child: Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: const Padding(
-                            padding:
-                            EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
-                            child: Icon(
-                              Icons.arrow_back_ios,
-                              size: 18,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                _backButton(),
 
                 const Center(
                   child: Text(
@@ -295,7 +169,7 @@ class _SignupState extends State<Signup> {
 
                 const SizedBox(height: 15),
 
-                countryField(),
+                countryDropdown(),
 
                 const SizedBox(height: 30),
 
@@ -334,6 +208,36 @@ class _SignupState extends State<Signup> {
                 const SizedBox(height: 40),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------------- UI COMPONENTS ----------------------
+
+  Widget _backButton() {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 15),
+      child: GestureDetector(
+        onTap: () => Navigator.pop(context),
+        child: Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: const Padding(
+            padding: EdgeInsetsDirectional.only(start: 6),
+            child: Icon(Icons.arrow_back_ios, size: 18, color: Colors.white),
           ),
         ),
       ),
@@ -443,48 +347,124 @@ class _SignupState extends State<Signup> {
     );
   }
 
-  Widget countryField() {
-    return StatefulBuilder(
-      builder: (context, setStatePopup) {
-        return CompositedTransformTarget(
-          link: _layerLink,
-          child: TextField(
-            controller: selectedCountryController,
-            focusNode: countryFocusNode,
-            readOnly: false, // user can type
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.public, color: Colors.grey, size: 18),
-              suffixIcon: Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24,),
-              hintText: "Select Country",
-              hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+  Widget countryDropdown() {
+    if (isCountryLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(30),
-                borderSide: const BorderSide(color: Colors.black12, width: 1),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(30),
-                borderSide: const BorderSide(color: Colors.black12, width: 1),
-              ),
+    return Builder(
+      builder: (fieldContext) => CompositedTransformTarget(
+        link: _layerLink,
+        child: TextField(
+          controller: selectedCountryController,
+          focusNode: countryFocusNode,
+          readOnly: false,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.public, color: Colors.grey, size: 18),
+            suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24),
+            hintText: "Select Country",
+            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: const BorderSide(color: Colors.black12, width: 1),
             ),
-
-
-            onTap: () => _showDropdown(context, setStatePopup),
-
-            onChanged: (value) {
-              _filterCountries(value);
-              _showDropdown(context, setStatePopup); // recreated safely now
-            },
-
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: const BorderSide(color: Colors.black12, width: 1),
+            ),
           ),
-        );
-      },
+
+          onTap: () {
+            _showCountryDropdown(fieldContext);   // ← use field context
+          },
+
+          onChanged: (value) {
+            _filterCountries(value);
+            _showCountryDropdown(fieldContext);   // ← use field context
+          },
+        ),
+      ),
     );
   }
 
+  void _filterCountries(String query) {
+    setState(() {
+      filteredCountries = countryList
+          .where((c) =>
+          c["name"].toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    });
+  }
+  void _showCountryDropdown(BuildContext context) {
+    _countryOverlayEntry?.remove();
+    _countryOverlayEntry = null;
+    final ScrollController _scrollController = ScrollController();
 
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    if (filteredCountries.isEmpty) {
+      filteredCountries = countryList;
+    }
+
+    _countryOverlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        width: size.width,
+        child: CompositedTransformFollower(
+          link: _layerLink,
+          showWhenUnlinked: false,
+          offset: Offset(0, size.height + 6),
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: 270,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Scrollbar(
+                controller: _scrollController,
+                thumbVisibility: true,
+                child: ListView.builder(
+                  controller: _scrollController,
+                  padding: EdgeInsets.zero,
+                  itemCount: filteredCountries.length,
+                  itemBuilder: (context, index) {
+                    final country = filteredCountries[index];
+                    final code = country["code"].toString();
+                    return ListTile(
+                      leading: code.length == 2
+                          ? CountryFlag.fromCountryCode(
+                        code.toUpperCase(),
+                        width: 28,
+                        height: 20,
+                      )
+                          : const SizedBox(),
+                      title: Text(country["name"]),
+                      onTap: () {
+                        selectedCountryController.text = country["name"];
+                        selectedCountry = country;
+
+                        _countryOverlayEntry?.remove();
+                        _countryOverlayEntry = null;
+
+                        _validateForm();
+                      },
+                    );
+                  },
+                ),
+              )
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Overlay.of(context).insert(_countryOverlayEntry!);
+  }
 
 }

@@ -8,6 +8,7 @@ class MyTextField extends StatelessWidget {
   final IconData? suffixIcon;
   final bool obscureText;
   final TextInputType keyboardType;
+  final Function(String)? onChanged;
 
   const MyTextField({
     super.key,
@@ -17,6 +18,7 @@ class MyTextField extends StatelessWidget {
     this.suffixIcon,
     this.obscureText = false,
     this.keyboardType = TextInputType.text,
+    this.onChanged,
   });
 
   @override
@@ -26,26 +28,26 @@ class MyTextField extends StatelessWidget {
       obscureText: obscureText,
       keyboardType: keyboardType,
       cursorColor: Colors.grey,
+
+      // 🔥 FIX: call the callback here!
+      onChanged: onChanged,
+
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.white,
 
-
-
-        // Label
         labelText: label,
         floatingLabelBehavior: FloatingLabelBehavior.never,
         labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
 
-        // Prefix Icon
-        prefixIcon: Icon(prefixIcon, color: Colors.grey, size: 18,),
+        prefixIcon: Icon(prefixIcon, color: Colors.grey, size: 18),
 
-        // Optional suffix icon
-        suffixIcon:
-        suffixIcon != null ? Icon(suffixIcon, color: Colors.grey, size: 19) : null,
+        suffixIcon: suffixIcon != null
+            ? Icon(suffixIcon, color: Colors.grey, size: 19)
+            : null,
+
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
 
-        // Borders
         focusedBorder: OutlineInputBorder(
           borderSide: const BorderSide(color: Colors.black12, width: 1),
           borderRadius: BorderRadius.circular(30),

@@ -1,10 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
+import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';import '../../../../Utils/auth_user.dart';
+
 
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
+import '../../../dashboard/presentation/pages/employer_dashboard.dart';
 import '../../../dashboard/presentation/pages/freelancer_dashboard.dart';
 import 'forgot_password.dart';
 
@@ -22,6 +27,8 @@ class _LoginState extends State<Login> {
   bool isButtonEnabled = false;
 
   static const String staticPassword = "123456";
+  bool isLoading = false;
+
 
   @override
   void initState() {
@@ -38,19 +45,78 @@ class _LoginState extends State<Login> {
     });
   }
 
-  void _login() {
-    if (isButtonEnabled) {
+  void _login() async {
+    if (!isButtonEnabled) return;
 
-      // 🔥 Save user type for logged-in user
-      userSession.isFreelancer = true;   // or false, depending on login
+    setState(() {
+      isLoading = true;
+    });
 
-      // 🔥 Navigate to home / dashboard
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const FreelancerDashboard()),
+    try {
+      final response = await AuthUser().callApi(
+        method: "POST",
+        api: "/login",
+        data: {
+          "email": emailController.text.trim(),
+          "password": passwordController.text.trim(),
+        },
       );
+
+      print("LOGIN RESPONSE: $response");
+
+      if (response["status"] == 1) {
+        final data = response["response"]["data"];
+
+        /// Extract memberId
+        final memberId = data["user_id"]?.toString();
+
+        if (memberId == null) {
+          _showError("Invalid login response. member_id missing.");
+          return;
+        }
+
+        print("✅ Extracted member_id = $memberId");
+
+        final prefs = await SharedPreferences.getInstance();
+
+        // 🔥 Save only member_id (needed by some APIs)
+        await prefs.setString("member_id", memberId);
+
+        // ❗ SAVE FULL RESPONSE INCLUDING "response" AND "member_token"
+        await prefs.setString("member_data", jsonEncode(response));
+
+        print("💾 SAVED MEMBER DATA = ${jsonEncode(response)}");
+
+        // Set session type (your existing logic)
+        userSession.isFreelancer = true;
+
+        // Navigate to dashboard
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const EmployerDashboard()),
+        );
+      } else {
+        _showError(response["message"] ?? "Login failed, try again");
+      }
+    } catch (e) {
+      _showError("Something went wrong. Please try again.");
+      print("Login Error: $e");
     }
+
+    setState(() {
+      isLoading = false;
+    });
   }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: const TextStyle(color: Colors.white)),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +184,7 @@ class _LoginState extends State<Login> {
                   style: TextStyle(color: AppColors.textColor, fontSize: 14, fontWeight: FontWeight.w500,),
                 ),
                 const SizedBox(height: 30),
-            
+
                 // Email Field
                 MyTextField(
                   controller: emailController,
@@ -126,10 +192,10 @@ class _LoginState extends State<Login> {
                   prefixIcon: Icons.email,
                   keyboardType: TextInputType.emailAddress,
                 ),
-            
-            
+
+
                 const SizedBox(height: 15),
-            
+
                 // Password Field
                 MyTextField(
                   controller: passwordController,
@@ -138,7 +204,7 @@ class _LoginState extends State<Login> {
                   suffixIcon: Icons.visibility_off_outlined,
                   obscureText: true,
                 ),
-            
+
                 // Forget Password
                 Align(
                   alignment: Alignment.centerRight,
@@ -161,20 +227,21 @@ class _LoginState extends State<Login> {
                     ),
                   ),
                 ),
-            
+
                 const SizedBox(height: 12),
-            
+
                 // Login Button
                 DynamicButton(
-                  text: "Login",
-                  isEnabled: isButtonEnabled,
+                  text: isLoading ? "Please wait..." : "Login",
+                  isEnabled: !isLoading && isButtonEnabled,
                   onPressed: () {
                     _login();
                   },
                 ),
-            
+
+
                 const SizedBox(height: 15),
-            
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -213,9 +280,9 @@ class _LoginState extends State<Login> {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-            
+
                 const SizedBox(height: 15),
-            
+
                 // Social Buttons
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,

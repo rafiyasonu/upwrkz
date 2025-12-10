@@ -16,7 +16,6 @@ class AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -28,46 +27,49 @@ class AppHeader extends StatelessWidget {
         ],
       ),
 
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
+      child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(12, 35, 12, 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
 
-          // MENU ICON
-          GestureDetector(
-            onTap: onMenuTap,
-            child: const Icon(Icons.menu, size: 30, color: AppColors.primary),
-          ),
-
-          // FLAG + NOTIFICATION
-          Row(
-            children: [
-              // -------- LANGUAGE SELECT FLAG --------
+            // MENU ICON
             GestureDetector(
-            onTap: onLanguageTap,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(2), // ← Border radius added
-              child: Image.asset(
-                "assets/images/flag.png",
-                width: 32,
-                height: 24,
-                fit: BoxFit.cover,
-              ),
+              onTap: onMenuTap,
+              child: const Icon(Icons.menu, size: 30, color: AppColors.primary),
             ),
-          ),
 
-        const SizedBox(width: 20),
-
+            // FLAG + NOTIFICATION
+            Row(
+              children: [
+                // -------- LANGUAGE SELECT FLAG --------
               GestureDetector(
-                onTap: onNotificationTap,
-                child: const Icon(
-                  Icons.notifications,
-                  size: 28,
-                  color: AppColors.primary,
+              onTap: onLanguageTap,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(2), // ← Border radius added
+                child: Image.asset(
+                  "assets/images/flag.png",
+                  width: 28,
+                  height: 20,
+                  fit: BoxFit.cover,
                 ),
               ),
-            ],
-          )
-        ],
+            ),
+
+          const SizedBox(width: 10),
+
+                GestureDetector(
+                  onTap: onNotificationTap,
+                  child: const Icon(
+                    Icons.notifications,
+                    size: 26,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            )
+          ],
+        ),
       ),
     );
   }

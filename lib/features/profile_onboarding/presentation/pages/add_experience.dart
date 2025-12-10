@@ -4,6 +4,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/experience.dart';
 
 import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
+import '../../../../core/widgets/textfields/onboarding_half_dropdown.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
 
@@ -221,41 +222,66 @@ return Scaffold(
         const SizedBox(height: 15),
 
 
-        const Text("Start Date",
-            style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text("Start Date",
+                  style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
 
-        const SizedBox(height: 10),
+              const SizedBox(height: 8),
 
-        Row(
-          children: [
-            Expanded(child: _dropdown(startMonth, months, (value) {
-              setState(() => startMonth = value);
-            })),
-            const SizedBox(width: 12),
-            Expanded(child: _dropdown(startYear, years, (value) {
-              setState(() => startYear = value);
-            })),
-          ],
-        ),
+              Row(
+                children: [
+                  Expanded(
+                    child: OnboardingHalfDropdown(
+                      value: startMonth,
+                      items: months,
+                      onChanged: (value) {
+                        setState(() => startMonth = value);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OnboardingHalfDropdown(
+                      value: startYear,
+                      items: years,
+                      onChanged: (value) {
+                        setState(() => startYear = value);
+                      },
+                    ),
+                  ),
+                ],
+              ),
 
-        const SizedBox(height: 15),
 
-        const Text("End Date",
-            style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 15),
 
-        const SizedBox(height: 10),
+              const Text("End Date",
+                  style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
 
-        Row(
-          children: [
-            Expanded(child: _dropdown(endMonth, months, (value) {
-              setState(() => endMonth = value);
-            })),
-            const SizedBox(width: 12),
-            Expanded(child: _dropdown(endYear, years, (value) {
-              setState(() => endYear = value);
-            })),
-          ],
-        ),
+              const SizedBox(height: 8),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: OnboardingHalfDropdown(
+                      value: startMonth,
+                      items: months,
+                      onChanged: (value) {
+                        setState(() => startMonth = value);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OnboardingHalfDropdown(
+                      value: startYear,
+                      items: years,
+                      onChanged: (value) {
+                        setState(() => startYear = value);
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
       )
@@ -304,7 +330,7 @@ return Scaffold(
 
   Widget _dropdown(String? value, List<String> items, Function(String?) onChange) {
     return DropdownButtonHideUnderline(
-      child: DropdownButton2<String>(   // <-- IMPORTANT
+      child: DropdownButton2<String>(
         isExpanded: true,
         value: value,
 
@@ -325,6 +351,15 @@ return Scaffold(
 
         onChanged: onChange,
 
+        // 🔽 CHANGE DROPDOWN ARROW COLOR HERE
+        iconStyleData: IconStyleData(
+          icon: const Icon(
+            Icons.arrow_drop_down,
+            color: Colors.grey,   // <-- your color here
+            size: 22,
+          ),
+        ),
+
         // BUTTON STYLE
         buttonStyleData: ButtonStyleData(
           height: 48,
@@ -338,13 +373,12 @@ return Scaffold(
 
         // DROPDOWN STYLE
         dropdownStyleData: DropdownStyleData(
-          maxHeight: 200,    // <--- FIXED HEIGHT + SCROLL
+          maxHeight: 200,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
           ),
 
-          // SCROLLBAR (correct location)
           scrollbarTheme: ScrollbarThemeData(
             radius: const Radius.circular(8),
             thickness: MaterialStateProperty.all(4),
@@ -358,5 +392,6 @@ return Scaffold(
       ),
     );
   }
+
 
 }

@@ -16,7 +16,7 @@ class Education extends StatelessWidget {
 
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -27,27 +27,27 @@ class Education extends StatelessWidget {
               const Text(
                 "Education",
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: Colors.black,
                 ),
               ),
 
-              const SizedBox(height: 6),
+              const SizedBox(height: 5),
 
               // Line divider
               Container(
-                height: 2,
+                height: 1,
                 width: double.infinity,
-                color: Colors.black.withOpacity(0.2),
+                color: Colors.black12,
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
               // -------- Experience Card --------
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.backgroundColor,
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
@@ -62,10 +62,15 @@ class Education extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Company Logo
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(40),
-                      child: Image.asset(
-                        "assets/images/ranchi_university.png",
+                    Padding(
+                      padding: const EdgeInsetsGeometry.fromSTEB(0, 3, 0, 0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(40),
+                        child: Image.asset(
+                          "assets/images/ranchi_university.png",
+                          width: 42,
+                          height: 42,
+                        ),
                       ),
                     ),
 
@@ -79,20 +84,21 @@ class Education extends StatelessWidget {
                           Text(
                             "Ranchi University, Ranchi",
                             style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                          SizedBox(height: 3),
+                          SizedBox(height: 1),
                           Text(
                             "Master of Computer Application - MCA",
-                            style: TextStyle(fontSize: 14, color: Colors.black87, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 13, color: Colors.black54, fontWeight: FontWeight.w600),
                           ),
-                          SizedBox(height: 3),
+                          SizedBox(height: 5),
                           Text(
                             "Dec 2020 - Aug 2022",
-                            style: TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 13, color: Colors.black54, fontWeight: FontWeight.w500),
                           ),
+                          SizedBox(height: 2),
                         ],
                       ),
                     ),

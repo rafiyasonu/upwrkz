@@ -1,0 +1,94 @@
+import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:flutter/material.dart';
+
+class OnboardingHalfDropdown extends StatelessWidget {
+  final String? value;
+  final List<String> items;
+  final Function(String?) onChanged;
+
+  final double height;
+  final double borderRadius;
+  final Color borderColor;
+  final Color iconColor;
+
+  const OnboardingHalfDropdown({
+    super.key,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    this.height = 48,
+    this.borderRadius = 30,
+    this.borderColor = Colors.black12,
+    this.iconColor = Colors.grey,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonHideUnderline(
+      child: DropdownButton2<String>(
+        isExpanded: true,
+        value: value,
+
+        hint: Text(
+          items.first,
+          style: const TextStyle(color: Colors.grey, fontSize: 14),
+        ),
+
+        items: items
+            .map(
+              (e) => DropdownMenuItem<String>(
+            value: e,
+            child: Text(
+              e,
+              style: const TextStyle(color: Colors.black),
+            ),
+          ),
+        )
+            .toList(),
+
+        onChanged: onChanged,
+
+        // Icon
+        iconStyleData: IconStyleData(
+          icon: Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(0, 0, 8, 0),
+            child: Icon(
+              Icons.arrow_drop_down,
+              color: iconColor,
+              size: 22,
+            ),
+          ),
+        ),
+
+        // Button Style
+        buttonStyleData: ButtonStyleData(
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(borderRadius),
+            border: Border.all(color: borderColor),
+          ),
+        ),
+
+        // Dropdown Style
+        dropdownStyleData: DropdownStyleData(
+          maxHeight: 200,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          scrollbarTheme: ScrollbarThemeData(
+            radius: const Radius.circular(8),
+            thickness: MaterialStateProperty.all(4),
+            thumbColor: MaterialStateProperty.all(Colors.grey.shade400),
+          ),
+        ),
+
+        menuItemStyleData: const MenuItemStyleData(
+          height: 42,
+        ),
+      ),
+    );
+  }
+}
