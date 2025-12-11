@@ -4,6 +4,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
+import '../../../../core/widgets/chat_room/chat_room.dart';
 import '../../../../core/widgets/chatboat/chat_bubble.dart';
 import '../../../../core/widgets/chatboat/chat_input_field.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -22,23 +23,18 @@ class _MilestoneContractState extends State<MilestoneContract>
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
   int tabIndex = 0;
-  late TabController _tabController;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  int messageTabIndex = 0;
+  int worklogsTabIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 6, vsync: this);
-    _tabController.addListener(() {
-      if (_tabController.indexIsChanging == false) {
-        setState(() {});
-      }
-    });
+
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
     super.dispose();
   }
 
@@ -82,7 +78,11 @@ class _MilestoneContractState extends State<MilestoneContract>
                         ? _milestonesContent()
                         : (tabIndex == 1)
                         ? _messageContent()
-                        : _termsContent(),
+                        : (tabIndex == 2)
+                        ? _termsContent()
+                        : (tabIndex == 3)
+                        ? _worklogsContent()
+                        : _invoiceContent()
                   ],
                 ),
               ),
@@ -115,29 +115,39 @@ class _MilestoneContractState extends State<MilestoneContract>
   Widget _buildTabs() {
     return Container(
       height: 45,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(30),
         border: Border.all(color: Colors.black12),
       ),
-      child: Row(
-        children: [
-          _tabItem("Milestones", 0),
-          _verticalDivider(),
-          _tabItem("Message", 1),
-          _verticalDivider(),
-          _tabItem("Terms", 2),
-        ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _tabItem("Milestones", 0),
+            _verticalDivider(),
+            _tabItem("Message", 1),
+            _verticalDivider(),
+            _tabItem("Terms", 2),
+            _verticalDivider(),
+            _tabItem("Work Logs", 3),
+            _verticalDivider(),
+            _tabItem("Invoice", 4),
+          ],
+        ),
       ),
     );
   }
 
+
   Widget _tabItem(String title, int index) {
     final bool isActive = tabIndex == index;
 
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => tabIndex = index),
+    return GestureDetector(
+      onTap: () => setState(() => tabIndex = index),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Center(
           child: Text(
             title,
@@ -151,6 +161,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
 
   Widget _verticalDivider() {
     return Container(width: 1, height: 25, color: Colors.black12);
@@ -506,58 +517,413 @@ class _MilestoneContractState extends State<MilestoneContract>
             ],
           ),
         ),
-        _segmentedTabs(),
+        _messageTabs(),
+        const SizedBox(height: 15),
+        (messageTabIndex == 0)
+            ? _messagestabContent()
+            : _attachmentstabContent(),
         const SizedBox(height: 15)
       ],
     );
   }
 
-  Widget _segmentedTabs() {
-    return Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            )
-          ],
-        ),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            dividerColor: Colors.transparent,
-            tabAlignment: TabAlignment.start,
-            labelPadding: EdgeInsets.zero,
-            indicator: BoxDecoration(
-              color: AppColors.primary,
+  Widget _messageTabs() {
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white,
               borderRadius: BorderRadius.circular(10),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                )
+              ],
             ),
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.black87,
-            tabs: const [
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Proposals'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Archive'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Shortlisted'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Interview'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Invite'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Hire'))),
-            ],
+            child: TabBar(
+              dividerColor: Colors.transparent,
+              labelPadding: EdgeInsets.zero,
+              indicator: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.black87,
+              tabs: const [
+                Tab(child: SizedBox(height: 40, child: Center(child: Text("Messages")))),
+                Tab(child: SizedBox(height: 40, child: Center(child: Text("Attachments")))),
+              ],
+            ),
           ),
-        )
 
+          SizedBox(
+            height: 500, // adjust as needed
+            child: TabBarView(
+              children: [
+                _messagestabContent(),
+                _attachmentstabContent(),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
+
+  Widget _messagestabContent() {
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.65,
+      child: const ChatRoomWidget(),
+    );
+  }
+
+  Widget _attachmentstabContent() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          _fileItem(
+            fileName: "Project.pdf",
+            icon: Icons.insert_drive_file,
+          ),
+          const SizedBox(width: 12),
+          _fileItem(
+            fileName: "work.pdf",
+            icon: Icons.insert_drive_file,
+          ),
+          const SizedBox(width: 12),
+          _imageItem(
+            fileName: "attachment_image.jpg",
+            imagePath: "assets/images/attachment_image.jpg",
+          ),
+        ],
+      ),
+    );
+  }
+  Widget _fileItem({required String fileName, required IconData icon}) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 85,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xfff5f5f5),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, size: 40, color: Colors.grey.shade600),
+              const SizedBox(height: 4),
+              Text(
+                fileName,
+                style: const TextStyle(fontSize: 12),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+
+        /// Delete (X)
+        Positioned(
+          top: -6,
+          right: -6,
+          child: GestureDetector(
+            onTap: () {},
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.6),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.close, size: 12, color: Colors.white),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Image Thumbnail Item
+  Widget _imageItem({required String fileName, required String imagePath}) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 85,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xfff5f5f5),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.asset(
+                  imagePath,
+                  width: 40,
+                  height: 50,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                fileName,
+                style: const TextStyle(fontSize: 12),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+
+        /// Delete (X)
+        Positioned(
+          top: -6,
+          right: -6,
+          child: GestureDetector(
+            onTap: () {},
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.6),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.close, size: 12, color: Colors.white),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
   Widget _termsContent() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [Text("message"), const SizedBox(height: 15)],
+      children: [
+        Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 6,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// PROFILE IMAGE
+              Padding(
+                padding: const EdgeInsetsGeometry.fromSTEB(15, 15, 0, 0),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(40),
+                  child: Image.asset(
+                    "assets/images/profileimg.png",
+                    width: 45,
+                    height: 45,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              /// MAIN CONTENT
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    /// NAME + FLAG + STATUS BADGE
+                    Padding(
+                      padding: const EdgeInsetsGeometry.fromSTEB(
+                        0,
+                        15,
+                        10,
+                        0,
+                      ),                      child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              "Rafiya Parween",
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Image.asset("assets/images/flag.png", width: 20, height: 20),
+                          ],
+                        ),
+                        /// MENU BUTTON
+                        GestureDetector(
+                          onTapDown: (TapDownDetails details) {
+                            _showInvoiceMenu(context, details.globalPosition);
+                          },
+                          child: const Icon(
+                            Icons.more_vert,
+                            color: Colors.black54,
+                          ),
+                        ),
+                      ],
+                    ),
+                    ),
+
+                    Padding(
+                      padding: const EdgeInsetsGeometry.fromSTEB(0, 0, 10, 0),
+                      child: Text(
+                        "Mobile App Developer",
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 15),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+     Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(15),
+    decoration: BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(16),
+    boxShadow: [
+    BoxShadow(
+    color: Colors.black12,
+    blurRadius: 4,
+    offset: const Offset(0, 2),
+    ),
+    ],
+    ),
+    child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+    /// Header Row
+    Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+    const Text(
+    "Contract Info",
+    style: TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    ),
+    ),
+    const Text(
+    "Contract ID: 143",
+    style: TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    ),
+    ),
+    ],
+    ),
+
+    const SizedBox(height: 12),
+    Container(height: 1, color: Colors.grey.shade300),
+
+    const SizedBox(height: 12),
+
+    /// Your Feedback
+    const Text(
+    "Your feedback",
+    style: TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    ),
+    ),
+    const SizedBox(height: 4),
+    const Text(
+    "Excellent work! The freelancer delivered the project on time",
+    style: TextStyle(fontSize: 14),
+    ),
+
+    const SizedBox(height: 16),
+
+    /// Freelancer Feedback
+    const Text(
+    "Freelancer feedback",
+    style: TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    ),
+    ),
+    const SizedBox(height: 4),
+    const Text(
+    "Excellent work! The freelancer delivered the project on time",
+    style: TextStyle(fontSize: 14),
+    ),
+
+    const SizedBox(height: 16),
+
+    /// Contract Date
+    Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: const [
+    Text(
+    "Contract Date: ",
+    style: TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    ),
+    ),
+    Expanded(
+    child: Text(
+    "2025-11-07 12:52:00",
+    style: TextStyle(fontSize: 14),
+    ),
+    ),
+    ],
+    ),
+
+    const SizedBox(height: 16),
+
+    /// Description
+    const Text(
+    "Description",
+    style: TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    ),
+    ),
+    const SizedBox(height: 4),
+    const Text(
+    "Excellent work! The freelancer delivered the project on time",
+    style: TextStyle(fontSize: 14),
+    ),
+    ],
+    ),
+    ),
+      ],
     );
   }
 
@@ -684,6 +1050,143 @@ class _MilestoneContractState extends State<MilestoneContract>
   }
 
 
+  Widget _worklogsContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _worklogsTabs(),
+      ],
+    );
+  }
+
+  Widget _worklogsTabs() {
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          )
+        ],
+      ),
+      child: DefaultTabController(
+        length: 4,
+        child: Column(
+          children: [
+            TabBar(
+              isScrollable: false,
+              dividerColor: Colors.transparent,
+              labelPadding: EdgeInsets.zero,
+              indicator: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.black87,
+              tabs: const [
+                Tab(child: Text("All")),
+                Tab(child: Text("Pending")),
+                Tab(child: Text("Invoice")),
+                Tab(child: Text("Rejected")),
+              ],
+            ),
+
+            SizedBox(
+              height: 200,   // required
+              child: TabBarView(
+                children: [
+                  _allContent(),
+                  _pendingContent(),
+                  _worklogsinvoiceContent(),
+                  _rejectedContent(),
+                ],
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+  Widget _allContent() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
+        child: Text(
+          "No Result",
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.red,
+          ),
+        ),
+      ),
+    );
+  }
+  Widget _pendingContent() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
+        child: Text(
+          "No Result Found",
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.red,
+          ),
+        ),
+      ),
+    );
+  }
+  Widget _worklogsinvoiceContent() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
+        child: Text(
+          "No Result Found",
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.red,
+          ),
+        ),
+      ),
+    );
+  }
+  Widget _rejectedContent() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
+        child: Text(
+          "No Result Found",
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.red,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _invoiceContent() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
+        child: Text(
+          "Coming Soon..",
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 
