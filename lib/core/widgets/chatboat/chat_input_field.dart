@@ -3,7 +3,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 
 class ChatInputField extends StatelessWidget {
   final TextEditingController controller;
-  final VoidCallback onSend;
+  final Function(String) onSend;
   final VoidCallback onAttach;
 
   const ChatInputField({
@@ -64,7 +64,12 @@ class ChatInputField extends StatelessWidget {
           const SizedBox(width: 8),
 
           GestureDetector(
-            onTap: onSend,
+            onTap: () {
+              if (controller.text.trim().isNotEmpty) {
+                onSend(controller.text.trim());
+                controller.clear();
+              }
+            },
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: const BoxDecoration(

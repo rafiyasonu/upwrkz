@@ -1,67 +1,29 @@
-// ChatInput widget
+// chat_screen.dart
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/chatboat/chat_bubble.dart';
 import '../../../../core/widgets/chatboat/chat_input_field.dart';
+
 import '../../data/models/chat_message_model.dart';
-
-class ChatInput extends StatelessWidget {
-  final Function(String) onSend;
-  const ChatInput({super.key, required this.onSend});
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = TextEditingController();
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, -2)),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              decoration: InputDecoration(
-                hintText: "Write your message...",
-                filled: true,
-                fillColor: AppColors.secondary,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          InkWell(
-            onTap: () {
-              if (controller.text.trim().isNotEmpty) {
-                onSend(controller.text.trim());
-                controller.clear();
-              }
-            },
-            child: CircleAvatar(
-              radius: 26,
-              backgroundColor: AppColors.primary,
-              child: const Icon(Icons.send, color: Colors.white),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+import '../../services/pusher_service.dart';
+// import '../../services/pusher_service.dart';  // keep later
 
 class ChatScreen extends StatefulWidget {
   final String name;
   final String profileUrl;
+  final String chatroomId;     // now correct
+  final String myUserId;
 
-  const ChatScreen({super.key, required this.name, required this.profileUrl});
+  const ChatScreen({
+    super.key,
+    required this.name,
+    required this.profileUrl,
+    required this.chatroomId,
+    required this.myUserId,
+  });
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -69,112 +31,158 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
-  final List<ChatMessage> messages = [
-    ChatMessage(
-      id: "1",
-      senderId: "me",
-      receiverId: "user1",
-      message: "Hey there! How’s everything going?",
-      timestamp: DateTime.now().subtract(const Duration(minutes: 5)),
-      isMe: true,
-    ),
-    ChatMessage(
-      id: "2",
-      senderId: "user1",
-      receiverId: "me",
-      message: "All good! Just finishing up some work.",
-      timestamp: DateTime.now().subtract(const Duration(minutes: 4)),
-      isMe: false,
-    ),
-    ChatMessage(
-      id: "3",
-      senderId: "me",
-      receiverId: "user1",
-      message: "Nice! Let me know when you're free.",
-      timestamp: DateTime.now().subtract(const Duration(minutes: 3)),
-      isMe: true,
-    ),
-    ChatMessage(
-      id: "2",
-      senderId: "user1",
-      receiverId: "me",
-      message: "All good! Just finishing up some work.",
-      timestamp: DateTime.now().subtract(const Duration(minutes: 4)),
-      isMe: false,
-    ),
-  ];
+  List<ChatMessage> messages = [];
 
-  void _sendMessage() {
-    final text = _controller.text.trim();
-    if (text.isEmpty) return;
+  // ---------------- FETCH MESSAGES ---------------- //
+  Future<void> loadMessages() async {
+    final url = Uri.parse(
+      "https://flance.scriptlisting.com/app/user/message_list"
+          "?originatesoft_lang=en&user_id=${widget.myUserId}"
+          "&chatroom=${widget.chatroomId}&page=1",
+    );
 
-    setState(() {
-      messages.add(
-        ChatMessage(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          senderId: "me",
-          receiverId: "user1",
-          message: text,
-          timestamp: DateTime.now(),
-          isMe: true,
-        ),
-      );
-    });
+    final response = await http.get(url);
+    final body = jsonDecode(response.body);
 
-    _controller.clear();
+    final List list = body["response"]["data"]["all_mesages"];
+
+    messages = list.map((json) => ChatMessage.fromApi(json, widget.myUserId)).toList();
+
+    // API returns newest first. Reverse it.
+    messages = messages.reversed.toList();
+
+    setState(() {});
+    scrollToBottom();
   }
 
-  void _attachFile() {
-    // You can implement file picker later
-    debugPrint("Attachment Clicked");
+  @override
+  void initState() {
+    super.initState();
+    loadMessages();
+    initPusherAndSubscribe();
+  }
+
+  Future<void> initPusherAndSubscribe() async {
+    print("🔌 Initializing Pusher...");
+
+    // WAIT for pusher connection
+    await PusherService.initPusher(
+      "12e85646f71c57acb78a",
+      "ap2",
+    );
+
+    print("🔌 Pusher initialized, now subscribing...");
+
+    // Now subscribe safely
+    await PusherService().subscribeToConversation(
+      widget.chatroomId,
+          (payload) {
+        print("🔥 Real-time message: $payload");
+
+        setState(() {
+          messages.add(ChatMessage.fromApi(payload, widget.myUserId));
+        });
+
+        scrollToBottom();
+      },
+    );
+  }
+
+
+
+  @override
+  void dispose() {
+    // PusherService().unsubscribeFromConversation(widget.chatroomId);
+    _controller.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  // ---------------- SEND MESSAGE ---------------- //
+  void sendMessage(String text) async {
+    if (text.trim().isEmpty) return;
+
+    final temp = ChatMessage(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      senderId: widget.myUserId,
+      message: text,
+      timestamp: DateTime.now(),
+      isMe: true,
+      attachmentUrl: null,
+    );
+
+    setState(() => messages.add(temp));
+    scrollToBottom();
+
+    _controller.clear();
+
+    final url = Uri.parse("https://flance.scriptlisting.com/app/send_message.php");
+
+    try {
+      await http.post(
+        url,
+        body: {
+          "chatroom": widget.chatroomId,
+          "sender_id": widget.myUserId,
+          "message": text,
+        },
+      );
+    } catch (e) {
+      debugPrint("Send error: $e");
+    }
+  }
+
+  // ---------------- Scroll to bottom ---------------- //
+  void scrollToBottom() {
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (!_scrollController.hasClients) return;
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
         titleSpacing: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
         title: Row(
           children: [
-            CircleAvatar(
-              backgroundImage: NetworkImage(widget.profileUrl),
-            ),
+            CircleAvatar(backgroundImage: NetworkImage(widget.profileUrl)),
             const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)),
-                const SizedBox(height: 2),
-                const Text("Online", style: TextStyle(fontSize: 12, color: Colors.white)),
+                Text(widget.name,
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)),
+                const Text("Online",
+                    style: TextStyle(fontSize: 12, color: Colors.white)),
               ],
-            )
+            ),
           ],
         ),
       ),
 
       body: Column(
         children: [
-          const SizedBox(height: 10),
           Expanded(
             child: ListView.builder(
+              controller: _scrollController,
               padding: const EdgeInsets.symmetric(vertical: 12),
               itemCount: messages.length,
-              itemBuilder: (context, index) {
-                return ChatBubble(message: messages[index]);
-              },
+              itemBuilder: (context, index) => ChatBubble(message: messages[index]),
             ),
           ),
 
           ChatInputField(
             controller: _controller,
-            onSend: _sendMessage,
-            onAttach: _attachFile,
+            onSend: sendMessage,
+            onAttach: () => debugPrint("Attachment clicked"),
           ),
         ],
       ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../../features/chatboat/data/models/chat_message_model.dart';
 
 class ChatBubble extends StatelessWidget {
@@ -60,6 +59,7 @@ class ChatBubble extends StatelessWidget {
               message.message,
               style: const TextStyle(fontSize: 15, color: Colors.black87),
             ),
+
             const SizedBox(height: 4),
 
             Row(

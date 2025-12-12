@@ -49,32 +49,27 @@ class AppBottomNavigationBar extends StatelessWidget {
         ],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: List.generate(items.length, (index) {
           final item = items[index];
           final isSelected = selectedIndex == index;
 
-          return GestureDetector(
-            onTap: () {
-              onItemSelected(index);
+          return Expanded(
+            child: GestureDetector(
+              onTap: () {
+                onItemSelected(index);
 
-              // Case 1: item has custom onTap (example: Profile bottom sheet)
-              if (item.onTap != null) {
-                item.onTap!(context);
-                return;
-              }
+                if (item.onTap != null) {
+                  item.onTap!(context);
+                  return;
+                }
 
-              // Case 2: navigate to screen (screen is required here)
-              if (item.screen != null) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => item.screen!),
-                );
-              }
-            },
-
-            child: SizedBox(
-              width: 70,
+                if (item.screen != null) {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => item.screen!),
+                  );
+                }
+              },
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

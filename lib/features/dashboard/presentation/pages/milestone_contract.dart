@@ -9,7 +9,7 @@ import '../../../../core/widgets/chatboat/chat_bubble.dart';
 import '../../../../core/widgets/chatboat/chat_input_field.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../chatboat/data/models/chat_message_model.dart';
+import '../../../chatboat/data/models/conversation_model.dart';
 
 class MilestoneContract extends StatefulWidget {
   const MilestoneContract({Key? key}) : super(key: key);
@@ -1060,6 +1060,28 @@ class _MilestoneContractState extends State<MilestoneContract>
   }
 
   Widget _worklogsTabs() {
+    return DefaultTabController(
+      length: 4,   // number of tabs
+      child: Column(
+        children: [
+          _worklogsinnerTabs(),   // container with TabBar only
+
+          SizedBox(
+            height: 50,
+            child: TabBarView(
+              children: [
+                _allContent(),
+                _pendingContent(),
+                _worklogsinvoiceContent(),
+                _rejectedContent(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  Widget _worklogsinnerTabs() {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
@@ -1078,39 +1100,39 @@ class _MilestoneContractState extends State<MilestoneContract>
         child: Column(
           children: [
             TabBar(
-              isScrollable: false,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,    // removes extra left spacing
               dividerColor: Colors.transparent,
               labelPadding: EdgeInsets.zero,
+              indicatorPadding: EdgeInsets.zero,   // removes default padding
               indicator: BoxDecoration(
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(10),
               ),
               labelColor: Colors.white,
               unselectedLabelColor: Colors.black87,
-              tabs: const [
-                Tab(child: Text("All")),
-                Tab(child: Text("Pending")),
-                Tab(child: Text("Invoice")),
-                Tab(child: Text("Rejected")),
+              tabs: [
+                _worklogtabItem("All"),
+                _worklogtabItem("Pending"),
+                _worklogtabItem("Invoice"),
+                _worklogtabItem("Rejected"),
               ],
             ),
 
-            SizedBox(
-              height: 200,   // required
-              child: TabBarView(
-                children: [
-                  _allContent(),
-                  _pendingContent(),
-                  _worklogsinvoiceContent(),
-                  _rejectedContent(),
-                ],
-              ),
-            )
           ],
         ),
       ),
     );
   }
+  Widget _worklogtabItem(String text) {
+    return Tab(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Text(text),
+      ),
+    );
+  }
+
   Widget _allContent() {
     return Center(
       child: Padding(
@@ -1126,6 +1148,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _pendingContent() {
     return Center(
       child: Padding(
@@ -1146,7 +1169,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       child: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
         child: Text(
-          "No Result Found",
+          "No Result Found here",
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
@@ -1161,7 +1184,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       child: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
         child: Text(
-          "No Result Found",
+          "No Result Found here now",
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
