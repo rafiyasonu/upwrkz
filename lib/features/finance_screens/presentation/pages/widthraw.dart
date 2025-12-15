@@ -8,6 +8,7 @@ import '../../../../core/widgets/buttons/two_action_button.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../../core/widgets/textfields/pill_text_field.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class Withdraw extends StatefulWidget {
   const Withdraw({super.key});
@@ -83,7 +84,14 @@ class _WithdrawState extends State<Withdraw> {
             onMenuTap: () {
               _scaffoldKey.currentState!.openDrawer();
             },
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {},
           ),
 

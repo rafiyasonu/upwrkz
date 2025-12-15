@@ -31,20 +31,47 @@ class ContractCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Title + arrow
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                const Icon(Icons.keyboard_arrow_right, color: AppColors.primary,),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.keyboard_arrow_right,
+                  color: AppColors.primary,
+                ),
               ],
             ),
+
             const SizedBox(height: 4),
+
+            // Budget + Date
             Text(
               "Budget: $budget, Date: $date",
-              style: const TextStyle(fontSize: 13, color: Colors.black54),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                color: Colors.black54,
+              ),
             ),
+
             const SizedBox(height: 10),
-            StatusChip(label: status, bgColor: statusBg, textColor: statusText),
+
+            StatusChip(
+              label: status,
+              bgColor: statusBg,
+              textColor: statusText,
+            ),
           ],
         ),
       ),

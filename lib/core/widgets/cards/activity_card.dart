@@ -23,7 +23,7 @@ class ActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,   // ✅ Now card is clickable
+      onTap: onTap,
       child: RoundedCard(
         child: Row(
           children: [
@@ -44,70 +44,81 @@ class ActivityCard extends StatelessWidget {
                 children: [
                   // Title + arrow
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 16,
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
                         ),
                       ),
-                      const Icon(Icons.keyboard_arrow_right, color: AppColors.primary),
+                      const Icon(
+                        Icons.keyboard_arrow_right,
+                        color: AppColors.primary,
+                      ),
                     ],
                   ),
+
                   const SizedBox(height: 8),
 
-                  // Message + icon
+                  // Message + Date
                   Row(
                     children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.work_outline,
-                              size: 14, color: Colors.black54),
-                          const SizedBox(width: 6),
-                          Text(
-                            message,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.black54,
-                            ),
+                      const Icon(Icons.work_outline,
+                          size: 14, color: Colors.black54),
+                      const SizedBox(width: 6),
+
+                      Expanded(
+                        child: Text(
+                          message,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black54,
                           ),
-                        ],
+                        ),
                       ),
+
                       const SizedBox(width: 15),
 
-                      // Date + icon
-                      Row(
-                        children: [
-                          const Icon(Icons.calendar_today_outlined,
-                              size: 14, color: Colors.black54),
-                          const SizedBox(width: 6),
-                          Text(
-                            date,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.black54,
-                            ),
-                          ),
-                        ],
+                      const Icon(Icons.calendar_today_outlined,
+                          size: 14, color: Colors.black54),
+                      const SizedBox(width: 6),
+
+                      Text(
+                        date,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black54,
+                        ),
                       ),
                     ],
                   ),
 
                   const SizedBox(height: 6),
 
-                  // Time ago + icon
+                  // Time ago
                   Row(
                     children: [
                       const Icon(Icons.access_time,
                           size: 15, color: Colors.black45),
                       const SizedBox(width: 6),
-                      Text(
-                        timeAgo,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.black45,
+                      Expanded(
+                        child: Text(
+                          timeAgo,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black45,
+                          ),
                         ),
                       ),
                     ],

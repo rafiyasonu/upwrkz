@@ -8,6 +8,7 @@ import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/popups/success.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class SendProposal extends StatefulWidget {
   const SendProposal({super.key});
@@ -52,7 +53,14 @@ class _SendProposalState extends State<SendProposal> {
             onMenuTap: () {
               _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
             },
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {
               // Open language selection popup
             },

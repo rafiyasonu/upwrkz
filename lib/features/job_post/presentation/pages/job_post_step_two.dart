@@ -9,6 +9,7 @@ import '../../../../core/widgets/buttons/job_post_dropdown_field.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class JobPostStepTwo extends StatefulWidget {
   const JobPostStepTwo({super.key});
@@ -91,7 +92,14 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
             onMenuTap: () {
               _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
             },
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {
               // Open language selection popup
             },

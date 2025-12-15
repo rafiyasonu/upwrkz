@@ -34,22 +34,35 @@ class BidCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-              const Icon(Icons.keyboard_arrow_right, color: AppColors.primary,),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.keyboard_arrow_right,
+                color: AppColors.primary,
+              ),
             ],
           ),
+
           const SizedBox(height: 4),
           Row(
             children: [
-              Text(
-                '$posted, ',
-                style: const TextStyle(fontSize: 13, color: Colors.black54),
-              ),
-              Text(
-                date,
-                style: const TextStyle(fontSize: 13, color: Colors.black54),
+              Expanded(
+                child: Text(
+                  '$posted, $date',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, color: Colors.black54),
+                ),
               ),
             ],
           ),

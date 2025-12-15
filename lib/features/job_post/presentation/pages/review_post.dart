@@ -6,6 +6,7 @@ import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/popups/success.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../dashboard/presentation/pages/employer_dashboard.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class ReviewPost extends StatefulWidget {
   const ReviewPost({super.key});
@@ -29,7 +30,14 @@ class _ReviewPostState extends State<ReviewPost> {
 
           AppHeader(
             onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {},
           ),
 

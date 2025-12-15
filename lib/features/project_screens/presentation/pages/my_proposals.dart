@@ -6,6 +6,7 @@ import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class MyProposals extends StatefulWidget {
   const MyProposals({Key? key}) : super(key: key);
@@ -36,7 +37,14 @@ class _MyProposalsState extends State<MyProposals>
             onMenuTap: () {
               _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
             },
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {
               // Open language selection popup
             },

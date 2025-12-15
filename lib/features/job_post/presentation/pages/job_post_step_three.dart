@@ -6,6 +6,7 @@ import '../../../../core/widgets/buttons/back_continue_button.dart';
 import '../../../../core/widgets/buttons/job_post_dropdown_field.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class JobPostStepThree extends StatefulWidget {
   const JobPostStepThree({super.key});
@@ -45,7 +46,14 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
         children: [
           AppHeader(
             onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {},
           ),
 

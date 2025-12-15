@@ -1,7 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed.dart';
+import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_list.dart';
+import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
+import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
+import '../../../../Utils/auth_user.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
@@ -26,6 +31,94 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  Map<String, dynamic>? dashboardData;
+
+  List notifications = [];
+  List contracts = [];
+  List bidInvites = [];
+  List offerInvites = [];
+
+  Map<String, dynamic>? stats;
+  Map<String, dynamic>? wallet;
+
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchDashboard();
+  }
+
+  Future<void> fetchDashboard() async {
+    try {
+      final res = await AuthUser().callApi(
+        method: "GET",
+        api: "/dashboard",
+      );
+
+      if (!mounted) return;
+
+      if (res["status"] == 1) {
+        final data = res["response"];
+
+        setState(() {
+          dashboardData = data;
+
+          notifications = List<Map<String, dynamic>>.from(
+              data["notification_list"] ?? []);
+
+          contracts = List<Map<String, dynamic>>.from(
+              data["contract_list"] ?? []);
+
+          bidInvites = List<Map<String, dynamic>>.from(
+              data["bid_invitation_list"] ?? []);
+
+          offerInvites = List<Map<String, dynamic>>.from(
+              data["offer_invitation_list"] ?? []);
+
+          stats = data["stat"];
+          wallet = data["member_wallet"];
+
+          isLoading = false;
+        });
+        print("🔔 NOTIFICATIONS LIST:");
+        print(const JsonEncoder.withIndent('  ')
+            .convert(notifications));
+
+        print("📄 CONTRACTS FULL DATA:");
+        print(const JsonEncoder.withIndent('  ')
+            .convert(contracts));
+
+        print("📨 BID INVITATIONS FULL DATA:");
+        print(const JsonEncoder.withIndent('  ')
+            .convert(bidInvites));
+
+        print("📨 OFFER INVITATIONS FULL DATA:");
+        print(const JsonEncoder.withIndent('  ')
+            .convert(offerInvites));
+
+        print("📊 STATS:");
+        print(const JsonEncoder.withIndent('  ')
+            .convert(stats));
+
+        print("💰 WALLET:");
+        print(const JsonEncoder.withIndent('  ')
+            .convert(wallet));
+
+        print("📥 FULL DASHBOARD RESPONSE:");
+        print(const JsonEncoder.withIndent('  ').convert(res));
+
+
+      } else {
+        setState(() => isLoading = false);
+      }
+    } catch (e) {
+      print("❌ Dashboard error: $e");
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,17 +133,27 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
             onMenuTap: () {
               _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
             },
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {
               // Open language selection popup
             },
           ),
 
           Expanded(
-            child: SingleChildScrollView(
+          child: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
 
                   // ------------------------------
@@ -63,32 +166,22 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                   // Invitation for Offer
                   _sectionTitle("Invitation for ", "offer"),
                   const SizedBox(height: 10),
-                  OfferCard(
-                    title: "Build a Website",
-                    budget: "\$20/hr",
-                    date: "2023-02-02 09:51:17",
-                    status: "Pending",
-                    statusBg: const Color(0xFFFDE6BF),
-                    statusColor: const Color(0xFFFFA91D),
-                  ),
 
-                  OfferCard(
-                    title: "Design a Website",
-                    budget: "\$20/hr",
-                    date: "2023-02-02 09:51:17",
-                    status: "Pending",
-                    statusBg: const Color(0xFFFDE6BF),
-                    statusColor: const Color(0xFFFFA91D),
-                  ),
-
-                  OfferCard(
-                    title: "Update a Website",
-                    budget: "\$20/hr",
-                    date: "2023-02-02 09:51:17",
-                    status: "Pending",
-                    statusBg: const Color(0xFFFDE6BF),
-                    statusColor: const Color(0xFFFFA91D),
-                  ),
+                  if (offerInvites.isEmpty)
+                    const Text("No offer invitations")
+                  else
+                    ...offerInvites.take(3).map((o) {
+                      return OfferCard(
+                        title: o["project_title"] ?? "Project",
+                        budget: o["is_hourly"] == "1"
+                            ? "Hourly"
+                            : "\$${o["budget"] ?? ''}",
+                        date: o["invite_date"] ?? "",
+                        status: "Pending",
+                        statusBg: const Color(0xFFFDE6BF),
+                        statusColor: const Color(0xFFFFA91D),
+                      );
+                    }).toList(),
 
                   const SizedBox(height: 10),
 
@@ -96,127 +189,114 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                   _sectionTitle("Invitation for ", "Bids"),
                   const SizedBox(height: 10),
 
-                  BidCard(
-                    title: "Whatsapp marketing tool..",
-                    posted: 'Posted 3 years ago',
-                    date: "2023-02-02 09:51:17",
-                    tag1: 'Fixed',
-                    tag1Bg: const Color(0xFFD7EECE),
-                    tag1Color: const Color(0xFF64BE43),
-                    tag2: 'Already Bid',
-                    tag2Bg: const Color(0xFFD7EECE),
-                    tag2Color: const Color(0xFF64BE43),
-                  ),
+                  if (bidInvites.isEmpty)
+                    const Text("No bid invitations")
+                  else
+                    ...bidInvites.take(3).map((b) {
 
-                  BidCard(
-                    title: "Website design and..",
-                    posted: 'Posted 3 years ago',
-                    date: "2023-02-02 09:51:17",
-                    tag1: 'Hourly',
-                    tag1Bg: const Color(0xFFFDE6BF),
-                    tag1Color: const Color(0xFFFFA91D),
-                    tag2: 'Already Bid',
-                    tag2Bg: const Color(0xFFD7EECE),
-                    tag2Color: const Color(0xFF64BE43),
-                  ),
+                      // ✅ ADD THIS LOGIC HERE
+                      final bidId = b["bid_id"];
+                      final hasBid = bidId != null &&
+                          bidId.toString().isNotEmpty &&
+                          bidId.toString() != "0";
 
-                  BidCard(
-                    title: "App building",
-                    posted: 'Posted 3 years ago',
-                    date: "2023-02-02 09:51:17",
-                    tag1: 'Already Bid',
-                    tag1Bg: const Color(0xFFD7EECE),
-                    tag1Color: const Color(0xFF64BE43),
-                    tag2: 'Pending',
-                    tag2Bg: const Color(0xFFFDE6BF),
-                    tag2Color: const Color(0xFFFFA91D),
-                  ),
+                      return BidCard(
+                        title: b["project_title"] ?? "",
+                        posted: "Invited on ${b["invite_date"]}",
+                        date: b["project_posted_date"] ?? "",
+                        tag1: b["is_hourly"] == "1"
+                            ? "Hourly"
+                            : b["is_fixed"] == "1"
+                            ? "Fixed"
+                            : "",
+                        tag1Bg: const Color(0xFFFDE6BF),
+                        tag1Color: const Color(0xFFFFA91D),
+
+                        // ✅ UPDATED TAG 2
+                        tag2: hasBid ? "Already Bid" : "Pending",
+                        tag2Bg: hasBid
+                            ? const Color(0xFFD7EECE)
+                            : const Color(0xFFFDE6BF),
+                        tag2Color: hasBid
+                            ? const Color(0xFF64BE43)
+                            : const Color(0xFFFFA91D),
+                      );
+                    }).toList(),
 
                   const SizedBox(height: 10),
 
                   // Activity Feed
-                  _sectionTitle("Activity ", "Feed"),
+                  _sectionTitle(
+                    "Activity ",
+                    "Feed",
+                    onSeeAllTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ActivityFeedList(),
+                        ),
+                      );
+                    },
+                  ),
                   const SizedBox(height: 10),
-                  ActivityCard(
-                    title: 'You got a new offer for..',
-                    profile: 'assets/images/profileimg.png',
-                    message: 'Work',
-                    date: '2023-02-02 09:51:17',
-                    timeAgo: '1 Month ago',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ActivityFeed(),
-                        ),
+                  if (notifications.isEmpty)
+                    const Text("No notifications available")
+                  else
+                    ...notifications.take(3).map((item) {
+                      return ActivityCard(
+                        title: item["notification"] ?? "",
+                        profile: 'assets/images/profileimg.png',
+                        message: item["template_content"] ?? "",
+                        date: item["sent_date"] ?? "",
+                        timeAgo: item["time_ago"] ?? "",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ActivityFeedScreen(),
+                            ),
+                          );
+                        },
                       );
-                    },
-                  ),
-
-                  ActivityCard(
-                    title: 'A new offer from TCS',
-                    profile: 'assets/images/profileimg.png',
-                    message: 'Work',
-                    date: '2023-02-02 09:51:17',
-                    timeAgo: '1 Month ago',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ActivityFeed(),
-                        ),
-                      );
-                    },
-                  ),
-
-                  ActivityCard(
-                    title: 'Chance to earn more..',
-                    profile: 'assets/images/profileimg.png',
-                    message: 'Work',
-                    date: '2023-02-02 09:51:17',
-                    timeAgo: '1 Month ago',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ActivityFeed(),
-                        ),
-                      );
-                    },
-                  ),
+                    }).toList(),
 
                   const SizedBox(height: 10),
 
                   // Recent Contracts
+                  _sectionTitle(
+                    "Recent ",
+                    "Contracts",
+                    onSeeAllTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ActivityFeedList(),
+                        ),
+                      );
+                    },
+                  ),
                   _sectionTitle("Recent ", "Contracts"),
                   const SizedBox(height: 10),
 
-                  ContractCard(
-                    title: 'Website Development',
-                    budget: '\$20.00',
-                    date: '2023-02-02 09:51:17',
-                    status: 'In Process',
-                    statusBg: const Color(0xFFD7EECE),
-                    statusText: const Color(0xFF64BE43),
-                  ),
-
-                  ContractCard(
-                    title: 'Digital Marketing',
-                    budget: '\$20.00',
-                    date: '2023-02-02 09:51:17',
-                    status: "Completed On: 2023-02-02 09:51:17",
-                    statusBg: const Color(0xFFBDE9F8),
-                    statusText: const Color(0xFF02A9E5),
-                  ),
-
-                  ContractCard(
-                    title: 'SEO Configuration',
-                    budget: '\$20.00',
-                    date: '2023-02-02 09:51:17',
-                    status: 'In Process',
-                    statusBg: const Color(0xFFD7EECE),
-                    statusText: const Color(0xFF64BE43),
-                  ),
+                  if (contracts.isEmpty)
+                    const Text("No contracts available")
+                  else
+                    ...contracts.take(3).map((c) {
+                      return ContractCard(
+                        title: c["contract_title"] ?? "",
+                        budget: "\$${c["contract_amount"]}",
+                        date: c["contract_date"] ?? "",
+                        status: "${c["is_contract_ended"]}" == "1"
+                            ? "Completed"
+                            : "In Process",
+                        statusBg: c["is_contract_ended"] == "1"
+                            ? const Color(0xFFBDE9F8)
+                            : const Color(0xFFD7EECE),
+                        statusText: c["is_contract_ended"] == "1"
+                            ? const Color(0xFF02A9E5)
+                            : const Color(0xFF64BE43),
+                      );
+                    }).toList(),
 
                   const SizedBox(height: 20),
                 ],
@@ -244,21 +324,40 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
   // ---------------------------
 
   Widget _statsGrid() {
+    if (stats == null) return const SizedBox();
+
     return GridView.count(
       shrinkWrap: true,
       crossAxisCount: 2,
       crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
+      mainAxisSpacing: 13,
       physics: const NeverScrollableScrollPhysics(),
       childAspectRatio: 2.2,
       children: [
-        _statItem("Total Earned", "\$NaN", "assets/images/money1.png"),
-        _statItem("Total Contacts", "60", "assets/images/money2.png"),
-        _statItem("Total Offers", "72", "assets/images/money3.png"),
-        _statItem("Working Hours", "312.52", "assets/images/money4.png"),
+        _statItem(
+          "Total Earned",
+          "\$${stats!["total_earning"]}",
+          "assets/images/money1.png",
+        ),
+        _statItem(
+          "Total Jobs",
+          stats!["total_jobs"].toString(),
+          "assets/images/money2.png",
+        ),
+        _statItem(
+          "Total Offers",
+          stats!["total_offer"].toString(),
+          "assets/images/money3.png",
+        ),
+        _statItem(
+          "Working Hours",
+          stats!["total_working_hour"].toString(),
+          "assets/images/money4.png",
+        ),
       ],
     );
   }
+
 
   Widget _statItem(String title, String value, String icon) {
     return Container(
@@ -291,6 +390,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
+                    color: Colors.black54
                   ),
                 ),
 
@@ -314,24 +414,50 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
   }
 
 
-  Widget _sectionTitle(String normal, String bold) {
-    return RichText(
-      text: TextSpan(
-        text: normal,
-        style: const TextStyle(
-          fontSize: 19,
-          color: Colors.black,
-          fontWeight: FontWeight.w700,
+  Widget _sectionTitle(
+      String normal,
+      String bold, {
+        VoidCallback? onSeeAllTap,
+      }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        RichText(
+          text: TextSpan(
+            text: normal,
+            style: const TextStyle(
+              fontSize: 19,
+              color: Colors.black,
+              fontWeight: FontWeight.w700,
+            ),
+            children: [
+              TextSpan(
+                text: bold,
+                style: const TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.w800,
+                ),
+              )
+            ],
+          ),
         ),
-        children: [
-          TextSpan(
-            text: bold,
-            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w800),
-          )
-        ],
-      ),
+
+        if (onSeeAllTap != null)
+          GestureDetector(
+            onTap: onSeeAllTap,
+            child: const Text(
+              "See All",
+              style: TextStyle(
+                fontSize: 13,
+                color: Colors.green,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+      ],
     );
   }
+
 
 }
 

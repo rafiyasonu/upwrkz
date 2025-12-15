@@ -1,11 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
-import 'package:http/http.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthUser {
-  final String baseURL = "https://flance.scriptlisting.com/app";
+  final String baseURL = "https://upwrkz.com/app";
 
   Future<Map<String, dynamic>?> getMemberData() async {
     try {
@@ -23,6 +22,7 @@ class AuthUser {
     required String method,
     required String api,
     Map<String, dynamic> data = const {},
+    bool requireAuth = true,
   }) async {
     Map<String, String> headers = {};
     Map<String, String> queryParams = {"orginatesoft_lang": "en"};
@@ -35,11 +35,11 @@ class AuthUser {
         memberData["response"]["data"] != null) {
       final stored = memberData["response"]["data"];
 
-      final memberId = stored["user_id"];
+      final memberId = stored["member_id"];
       final memberToken = stored["member_token"];
 
-      if (memberId != null) queryParams["user_id"] = "$memberId";
-      if (memberToken != null) headers["flance"] = "Bearer $memberToken";
+      if (memberId != null) queryParams["member_id"] = "$memberId";
+      if (memberToken != null) headers["upwork"] = "Bearer $memberToken";
     }
 
     Uri url;

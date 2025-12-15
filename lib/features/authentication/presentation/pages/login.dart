@@ -3,14 +3,15 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';import '../../../../Utils/auth_user.dart';
+import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
+import 'package:upwrkz/features/dashboard/presentation/pages/freelancer_dashboard.dart';
+import '../../../../Utils/auth_user.dart';
 
 
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
 import '../../../dashboard/presentation/pages/employer_dashboard.dart';
-import '../../../dashboard/presentation/pages/freelancer_dashboard.dart';
 import 'forgot_password.dart';
 
 class Login extends StatefulWidget {
@@ -46,67 +47,35 @@ class _LoginState extends State<Login> {
   }
 
   void _login() async {
-    if (!isButtonEnabled) return;
+    setState(() => isLoading = true);
 
-    setState(() {
-      isLoading = true;
-    });
+    final response = await AuthUser().callApi(
+      method: "POST",
+      api: "/login",
+      requireAuth: false, // ✅ IMPORTANT
+      data: {
+        "email": emailController.text.trim(),
+        "password": passwordController.text.trim(),
+      },
+    );
 
-    try {
-      final response = await AuthUser().callApi(
-        method: "POST",
-        api: "/login",
-        data: {
-          "email": emailController.text.trim(),
-          "password": passwordController.text.trim(),
-        },
+    if (response["status"] == 1) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString("member_data", jsonEncode(response));
+
+      print("✅ Login successful");
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const FreelancerDashboard()),
       );
-
-      print("LOGIN RESPONSE: $response");
-
-      if (response["status"] == 1) {
-        final data = response["response"]["data"];
-
-        /// Extract memberId
-        final memberId = data["user_id"]?.toString();
-
-        if (memberId == null) {
-          _showError("Invalid login response. member_id missing.");
-          return;
-        }
-
-        print("✅ Extracted member_id = $memberId");
-
-        final prefs = await SharedPreferences.getInstance();
-
-        // 🔥 Save only member_id (needed by some APIs)
-        await prefs.setString("member_id", memberId);
-
-        // ❗ SAVE FULL RESPONSE INCLUDING "response" AND "member_token"
-        await prefs.setString("member_data", jsonEncode(response));
-
-        print("💾 SAVED MEMBER DATA = ${jsonEncode(response)}");
-
-        // Set session type (your existing logic)
-        userSession.isFreelancer = true;
-
-        // Navigate to dashboard
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const EmployerDashboard()),
-        );
-      } else {
-        _showError(response["message"] ?? "Login failed, try again");
-      }
-    } catch (e) {
-      _showError("Something went wrong. Please try again.");
-      print("Login Error: $e");
+    } else {
+      _showError("Invalid email or password");
     }
 
-    setState(() {
-      isLoading = false;
-    });
+    setState(() => isLoading = false);
   }
+
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(

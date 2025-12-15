@@ -10,6 +10,7 @@ import '../../../../core/widgets/chatboat/chat_input_field.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../chatboat/data/models/conversation_model.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class MilestoneContract extends StatefulWidget {
   const MilestoneContract({Key? key}) : super(key: key);
@@ -50,7 +51,14 @@ class _MilestoneContractState extends State<MilestoneContract>
             onMenuTap: () {
               _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
             },
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {
               // Open language selection popup
             },
@@ -517,16 +525,19 @@ class _MilestoneContractState extends State<MilestoneContract>
             ],
           ),
         ),
-        _messageTabs(),
+
+
+        const SizedBox(height: 12),
+
+        SizedBox(
+          height: 500, // 🔥 give bounded height ONCE
+          child: _messageTabs(),
+        ),
+
         const SizedBox(height: 15),
-        (messageTabIndex == 0)
-            ? _messagestabContent()
-            : _attachmentstabContent(),
-        const SizedBox(height: 15)
       ],
     );
   }
-
   Widget _messageTabs() {
     return DefaultTabController(
       length: 2,
@@ -561,11 +572,13 @@ class _MilestoneContractState extends State<MilestoneContract>
             ),
           ),
 
-          SizedBox(
-            height: 500, // adjust as needed
+          const SizedBox(height: 10),
+
+          /// ✅ Bounded by parent SizedBox
+          Expanded(
             child: TabBarView(
               children: [
-                _messagestabContent(),
+                ChatRoomWidget(),
                 _attachmentstabContent(),
               ],
             ),
@@ -574,46 +587,34 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
-
-
-  Widget _messagestabContent() {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.65,
-      child: const ChatRoomWidget(),
-    );
-  }
-
   Widget _attachmentstabContent() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 6,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          _fileItem(
-            fileName: "Project.pdf",
-            icon: Icons.insert_drive_file,
-          ),
-          const SizedBox(width: 12),
-          _fileItem(
-            fileName: "work.pdf",
-            icon: Icons.insert_drive_file,
-          ),
-          const SizedBox(width: 12),
-          _imageItem(
-            fileName: "attachment_image.jpg",
-            imagePath: "assets/images/attachment_image.jpg",
-          ),
-        ],
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            _fileItem(fileName: "Project.pdf", icon: Icons.insert_drive_file),
+            const SizedBox(width: 12),
+            _fileItem(fileName: "work.pdf", icon: Icons.insert_drive_file),
+            const SizedBox(width: 12),
+            _imageItem(
+              fileName: "attachment_image.jpg",
+              imagePath: "assets/images/attachment_image.jpg",
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -629,6 +630,7 @@ class _MilestoneContractState extends State<MilestoneContract>
             borderRadius: BorderRadius.circular(10),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon, size: 40, color: Colors.grey.shade600),
               const SizedBox(height: 4),
@@ -660,8 +662,6 @@ class _MilestoneContractState extends State<MilestoneContract>
       ],
     );
   }
-
-  /// Image Thumbnail Item
   Widget _imageItem({required String fileName, required String imagePath}) {
     return Stack(
       clipBehavior: Clip.none,
@@ -674,6 +674,7 @@ class _MilestoneContractState extends State<MilestoneContract>
             borderRadius: BorderRadius.circular(10),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
@@ -713,6 +714,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ],
     );
   }
+
   Widget _termsContent() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1051,14 +1053,28 @@ class _MilestoneContractState extends State<MilestoneContract>
 
 
   Widget _worklogsContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _worklogsTabs(),
-      ],
+    return DefaultTabController(
+      length: 4,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _worklogsinnerTabs(), // TabBar inside container
+
+          SizedBox(
+            height: 50,
+            child: TabBarView(
+              children: [
+                _allContent(),
+                _pendingContent(),
+                _worklogsinvoiceContent(),
+                _rejectedContent(),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
-
   Widget _worklogsTabs() {
     return DefaultTabController(
       length: 4,   // number of tabs
@@ -1095,35 +1111,28 @@ class _MilestoneContractState extends State<MilestoneContract>
           )
         ],
       ),
-      child: DefaultTabController(
-        length: 4,
-        child: Column(
-          children: [
-            TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,    // removes extra left spacing
-              dividerColor: Colors.transparent,
-              labelPadding: EdgeInsets.zero,
-              indicatorPadding: EdgeInsets.zero,   // removes default padding
-              indicator: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              labelColor: Colors.white,
-              unselectedLabelColor: Colors.black87,
-              tabs: [
-                _worklogtabItem("All"),
-                _worklogtabItem("Pending"),
-                _worklogtabItem("Invoice"),
-                _worklogtabItem("Rejected"),
-              ],
-            ),
-
-          ],
+      child: TabBar(
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        dividerColor: Colors.transparent,
+        labelPadding: EdgeInsets.zero,
+        indicatorPadding: EdgeInsets.zero,
+        indicator: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(10),
         ),
+        labelColor: Colors.white,
+        unselectedLabelColor: Colors.black87,
+        tabs: [
+          _worklogtabItem("All"),
+          _worklogtabItem("Pending"),
+          _worklogtabItem("Invoice"),
+          _worklogtabItem("Rejected"),
+        ],
       ),
     );
   }
+
   Widget _worklogtabItem(String text) {
     return Tab(
       child: Container(
@@ -1132,7 +1141,6 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
-
   Widget _allContent() {
     return Center(
       child: Padding(
@@ -1148,7 +1156,6 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
-
   Widget _pendingContent() {
     return Center(
       child: Padding(
@@ -1196,15 +1203,151 @@ class _MilestoneContractState extends State<MilestoneContract>
   }
 
   Widget _invoiceContent() {
+    return DefaultTabController(
+      length: 4,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _invoiceinnerTabs(), // TabBar inside container
+
+          SizedBox(
+            height: 50,
+            child: TabBarView(
+              children: [
+                _invoiceallContent(),
+                _invoicependingContent(),
+                _invoiceinvoiceContent(),
+                _invoicerejectedContent(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _invoiceTabs() {
+    return DefaultTabController(
+      length: 4,   // number of tabs
+      child: Column(
+        children: [
+          _invoiceinnerTabs(),   // container with TabBar only
+
+          SizedBox(
+            height: 50,
+            child: TabBarView(
+              children: [
+                _invoiceallContent(),
+                _invoicependingContent(),
+                _invoiceinvoiceContent(),
+                _invoicerejectedContent(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  Widget _invoiceinnerTabs() {
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          )
+        ],
+      ),
+      child: TabBar(
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        dividerColor: Colors.transparent,
+        labelPadding: EdgeInsets.zero,
+        indicatorPadding: EdgeInsets.zero,
+        indicator: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        labelColor: Colors.white,
+        unselectedLabelColor: Colors.black87,
+        tabs: [
+          _invoicetabItem("All"),
+          _invoicetabItem("Pending"),
+          _invoicetabItem("Invoice"),
+          _invoicetabItem("Rejected"),
+        ],
+      ),
+    );
+  }
+
+  Widget _invoicetabItem(String text) {
+    return Tab(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Text(text),
+      ),
+    );
+  }
+
+  Widget _invoiceallContent() {
     return Center(
       child: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
         child: Text(
-          "Coming Soon..",
+          "No Result",
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
-            color: Colors.black87,
+            color: Colors.red,
+          ),
+        ),
+      ),
+    );
+  }
+  Widget _invoicependingContent() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
+        child: Text(
+          "No Result Found",
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.red,
+          ),
+        ),
+      ),
+    );
+  }
+  Widget _invoiceinvoiceContent() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
+        child: Text(
+          "No Result Found here",
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.red,
+          ),
+        ),
+      ),
+    );
+  }
+  Widget _invoicerejectedContent() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
+        child: Text(
+          "No Result Found here now",
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.red,
           ),
         ),
       ),

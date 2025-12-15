@@ -8,6 +8,7 @@ import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../../core/widgets/title/section_title.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class Invoice extends StatefulWidget {
   const Invoice({Key? key}) : super(key: key);
@@ -37,7 +38,14 @@ class _InvoiceState extends State<Invoice> {
           /// ---------- HEADER ----------
           AppHeader(
             onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {},
           ),
 

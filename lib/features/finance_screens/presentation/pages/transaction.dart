@@ -7,6 +7,7 @@ import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../../core/widgets/title/section_title.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class Transaction extends StatefulWidget {
   const Transaction({super.key});
@@ -51,7 +52,14 @@ class _TransactionState extends State<Transaction> {
         children: [
           AppHeader(
             onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {},
           ),
           // ---------------- PAGE TITLE ----------------

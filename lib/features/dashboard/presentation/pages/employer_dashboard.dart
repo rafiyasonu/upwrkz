@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed.dart';
+import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/milestone_contract.dart';
 
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
@@ -11,6 +11,7 @@ import '../../../../core/widgets/cards/contract_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class EmployerDashboard extends StatefulWidget {
   const EmployerDashboard({Key? key}) : super(key: key);
@@ -41,7 +42,14 @@ class _EmployerDashboardState extends State<EmployerDashboard>
             onMenuTap: () {
               _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
             },
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {
               // Open language selection popup
             },
@@ -90,7 +98,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const ActivityFeed(),
+                          builder: (_) => const ActivityFeedScreen(),
                         ),
                       );
                     },
@@ -106,7 +114,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const ActivityFeed(),
+                          builder: (_) => const ActivityFeedScreen(),
                         ),
                       );
                     },
@@ -122,7 +130,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const ActivityFeed(),
+                          builder: (_) => const ActivityFeedScreen(),
                         ),
                       );
                     },

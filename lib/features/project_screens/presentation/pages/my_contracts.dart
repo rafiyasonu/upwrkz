@@ -7,6 +7,7 @@ import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class MyContracts extends StatefulWidget {
   const MyContracts({Key? key}) : super(key: key);
@@ -130,7 +131,14 @@ class _MyContractsState extends State<MyContracts> {
           /// ---------- HEADER ----------
           AppHeader(
             onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {},
           ),
 

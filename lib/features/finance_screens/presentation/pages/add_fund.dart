@@ -7,6 +7,7 @@ import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../../core/widgets/textfields/pill_text_field.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class AddFund extends StatefulWidget {
   const AddFund({super.key});
@@ -37,7 +38,14 @@ class _AddFundState extends State<AddFund> {
             onMenuTap: () {
               _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
             },
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {
               // Open language selection popup
             },

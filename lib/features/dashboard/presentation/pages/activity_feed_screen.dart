@@ -5,15 +5,16 @@ import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
-class ActivityFeed extends StatefulWidget {
-  const ActivityFeed({Key? key}) : super(key: key);
+class ActivityFeedScreen extends StatefulWidget {
+  const ActivityFeedScreen({Key? key}) : super(key: key);
 
 @override
-State<ActivityFeed> createState() => _ActivityFeedState();
+State<ActivityFeedScreen> createState() => _ActivityFeedScreenState();
 }
 
-class _ActivityFeedState extends State<ActivityFeed>
+class _ActivityFeedScreenState extends State<ActivityFeedScreen>
     with SingleTickerProviderStateMixin{
 
   int selectedIndex = 0; // Profile tab active by default
@@ -55,7 +56,14 @@ class _ActivityFeedState extends State<ActivityFeed>
             onMenuTap: () {
               _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
             },
-            onNotificationTap: () {},
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
             onLanguageTap: () {
               // Open language selection popup
             },
