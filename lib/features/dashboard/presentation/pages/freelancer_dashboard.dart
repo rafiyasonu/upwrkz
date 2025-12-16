@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_list.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
+import 'package:upwrkz/features/project_screens/presentation/pages/my_contracts.dart';
+import 'package:upwrkz/features/project_screens/presentation/pages/my_offers.dart';
+import 'package:upwrkz/features/project_screens/presentation/pages/my_proposals.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -164,7 +167,18 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                   const SizedBox(height: 20),
 
                   // Invitation for Offer
-                  _sectionTitle("Invitation for ", "offer"),
+                  _sectionTitle(
+                    "Invitation for ",
+                    "Offer",
+                    onSeeAllTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MyOffers(),
+                        ),
+                      );
+                    },
+                  ),
                   const SizedBox(height: 10),
 
                   if (offerInvites.isEmpty)
@@ -186,7 +200,18 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                   const SizedBox(height: 10),
 
                   // Invitation for Bids
-                  _sectionTitle("Invitation for ", "Bids"),
+                  _sectionTitle(
+                    "Invitation for ",
+                    "Bids",
+                    onSeeAllTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MyProposals(),
+                        ),
+                      );
+                    },
+                  ),
                   const SizedBox(height: 10),
 
                   if (bidInvites.isEmpty)
@@ -270,12 +295,11 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const ActivityFeedList(),
+                          builder: (_) => const MyContracts(),
                         ),
                       );
                     },
                   ),
-                  _sectionTitle("Recent ", "Contracts"),
                   const SizedBox(height: 10),
 
                   if (contracts.isEmpty)

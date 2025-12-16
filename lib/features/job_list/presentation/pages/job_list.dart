@@ -4,7 +4,10 @@ import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/job_card.dart';
+import '../../../../core/widgets/job_list/filter_bottom_sheet.dart';
 import '../../data/models/job_model.dart';
+import '../../services/job_filter_service.dart';
+import '../../services/job_service.dart';
 
 class JobList extends StatefulWidget {
   const JobList({Key? key}) : super(key: key);
@@ -19,53 +22,45 @@ class _JobListState extends State<JobList>
   int selectedIndex = 0; // default tab
   final navItems = buildNavItems();
 
-  final List<JobModel> jobs = [
-    JobModel(
-      title: "Social Media Marketing",
-      type: "Fixed",
-      level: "Intermediate (\$\$)",
-      budget: "\$10.00",
-      description:
-      "I need a digital marketing specialist for my business social media marketing. I need an expert who can help  me to grow my business and popular it among all the generation.",
-      skills: ["Content Creation", "Strategic Planning", "Analytics & Optimization"],
-      isPaymentVerified: true,
-      proposals: "0",
-      location: "India",
-      projectType: "One time project",
-      price: "\$10.00",
-      postedAgo: "3 days ago",
-    ),
-    JobModel(
-      title: "Website Development",
-      type: "Fixed",
-      level: "Intermediate (\$\$)",
-      budget: "\$10.00",
-      description:
-      "I need a digital marketing specialist for my business social media marketing.",
-      skills: ["Content Creation", "Strategic Planning", "Analytics & Optimization"],
-      isPaymentVerified: true,
-      proposals: "0",
-      location: "India",
-      projectType: "One time project",
-      price: "\$10.00",
-      postedAgo: "3 days ago",
-    ),
-    JobModel(
-      title: "App Building",
-      type: "Fixed",
-      level: "Intermediate (\$\$)",
-      budget: "\$10.00",
-      description:
-      "I need a digital marketing specialist for my business social media marketing.",
-      skills: ["Content Creation", "Strategic Planning", "Analytics & Optimization"],
-      isPaymentVerified: true,
-      proposals: "0",
-      location: "India",
-      projectType: "One time project",
-      price: "\$10.00",
-      postedAgo: "3 days ago",
-    ),
-  ];
+  List<JobModel> jobs = [];
+  bool isLoading = true;
+  int page = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchJobList();
+  }
+
+  Future<void> fetchJobList() async {
+    try {
+      final data = await JobService.fetchJobs(page: page);
+      setState(() {
+        jobs = data;
+        isLoading = false;
+      });
+    } catch (e) {
+      isLoading = false;
+      debugPrint("❌ Job API Error: $e");
+    }
+  }
+
+  void _openFilterSheet() async {
+    final filters = await JobFilterService.fetchFilters();
+    if (filters == null) return;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (_) {
+        return FilterBottomSheet(filters: filters);
+      },
+    );
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -129,21 +124,34 @@ class _JobListState extends State<JobList>
                     const SizedBox(width: 10),
 
                     // Filter Icon
-                    const Icon(
-                      Icons.sort,
-                      color: AppColors.primary,
-                      size: 30,
+                    GestureDetector(
+                      onTap: _openFilterSheet,
+                      child: const Icon(
+                        Icons.sort,
+                        color: AppColors.primary,
+                        size: 30,
+                      ),
                     ),
+
                   ],
                 ),
               ),
 
               // ---------------- JOB LIST ----------------
               Expanded(
-                child: ListView(
-                  children: jobs.map((job) => JobCard(job: job)).toList(),
+                child: isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : jobs.isEmpty
+                    ? const Center(child: Text("No jobs found"))
+                    : ListView.separated(
+                  itemCount: jobs.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 0),
+                  itemBuilder: (context, index) {
+                    return JobCard(job: jobs[index]);
+                  },
                 ),
               ),
+
             ],
           ),
         ),
@@ -159,4 +167,5 @@ class _JobListState extends State<JobList>
       ),
     );
   }
+
 }

@@ -1,29 +1,71 @@
 class JobModel {
+  final String id;
   final String title;
+  final String description;
   final String type;
   final String level;
   final String budget;
-  final String description;
-  final List<String> skills;
-  final bool isPaymentVerified;
-  final String proposals;
-  final String location;
   final String projectType;
-  final String price;
+  final String location;
+  final int proposals;
   final String postedAgo;
+  final bool isPaymentVerified;
+  final String price;
+  final List<String> skills;
 
   JobModel({
+    required this.id,
     required this.title,
+    required this.description,
     required this.type,
     required this.level,
     required this.budget,
-    required this.description,
-    required this.skills,
-    required this.isPaymentVerified,
-    required this.proposals,
-    required this.location,
     required this.projectType,
-    required this.price,
+    required this.location,
+    required this.proposals,
     required this.postedAgo,
+    required this.isPaymentVerified,
+    required this.price,
+    required this.skills,
   });
+
+  factory JobModel.fromJson(Map<String, dynamic> json) {
+    final isHourly = json['is_hourly'] == "1";
+
+    return JobModel(
+      id: json['project_id'] ?? '',
+      title: json['project_title'] ?? '',
+      description: json['project_short_info'] ?? '',
+      type: isHourly ? "Hourly" : "Fixed",
+      level: json['experience_level_name'] ?? '',
+      budget: json['budget'] != null ? "₹${json['budget']}" : "Not specified",
+      projectType: json['project_type_name'] ?? '',
+      location: json['clientInfo']?['client_address']?['country'] ?? '',
+      proposals: json['total_proposal'] ?? 0,
+
+      // ✅ Derived / UI-friendly fields
+      postedAgo: _formatPostedAgo(json['project_posted_date']),
+      isPaymentVerified: true, // API does not provide this → default true
+      price: isHourly ? "Hourly" : "Fixed price",
+
+      skills: (json['skills'] as List?)
+          ?.map((e) => e['skill_name'].toString())
+          .toList() ??
+          [],
+    );
+  }
+
+  // ---------------- Helper ----------------
+  static String _formatPostedAgo(String? date) {
+    if (date == null) return '';
+
+    final postedDate = DateTime.tryParse(date);
+    if (postedDate == null) return '';
+
+    final diff = DateTime.now().difference(postedDate);
+
+    if (diff.inDays > 0) return "${diff.inDays} days ago";
+    if (diff.inHours > 0) return "${diff.inHours} hours ago";
+    return "Just now";
+  }
 }

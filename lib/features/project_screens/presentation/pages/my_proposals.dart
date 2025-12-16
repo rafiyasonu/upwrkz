@@ -7,6 +7,8 @@ import '../../../../core/widgets/cards/bid_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
+import '../../data/models/proposal_model.dart';
+import '../../services/my_proposals_service.dart';
 
 class MyProposals extends StatefulWidget {
   const MyProposals({Key? key}) : super(key: key);
@@ -22,6 +24,26 @@ class _MyProposalsState extends State<MyProposals>
   final navItems = buildNavItems();
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  final MyProposalsService _service = MyProposalsService();
+
+  bool isLoading = true;
+  List<ProposalModel> proposals = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProposals();
+  }
+
+  Future<void> _loadProposals() async {
+    final result = await _service.fetchMyProposals();
+    setState(() {
+      proposals = result;
+      isLoading = false;
+    });
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -62,41 +84,34 @@ class _MyProposalsState extends State<MyProposals>
                   _sectionTitle("My ", "Proposals"),
                   const SizedBox(height: 10),
 
-                  BidCard(
-                    title: "Whatsapp marketing tool..",
-                    posted: 'Posted 3 years ago',
-                    date: "2023-02-02 09:51:17",
-                    tag1: 'Fixed',
-                    tag1Bg: const Color(0xFFD7EECE),
-                    tag1Color: const Color(0xFF64BE43),
-                    tag2: 'Already Bid',
-                    tag2Bg: const Color(0xFFD7EECE),
-                    tag2Color: const Color(0xFF64BE43),
-                  ),
-
-                  BidCard(
-                    title: "Website design and..",
-                    posted: 'Posted 3 years ago',
-                    date: "2023-02-02 09:51:17",
-                    tag1: 'Hourly',
-                    tag1Bg: const Color(0xFFFDE6BF),
-                    tag1Color: const Color(0xFFFFA91D),
-                    tag2: 'Already Bid',
-                    tag2Bg: const Color(0xFFD7EECE),
-                    tag2Color: const Color(0xFF64BE43),
-                  ),
-
-                  BidCard(
-                    title: "App building",
-                    posted: 'Posted 3 years ago',
-                    date: "2023-02-02 09:51:17",
-                    tag1: 'Already Bid',
-                    tag1Bg: const Color(0xFFD7EECE),
-                    tag1Color: const Color(0xFF64BE43),
-                    tag2: 'Pending',
-                    tag2Bg: const Color(0xFFFDE6BF),
-                    tag2Color: const Color(0xFFFFA91D),
-                  ),
+                  if (isLoading)
+                    const Center(child: CircularProgressIndicator())
+                  else if (proposals.isEmpty)
+                    const Center(child: Text("No proposals found"))
+                  else
+                    Column(
+                      children: proposals.map((item) {
+                        return BidCard(
+                          title: item.title,
+                          posted: "Posted on ${item.postedDate}",
+                          date: item.bidDate,
+                          tag1: item.isHourly ? "Hourly" : "Fixed",
+                          tag1Bg: item.isHourly
+                              ? const Color(0xFFFDE6BF)
+                              : const Color(0xFFD7EECE),
+                          tag1Color: item.isHourly
+                              ? const Color(0xFFFFA91D)
+                              : const Color(0xFF64BE43),
+                          tag2: item.isHired ? "Hired" : "Pending",
+                          tag2Bg: item.isHired
+                              ? const Color(0xFFD7EECE)
+                              : const Color(0xFFFDE6BF),
+                          tag2Color: item.isHired
+                              ? const Color(0xFF64BE43)
+                              : const Color(0xFFFFA91D),
+                        );
+                      }).toList(),
+                    ),
 
                   const SizedBox(height: 20),
                 ],
@@ -124,14 +139,14 @@ class _MyProposalsState extends State<MyProposals>
       text: TextSpan(
         text: normal,
         style: const TextStyle(
-          fontSize: 24,
+          fontSize: 22,
           color: Colors.black,
           fontWeight: FontWeight.w600,
         ),
         children: [
           TextSpan(
             text: bold,
-            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w800),
+            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
           )
         ],
       ),

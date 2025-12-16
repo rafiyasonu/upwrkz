@@ -33,14 +33,18 @@ class JobCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  job.title,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Text(
+                    job.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                Icon(Icons.favorite_border, color: Colors.grey[600], size: 26),
+                Icon(Icons.favorite_border, color: Colors.grey[600], size: 20),
               ],
             ),
 
@@ -72,8 +76,11 @@ class JobCard extends StatelessWidget {
 
             Text(
               job.description,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 14),
             ),
+
 
             const SizedBox(height: 14),
 
@@ -89,11 +96,14 @@ class JobCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(30),
                     border: Border.all(color: Colors.green),
                   ),
-                  child: Text(
-                    skill,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                ),
+                      child: Text(
+                        skill,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+
+                    ),
               )
                   .toList(),
             ),
@@ -103,35 +113,69 @@ class JobCard extends StatelessWidget {
             const SizedBox(height: 8),
 
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // Payment verified
-                Row(
-                  children: [
-                    Icon(
-                      job.isPaymentVerified
-                          ? Icons.verified
-                          : Icons.info_outline,
-                      color: Colors.green,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 5),
-                    const Text("Payment verified",
-                        style: TextStyle(fontSize: 14)),
-                  ],
+                Flexible(
+                  flex: 3,
+                  child: Row(
+                    children: [
+                      Icon(
+                        job.isPaymentVerified
+                            ? Icons.verified
+                            : Icons.info_outline,
+                        color: Colors.green,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 5),
+                      const Flexible(
+                        child: Text(
+                          "Payment verified",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 14),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
 
+                const SizedBox(width: 10),
+
                 // Proposals
-                Text("Proposals: ${job.proposals}",
-                    style: const TextStyle(fontSize: 14)),
+                Flexible(
+                  flex: 2,
+                  child: Text(
+                    "Proposals: ${job.proposals}",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+
+                const SizedBox(width: 10),
 
                 // Location
-                Row(
-                  children: [
-                    const Icon(Icons.location_on_outlined,
-                        size: 18, color: Colors.grey),
-                    Text(job.location, style: const TextStyle(fontSize: 14)),
-                  ],
+                Flexible(
+                  flex: 3,
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 18,
+                        color: Colors.grey,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          job.location,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -140,18 +184,63 @@ class JobCard extends StatelessWidget {
 
             Row(
               children: [
-                const Icon(Icons.calendar_today,
-                    size: 18, color: Colors.grey),
-                const SizedBox(width: 6),
-                Text(job.projectType, style: const TextStyle(fontSize: 14)),
-                const SizedBox(width: 16),
-                Text(job.price, style: const TextStyle(fontSize: 14)),
-                const Spacer(),
-                const Icon(Icons.access_time_outlined, size: 18),
-                const SizedBox(width: 6),
-                Text(job.postedAgo, style: const TextStyle(fontSize: 14)),
+                // Project type
+                Flexible(
+                  flex: 3,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.calendar_today,
+                          size: 18, color: Colors.grey),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          job.projectType,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(width: 10),
+
+                // Price
+                Flexible(
+                  flex: 2,
+                  child: Text(
+                    job.price,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+
+                const SizedBox(width: 10),
+
+                // Posted ago
+                Flexible(
+                  flex: 3,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.access_time_outlined, size: 18),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          job.postedAgo,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
+
           ],
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../Utils/auth_user.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
@@ -12,6 +13,52 @@ class Reviews extends StatefulWidget {
 class _ReviewsState extends State<Reviews> {
   int selectedIndex = 0;
   final navItems = buildNavItems();
+
+  List reviews = [];
+  bool isLoading = true;
+
+  String formatDate(String raw) {
+    if (raw.isEmpty) return "";
+    final date = DateTime.tryParse(raw);
+    if (date == null) return raw;
+    return "${date.day}-${date.month}-${date.year}";
+  }
+
+
+  @override
+  void initState() {
+    super.initState();
+    fetchReviews();
+  }
+
+  Future<void> fetchReviews() async {
+    try {
+      final res = await AuthUser().callApi(
+        method: "GET",
+        api: "/user/reviews", // ✅ correct endpoint
+        data: {
+          "page": "1",
+        },
+      );
+
+      debugPrint("📥 Reviews API Response = $res");
+
+      if (!mounted) return;
+
+      if (res != null && res["status"] == 1) {
+        setState(() {
+          reviews =
+          List<Map<String, dynamic>>.from(res["response"]["data"]["list"]);
+          isLoading = false;
+        });
+      } else {
+        setState(() => isLoading = false);
+      }
+    } catch (e) {
+      debugPrint("❌ Reviews API Error: $e");
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,114 +84,27 @@ class _ReviewsState extends State<Reviews> {
       ),
 
       // ------------------ BODY ------------------
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsetsGeometry.fromSTEB(15, 20, 15, 30),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildReviewItem(
-                name: "Rohit Rane",
-                date: "2 Dec 2020, 12:09 PM",
-                profile:
-                "https://i.pravatar.cc/150?img=32",
-                rating: 4.5,
-                review:
-                "Great experience working with Rafiya. They delivered the project on time...",
-              ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : reviews.isEmpty
+          ? const Center(child: Text("No reviews available"))
+          : ListView.separated(
+        padding: const EdgeInsets.fromLTRB(15, 20, 15, 30),
+        itemCount: reviews.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 20),
+        itemBuilder: (context, index) {
+          final item = reviews[index];
 
-              const SizedBox(height: 20),
-
-              _buildReviewItem(
-                name: "Soumya Raj",
-                date: "5 Oct 2020, 10:19 PM",
-                profile:
-                "https://i.pravatar.cc/150?img=47",
-                rating: 4.0,
-                review:
-                "Great experience working with Rafiya. They delivered the project on time...",
-              ),
-
-              const SizedBox(height: 20),
-
-              _buildReviewItem(
-                name: "Soumya Raj",
-                date: "5 Oct 2020, 10:19 PM",
-                profile:
-                "https://i.pravatar.cc/150?img=18",
-                rating: 5.0,
-                review:
-                "Great experience working with Rafiya. They delivered the project on time...",
-              ),
-              _buildReviewItem(
-                name: "Rohit Rane",
-                date: "2 Dec 2020, 12:09 PM",
-                profile:
-                "https://i.pravatar.cc/150?img=32",
-                rating: 4.5,
-                review:
-                "Great experience working with Rafiya. They delivered the project on time...",
-              ),
-
-              const SizedBox(height: 20),
-
-              _buildReviewItem(
-                name: "Soumya Raj",
-                date: "5 Oct 2020, 10:19 PM",
-                profile:
-                "https://i.pravatar.cc/150?img=47",
-                rating: 4.0,
-                review:
-                "Great experience working with Rafiya. They delivered the project on time...",
-              ),
-
-              const SizedBox(height: 20),
-
-              _buildReviewItem(
-                name: "Soumya Raj",
-                date: "5 Oct 2020, 10:19 PM",
-                profile:
-                "https://i.pravatar.cc/150?img=18",
-                rating: 5.0,
-                review:
-                "Great experience working with Rafiya. They delivered the project on time...",
-              ),
-              _buildReviewItem(
-                name: "Rohit Rane",
-                date: "2 Dec 2020, 12:09 PM",
-                profile:
-                "https://i.pravatar.cc/150?img=32",
-                rating: 4.5,
-                review:
-                "Great experience working with Rafiya. They delivered the project on time...",
-              ),
-
-              const SizedBox(height: 20),
-
-              _buildReviewItem(
-                name: "Soumya Raj",
-                date: "5 Oct 2020, 10:19 PM",
-                profile:
-                "https://i.pravatar.cc/150?img=47",
-                rating: 4.0,
-                review:
-                "Great experience working with Rafiya. They delivered the project on time...",
-              ),
-
-              const SizedBox(height: 20),
-
-              _buildReviewItem(
-                name: "Soumya Raj",
-                date: "5 Oct 2020, 10:19 PM",
-                profile:
-                "https://i.pravatar.cc/150?img=18",
-                rating: 5.0,
-                review:
-                "Great experience working with Rafiya. They delivered the project on time...",
-              ),
-            ],
-          ),
-        ),
+          return _buildReviewItem(
+            name: item["member_name"] ?? "",
+            date: formatDate(item["review_date"] ?? ""),
+            profile: item["logo"] ?? "",
+            rating: double.tryParse(
+                item["average_review"]?.toString() ?? "0") ??
+                0,
+            review: item["review_comments"] ?? "",
+          );
+        },
       ),
       bottomNavigationBar: AppBottomNavigationBar(
         selectedIndex: selectedIndex,
@@ -170,7 +130,12 @@ class _ReviewsState extends State<Reviews> {
         // Avatar
         CircleAvatar(
           radius: 18,
-          backgroundImage: NetworkImage(profile),
+          backgroundImage: profile.isNotEmpty
+              ? NetworkImage(profile)
+              : null,
+          child: profile.isEmpty
+              ? const Icon(Icons.person, size: 18)
+              : null,
         ),
 
         const SizedBox(width: 12),

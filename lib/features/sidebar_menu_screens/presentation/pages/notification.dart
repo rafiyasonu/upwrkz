@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../Utils/auth_user.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
@@ -12,6 +13,47 @@ class NotificationScreen extends StatefulWidget {
 class _NotificationScreenState extends State<NotificationScreen> {
   int selectedIndex = 0;
   final navItems = buildNavItems();
+
+  List notifications = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchNotifications();
+  }
+
+  Future<void> fetchNotifications() async {
+    try {
+      final res = await AuthUser().callApi(
+        method: "GET",
+        api: "/user/notification",
+        data: {
+          "page": "1", // ✅ REQUIRED
+        },
+      );
+
+      print("📥 Notification API Response = $res");
+
+      if (!mounted) return;
+
+      if (res != null && res["status"] == 1) {
+        final list = res["response"]?["data"]?["list"] ?? [];
+
+        setState(() {
+          notifications = List<Map<String, dynamic>>.from(list);
+          isLoading = false;
+        });
+      } else {
+        isLoading = false;
+        setState(() {});
+      }
+    } catch (e) {
+      debugPrint("❌ Notification error: $e");
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -37,88 +79,30 @@ class _NotificationScreenState extends State<NotificationScreen> {
       ),
 
       // ------------------ BODY ------------------
-      body: ListView(
-        children: [
-          _item(
-            initial: "H",
-            color: Colors.green.shade100,
-            text: "A new job matches your skills. ",
-            bold: "Apply now!",
-            time: "06:20",
-            isRead: false,
-          ),
-          _divider(),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : notifications.isEmpty
+          ? const Center(child: Text("No notifications available"))
+          : ListView.separated(
+        itemCount: notifications.length,
+        separatorBuilder: (_, __) => _divider(),
+        itemBuilder: (context, index) {
+          final item = notifications[index];
 
-          _item(
-            initial: "J",
-            color: Colors.red.shade100,
-            text: "A new job matches your skills. ",
-            bold: "Apply now!",
-            time: "10:30",
-            isRead: false,
-          ),
-          _divider(),
-
-          _item(
-            initial: "T",
-            color: Colors.green.shade100,
-            text: "A new job matches your skills. ",
-            bold: "Apply now!",
-            time: "23:12",
-            isRead: true,
-          ),
-          _divider(),
-
-          _item(
-            initial: "K",
-            color: Colors.cyan.shade100,
-            text: "A new job matches your skills. ",
-            bold: "Apply now!",
-            time: "Yesterday",
-            isRead: true,
-          ),
-          _divider(),
-
-          _item(
-            initial: "M",
-            color: Colors.pink.shade100,
-            text: "A new job matches your skills. ",
-            bold: "Apply now!",
-            time: "Yesterday",
-            isRead: true,
-          ),
-          _divider(),
-
-          _item(
-            initial: "B",
-            color: Colors.orange.shade100,
-            text: "A new job matches your skills. ",
-            bold: "Apply now!",
-            time: "2nd Aug, 2025",
-            isRead: true,
-          ),
-          _divider(),
-
-          _item(
-            initial: "L",
-            color: Colors.red.shade100,
-            text: "A new job matches your skills. ",
-            bold: "Apply now!",
-            time: "31st Jul, 2025",
-            isRead: true,
-          ),
-          _divider(),
-
-          _item(
-            initial: "A",
-            color: Colors.blue.shade100,
-            text: "A new job matches your skills. ",
-            bold: "Apply now!",
-            time: "23rd Jul, 2025",
-            isRead: true,
-          ),
-        ],
+          return _item(
+            initial: item["notification"] != null
+                ? item["notification"][0].toUpperCase()
+                : "?",
+            color: _avatarColor(index),
+            text: item["notification"] ?? "",
+            bold: "",
+            time: item["time_ago"] ?? "",
+            isRead: item["read_status"] == "1",
+            logo: item["logo"],
+          );
+        },
       ),
+
       bottomNavigationBar: AppBottomNavigationBar(
         selectedIndex: selectedIndex,
         items: navItems,
@@ -136,59 +120,50 @@ class _NotificationScreenState extends State<NotificationScreen> {
     required String text,
     required String bold,
     required String time,
-    bool isRead = false,
-    String? badge,
+    required bool isRead,
+    String? logo,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // PROFILE CIRCLE
+          // PROFILE / LOGO
           CircleAvatar(
             radius: 20,
             backgroundColor: color,
-            child: Text(
+            backgroundImage:
+            logo != null && logo.isNotEmpty ? NetworkImage(logo) : null,
+            child: logo == null
+                ? Text(
               initial,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: Colors.black87,
               ),
-            ),
+            )
+                : null,
           ),
 
           const SizedBox(width: 14),
 
-          // MESSAGE + BOLD
+          // MESSAGE
           Expanded(
-            child: RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: text,
-                    style: const TextStyle(
-                      color: Colors.black87,
-                      fontSize: 15,
-                      height: 1.4,
-                    ),
-                  ),
-                  TextSpan(
-                    text: bold,
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
-                  ),
-                ],
+            child: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.4,
+                fontWeight: isRead ? FontWeight.w400 : FontWeight.w600,
               ),
             ),
           ),
 
           const SizedBox(width: 8),
 
-          // TIME + ICON/BADGE
+          // TIME + READ ICON
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -200,16 +175,35 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-                const Icon(
-                  Icons.done_all,
-                  size: 20,
-                  color: Color(0xFF64BE43),
+              if (isRead)
+                const Icon(Icons.done_all,
+                    size: 20, color: Color(0xFF64BE43))
+              else
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: Colors.green,
+                    shape: BoxShape.circle,
+                  ),
                 ),
             ],
           ),
         ],
       ),
     );
+  }
+
+  Color _avatarColor(int index) {
+    final colors = [
+      Colors.green.shade100,
+      Colors.red.shade100,
+      Colors.blue.shade100,
+      Colors.orange.shade100,
+      Colors.cyan.shade100,
+      Colors.pink.shade100,
+    ];
+    return colors[index % colors.length];
   }
 
   // ---------------------------------------------------

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
@@ -22,6 +23,13 @@ class _TransactionState extends State<Transaction> {
   DateTime? startDate;
   DateTime? endDate;
 
+  List transactions = [];
+  bool isLoading = true;
+
+  String balance = "0.00";
+  String totalCredit = "0.00";
+  String totalDebit = "0.00";
+
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   Widget _label(String text) {
@@ -32,13 +40,72 @@ class _TransactionState extends State<Transaction> {
         child: Text(
           text,
           style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
             color: Colors.black87,
           ),
         ),
       ),
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    fetchTransactions();
+  }
+
+
+  Future<void> fetchTransactions({bool applyFilter = false}) async {
+    try {
+      final res = await AuthUser().callApi(
+        method: "GET",
+        api: "/user/transaction_history",
+        data: {
+          "page": "1",
+          "txn_from": startDate == null
+              ? ""
+              : "${startDate!.year}-${startDate!.month}-${startDate!.day}",
+          "txn_to": endDate == null
+              ? ""
+              : "${endDate!.year}-${endDate!.month}-${endDate!.day}",
+        },
+      );
+
+      debugPrint("📥 Transaction API Response = $res");
+
+      if (!mounted) return;
+
+      if (res != null && res["status"] == 1) {
+        final list =
+        List<Map<String, dynamic>>.from(res["response"]["data"]["list"]);
+
+        double credit = 0;
+        double debit = 0;
+
+        for (var item in list) {
+          final amount = double.tryParse(item["Amount"].toString()) ?? 0;
+          if (amount > 0) {
+            credit += amount;
+          } else {
+            debit += amount.abs();
+          }
+        }
+
+        setState(() {
+          transactions = list;
+          totalCredit = credit.toStringAsFixed(2);
+          totalDebit = debit.toStringAsFixed(2);
+          balance = (credit - debit).toStringAsFixed(2);
+          isLoading = false;
+        });
+      } else {
+        setState(() => isLoading = false);
+      }
+    } catch (e) {
+      debugPrint("❌ Transaction Error: $e");
+      if (mounted) setState(() => isLoading = false);
+    }
   }
 
   @override
@@ -75,7 +142,7 @@ class _TransactionState extends State<Transaction> {
                       boldText: "History",
                     ),
 
-                    const SizedBox(height: 15),
+                    const SizedBox(height: 12),
 
                     // ---------------- DATE FILTER LABEL ----------------
                     _label("Select duration"),
@@ -100,7 +167,7 @@ class _TransactionState extends State<Transaction> {
                               }
                             },
                             child: Container(
-                              height: 52,
+                              height: 48,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                               ),
@@ -115,8 +182,8 @@ class _TransactionState extends State<Transaction> {
                                     ? "From"
                                     : "${startDate!.day}/${startDate!.month}/${startDate!.year}",
                                 style: const TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.black87,
+                                  fontSize: 14,
+                                  color: Colors.grey,
                                 ),
                               ),
                             ),
@@ -140,7 +207,7 @@ class _TransactionState extends State<Transaction> {
                               }
                             },
                             child: Container(
-                              height: 52,
+                              height: 48,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                               ),
@@ -155,8 +222,8 @@ class _TransactionState extends State<Transaction> {
                                     ? "To"
                                     : "${endDate!.day}/${endDate!.month}/${endDate!.year}",
                                 style: const TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.black87,
+                                  fontSize: 14,
+                                  color: Colors.grey,
                                 ),
                               ),
                             ),
@@ -165,18 +232,18 @@ class _TransactionState extends State<Transaction> {
                       ],
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 12),
 
                     // ---------------- SHOW TRANSACTION BUTTON ----------------
 
                     FullWidthButton(
                       title: "Show Transaction History",
                       onTap: () {
-                        // Navigator.pop(context, {
-                        //
-                        // });
+                        setState(() => isLoading = true);
+                        fetchTransactions(applyFilter: true);
                       },
                     ),
+
 
                     const SizedBox(height: 10),
 
@@ -196,22 +263,22 @@ class _TransactionState extends State<Transaction> {
                         _summaryCard(
                           imagePath: "assets/images/money1.png",
                           title: "Balance",
-                          amount: "\$110.70",
+                          amount: "\$$balance",
                         ),
                         _summaryCard(
                           imagePath: "assets/images/money2.png",
                           title: "Total Credit",
-                          amount: "\$123.00",
+                          amount: "\$$totalCredit",
                         ),
                         _summaryCard(
                           imagePath: "assets/images/money3.png",
                           title: "Total Debit",
-                          amount: "\$12.30",
+                          amount: "\$$totalDebit",
                         ),
                       ],
                     ),
 
-                    const SizedBox(height: 25),
+                    const SizedBox(height: 20),
 
                     // ---------------- TRANSACTION DETAILS HEADING ----------------
                     Row(
@@ -220,50 +287,64 @@ class _TransactionState extends State<Transaction> {
                         Text(
                           "Transaction Details",
                           style: TextStyle(
-                            fontSize: 20,
+                            fontSize: 18,
                             fontWeight: FontWeight.w600,
-                            color: Colors.black,
+                            color: Colors.black87,
                           ),
                         ),
                         Text(
                           "View All",
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 14,
                             color: AppColors.primary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
                     ),
-
-                    const SizedBox(height: 15),
-
+                    const SizedBox(height: 12),
                     // ---------------- TRANSACTION LIST ----------------
-                    transactionCard(
-                      title: "Project Payment Release From Escrow (T331)",
-                      amountText: "Credit: \$9.00, Date: 2025-09-28 15:50:36",
-                      status: "Success",
-                      statusBg: const Color(0xFFD7EECE),
-                      statusColor: const Color(0xFF64BE43),
-                    ),
+                    if (isLoading)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 20),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (transactions.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 20),
+                        child: Center(child: Text("No transactions found")),
+                      )
+                    else
+                      ListView.separated(
+                        padding: EdgeInsets.zero, // ⭐ IMPORTANT
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: transactions.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 15),
+                        itemBuilder: (context, index) {
+                          final item = transactions[index];
 
-                    const SizedBox(height: 15),
-                    transactionCard(
-                      title: "Withdrawal to Bank",
-                      amountText: "Debit: \$50.00, Date: 2025-09-29 11:22:10",
-                      status: "Success",
-                      statusBg: const Color(0xFFD7EECE),
-                      statusColor: const Color(0xFF64BE43),
-                    ),
+                          final amount =
+                              double.tryParse(item["Amount"].toString()) ?? 0;
 
-                    const SizedBox(height: 15),
-                    transactionCard(
-                      title: "Project Payment Release From Escrow (T331)",
-                      amountText: "Credit: \$9.00, Date: 2025-09-28 15:50:36",
-                      status: "Success",
-                      statusBg: const Color(0xFFD7EECE),
-                      statusColor: const Color(0xFF64BE43),
-                    ),
+                          final isCredit = amount > 0;
+
+                          return transactionCard(
+                            title: item["description"] ?? "",
+                            amountText:
+                            "${isCredit ? "Credit" : "Debit"}: \$${amount.abs().toStringAsFixed(2)}, "
+                                "Date: ${item["transaction_date"]}",
+                            status: item["status"] == "1" ? "Success" : "Pending",
+                            statusBg: item["status"] == "1"
+                                ? const Color(0xFFD7EECE)
+                                : Colors.orange.shade100,
+                            statusColor: item["status"] == "1"
+                                ? const Color(0xFF64BE43)
+                                : Colors.orange,
+                          );
+                        },
+                      ),
+
                   ],
                 ),
               ),
@@ -286,7 +367,7 @@ class _TransactionState extends State<Transaction> {
     required Color border,
   }) {
     return Container(
-      height: 55,
+      height: 48,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(40),
@@ -311,7 +392,7 @@ class _TransactionState extends State<Transaction> {
     required String amount,
   }) {
     return Container(
-      width: 120,
+      width: 105,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -347,7 +428,7 @@ class _TransactionState extends State<Transaction> {
             amount,
             style: const TextStyle(
               fontWeight: FontWeight.bold,
-              fontSize: 17,
+              fontSize: 15,
               color: Colors.black,
             ),
           ),
@@ -366,7 +447,7 @@ class _TransactionState extends State<Transaction> {
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -385,7 +466,7 @@ class _TransactionState extends State<Transaction> {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 17,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
               color: Colors.black,
             ),
@@ -396,7 +477,7 @@ class _TransactionState extends State<Transaction> {
           Text(
             amountText,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: 13,
               color: Colors.black87,
             ),
           ),

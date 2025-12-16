@@ -13,7 +13,7 @@ class SectionTitle extends StatelessWidget {
     required this.normalText,
     required this.boldText,
     this.boldColor = AppColors.primary,
-    this.fontSize = 24,
+    this.fontSize = 22,
   }) : super(key: key);
 
   @override

@@ -304,7 +304,7 @@ class _JobDetailsState extends State<JobDetails> {
                             ),
                             const SizedBox(height: 16),
 
-                            _activityRow("Proposals:", widget.job.proposals),
+                            _activityRow("Proposals:", "5"),
                             _activityRow("Invites:", "2"),
                             _activityRow("Interviews:", "3"),
                             _activityRow("Hires:", "4"),

@@ -8,6 +8,8 @@ import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
+import '../../data/models/contract_model.dart';
+import '../../services/my_contracts_service.dart';
 
 class MyContracts extends StatefulWidget {
   const MyContracts({Key? key}) : super(key: key);
@@ -23,9 +25,7 @@ class _MyContractsState extends State<MyContracts> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   int tabIndex = 0; // 0 = All, 1 = In Progress, 2 = Completed
-  bool isLoading = false;
 
-  List<dynamic> inProgressContracts = [];
   int currentPage = 1;
   bool isLoadingContracts = false;
   bool hasMoreContracts = true;
@@ -86,7 +86,7 @@ class _MyContractsState extends State<MyContracts> {
         print("📄 Loaded page $currentPage → ${newProjects.length} items");
 
         setState(() {
-          inProgressContracts.addAll(newProjects);
+          inProgressContracts.addAll(newProjects as Iterable<ContractModel>);
           currentPage++;
 
           if (currentPage > totalPages) {
@@ -108,14 +108,38 @@ class _MyContractsState extends State<MyContracts> {
   }
 
 
-  void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, style: const TextStyle(color: Colors.white)),
-        backgroundColor: Colors.red,
-      ),
-    );
+  final MyContractsService _service = MyContractsService();
+
+  bool isLoading = true;
+
+  List<ContractModel> allContracts = [];
+  List<ContractModel> inProgressContracts = [];
+  List<ContractModel> completedContracts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadContracts("all");
   }
+
+
+  Future<void> _loadContracts(String show) async {
+    setState(() => isLoading = true);
+
+    final result = await _service.fetchContracts(show: show);
+
+    setState(() {
+      if (show == "all") {
+        allContracts = result;
+      } else if (show == "pending") {
+        inProgressContracts = result;
+      } else {
+        completedContracts = result;
+      }
+      isLoading = false;
+    });
+  }
+
 
 
   @override
@@ -205,14 +229,13 @@ class _MyContractsState extends State<MyContracts> {
     return Expanded(
       child: GestureDetector(
         onTap: () {
-          setState(() {
-            tabIndex = index;
-          });
+          setState(() => tabIndex = index);
 
-          if (index == 1) {
-            _fetchInProgressContracts();
-          }
+          if (index == 0) _loadContracts("all");
+          if (index == 1) _loadContracts("pending");
+          if (index == 2) _loadContracts("completed");
         },
+
         child: Center(
           child: Text(
             title,
@@ -237,115 +260,48 @@ class _MyContractsState extends State<MyContracts> {
 
   /// ---------------- TAB CONTENT ----------------
   Widget _buildTabContent() {
-    if (tabIndex == 0) {
-      // ALL
-      return Column(
-        children: [
-          OfferCard(
-            title: "Website Development",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "In Process",
-            statusBg: const Color(0xFFD7EECE),
-            statusColor: const Color(0xFF64BE43),
-          ),
-          OfferCard(
-            title: "SEO Configuration",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "Completed On: 2023-08-18 10:52:55",
-            statusBg: const Color(0xFFBDE9F8),
-            statusColor: const Color(0xFF02A9E5),
-          ),
-          OfferCard(
-            title: "Digital Marketing",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "In Process",
-            statusBg: const Color(0xFFD7EECE),
-            statusColor: const Color(0xFF64BE43),
-          ),
-        ],
+    if (isLoading) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 40),
+        child: Center(child: CircularProgressIndicator()),
       );
     }
 
-    if (tabIndex == 1) {
-      // Show a loader if data is still loading AND no data yet
-      if (isLoadingContracts && inProgressContracts.isEmpty) {
-        return const Center(
-          child: Padding(
-            padding: EdgeInsets.only(top: 40),
-            child: CircularProgressIndicator(),
-          ),
-        );
-      }
+    final list = tabIndex == 0
+        ? allContracts
+        : tabIndex == 1
+        ? inProgressContracts
+        : completedContracts;
 
-      // No data found
-      if (inProgressContracts.isEmpty) {
-        return const Padding(
-          padding: EdgeInsets.only(top: 30),
-          child: Center(
-            child: Text(
-              "No active contracts found",
-              style: TextStyle(color: Colors.grey, fontSize: 16),
-            ),
-          ),
-        );
-      }
-
-      // Show loaded contracts
-      return Column(
-        children: [
-          ...inProgressContracts.map((item) {
-            return OfferCard(
-              title: item["project_title"] ?? item["title"] ?? "No Title",
-              budget: item["budget"]?.toString() ?? "-",
-              date: item["created_at"] ?? item["date"] ?? "-",
-              status: "In Process",
-              statusBg: const Color(0xFFD7EECE),
-              statusColor: const Color(0xFF64BE43),
-            );
-          }).toList(),
-
-          // Pagination loader
-          if (isLoadingContracts)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: CircularProgressIndicator(),
-            ),
-        ],
+    if (list.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 30),
+        child: Center(
+          child: Text("No contracts found",
+              style: TextStyle(color: Colors.grey)),
+        ),
       );
     }
 
-
-    // COMPLETED
     return Column(
-      children: [
-        OfferCard(
-          title: "Digital Marketing",
-          budget: "\$20/hr",
-          date: "2023-02-02 09:51:17",
-          status: "In Process",
-          statusBg: const Color(0xFFD7EECE),
-          statusColor: const Color(0xFF64BE43),
-        ),
-        OfferCard(
-          title: "Website Development",
-          budget: "\$20/hr",
-          date: "2023-02-02 09:51:17",
-          status: "In Process",
-          statusBg: const Color(0xFFD7EECE),
-          statusColor: const Color(0xFF64BE43),
-        ),
-        OfferCard(
-          title: "SEO Configuration",
-          budget: "\$20/hr",
-          date: "2023-02-02 09:51:17",
-          status: "Completed On: 2023-08-18 10:52:55",
-          statusBg: const Color(0xFFBDE9F8),
-          statusColor: const Color(0xFF02A9E5),
-        ),
-      ],
+      children: list.map((item) {
+        final isCompleted = item.isEnded;
+
+        return OfferCard(
+          title: item.projectTitle,
+          budget: item.isHourly
+              ? "\$${item.contractAmount}/hr"
+              : "\$${item.contractAmount}",
+          date: item.contractDate,
+          status: isCompleted ? "Completed" : "In Progress",
+          statusBg: isCompleted
+              ? const Color(0xFFBDE9F8)
+              : const Color(0xFFD7EECE),
+          statusColor: isCompleted
+              ? const Color(0xFF02A9E5)
+              : const Color(0xFF64BE43),
+        );
+      }).toList(),
     );
   }
 

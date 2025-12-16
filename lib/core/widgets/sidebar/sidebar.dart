@@ -7,6 +7,7 @@ import 'package:upwrkz/features/finance_screens/presentation/pages/widthraw.dart
 import 'package:upwrkz/features/project_screens/presentation/pages/my_contracts.dart';
 import 'package:upwrkz/features/project_screens/presentation/pages/my_offers.dart';
 import 'package:upwrkz/features/project_screens/presentation/pages/my_proposals.dart';
+import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/favorite.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/settings.dart';
 
@@ -162,15 +163,15 @@ class _SidebarState extends State<Sidebar> {
               SidebarItem(
                 icon: Icons.favorite_border,
                 label: "Favorite",
-                // onTap: () {
-                //   Navigator.pop(context); // close sidebar first
-                //   Navigator.push(
-                //     context,
-                //     MaterialPageRoute(
-                //       builder: (context) => const FreelancerDashboard(),
-                //     ),
-                //   );
-                // },
+                onTap: () {
+                  Navigator.pop(context); // close sidebar first
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const Favorite(),
+                    ),
+                  );
+                },
               ),
 
               SidebarItem(
