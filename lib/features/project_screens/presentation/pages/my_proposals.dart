@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
@@ -93,8 +94,8 @@ class _MyProposalsState extends State<MyProposals>
                       children: proposals.map((item) {
                         return BidCard(
                           title: item.title,
-                          posted: "Posted on ${item.postedDate}",
-                          date: item.bidDate,
+                          posted: "Posted on ${DateFormatter.formatDateTime(item.postedDate)}",
+                          date: DateFormatter.formatDateTime(item.bidDate),
                           tag1: item.isHourly ? "Hourly" : "Fixed",
                           tag1Bg: item.isHourly
                               ? const Color(0xFFFDE6BF)

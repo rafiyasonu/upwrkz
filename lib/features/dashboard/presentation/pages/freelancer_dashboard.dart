@@ -10,6 +10,7 @@ import 'package:upwrkz/features/project_screens/presentation/pages/my_proposals.
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
@@ -166,24 +167,21 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                   const SizedBox(height: 20),
 
-                  // Invitation for Offer
-                  _sectionTitle(
-                    "Invitation for ",
-                    "Offer",
-                    onSeeAllTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MyOffers(),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
+                  if (offerInvites.isNotEmpty) ...[
+                    _sectionTitle(
+                      "Invitation for ",
+                      "Offer",
+                      onSeeAllTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MyOffers(),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
 
-                  if (offerInvites.isEmpty)
-                    const Text("No offer invitations")
-                  else
                     ...offerInvites.take(3).map((o) {
                       return OfferCard(
                         title: o["project_title"] ?? "Project",
@@ -197,29 +195,25 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                       );
                     }).toList(),
 
-                  const SizedBox(height: 10),
+                    const SizedBox(height: 10),
+                  ],
 
-                  // Invitation for Bids
-                  _sectionTitle(
-                    "Invitation for ",
-                    "Bids",
-                    onSeeAllTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MyProposals(),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
+                  if (bidInvites.isNotEmpty) ...[
+                    _sectionTitle(
+                      "Invitation for ",
+                      "Bids",
+                      onSeeAllTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MyProposals(),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
 
-                  if (bidInvites.isEmpty)
-                    const Text("No bid invitations")
-                  else
                     ...bidInvites.take(3).map((b) {
-
-                      // ✅ ADD THIS LOGIC HERE
                       final bidId = b["bid_id"];
                       final hasBid = bidId != null &&
                           bidId.toString().isNotEmpty &&
@@ -227,8 +221,8 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                       return BidCard(
                         title: b["project_title"] ?? "",
-                        posted: "Invited on ${b["invite_date"]}",
-                        date: b["project_posted_date"] ?? "",
+                        posted: "Invited on ${DateFormatter.formatDateTime(b["invite_date"])}",
+                        date: DateFormatter.formatDateTime(b["project_posted_date"]),
                         tag1: b["is_hourly"] == "1"
                             ? "Hourly"
                             : b["is_fixed"] == "1"
@@ -248,31 +242,30 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                       );
                     }).toList(),
 
-                  const SizedBox(height: 10),
+                    const SizedBox(height: 10),
+                  ],
 
-                  // Activity Feed
-                  _sectionTitle(
-                    "Activity ",
-                    "Feed",
-                    onSeeAllTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ActivityFeedList(),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  if (notifications.isEmpty)
-                    const Text("No notifications available")
-                  else
+                  if (notifications.isNotEmpty) ...[
+                    _sectionTitle(
+                      "Activity ",
+                      "Feed",
+                      onSeeAllTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ActivityFeedList(),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
+
                     ...notifications.take(3).map((item) {
                       return ActivityCard(
                         title: item["notification"] ?? "",
                         profile: 'assets/images/profileimg.png',
                         message: item["template_content"] ?? "",
-                        date: item["sent_date"] ?? "",
+                        date: DateFormatter.formatDateTime(item["sent_date"]),
                         timeAgo: item["time_ago"] ?? "",
                         onTap: () {
                           Navigator.push(
@@ -285,32 +278,30 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                       );
                     }).toList(),
 
-                  const SizedBox(height: 10),
+                    const SizedBox(height: 10),
+                  ],
 
-                  // Recent Contracts
-                  _sectionTitle(
-                    "Recent ",
-                    "Contracts",
-                    onSeeAllTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MyContracts(),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
+                  if (contracts.isNotEmpty) ...[
+                    _sectionTitle(
+                      "Recent ",
+                      "Contracts",
+                      onSeeAllTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MyContracts(),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
 
-                  if (contracts.isEmpty)
-                    const Text("No contracts available")
-                  else
                     ...contracts.take(3).map((c) {
                       return ContractCard(
                         title: c["contract_title"] ?? "",
                         budget: "\$${c["contract_amount"]}",
-                        date: c["contract_date"] ?? "",
-                        status: "${c["is_contract_ended"]}" == "1"
+                        date: DateFormatter.formatDateTime(c["contract_date"]),
+                        status: c["is_contract_ended"] == "1"
                             ? "Completed"
                             : "In Process",
                         statusBg: c["is_contract_ended"] == "1"
@@ -322,7 +313,9 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                       );
                     }).toList(),
 
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 20),
+                  ],
+
                 ],
               ),
             ),

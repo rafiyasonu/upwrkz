@@ -193,6 +193,7 @@ class _SkillsState extends State<Skills> {
 
               const SizedBox(height: 25),
               // CATEGORY FIELD
+
               OnboardingDropdownField(
                 value: selectedCategory,
                 hintText: "Select category",

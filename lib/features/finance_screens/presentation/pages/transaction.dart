@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
@@ -333,7 +334,7 @@ class _TransactionState extends State<Transaction> {
                             title: item["description"] ?? "",
                             amountText:
                             "${isCredit ? "Credit" : "Debit"}: \$${amount.abs().toStringAsFixed(2)}, "
-                                "Date: ${item["transaction_date"]}",
+                                "Date: ${DateFormatter.formatDateTime(item["transaction_date"])}",
                             status: item["status"] == "1" ? "Success" : "Pending",
                             statusBg: item["status"] == "1"
                                 ? const Color(0xFFD7EECE)

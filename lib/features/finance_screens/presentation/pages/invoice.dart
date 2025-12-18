@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../Utils/amount_formatter.dart';
+import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/invoice_list_card.dart';
@@ -8,6 +10,8 @@ import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../../core/widgets/title/section_title.dart';
+import '../../../finance screens/data/models/invoice_model.dart';
+import '../../../finance screens/services/invoice_service.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class Invoice extends StatefulWidget {
@@ -24,6 +28,43 @@ class _InvoiceState extends State<Invoice> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   int tabIndex = 0; // 0 = All, 1 = In Progress, 2 = Completed
+
+  final InvoiceService _invoiceService = InvoiceService();
+
+  bool isLoading = false;
+  List<InvoiceModel> allInvoices = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadInvoices();
+  }
+
+  Future<void> _loadInvoices() async {
+    setState(() => isLoading = true);
+
+    allInvoices = await _invoiceService.fetchInvoices();
+
+    setState(() => isLoading = false);
+  }
+
+  List<InvoiceModel> get filteredInvoices {
+    if (tabIndex == 0) return allInvoices; // All
+
+    if (tabIndex == 1) {
+      // Pending
+      return allInvoices.where((e) => e.invoiceStatus == "0").toList();
+    }
+
+    if (tabIndex == 2) {
+      // Paid
+      return allInvoices.where((e) => e.invoiceStatus == "1").toList();
+    }
+
+    // Rejected
+    return allInvoices.where((e) => e.invoiceStatus == "2").toList();
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -142,139 +183,59 @@ class _InvoiceState extends State<Invoice> {
 
   /// ---------------- TAB CONTENT ----------------
   Widget _buildTabContent() {
-    if (tabIndex == 0) {
-      // ALL
-      return Column(
-        children: [
-          InvoiceListCard(
-            title: "Website Development",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "Pending",
-            statusBg: const Color(0xFFFDE6BF),
-            statusColor: const Color(0xFFFFA91D),
-          ),
-          InvoiceListCard(
-            title: "SEO Configuration",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "Paid",
-            statusBg: const Color(0xFFD7EECE),
-            statusColor: const Color(0xFF64BE43),
-          ),
-          InvoiceListCard(
-            title: "Digital Marketing",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "Paid",
-            statusBg: const Color(0xFFD7EECE),
-            statusColor: const Color(0xFF64BE43),
-          ),
-          const SizedBox(height: 10),
-          Center(child: Text("Load more..", style: TextStyle(color: Colors.grey, fontSize: 20),)),
-        ],
-      );
+    if (isLoading) {
+      return const Center(child: CircularProgressIndicator());
     }
 
-    if (tabIndex == 1) {
-      // IN PROGRESS
-      return Column(
-        children: [
-          InvoiceListCard(
-            title: "SEO Configuration",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "Paid",
-            statusBg: const Color(0xFFD7EECE),
-            statusColor: const Color(0xFF64BE43),
-          ),
-          InvoiceListCard(
-            title: "Digital Marketing",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "Pending",
-            statusBg: const Color(0xFFFDE6BF),
-            statusColor: const Color(0xFFFFA91D),
-          ),
-          InvoiceListCard(
-            title: "Website Development",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "Paid",
-            statusBg: const Color(0xFFD7EECE),
-            statusColor: const Color(0xFF64BE43),
-          ),
-          const SizedBox(height: 10),
-          Center(child: Text("Load more..", style: TextStyle(color: Colors.grey, fontSize: 20),)),
-        ],
-      );
+    if (filteredInvoices.isEmpty) {
+      return const Center(child: Text("No invoices found"));
     }
 
-    if (tabIndex == 2) {
-      // ALL
-      return Column(
-        children: [
-          InvoiceListCard(
-            title: "Website Development",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "Paid",
-            statusBg: const Color(0xFFD7EECE),
-            statusColor: const Color(0xFF64BE43),
-          ),
-          InvoiceListCard(
-            title: "SEO Configuration",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "Paid",
-            statusBg: const Color(0xFFD7EECE),
-            statusColor: const Color(0xFF64BE43),
-          ),
-          InvoiceListCard(
-            title: "Digital Marketing",
-            budget: "\$20/hr",
-            date: "2023-02-02 09:51:17",
-            status: "Pending",
-            statusBg: const Color(0xFFFDE6BF),
-            statusColor: const Color(0xFFFFA91D),
-          ),
-          const SizedBox(height: 10),
-          Center(child: Text("Load more..", style: TextStyle(color: Colors.grey, fontSize: 20),)),
-        ],
-      );
-    }
-
-    // COMPLETED
     return Column(
       children: [
-        InvoiceListCard(
-          title: "Digital Marketing",
-          budget: "\$20/hr",
-          date: "2023-02-02 09:51:17",
-          status: "Pending",
-          statusBg: const Color(0xFFFDE6BF),
-          statusColor: const Color(0xFFFFA91D),
-        ),
-        InvoiceListCard(
-          title: "Website Development",
-          budget: "\$20/hr",
-          date: "2023-02-02 09:51:17",
-          status: "Paid",
-          statusBg: const Color(0xFFD7EECE),
-          statusColor: const Color(0xFF64BE43),
-        ),
-        InvoiceListCard(
-          title: "SEO Configuration",
-          budget: "\$20/hr",
-          date: "2023-02-02 09:51:17",
-          status: "Paid",
-          statusBg: const Color(0xFFD7EECE),
-          statusColor: const Color(0xFF64BE43),
-        ),
+        ...filteredInvoices.map((invoice) {
+          return InvoiceListCard(
+            title: "Invoice #${invoice.invoiceNumber}",
+            budget: AmountFormatter.withCurrency(invoice.total),
+            date: DateFormatter.formatDateTime(invoice.invoiceDate),
+            status: invoice.statusText,
+            statusBg: _statusBg(invoice.statusText),
+            statusColor: _statusColor(invoice.statusText),
+          );
+        }).toList(),
+
         const SizedBox(height: 10),
-        Center(child: Text("Load more..", style: TextStyle(color: Colors.grey, fontSize: 20),)),
+        const Center(
+          child: Text(
+            "Load more..",
+            style: TextStyle(color: Colors.grey, fontSize: 16),
+          ),
+        ),
       ],
     );
   }
+
+  Color _statusBg(String status) {
+    switch (status) {
+      case "Paid":
+        return const Color(0xFFD7EECE);
+      case "Rejected":
+        return const Color(0xFFF8D7DA);
+      default:
+        return const Color(0xFFFDE6BF); // Pending
+    }
+  }
+
+  Color _statusColor(String status) {
+    switch (status) {
+      case "Paid":
+        return const Color(0xFF64BE43);
+      case "Rejected":
+        return Colors.red;
+      default:
+        return const Color(0xFFFFA91D);
+    }
+  }
+
 
 }

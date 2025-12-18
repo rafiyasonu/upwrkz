@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../Utils/date_formatter.dart';
+import '../../../../Utils/sidebar_state.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
@@ -17,11 +19,19 @@ class _ReviewsState extends State<Reviews> {
   List reviews = [];
   bool isLoading = true;
 
-  String formatDate(String raw) {
-    if (raw.isEmpty) return "";
-    final date = DateTime.tryParse(raw);
-    if (date == null) return raw;
-    return "${date.day}-${date.month}-${date.year}";
+  bool _isTextOverflow(
+      String text,
+      TextStyle style,
+      double maxWidth, {
+        int maxLines = 2,
+      }) {
+    final textPainter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      maxLines: maxLines,
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: maxWidth);
+
+    return textPainter.didExceedMaxLines;
   }
 
 
@@ -51,6 +61,9 @@ class _ReviewsState extends State<Reviews> {
           List<Map<String, dynamic>>.from(res["response"]["data"]["list"]);
           isLoading = false;
         });
+
+// ⭐ update sidebar badge
+        reviewCount.value = reviews.length;
       } else {
         setState(() => isLoading = false);
       }
@@ -97,7 +110,7 @@ class _ReviewsState extends State<Reviews> {
 
           return _buildReviewItem(
             name: item["member_name"] ?? "",
-            date: formatDate(item["review_date"] ?? ""),
+            date: DateFormatter.formatDateTime(item["review_date"] ?? ""),
             profile: item["logo"] ?? "",
             rating: double.tryParse(
                 item["average_review"]?.toString() ?? "0") ??
@@ -138,7 +151,7 @@ class _ReviewsState extends State<Reviews> {
               : null,
         ),
 
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
 
         // Content
         Expanded(
@@ -152,46 +165,62 @@ class _ReviewsState extends State<Reviews> {
                   Text(
                     name,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     date,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 10,
                       color: Colors.grey,
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
 
               // ⭐ Star Rating
               _buildStars(rating),
 
-              const SizedBox(height: 4),
+              const SizedBox(height: 5),
 
               // Review text + Read More
-              RichText(
-                text: TextSpan(
-                  text: review,
-                  style: const TextStyle(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final textStyle = const TextStyle(
                     color: Colors.black87,
                     fontSize: 14,
-                  ),
-                  children: const [
-                    TextSpan(
-                      text: "Read More",
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  );
+
+                  final isOverflow = _isTextOverflow(
+                    review,
+                    textStyle,
+                    constraints.maxWidth,
+                  );
+
+                  return RichText(
+                    text: TextSpan(
+                      text: review,
+                      style: textStyle,
+                      children: isOverflow
+                          ? const [
+                        TextSpan(
+                          text: "  Read More",
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ]
+                          : [],
                     ),
-                  ],
-                ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  );
+                },
               ),
+
             ],
           ),
         ),
@@ -209,13 +238,13 @@ class _ReviewsState extends State<Reviews> {
     return Row(
       children: [
         for (int i = 0; i < fullStars; i++)
-          const Icon(Icons.star, color: Color(0xffFFD700), size: 18),
+          const Icon(Icons.star, color: Color(0xffFFD700), size: 14),
 
         if (halfStar)
-          const Icon(Icons.star_half, color: Color(0xffFFD700), size: 18),
+          const Icon(Icons.star_half, color: Color(0xffFFD700), size: 14),
 
         for (int i = 0; i < (5 - fullStars - (halfStar ? 1 : 0)); i++)
-          const Icon(Icons.star_border, color: Color(0xffFFD700), size: 18),
+          const Icon(Icons.star_border, color: Color(0xffFFD700), size: 14),
       ],
     );
   }

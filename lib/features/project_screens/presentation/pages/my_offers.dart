@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
@@ -10,6 +11,7 @@ import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/offer_model.dart';
 import '../../services/my_offers_service.dart';
+import 'offer_details.dart';
 
 class MyOffers extends StatefulWidget {
   const MyOffers({Key? key}) : super(key: key);
@@ -78,7 +80,7 @@ class _MyOffersState extends State<MyOffers>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 25),
+                  const SizedBox(height: 20),
 
                   // Invitation for Bids
                   _sectionTitle("My ", "Offers"),
@@ -92,19 +94,32 @@ class _MyOffersState extends State<MyOffers>
                       children: offers.map((item) {
                         final isApproved = item.contractStatus == "1";
 
-                        return OfferCard(
-                          title: item.projectTitle,
-                          budget: item.isHourly
-                              ? "\$${item.contractAmount}/hr"
-                              : "\$${item.contractAmount}",
-                          date: item.contractDate,
-                          status: isApproved ? "Approved" : "Pending",
-                          statusBg: isApproved
-                              ? const Color(0xFFD7EECE)
-                              : const Color(0xFFFDE6BF),
-                          statusColor: isApproved
-                              ? const Color(0xFF64BE43)
-                              : const Color(0xFFFFA91D),
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ContractDetails(
+                                  offer: item, // pass data (recommended)
+                                ),
+                              ),
+                            );
+                          },
+                          child: OfferCard(
+                            title: item.projectTitle,
+                            budget: item.isHourly
+                                ? "\$${item.contractAmount}/hr"
+                                : "\$${item.contractAmount}",
+                            date: DateFormatter.formatDateTime(item.contractDate),
+                            status: isApproved ? "Approved" : "Pending",
+                            statusBg: isApproved
+                                ? const Color(0xFFD7EECE)
+                                : const Color(0xFFFDE6BF),
+                            statusColor: isApproved
+                                ? const Color(0xFF64BE43)
+                                : const Color(0xFFFFA91D),
+                          ),
                         );
                       }).toList(),
                     ),
@@ -142,7 +157,7 @@ class _MyOffersState extends State<MyOffers>
         children: [
           TextSpan(
             text: bold,
-            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w800),
+            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
           )
         ],
       ),

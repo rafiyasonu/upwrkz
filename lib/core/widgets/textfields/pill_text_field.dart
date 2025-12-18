@@ -21,8 +21,8 @@ class PillTextField extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(30),
         border: Border.all(
-          color: Colors.grey.shade300,
-          width: 1.2,
+          color: Colors.black12,
+          width: 1,
         ),
       ),
       child: TextField(
@@ -31,7 +31,8 @@ class PillTextField extends StatelessWidget {
         onTap: onTap,
         decoration: InputDecoration(
           hintText: hintText,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          hintStyle: TextStyle(color: Colors.grey),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           border: InputBorder.none,
         ),
         style: const TextStyle(color: Colors.black87, fontSize: 16),

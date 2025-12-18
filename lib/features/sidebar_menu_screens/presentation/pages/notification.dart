@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../Utils/sidebar_state.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
@@ -44,6 +45,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
           notifications = List<Map<String, dynamic>>.from(list);
           isLoading = false;
         });
+
+// 🔔 update sidebar badge
+        notificationCount.value = notifications.length;
       } else {
         isLoading = false;
         setState(() {});
@@ -154,7 +158,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: 14,
                 height: 1.4,
                 fontWeight: isRead ? FontWeight.w400 : FontWeight.w600,
               ),
@@ -170,18 +174,18 @@ class _NotificationScreenState extends State<NotificationScreen> {
               Text(
                 time,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 10,
                   color: Colors.black54,
                 ),
               ),
               const SizedBox(height: 8),
               if (isRead)
                 const Icon(Icons.done_all,
-                    size: 20, color: Color(0xFF64BE43))
+                    size: 16, color: Color(0xFF64BE43))
               else
                 Container(
-                  width: 8,
-                  height: 8,
+                  width: 6,
+                  height: 6,
                   decoration: const BoxDecoration(
                     color: Colors.green,
                     shape: BoxShape.circle,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 
 class BottomNavItem {
   final String label;
@@ -16,7 +17,6 @@ class BottomNavItem {
   });
 }
 
-
 class AppBottomNavigationBar extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onItemSelected;
@@ -29,89 +29,148 @@ class AppBottomNavigationBar extends StatelessWidget {
     required this.items,
   });
 
-  @override
+  @ override
   Widget build(BuildContext context) {
-    return Container(
-      height: 80,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(30),
-          topRight: Radius.circular(30),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 6,
-            offset: Offset(0, -2),
-          )
-        ],
-      ),
-      child: Row(
-        children: List.generate(items.length, (index) {
-          final item = items[index];
-          final isSelected = selectedIndex == index;
-
-          return Expanded(
-            child: GestureDetector(
-              onTap: () {
-                onItemSelected(index);
-
-                if (item.onTap != null) {
-                  item.onTap!(context);
-                  return;
-                }
-
-                if (item.screen != null) {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => item.screen!),
-                  );
-                }
-              },
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (index == 2)
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.grey.shade300),
-                      ),
-                      child: Icon(
-                        item.icon,
-                        size: 26,
-                        color: isSelected ? Colors.green : Colors.grey,
-                      ),
-                    )
-                  else if (item.imagePath != null)
-                    CircleAvatar(
-                      radius: isSelected ? 16 : 14,
-                      backgroundImage: AssetImage(item.imagePath!),
-                    )
-                  else
-                    Icon(
-                      item.icon,
-                      size: 26,
-                      color: isSelected ? Colors.green : Colors.grey,
-                    ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.label,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isSelected ? Colors.green : Colors.grey.shade600,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        /// 🔹 Main Bar
+        Container(
+          height: 78,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(28),
+              topRight: Radius.circular(28),
             ),
-          );
-        }),
-      ),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 10,
+                offset: Offset(0, -4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(items.length, (index) {
+              if (index == 2) {
+                /// Empty space for center button
+                return const SizedBox(width: 90);
+              }
+
+              final item = items[index];
+              final isSelected = selectedIndex == index;
+
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    onItemSelected(index);
+
+                    if (item.onTap != null) {
+                      item.onTap!(context);
+                      return;
+                    }
+
+                    if (item.screen != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => item.screen!),
+                      );
+                    }
+                  },
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      item.imagePath != null
+                          ? CircleAvatar(
+                        radius: 15,
+                        backgroundImage:
+                        AssetImage(item.imagePath!),
+                      )
+                          : Icon(
+                        item.icon,
+                        size: 24,
+                        color: isSelected
+                            ? AppColors.primary
+                            : Colors.grey,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        item.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isSelected
+                              ? AppColors.primary
+                              : Colors.grey,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+
+        /// 🔹 Floating Center Button
+        /// 🔹 Floating Center Button + Label
+        Positioned(
+          top: -28,
+          left: MediaQuery.of(context).size.width / 2 - 32,
+          child: GestureDetector(
+            onTap: () {
+              onItemSelected(2);
+              final item = items[2];
+              if (item.screen != null) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => item.screen!),
+                );
+              }
+            },
+            child: Column(
+              children: [
+                Container(
+                  height: 60,
+                  width: 60,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 8,
+                        offset: Offset(0, -4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    items[2].icon,
+                    size: 26,
+                    color: selectedIndex == 2
+                        ? AppColors.primary
+                        : Colors.grey,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  items[2].label, // ✅ Dashboard
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: selectedIndex == 2
+                        ? AppColors.primary
+                        : Colors.grey,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

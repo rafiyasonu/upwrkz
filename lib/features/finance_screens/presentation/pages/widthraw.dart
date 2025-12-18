@@ -6,9 +6,12 @@ import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
 import '../../../../core/widgets/header/header.dart';
+import '../../../../core/widgets/popups/payment_method dialog.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../../core/widgets/textfields/pill_text_field.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
+import '../../data/models/withdraw_account_model.dart';
+import '../../services/withdraw_service.dart';
 
 class Withdraw extends StatefulWidget {
   const Withdraw({super.key});
@@ -25,10 +28,12 @@ class _WithdrawState extends State<Withdraw> {
   final navItems = buildNavItems();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // ------------------------------------------------------
-  // FIX: Dialog function placed inside the class correctly
-  // ------------------------------------------------------
-  void _showDeleteDialog() {
+  final WithdrawService _withdrawService = WithdrawService();
+
+  List<WithdrawAccount> withdrawAccounts = [];
+  bool isLoading = false;
+
+  void _showDeleteDialog(String accountId) {
     showDialog(
       context: context,
       builder: (context) {
@@ -38,26 +43,56 @@ class _WithdrawState extends State<Withdraw> {
           ),
           title: const Text(
             "Delete Withdraw Method",
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
           content: const Text(
             "Are you sure you want to delete this withdraw method?",
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text(
-                "Cancel",
-                style: TextStyle(color: Colors.black54),
-              ),
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancel"),
             ),
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.pop(context);
-                print("Withdraw method deleted!");
-                // TODO: Delete Method API
+
+                // 🔥 1. Remove immediately
+                final removedItem = withdrawAccounts.firstWhere(
+                      (e) => e.accountId == accountId,
+                );
+
+                setState(() {
+                  withdrawAccounts.removeWhere(
+                        (e) => e.accountId == accountId,
+                  );
+                });
+
+                // 🔥 2. Call API in background
+                final success =
+                await _withdrawService.removeWithdrawAccount(
+                  memberId: 1, // later auth user
+                  accountId: accountId,
+                );
+
+                // 🔥 3. If API fails, rollback
+                if (!success) {
+                  setState(() {
+                    withdrawAccounts.add(removedItem);
+                  });
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Failed to delete account"),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Account removed successfully"),
+                    ),
+                  );
+                }
               },
               child: const Text(
                 "Delete",
@@ -68,6 +103,38 @@ class _WithdrawState extends State<Withdraw> {
         );
       },
     );
+  }
+
+
+  Future<void> _showAddPaymentMethodPopup() async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true, // ✅ allow outside tap
+      builder: (_) => const PaymentMethodDialog(),
+    );
+
+    if (result == true) {
+      _loadPaymentMethods(); // 🔁 refresh list
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPaymentMethods();
+  }
+
+  Future<void> _loadPaymentMethods() async {
+    setState(() => isLoading = true);
+
+    final list = await _withdrawService.getWithdrawAccounts(
+      memberId: 1, // later from auth user
+    );
+
+    setState(() {
+      withdrawAccounts = list;
+      isLoading = false;
+    });
   }
 
   @override
@@ -95,99 +162,155 @@ class _WithdrawState extends State<Withdraw> {
             onLanguageTap: () {},
           ),
 
-          Padding(
-            padding: const EdgeInsets.all(15),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 10),
-                _sectionTitle("Add Fund to your ", "wallet"),
-                const SizedBox(height: 10),
-
-                PillTextField(controller: _amountCtrl, hintText: "Amount"),
-                const SizedBox(height: 10),
-
-                const Row(
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.vertical,
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      "Processing Fee:",
+                    const SizedBox(height: 5),
+                    _sectionTitle("Add ", "Amount"),
+                    const SizedBox(height: 10),
+
+                    PillTextField(controller: _amountCtrl, hintText: "Amount"),
+                    const SizedBox(height: 10),
+
+                    const Row(
+                      children: [
+                        Text(
+                          "Processing Fee:",
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                        SizedBox(width: 5),
+                        Text(
+                          "2.9% + \$0.30",
+                          style: TextStyle(
+                            color: Colors.black54,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    const Text(
+                      "Payment options",
                       style: TextStyle(
+                        fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        fontSize: 14,
                       ),
                     ),
-                    SizedBox(width: 5),
-                    Text(
-                      "2.9% + \$0.30",
-                      style: TextStyle(
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
+
+                    const SizedBox(height: 15),
+
+                    if (isLoading)
+                      const Center(child: CircularProgressIndicator())
+                    else if (withdrawAccounts.isEmpty)
+                      const Text("No payment methods found")
+                    else
+                      Column(
+                        children: withdrawAccounts.map((account) {
+                          return paymentOptionWidget(
+                            title: account.paymentType == 'paypal'
+                                ? account.accountHeading
+                                : "A/C: ${account.accountHeading}",
+                            img: account.paymentType == 'paypal'
+                                ? "assets/images/paypal.png"
+                                : "assets/images/bank.png",
+                            value: account.accountId,
+                          );
+                        }).toList(),
                       ),
-                    ),
                   ],
                 ),
-
-                const SizedBox(height: 25),
-
-                const Text(
-                  "Payment options",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                paymentOptionWidget(
-                  title: "PayPal",
-                  img: "assets/images/paypal.png",
-                  value: "paypal",
-                ),
-
-                paymentOptionWidget(
-                  title: "A/C: 345DHDK79965",
-                  img: "assets/images/bank.png",
-                  value: "A/C: 345DHDK79965",
-                ),
-
-                const SizedBox(height: 30),
-
-                TwoActionButtons(
-                  leftText: "+ Add More",
-                  rightText: "Withdraw Now",
-                  onLeftTap: () {
-                    // Navigator.push(
-                    //   context,
-                    //   MaterialPageRoute(
-                    //     builder: (_) => const AddEducation(),
-                    //     settings: const RouteSettings(name: '/add_education'),
-                    //   ),
-                    // );
-                  },
-                  onRightTap: () {
-                    // Navigator.push(
-                    //   context,
-                    //   MaterialPageRoute(
-                    //     builder: (_) => PersonalDetails(),
-                    //     settings: const RouteSettings(name: '/personal_details'),
-                    //   ),
-                    // );
-                  },
-                ),
-              ],
+              ),
             ),
           ),
-        ],
-      ),
 
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
+          Row(
+            children: [
+              // BACK BUTTON
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    _showAddPaymentMethodPopup();
+                  },
+                  child: Container(
+                    height: 50,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                    ),
+                    alignment: Alignment.center,
+                    child: const Text(
+                      "+ Add More",
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // CONTINUE BUTTON
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    // Navigator.push(
+                    // context,
+                    // MaterialPageRoute(
+                    // builder: (_) => PersonalDetails(),
+                    // settings: const RouteSettings(name: '/personal_details'),
+                    // ),
+                    // );
+                  },
+                  child: Container(
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(0),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Text(
+                      "Withdraw Now",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          )
+
+          // TwoActionButtons(
+          //   leftText: "+ Add More",
+          //   rightText: "Withdraw Now",
+          //   onLeftTap: () {
+          //     _showAddPaymentMethodPopup();
+          //   },
+          //
+          //   onRightTap: () {
+          //     // Navigator.push(
+          //     //   context,
+          //     //   MaterialPageRoute(
+          //     //     builder: (_) => PersonalDetails(),
+          //     //     settings: const RouteSettings(name: '/personal_details'),
+          //     //   ),
+          //     // );
+          //   },
+          // ),
+        ],
       ),
     );
   }
@@ -198,34 +321,34 @@ class _WithdrawState extends State<Withdraw> {
   Widget paymentOptionWidget({
     required String title,
     required String img,
-    required String value,
+    required String value, // accountId
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(15),
       ),
       child: Row(
         children: [
-          Image.asset(img, width: 40, height: 40, fit: BoxFit.contain),
-          const SizedBox(width: 15),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
+          Image.asset(img, width: 30, height: 30),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-          const Spacer(),
-
           GestureDetector(
-            onTap: _showDeleteDialog,
+            onTap: () => _showDeleteDialog(value),
             child: const Icon(
               Icons.delete_outline,
-              color: AppColors.secondary,
-              size: 28,
+              color: Colors.red,
+              size: 24,
             ),
           ),
         ],
@@ -239,14 +362,14 @@ Widget _sectionTitle(String normal, String bold) {
     text: TextSpan(
       text: normal,
       style: const TextStyle(
-        fontSize: 24,
+        fontSize: 22,
         color: Colors.black,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
       ),
       children: [
         TextSpan(
           text: bold,
-          style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w800),
+          style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
         )
       ],
     ),

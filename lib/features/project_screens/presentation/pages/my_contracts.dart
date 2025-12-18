@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
-import '../../../../Utils/auth_user.dart';
+import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
+
 import '../../data/models/contract_model.dart';
 import '../../services/my_contracts_service.dart';
 
@@ -20,93 +21,10 @@ class MyContracts extends StatefulWidget {
 
 class _MyContractsState extends State<MyContracts> {
   int selectedIndex = 0;
-  final navItems = buildNavItems();
-
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
   int tabIndex = 0; // 0 = All, 1 = In Progress, 2 = Completed
 
-  int currentPage = 1;
-  bool isLoadingContracts = false;
-  bool hasMoreContracts = true;
-
-  Future<void> _fetchInProgressContracts({bool isRefresh = false}) async {
-    if (isRefresh) {
-      currentPage = 1;
-      hasMoreContracts = true;
-      inProgressContracts.clear();
-    }
-
-    if (isLoadingContracts || !hasMoreContracts) return;
-
-    setState(() {
-      isLoadingContracts = true;
-    });
-
-    try {
-      // Fetch stored member data
-      final stored = await AuthUser().getMemberData();
-
-      print("📌 Stored Member Data → $stored");
-
-      // Correct key
-      final memberId = stored?["user_id"];
-
-      print("🔎 Extracted memberId = $memberId");
-
-      if (memberId == null) {
-        print("❌ member_id is NULL in stored data");
-        setState(() => isLoadingContracts = false);
-        return;
-      }
-
-      // -------------------------
-      // FIXED API ENDPOINT STRING
-      // -------------------------
-      final apiendpoint ="/project/project_freelancer?user_id=$memberId&section=activecontract&page=$currentPage";
-
-      print("🔍 API URL → $apiendpoint");
-
-      // API CALL
-      final response = await AuthUser().callApi(
-        method:"GET",
-        api: apiendpoint,
-      );
-
-      print("🌍 API Response: $response");
-
-      if (response["status"] == 1 &&
-          response["response"]?["data"] != null) {
-
-        final data = response["response"]["data"];
-
-        final List<dynamic> newProjects = data["all_projects"] ?? [];
-        final int totalPages = data["total_page"] ?? 1;
-
-        print("📄 Loaded page $currentPage → ${newProjects.length} items");
-
-        setState(() {
-          inProgressContracts.addAll(newProjects as Iterable<ContractModel>);
-          currentPage++;
-
-          if (currentPage > totalPages) {
-            hasMoreContracts = false;
-          }
-        });
-
-      } else {
-        print("❌ API Error: ${response["response"]?["errors"]}");
-      }
-
-    } catch (e) {
-      print("❌ Exception: $e");
-    }
-
-    setState(() {
-      isLoadingContracts = false;
-    });
-  }
-
+  final navItems = buildNavItems();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   final MyContractsService _service = MyContractsService();
 
@@ -122,26 +40,42 @@ class _MyContractsState extends State<MyContracts> {
     _loadContracts("all");
   }
 
-
+  /// ---------------- LOAD CONTRACTS ----------------
   Future<void> _loadContracts(String show) async {
     setState(() => isLoading = true);
 
-    final result = await _service.fetchContracts(show: show);
-
-    setState(() {
+    try {
       if (show == "all") {
-        allContracts = result;
+        final pending = await _service.fetchContracts(show: "pending");
+        final completed = await _service.fetchContracts(show: "completed");
+
+        final merged = <ContractModel>[];
+
+        merged.addAll(pending);
+        merged.addAll(completed);
+
+        merged.sort((a, b) {
+          return DateTime.parse(b.contractDate)
+              .compareTo(DateTime.parse(a.contractDate));
+        });
+
+
+        setState(() {
+          allContracts = merged;
+        });
       } else if (show == "pending") {
-        inProgressContracts = result;
+        inProgressContracts = await _service.fetchContracts(show: "pending");
       } else {
-        completedContracts = result;
+        completedContracts = await _service.fetchContracts(show: "completed");
       }
-      isLoading = false;
-    });
+    } catch (e) {
+      debugPrint("❌ Contract Load Error: $e");
+    }
+
+    setState(() => isLoading = false);
   }
 
-
-
+  /// ---------------- UI ----------------
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -151,16 +85,13 @@ class _MyContractsState extends State<MyContracts> {
 
       body: Column(
         children: [
-
           /// ---------- HEADER ----------
           AppHeader(
             onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {},
@@ -173,18 +104,11 @@ class _MyContractsState extends State<MyContracts> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 25),
-
                   _sectionTitle("My ", "Contracts"),
                   const SizedBox(height: 15),
-
-                  /// ---------- TAB BAR ----------
                   _buildTabs(),
-
                   const SizedBox(height: 20),
-
-                  /// ---------- TAB CONTENT ----------
                   _buildTabContent(),
-
                   const SizedBox(height: 20),
                 ],
               ),
@@ -202,7 +126,7 @@ class _MyContractsState extends State<MyContracts> {
     );
   }
 
-  /// ---------------- TAB BAR DESIGN ----------------
+  /// ---------------- TAB BAR ----------------
   Widget _buildTabs() {
     return Container(
       height: 45,
@@ -235,7 +159,6 @@ class _MyContractsState extends State<MyContracts> {
           if (index == 1) _loadContracts("pending");
           if (index == 2) _loadContracts("completed");
         },
-
         child: Center(
           child: Text(
             title,
@@ -251,11 +174,7 @@ class _MyContractsState extends State<MyContracts> {
   }
 
   Widget _verticalDivider() {
-    return Container(
-      width: 1,
-      height: 25,
-      color: Colors.black12,
-    );
+    return Container(width: 1, height: 25, color: Colors.black12);
   }
 
   /// ---------------- TAB CONTENT ----------------
@@ -277,8 +196,10 @@ class _MyContractsState extends State<MyContracts> {
       return const Padding(
         padding: EdgeInsets.only(top: 30),
         child: Center(
-          child: Text("No contracts found",
-              style: TextStyle(color: Colors.grey)),
+          child: Text(
+            "No contracts found",
+            style: TextStyle(color: Colors.grey),
+          ),
         ),
       );
     }
@@ -292,7 +213,7 @@ class _MyContractsState extends State<MyContracts> {
           budget: item.isHourly
               ? "\$${item.contractAmount}/hr"
               : "\$${item.contractAmount}",
-          date: item.contractDate,
+          date: DateFormatter.formatDateTime(item.contractDate),
           status: isCompleted ? "Completed" : "In Progress",
           statusBg: isCompleted
               ? const Color(0xFFBDE9F8)
@@ -305,7 +226,7 @@ class _MyContractsState extends State<MyContracts> {
     );
   }
 
-  /// ---------------- TITLE WIDGET ----------------
+  /// ---------------- TITLE ----------------
   Widget _sectionTitle(String normal, String bold) {
     return RichText(
       text: TextSpan(
@@ -322,7 +243,7 @@ class _MyContractsState extends State<MyContracts> {
               color: Colors.green,
               fontWeight: FontWeight.w800,
             ),
-          )
+          ),
         ],
       ),
     );
