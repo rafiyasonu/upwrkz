@@ -33,6 +33,10 @@ class _WithdrawState extends State<Withdraw> {
   List<WithdrawAccount> withdrawAccounts = [];
   bool isLoading = false;
 
+  String? selectedAccountId;
+  String? selectedPaymentType;
+  bool isWithdrawing = false;
+
   void _showDeleteDialog(String accountId) {
     showDialog(
       context: context,
@@ -225,6 +229,7 @@ class _WithdrawState extends State<Withdraw> {
                                 ? "assets/images/paypal.png"
                                 : "assets/images/bank.png",
                             value: account.accountId,
+                            paymentType: account.paymentType,
                           );
                         }).toList(),
                       ),
@@ -263,14 +268,45 @@ class _WithdrawState extends State<Withdraw> {
               // CONTINUE BUTTON
               Expanded(
                 child: GestureDetector(
-                  onTap: () {
-                    // Navigator.push(
-                    // context,
-                    // MaterialPageRoute(
-                    // builder: (_) => PersonalDetails(),
-                    // settings: const RouteSettings(name: '/personal_details'),
-                    // ),
-                    // );
+                  onTap: isWithdrawing
+                      ? null
+                      : () async {
+                    if (_amountCtrl.text.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Please enter amount")),
+                      );
+                      return;
+                    }
+
+                    if (selectedAccountId == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Please select a payment method")),
+                      );
+                      return;
+                    }
+
+                    setState(() => isWithdrawing = true);
+
+                    final success = await _withdrawService.processWithdraw(
+                      memberId: 1, // later from auth user
+                      amount: _amountCtrl.text.trim(),
+                      paymentType: selectedPaymentType!,
+                      accountId: selectedAccountId!,
+                    );
+
+                    setState(() => isWithdrawing = false);
+
+                    if (success) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Withdrawal successful")),
+                      );
+
+                      _amountCtrl.clear();
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Withdrawal failed")),
+                      );
+                    }
                   },
                   child: Container(
                     height: 50,
@@ -321,40 +357,55 @@ class _WithdrawState extends State<Withdraw> {
   Widget paymentOptionWidget({
     required String title,
     required String img,
-    required String value, // accountId
+    required String value,
+    required String paymentType,
   }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Row(
-        children: [
-          Image.asset(img, width: 30, height: 30),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+    final isSelected = selectedAccountId == value;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedAccountId = value;
+          selectedPaymentType = paymentType;
+        });
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: isSelected ? AppColors.primary : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: Row(
+          children: [
+            Image.asset(img, width: 30, height: 30),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ),
-          GestureDetector(
-            onTap: () => _showDeleteDialog(value),
-            child: const Icon(
-              Icons.delete_outline,
-              color: Colors.red,
-              size: 24,
+            GestureDetector(
+              onTap: () => _showDeleteDialog(value),
+              child: const Icon(
+                Icons.delete_outline,
+                color: Colors.red,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+
 }
 
 Widget _sectionTitle(String normal, String bold) {

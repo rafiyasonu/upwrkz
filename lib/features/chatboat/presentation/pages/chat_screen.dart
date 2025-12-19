@@ -1,4 +1,3 @@
-// chat_screen.dart
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -9,7 +8,6 @@ import '../../../../core/widgets/chatboat/chat_input_field.dart';
 
 import '../../data/models/chat_message_model.dart';
 import '../../services/pusher_service.dart';
-// import '../../services/pusher_service.dart';  // keep later
 
 class ChatScreen extends StatefulWidget {
   final String name;
@@ -37,20 +35,34 @@ class _ChatScreenState extends State<ChatScreen> {
 
   // ---------------- FETCH MESSAGES ---------------- //
   Future<void> loadMessages() async {
-    final url = Uri.parse(
-      "https://flance.scriptlisting.com/app/user/message_list"
-          "?originatesoft_lang=en&user_id=${widget.myUserId}"
-          "&chatroom=${widget.chatroomId}&page=1",
+    final uri = Uri.parse(
+      "https://upwrkz.com/app/user/message_list",
+    ).replace(
+      queryParameters: {
+        "originatesoft_lang": "en",
+        "member_id": widget.myUserId,
+        "chatroom": widget.chatroomId,
+        "page": "1",
+      },
     );
 
-    final response = await http.get(url);
+    final response = await http.get(uri);
+
+    if (response.statusCode != 200) {
+      debugPrint("❌ Failed to load messages");
+      return;
+    }
+
     final body = jsonDecode(response.body);
 
-    final List list = body["response"]["data"]["all_mesages"];
+    final List list =
+        body["response"]["data"]["all_mesages"] ?? [];
 
-    messages = list.map((json) => ChatMessage.fromApi(json, widget.myUserId)).toList();
+    messages = list
+        .map((json) => ChatMessage.fromApi(json, widget.myUserId))
+        .toList();
 
-    // API returns newest first. Reverse it.
+    // API sends newest first → reverse
     messages = messages.reversed.toList();
 
     setState(() {});

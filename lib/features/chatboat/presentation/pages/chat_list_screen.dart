@@ -51,6 +51,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
+        iconTheme: const IconThemeData(
+          color: Colors.white, // 👈 back arrow color
+        ),
         title: const Text(
           "Messages",
           style: TextStyle(

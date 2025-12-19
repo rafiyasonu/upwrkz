@@ -130,4 +130,42 @@ class WithdrawService {
     return false;
   }
 
+  Future<bool> processWithdraw({
+    required int memberId,
+    required String amount,
+    required String paymentType,
+    required String accountId,
+  }) async {
+    final uri = Uri.parse(
+      "$baseUrl/user/process_withdraw_fund"
+          "?member_id=$memberId&originatesoft_lang=en",
+    );
+
+    print("🔵 WITHDRAW API URL: $uri");
+    print("🔵 AMOUNT: $amount");
+    print("🔵 PAYMENT TYPE: $paymentType");
+    print("🔵 ACCOUNT ID: $accountId");
+
+    final response = await http.post(
+      uri,
+      body: {
+        "amount": amount,
+        "payment_type": paymentType,
+        "account_id": accountId,
+      },
+    );
+
+    print("🟢 STATUS CODE: ${response.statusCode}");
+    print("🟢 RESPONSE BODY: ${response.body}");
+
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body);
+      return json["status"] == 1 &&
+          json["response"]["status"] == "OK";
+    } else {
+      return false;
+    }
+  }
+
+
 }
