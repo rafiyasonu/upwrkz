@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -7,6 +9,7 @@ import '../../../../core/widgets/chatboat/chat_bubble.dart';
 import '../../../../core/widgets/chatboat/chat_input_field.dart';
 
 import '../../data/models/chat_message_model.dart';
+import '../../services/chat_attachment_service.dart';
 import '../../services/pusher_service.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -113,7 +116,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ---------------- SEND MESSAGE ---------------- //
-  void sendMessage(String text) async {
+  Future<void> sendMessage(String text) async {
     if (text.trim().isEmpty) return;
 
     final temp = ChatMessage(
@@ -122,27 +125,31 @@ class _ChatScreenState extends State<ChatScreen> {
       message: text,
       timestamp: DateTime.now(),
       isMe: true,
-      attachmentUrl: null,
     );
 
     setState(() => messages.add(temp));
     scrollToBottom();
-
     _controller.clear();
 
-    final url = Uri.parse("https://flance.scriptlisting.com/app/send_message.php");
+    final uri = Uri.parse(
+      "https://upwrkz.com/app/user/sendmessage",
+    ).replace(queryParameters: {
+      "originatesoft_lang": "en",
+      "member_id": widget.myUserId,
+    });
 
     try {
       await http.post(
-        url,
+        uri,
         body: {
-          "chatroom": widget.chatroomId,
-          "sender_id": widget.myUserId,
+          "parent_id": "0",
+          "channel_id": "channel_room_${widget.chatroomId}",
           "message": text,
+          "attachment": "",
         },
       );
     } catch (e) {
-      debugPrint("Send error: $e");
+      debugPrint("❌ Send error: $e");
     }
   }
 
@@ -154,6 +161,77 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
+  Future<void> pickAndUploadAttachment() async {
+    final result = await FilePicker.platform.pickFiles(
+      allowMultiple: false,
+    );
+
+    if (result == null) return;
+
+    final file = File(result.files.single.path!);
+
+    // show temporary uploading bubble
+    final temp = ChatMessage(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      senderId: widget.myUserId,
+      message: "",
+      timestamp: DateTime.now(),
+      isMe: true,
+      attachmentUrl: null,
+      isUploading: true,
+    );
+
+    setState(() => messages.add(temp));
+    scrollToBottom();
+
+    final service = ChatAttachmentService();
+    final data = await service.uploadAttachment(file);
+
+    if (data == null) {
+      messages.remove(temp);
+      setState(() {});
+      return;
+    }
+
+    await sendAttachmentMessage(data);
+
+    messages.remove(temp);
+  }
+
+  Future<void> sendAttachmentMessage(Map<String, dynamic> attachment) async {
+    final msg = ChatMessage(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      senderId: widget.myUserId,
+      message: "",
+      timestamp: DateTime.now(),
+      isMe: true,
+      attachmentUrl: attachment["file_url"],
+      isImage: attachment["is_image"] == true,
+      isFile: attachment["is_image"] != true,
+    );
+
+    setState(() => messages.add(msg));
+    scrollToBottom();
+
+    final uri = Uri.parse(
+      "https://upwrkz.com/app/user/sendmessage",
+    ).replace(queryParameters: {
+      "originatesoft_lang": "en",
+      "member_id": widget.myUserId,
+    });
+
+    await http.post(
+      uri,
+      body: {
+        "parent_id": "0",
+        "channel_id": "channel_room_${widget.chatroomId}",
+        "message": "",
+        "attachment": jsonEncode(attachment),
+      },
+    );
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -162,18 +240,30 @@ class _ChatScreenState extends State<ChatScreen> {
         backgroundColor: AppColors.primary,
         elevation: 0,
         titleSpacing: 0,
+        iconTheme: const IconThemeData(
+          color: Colors.white, // 👈 back arrow color
+        ),
         title: Row(
           children: [
-            CircleAvatar(backgroundImage: NetworkImage(widget.profileUrl)),
+            CircleAvatar(
+              backgroundImage: NetworkImage(widget.profileUrl),
+            ),
             const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.name,
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white)),
-                const Text("Online",
-                    style: TextStyle(fontSize: 12, color: Colors.white)),
+                Text(
+                  widget.name,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+                const Text(
+                  "Online",
+                  style: TextStyle(fontSize: 12, color: Colors.white),
+                ),
               ],
             ),
           ],
@@ -194,7 +284,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ChatInputField(
             controller: _controller,
             onSend: sendMessage,
-            onAttach: () => debugPrint("Attachment clicked"),
+            onAttach: pickAndUploadAttachment,
           ),
         ],
       ),

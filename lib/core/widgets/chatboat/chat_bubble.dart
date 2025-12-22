@@ -35,33 +35,55 @@ class ChatBubble extends StatelessWidget {
           crossAxisAlignment:
           isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: [
-            if (message.isImage && message.imageUrl != null)...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(message.imageUrl!, width: 180),
+            // ---------------- UPLOADING INDICATOR ----------------
+            if (message.isUploading) ...[
+              const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
               ),
               const SizedBox(height: 6),
             ],
 
-            if (message.isFile && message.fileName != null)...[
+            // ---------------- IMAGE ATTACHMENT ----------------
+            if (message.attachmentUrl != null && message.isImage) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  message.attachmentUrl!,
+                  width: 180,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 6),
+            ],
+
+            // ---------------- FILE ATTACHMENT ----------------
+            if (message.attachmentUrl != null && message.isFile) ...[
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.insert_drive_file, size: 20),
                   const SizedBox(width: 6),
-                  Text(message.fileName!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    message.fileName ?? "Attachment",
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ],
               ),
               const SizedBox(height: 6),
             ],
 
-            Text(
-              message.message,
-              style: const TextStyle(fontSize: 15, color: Colors.black87),
-            ),
+            // ---------------- TEXT MESSAGE ----------------
+            if (message.message.isNotEmpty)
+              Text(
+                message.message,
+                style: const TextStyle(fontSize: 15, color: Colors.black87),
+              ),
 
             const SizedBox(height: 4),
 
+            // ---------------- TIME & READ STATUS ----------------
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -86,6 +108,10 @@ class ChatBubble extends StatelessWidget {
   }
 
   String _formatTime(DateTime date) {
-    return "${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}";
+    final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = date.hour >= 12 ? 'PM' : 'AM';
+
+    return "$hour:$minute $period";
   }
 }

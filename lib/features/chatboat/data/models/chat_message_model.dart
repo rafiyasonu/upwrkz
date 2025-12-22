@@ -4,12 +4,12 @@ class ChatMessage {
   final String message;
   final DateTime timestamp;
   final bool isMe;
-
   final String? attachmentUrl;
   final String? fileName;
   final bool isImage;
   final bool isFile;
   final bool isRead;
+  final bool isUploading;
 
   ChatMessage({
     required this.id,
@@ -22,14 +22,38 @@ class ChatMessage {
     this.isImage = false,
     this.isFile = false,
     this.isRead = false,
+    this.isUploading = false,
   });
 
   factory ChatMessage.fromApi(
-      Map<String, dynamic> json, String myUserId) {
+      Map<String, dynamic> json,
+      String myUserId,
+      ) {
+    String? attachmentUrl;
+    String? fileName;
+    bool isImage = false;
+    bool isFile = false;
 
     final attachment = json["attachment"];
-    final hasAttachment = attachment != null;
-    final isImage = hasAttachment && attachment["is_image"] == true;
+
+    if (attachment is Map<String, dynamic>) {
+      // Case: attachment object
+      attachmentUrl = attachment["file_url"];
+      fileName = attachment["display_name"];
+
+      isImage = attachment["is_image"] == true;
+      isFile = !isImage;
+    }
+    else if (attachment is String && attachment.isNotEmpty) {
+      // Case: attachment is direct URL
+      attachmentUrl = attachment;
+      isImage = attachment.toLowerCase().endsWith(".jpg") ||
+          attachment.toLowerCase().endsWith(".png") ||
+          attachment.toLowerCase().endsWith(".jpeg") ||
+          attachment.toLowerCase().endsWith(".webp");
+
+      isFile = !isImage;
+    }
 
     return ChatMessage(
       id: json["message_id"].toString(),
@@ -37,16 +61,11 @@ class ChatMessage {
       message: json["message"] ?? "",
       timestamp: DateTime.parse(json["sending_date"]),
       isMe: json["sender_id"].toString() == myUserId,
-
-      attachmentUrl:
-      hasAttachment ? attachment["file_url"] : null,
-
-      fileName:
-      hasAttachment ? attachment["display_name"] : null,
-
+      attachmentUrl: attachmentUrl,
+      fileName: fileName,
       isImage: isImage,
-      isFile: hasAttachment && !isImage,
-      isRead: json["is_read"] == "1",
+      isFile: isFile,
+      isRead: json["is_read"] == 1 || json["is_read"] == "1",
     );
   }
 

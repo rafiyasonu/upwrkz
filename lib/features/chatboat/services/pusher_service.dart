@@ -43,15 +43,18 @@ class PusherService {
         print("📡 EVENT RECEIVED → ${event.eventName}");
         print("📥 RAW DATA → ${event.data}");
 
-        if (event.eventName == "new_message" || event.eventName == "post_message") {
-          try {
-            final decoded = jsonDecode(event.data);
-            onMessage(decoded);
-          } catch (e) {
-            print("⚠ JSON decode failed: $e");
+        if (event.eventName == "new_message" ||
+            event.eventName == "post_message") {
+
+          if (event.data is String) {
+            final parsed = safeJsonDecode(event.data);
+            if (parsed != null) {
+              onMessage(parsed);
+            }
+          } else if (event.data is Map<String, dynamic>) {
+            onMessage(event.data);
           }
         }
-
       },
       onSubscriptionSucceeded: (data) {
         print("✅ SUBSCRIBED SUCCESSFULLY → $channelName");
@@ -66,5 +69,24 @@ class PusherService {
   Future<void> unsubscribeFromConversation(String chatroomId) async {
     final channelName = "$chatroomId";
     await _pusher.unsubscribe(channelName: channelName);
+  }
+}
+Map<String, dynamic>? safeJsonDecode(String raw) {
+  try {
+    // 1️⃣ Extract JSON object only
+    final start = raw.indexOf('{');
+    final end = raw.lastIndexOf('}');
+    if (start == -1 || end == -1) return null;
+
+    String jsonString = raw.substring(start, end + 1);
+
+    // 2️⃣ Remove trailing commas
+    jsonString = jsonString.replaceAll(RegExp(r',\s*}'), '}');
+    jsonString = jsonString.replaceAll(RegExp(r',\s*]'), ']');
+
+    return jsonDecode(jsonString);
+  } catch (e) {
+    print("❌ safeJsonDecode failed: $e");
+    return null;
   }
 }

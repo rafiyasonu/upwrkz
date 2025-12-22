@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
@@ -75,7 +76,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           return ChatListItem(
             name: c.otherUserName,
             lastMessage: c.lastMessage,
-            time: c.lastMessageTime,
+            time: DateFormatter.formatDateTime(c.lastMessageTime),
             profileUrl: c.otherUserLogo,
             onTap: () {
               Navigator.push(
