@@ -14,21 +14,21 @@ dependencies:
   google_fonts: ^6.2.0
   flutter_typeahead: ^5.2.0
   intl: ^0.20.2
-  dotted_border: ^2.0.0
+  dotted_border: ^2.1.0
   dropdown_button2: ^2.3.9
-  country_flags: ^2.2.0
+  country_flags: ^4.1.0
   http: ^1.2.0
   shared_preferences: ^2.2.0
   image_picker: ^1.2.1
   pusher_channels_flutter: ^2.2.0
-  file_picker: ^8.0.0
+  file_picker: ^10.3.8
+  flutter_native_splash: 2.4.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
-  flutter_native_splash: ^2.4.0
 
 flutter_launcher_icons:
   android: true
@@ -37,7 +37,7 @@ flutter_launcher_icons:
 
 flutter_native_splash:
   background_image: assets/splash.png
-  image: assets/logoupwrkz.png
+  image: assets/images/logoupwrkz.png
   android: true
   ios: true
 

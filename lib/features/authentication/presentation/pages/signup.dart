@@ -438,10 +438,12 @@ class _SignupState extends State<Signup> {
                     final code = country["code"].toString();
                     return ListTile(
                       leading: code.length == 2
-                          ? CountryFlag.fromCountryCode(
-                        code.toUpperCase(),
+                          ? SizedBox(
                         width: 28,
                         height: 20,
+                        child: CountryFlag.fromCountryCode(
+                          code.toUpperCase(),
+                        ),
                       )
                           : const SizedBox(),
                       title: Text(country["name"]),

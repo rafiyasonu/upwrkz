@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/api_config.dart';
+
 class AuthUser {
-  final String baseURL = "https://upwrkz.com/app";
+  final String baseURL = ApiConfig.baseUrl;
 
   Future<Map<String, dynamic>?> getMemberData() async {
     try {
@@ -30,16 +32,25 @@ class AuthUser {
     final memberData = await getMemberData();
     print("📌 Stored Member Data = $memberData");
 
-    if (memberData != null &&
-        memberData["response"] != null &&
-        memberData["response"]["data"] != null) {
-      final stored = memberData["response"]["data"];
+    if (requireAuth) {
+      final memberData = await getMemberData();
 
-      final memberId = stored["member_id"];
-      final memberToken = stored["member_token"];
+      if (memberData != null &&
+          memberData["response"] != null &&
+          memberData["response"]["data"] != null) {
+        final stored = memberData["response"]["data"];
 
-      if (memberId != null) queryParams["member_id"] = "$memberId";
-      if (memberToken != null) headers["upwork"] = "Bearer $memberToken";
+        final memberId = stored["member_id"];
+        final memberToken = stored["member_token"];
+
+        if (memberId != null) {
+          queryParams["member_id"] = "$memberId";
+        }
+
+        if (memberToken != null) {
+          headers["Authorization"] = "Bearer $memberToken";
+        }
+      }
     }
 
     Uri url;
@@ -64,8 +75,15 @@ class AuthUser {
           break;
 
         case "POST":
-          response =
-          await http.post(url, headers: headers, body: data.isEmpty ? null : data);
+          response = await http.post(
+            url,
+            headers: {
+              ...headers,
+              "Content-Type": "application/x-www-form-urlencoded",
+              "Accept": "application/json",
+            },
+            body: data,
+          );
           break;
 
         case "CUSTOM_POST":

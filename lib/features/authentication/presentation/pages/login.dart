@@ -27,7 +27,6 @@ class _LoginState extends State<Login> {
 
   bool isButtonEnabled = false;
 
-  static const String staticPassword = "123456";
   bool isLoading = false;
 
 
@@ -42,28 +41,28 @@ class _LoginState extends State<Login> {
     setState(() {
       isButtonEnabled =
           emailController.text.isNotEmpty &&
-          passwordController.text == staticPassword;
+              passwordController.text.isNotEmpty;
     });
   }
 
   void _login() async {
     setState(() => isLoading = true);
 
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove("member_data"); // clear old session
+
     final response = await AuthUser().callApi(
       method: "POST",
       api: "/login",
-      requireAuth: false, // ✅ IMPORTANT
+      requireAuth: false,
       data: {
         "email": emailController.text.trim(),
         "password": passwordController.text.trim(),
       },
     );
 
-    if (response["status"] == 1) {
-      final prefs = await SharedPreferences.getInstance();
+    if (response != null && response["status"] == 1) {
       await prefs.setString("member_data", jsonEncode(response));
-
-      print("✅ Login successful");
 
       Navigator.pushReplacement(
         context,
