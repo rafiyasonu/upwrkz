@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
@@ -18,7 +19,6 @@ class Favorite extends StatefulWidget {
 
 class _FavoriteState extends State<Favorite>
     with SingleTickerProviderStateMixin {
-
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
 
@@ -32,7 +32,6 @@ class _FavoriteState extends State<Favorite>
       drawer: const Sidebar(),
       body: Column(
         children: [
-
           // --- REUSABLE HEADER ---
           AppHeader(
             onMenuTap: () {
@@ -41,9 +40,7 @@ class _FavoriteState extends State<Favorite>
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {
@@ -87,17 +84,6 @@ class _FavoriteState extends State<Favorite>
           ),
         ],
       ),
-
-      // Bottom navigation with centered action button
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-      ),
-
-
     );
   }
 
@@ -113,13 +99,13 @@ class _FavoriteState extends State<Favorite>
         children: [
           TextSpan(
             text: bold,
-            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w800),
-          )
+            style: const TextStyle(
+              color: Colors.green,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
   }
-
 }
-
-

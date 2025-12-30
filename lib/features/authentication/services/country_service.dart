@@ -11,31 +11,31 @@ class CountryService {
 
     print("🔵 RAW API RESPONSE: $result");
 
-    if (result == null) {
-      print("❌ ERROR: API returned null");
+    if (result == null || result["status"] != 1) {
+      print("❌ ERROR: Invalid API response");
       return [];
     }
 
-    if (result["status"] != 1) {
-      print("❌ API Status != 1");
+    final list = result["response"]?["data"]?["list"];
+
+    if (list == null || list is! List) {
+      print("❌ ERROR: Country list missing");
       return [];
     }
 
-    // Validate response structure
-    if (result["response"] == null ||
-        result["response"]["data"] == null ||
-        result["response"]["data"]["list"] == null) {
-      print("❌ ERROR: Unexpected API format. Missing keys.");
-      return [];
-    }
+    final countries = list.map<Map<String, dynamic>>((item) {
+      return {
+        "name": item["country_name"],               // ✅ used by UI
+        "code": item["country_code_short"],         // ✅ used for flags
+        "fullCode": item["country_code"],           // optional
+      };
+    }).toList();
 
-    final list = result["response"]["data"]["list"];
-
-    print("🟢 Parsed Country List (${list.length} items):");
-    for (var c in list) {
+    print("🟢 Parsed Country List (${countries.length} items):");
+    for (var c in countries) {
       print("➡ ${c["name"]} | Code: ${c["code"]}");
     }
 
-    return List<Map<String, dynamic>>.from(list);
+    return countries;
   }
 }

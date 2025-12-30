@@ -1,0 +1,187 @@
+import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
+
+import '../../../../core/widgets/cards/offer_card.dart';
+import '../../../../core/widgets/header/header.dart';
+import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
+import '../../data/models/all_contract_model.dart';
+import '../../services/all_contract_services.dart';
+
+class AllContract extends StatefulWidget {
+  const AllContract({Key? key}) : super(key: key);
+
+  @override
+  State<AllContract> createState() => _AllContractState();
+}
+
+class _AllContractState extends State<AllContract> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  int tabIndex = 0;
+  bool isLoading = true;
+  List<AllContractModel> contracts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadContracts();
+  }
+
+  Future<void> _loadContracts() async {
+    setState(() => isLoading = true);
+
+    final show = tabIndex == 0
+        ? "all"
+        : tabIndex == 1
+        ? "pending"
+        : "completed";
+
+    contracts = await AllContractService.fetchContracts(show);
+
+    setState(() => isLoading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: AppColors.backgroundColor,
+      drawer: const Sidebar(),
+      body: Column(
+        children: [
+          AppHeader(
+            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
+              );
+            },
+            onLanguageTap: () {},
+          ),
+
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 25),
+                  _sectionTitle("My ", "Contracts"),
+                  const SizedBox(height: 15),
+                  _buildTabs(),
+                  const SizedBox(height: 20),
+
+                  if (isLoading)
+                    const Center(child: CircularProgressIndicator())
+                  else if (contracts.isEmpty)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 30),
+                        child: Text("No contracts found"),
+                      ),
+                    )
+                  else
+                    Column(
+                      children: contracts.map((c) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: OfferCard(
+                            title: c.title,
+                            budget: c.isHourly
+                                ? "\$${c.amount}/hr"
+                                : "\$${c.amount}",
+                            date:
+                            "${c.date.day}-${c.date.month}-${c.date.year}",
+                            status: c.status,
+                            statusBg: c.status == "Completed"
+                                ? const Color(0xFFBDE9F8)
+                                : const Color(0xFFD7EECE),
+                            statusColor: c.status == "Completed"
+                                ? const Color(0xFF02A9E5)
+                                : const Color(0xFF64BE43),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+
+                  const SizedBox(height: 30),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// ---------------- TABS ----------------
+  Widget _buildTabs() {
+    return Container(
+      height: 45,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: Colors.black12),
+      ),
+      child: Row(
+        children: [
+          _tabItem("All", 0),
+          _divider(),
+          _tabItem("In Progress", 1),
+          _divider(),
+          _tabItem("Completed", 2),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabItem(String title, int index) {
+    final isActive = tabIndex == index;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() => tabIndex = index);
+          _loadContracts();
+        },
+        child: Center(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+              color: isActive ? AppColors.primary : Colors.black54,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _divider() =>
+      Container(width: 1, height: 25, color: Colors.black12);
+
+  Widget _sectionTitle(String normal, String bold) {
+    return RichText(
+      text: TextSpan(
+        text: normal,
+        style: const TextStyle(
+          fontSize: 24,
+          color: Colors.black,
+          fontWeight: FontWeight.w600,
+        ),
+        children: [
+          TextSpan(
+            text: bold,
+            style: const TextStyle(
+              color: Colors.green,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

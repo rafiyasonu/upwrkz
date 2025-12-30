@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/job_card.dart';
@@ -16,9 +17,7 @@ class JobList extends StatefulWidget {
   State<JobList> createState() => _JobListState();
 }
 
-class _JobListState extends State<JobList>
-    with SingleTickerProviderStateMixin {
-
+class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
   int selectedIndex = 0; // default tab
   final navItems = buildNavItems();
 
@@ -61,7 +60,6 @@ class _JobListState extends State<JobList>
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -72,15 +70,11 @@ class _JobListState extends State<JobList>
           padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
           child: Column(
             children: [
-
               // ---------------- HEADER ----------------
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Image.asset(
-                    "assets/images/logo.png",
-                    height: 40,
-                  ),
+                  Image.asset("assets/images/logo.png", height: 40),
                   GestureDetector(
                     child: const Icon(
                       Icons.notifications,
@@ -132,7 +126,6 @@ class _JobListState extends State<JobList>
                         size: 30,
                       ),
                     ),
-
                   ],
                 ),
               ),
@@ -144,28 +137,17 @@ class _JobListState extends State<JobList>
                     : jobs.isEmpty
                     ? const Center(child: Text("No jobs found"))
                     : ListView.separated(
-                  itemCount: jobs.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 0),
-                  itemBuilder: (context, index) {
-                    return JobCard(job: jobs[index]);
-                  },
-                ),
+                        itemCount: jobs.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 0),
+                        itemBuilder: (context, index) {
+                          return JobCard(job: jobs[index]);
+                        },
+                      ),
               ),
-
             ],
           ),
         ),
       ),
-
-      // ---------------- BOTTOM NAVIGATION ----------------
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-      ),
     );
   }
-
 }

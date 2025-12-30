@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
@@ -20,7 +21,6 @@ class MyProposals extends StatefulWidget {
 
 class _MyProposalsState extends State<MyProposals>
     with SingleTickerProviderStateMixin {
-
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
 
@@ -45,7 +45,6 @@ class _MyProposalsState extends State<MyProposals>
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,7 +53,6 @@ class _MyProposalsState extends State<MyProposals>
       drawer: const Sidebar(),
       body: Column(
         children: [
-
           // --- REUSABLE HEADER ---
           AppHeader(
             onMenuTap: () {
@@ -63,9 +61,7 @@ class _MyProposalsState extends State<MyProposals>
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {
@@ -94,7 +90,8 @@ class _MyProposalsState extends State<MyProposals>
                       children: proposals.map((item) {
                         return BidCard(
                           title: item.title,
-                          posted: "Posted on ${DateFormatter.formatDateTime(item.postedDate)}",
+                          posted:
+                              "Posted on ${DateFormatter.formatDateTime(item.postedDate)}",
                           date: DateFormatter.formatDateTime(item.bidDate),
                           tag1: item.isHourly ? "Hourly" : "Fixed",
                           tag1Bg: item.isHourly
@@ -121,17 +118,6 @@ class _MyProposalsState extends State<MyProposals>
           ),
         ],
       ),
-
-      // Bottom navigation with centered action button
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-      ),
-
-
     );
   }
 
@@ -147,13 +133,13 @@ class _MyProposalsState extends State<MyProposals>
         children: [
           TextSpan(
             text: bold,
-            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
-          )
+            style: const TextStyle(
+              color: Colors.green,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
   }
-
 }
-
-

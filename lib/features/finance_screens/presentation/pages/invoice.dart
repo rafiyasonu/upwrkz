@@ -3,6 +3,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../../Utils/amount_formatter.dart';
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/invoice_list_card.dart';
@@ -65,7 +66,6 @@ class _InvoiceState extends State<Invoice> {
     return allInvoices.where((e) => e.invoiceStatus == "2").toList();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -75,16 +75,13 @@ class _InvoiceState extends State<Invoice> {
 
       body: Column(
         children: [
-
           /// ---------- HEADER ----------
           AppHeader(
             onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {},
@@ -98,10 +95,7 @@ class _InvoiceState extends State<Invoice> {
                 children: [
                   const SizedBox(height: 25),
 
-                  const SectionTitle(
-                    normalText: "Invoice ",
-                    boldText: "List",
-                  ),
+                  const SectionTitle(normalText: "Invoice ", boldText: "List"),
 
                   const SizedBox(height: 15),
 
@@ -119,13 +113,6 @@ class _InvoiceState extends State<Invoice> {
             ),
           ),
         ],
-      ),
-
-      /// ---------- BOTTOM NAV ----------
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) => setState(() => selectedIndex = index),
       ),
     );
   }
@@ -174,11 +161,7 @@ class _InvoiceState extends State<Invoice> {
   }
 
   Widget _verticalDivider() {
-    return Container(
-      width: 1,
-      height: 25,
-      color: Colors.black12,
-    );
+    return Container(width: 1, height: 25, color: Colors.black12);
   }
 
   /// ---------------- TAB CONTENT ----------------
@@ -236,6 +219,4 @@ class _InvoiceState extends State<Invoice> {
         return const Color(0xFFFFA91D);
     }
   }
-
-
 }

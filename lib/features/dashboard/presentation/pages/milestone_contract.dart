@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
@@ -31,7 +32,6 @@ class _MilestoneContractState extends State<MilestoneContract>
   @override
   void initState() {
     super.initState();
-
   }
 
   @override
@@ -54,9 +54,7 @@ class _MilestoneContractState extends State<MilestoneContract>
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {
@@ -76,7 +74,7 @@ class _MilestoneContractState extends State<MilestoneContract>
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
-                        height: 1.3
+                        height: 1.3,
                       ),
                     ),
                     const SizedBox(height: 15),
@@ -90,20 +88,13 @@ class _MilestoneContractState extends State<MilestoneContract>
                         ? _termsContent()
                         : (tabIndex == 3)
                         ? _worklogsContent()
-                        : _invoiceContent()
+                        : _invoiceContent(),
                   ],
                 ),
               ),
             ),
           ),
         ],
-      ),
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
       ),
     );
   }
@@ -148,7 +139,6 @@ class _MilestoneContractState extends State<MilestoneContract>
     );
   }
 
-
   Widget _tabItem(String title, int index) {
     final bool isActive = tabIndex == index;
 
@@ -169,7 +159,6 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
-
 
   Widget _verticalDivider() {
     return Container(width: 1, height: 25, color: Colors.black12);
@@ -218,12 +207,8 @@ class _MilestoneContractState extends State<MilestoneContract>
                   children: [
                     /// NAME + FLAG + STATUS BADGE
                     Padding(
-                      padding: const EdgeInsetsGeometry.fromSTEB(
-                        0,
-                        15,
-                        10,
-                        0,
-                      ),                      child: Row(
+                      padding: const EdgeInsetsGeometry.fromSTEB(0, 15, 10, 0),
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
@@ -237,9 +222,14 @@ class _MilestoneContractState extends State<MilestoneContract>
                                 ),
                               ),
                               const SizedBox(width: 6),
-                              Image.asset("assets/images/flag.png", width: 20, height: 20),
+                              Image.asset(
+                                "assets/images/flag.png",
+                                width: 20,
+                                height: 20,
+                              ),
                             ],
                           ),
+
                           /// MENU BUTTON
                           GestureDetector(
                             onTapDown: (TapDownDetails details) {
@@ -315,7 +305,6 @@ class _MilestoneContractState extends State<MilestoneContract>
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 /// MAIN CONTENT
                 Expanded(
                   child: Column(
@@ -323,18 +312,18 @@ class _MilestoneContractState extends State<MilestoneContract>
                     children: [
                       /// NAME + FLAG + STATUS BADGE
                       Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          "End Contract",
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "End Contract",
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
                           ),
-                        ),
-                      ],
-                                          ),
+                        ],
+                      ),
                       const SizedBox(height: 10),
                       FullWidthButton(
                         title: "End Contract",
@@ -368,9 +357,7 @@ class _MilestoneContractState extends State<MilestoneContract>
         position.dx,
         position.dy,
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(2),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
       color: Colors.white,
       items: [
         PopupMenuItem(
@@ -382,9 +369,9 @@ class _MilestoneContractState extends State<MilestoneContract>
               Text(
                 "Close Project",
                 style: TextStyle(
-                    color: Colors.black54,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16
+                  color: Colors.black54,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
                 ),
               ),
             ],
@@ -422,7 +409,6 @@ class _MilestoneContractState extends State<MilestoneContract>
             ],
           ),
         ),
-
       ],
     );
 
@@ -436,7 +422,6 @@ class _MilestoneContractState extends State<MilestoneContract>
       print("Reject Invoice");
     }
   }
-
 
   Widget _messageContent() {
     return Column(
@@ -481,30 +466,30 @@ class _MilestoneContractState extends State<MilestoneContract>
                   children: [
                     /// NAME + FLAG + STATUS BADGE
                     Padding(
-                      padding: const EdgeInsetsGeometry.fromSTEB(
-                        0,
-                        15,
-                        10,
-                        0,
-                      ),                      child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              "Rafiya Parween",
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black87,
+                      padding: const EdgeInsetsGeometry.fromSTEB(0, 15, 10, 0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                "Rafiya Parween",
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Image.asset("assets/images/flag.png", width: 20, height: 20),
-                          ],
-                        ),
-                      ],
-                    ),
+                              const SizedBox(width: 6),
+                              Image.asset(
+                                "assets/images/flag.png",
+                                width: 20,
+                                height: 20,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
 
                     Padding(
@@ -526,7 +511,6 @@ class _MilestoneContractState extends State<MilestoneContract>
           ),
         ),
 
-
         const SizedBox(height: 12),
 
         SizedBox(
@@ -538,6 +522,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ],
     );
   }
+
   Widget _messageTabs() {
     return DefaultTabController(
       length: 2,
@@ -553,7 +538,7 @@ class _MilestoneContractState extends State<MilestoneContract>
                   color: Colors.black.withOpacity(0.05),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
-                )
+                ),
               ],
             ),
             child: TabBar(
@@ -566,8 +551,18 @@ class _MilestoneContractState extends State<MilestoneContract>
               labelColor: Colors.white,
               unselectedLabelColor: Colors.black87,
               tabs: const [
-                Tab(child: SizedBox(height: 40, child: Center(child: Text("Messages")))),
-                Tab(child: SizedBox(height: 40, child: Center(child: Text("Attachments")))),
+                Tab(
+                  child: SizedBox(
+                    height: 40,
+                    child: Center(child: Text("Messages")),
+                  ),
+                ),
+                Tab(
+                  child: SizedBox(
+                    height: 40,
+                    child: Center(child: Text("Attachments")),
+                  ),
+                ),
               ],
             ),
           ),
@@ -577,16 +572,14 @@ class _MilestoneContractState extends State<MilestoneContract>
           /// ✅ Bounded by parent SizedBox
           Expanded(
             child: TabBarView(
-              children: [
-                ChatRoomWidget(),
-                _attachmentstabContent(),
-              ],
+              children: [ChatRoomWidget(), _attachmentstabContent()],
             ),
           ),
         ],
       ),
     );
   }
+
   Widget _attachmentstabContent() {
     return Align(
       alignment: Alignment.topLeft,
@@ -618,6 +611,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _fileItem({required String fileName, required IconData icon}) {
     return Stack(
       clipBehavior: Clip.none,
@@ -662,6 +656,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ],
     );
   }
+
   Widget _imageItem({required String fileName, required String imagePath}) {
     return Stack(
       clipBehavior: Clip.none,
@@ -758,40 +753,41 @@ class _MilestoneContractState extends State<MilestoneContract>
                   children: [
                     /// NAME + FLAG + STATUS BADGE
                     Padding(
-                      padding: const EdgeInsetsGeometry.fromSTEB(
-                        0,
-                        15,
-                        10,
-                        0,
-                      ),                      child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              "Rafiya Parween",
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black87,
+                      padding: const EdgeInsetsGeometry.fromSTEB(0, 15, 10, 0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                "Rafiya Parween",
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Image.asset("assets/images/flag.png", width: 20, height: 20),
-                          ],
-                        ),
-                        /// MENU BUTTON
-                        GestureDetector(
-                          onTapDown: (TapDownDetails details) {
-                            _showInvoiceMenu(context, details.globalPosition);
-                          },
-                          child: const Icon(
-                            Icons.more_vert,
-                            color: Colors.black54,
+                              const SizedBox(width: 6),
+                              Image.asset(
+                                "assets/images/flag.png",
+                                width: 20,
+                                height: 20,
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
+
+                          /// MENU BUTTON
+                          GestureDetector(
+                            onTapDown: (TapDownDetails details) {
+                              _showInvoiceMenu(context, details.globalPosition);
+                            },
+                            child: const Icon(
+                              Icons.more_vert,
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
 
                     Padding(
@@ -812,119 +808,101 @@ class _MilestoneContractState extends State<MilestoneContract>
             ],
           ),
         ),
-     Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(15),
-    decoration: BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(16),
-    boxShadow: [
-    BoxShadow(
-    color: Colors.black12,
-    blurRadius: 4,
-    offset: const Offset(0, 2),
-    ),
-    ],
-    ),
-    child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-    /// Header Row
-    Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-    const Text(
-    "Contract Info",
-    style: TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.w600,
-    ),
-    ),
-    const Text(
-    "Contract ID: 143",
-    style: TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-    ),
-    ),
-    ],
-    ),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// Header Row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    "Contract Info",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  ),
+                  const Text(
+                    "Contract ID: 143",
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
 
-    const SizedBox(height: 12),
-    Container(height: 1, color: Colors.grey.shade300),
+              const SizedBox(height: 12),
+              Container(height: 1, color: Colors.grey.shade300),
 
-    const SizedBox(height: 12),
+              const SizedBox(height: 12),
 
-    /// Your Feedback
-    const Text(
-    "Your feedback",
-    style: TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    ),
-    ),
-    const SizedBox(height: 4),
-    const Text(
-    "Excellent work! The freelancer delivered the project on time",
-    style: TextStyle(fontSize: 14),
-    ),
+              /// Your Feedback
+              const Text(
+                "Your feedback",
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                "Excellent work! The freelancer delivered the project on time",
+                style: TextStyle(fontSize: 14),
+              ),
 
-    const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-    /// Freelancer Feedback
-    const Text(
-    "Freelancer feedback",
-    style: TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    ),
-    ),
-    const SizedBox(height: 4),
-    const Text(
-    "Excellent work! The freelancer delivered the project on time",
-    style: TextStyle(fontSize: 14),
-    ),
+              /// Freelancer Feedback
+              const Text(
+                "Freelancer feedback",
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                "Excellent work! The freelancer delivered the project on time",
+                style: TextStyle(fontSize: 14),
+              ),
 
-    const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-    /// Contract Date
-    Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: const [
-    Text(
-    "Contract Date: ",
-    style: TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    ),
-    ),
-    Expanded(
-    child: Text(
-    "2025-11-07 12:52:00",
-    style: TextStyle(fontSize: 14),
-    ),
-    ),
-    ],
-    ),
+              /// Contract Date
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    "Contract Date: ",
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  Expanded(
+                    child: Text(
+                      "2025-11-07 12:52:00",
+                      style: TextStyle(fontSize: 14),
+                    ),
+                  ),
+                ],
+              ),
 
-    const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-    /// Description
-    const Text(
-    "Description",
-    style: TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    ),
-    ),
-    const SizedBox(height: 4),
-    const Text(
-    "Excellent work! The freelancer delivered the project on time",
-    style: TextStyle(fontSize: 14),
-    ),
-    ],
-    ),
-    ),
+              /// Description
+              const Text(
+                "Description",
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                "Excellent work! The freelancer delivered the project on time",
+                style: TextStyle(fontSize: 14),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -952,7 +930,6 @@ class _MilestoneContractState extends State<MilestoneContract>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               const Text(
                 "Milestones",
                 style: TextStyle(
@@ -961,7 +938,7 @@ class _MilestoneContractState extends State<MilestoneContract>
                   color: Colors.black87,
                 ),
               ),
-              Divider(color: Colors.black12,),
+              Divider(color: Colors.black12),
               const SizedBox(height: 6),
 
               // CARD 1
@@ -1014,10 +991,7 @@ class _MilestoneContractState extends State<MilestoneContract>
                     ),
                     Text(
                       "\$12.00",
-                      style: TextStyle(
-                        color: Colors.black87,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: Colors.black87, fontSize: 13),
                     ),
                     SizedBox(width: 16),
                     Text(
@@ -1030,10 +1004,7 @@ class _MilestoneContractState extends State<MilestoneContract>
                     ),
                     Text(
                       "19/11/2025",
-                      style: TextStyle(
-                        color: Colors.black87,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: Colors.black87, fontSize: 13),
                     ),
                   ],
                 ),
@@ -1045,12 +1016,11 @@ class _MilestoneContractState extends State<MilestoneContract>
             Icons.arrow_forward_ios,
             size: 16,
             color: Color(0xFF3FB85F),
-          )
+          ),
         ],
       ),
     );
   }
-
 
   Widget _worklogsContent() {
     return DefaultTabController(
@@ -1075,12 +1045,13 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _worklogsTabs() {
     return DefaultTabController(
-      length: 4,   // number of tabs
+      length: 4, // number of tabs
       child: Column(
         children: [
-          _worklogsinnerTabs(),   // container with TabBar only
+          _worklogsinnerTabs(), // container with TabBar only
 
           SizedBox(
             height: 50,
@@ -1097,6 +1068,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _worklogsinnerTabs() {
     return Container(
       padding: const EdgeInsets.all(6),
@@ -1108,7 +1080,7 @@ class _MilestoneContractState extends State<MilestoneContract>
             color: Colors.black.withOpacity(0.05),
             blurRadius: 6,
             offset: const Offset(0, 2),
-          )
+          ),
         ],
       ),
       child: TabBar(
@@ -1141,6 +1113,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _allContent() {
     return Center(
       child: Padding(
@@ -1156,6 +1129,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _pendingContent() {
     return Center(
       child: Padding(
@@ -1171,6 +1145,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _worklogsinvoiceContent() {
     return Center(
       child: Padding(
@@ -1186,6 +1161,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _rejectedContent() {
     return Center(
       child: Padding(
@@ -1228,10 +1204,10 @@ class _MilestoneContractState extends State<MilestoneContract>
 
   Widget _invoiceTabs() {
     return DefaultTabController(
-      length: 4,   // number of tabs
+      length: 4, // number of tabs
       child: Column(
         children: [
-          _invoiceinnerTabs(),   // container with TabBar only
+          _invoiceinnerTabs(), // container with TabBar only
 
           SizedBox(
             height: 50,
@@ -1248,6 +1224,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _invoiceinnerTabs() {
     return Container(
       padding: const EdgeInsets.all(6),
@@ -1259,7 +1236,7 @@ class _MilestoneContractState extends State<MilestoneContract>
             color: Colors.black.withOpacity(0.05),
             blurRadius: 6,
             offset: const Offset(0, 2),
-          )
+          ),
         ],
       ),
       child: TabBar(
@@ -1308,6 +1285,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _invoicependingContent() {
     return Center(
       child: Padding(
@@ -1323,6 +1301,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _invoiceinvoiceContent() {
     return Center(
       child: Padding(
@@ -1338,6 +1317,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       ),
     );
   }
+
   Widget _invoicerejectedContent() {
     return Center(
       child: Padding(
@@ -1354,5 +1334,3 @@ class _MilestoneContractState extends State<MilestoneContract>
     );
   }
 }
-
-

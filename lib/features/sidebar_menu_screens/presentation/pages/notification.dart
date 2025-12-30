@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/sidebar_state.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
@@ -11,6 +12,7 @@ class NotificationScreen extends StatefulWidget {
   @override
   State<NotificationScreen> createState() => _NotificationScreenState();
 }
+
 class _NotificationScreenState extends State<NotificationScreen> {
   int selectedIndex = 0;
   final navItems = buildNavItems();
@@ -46,7 +48,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           isLoading = false;
         });
 
-// 🔔 update sidebar badge
+        // 🔔 update sidebar badge
         notificationCount.value = notifications.length;
       } else {
         isLoading = false;
@@ -57,7 +59,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
       if (mounted) setState(() => isLoading = false);
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -88,30 +89,24 @@ class _NotificationScreenState extends State<NotificationScreen> {
           : notifications.isEmpty
           ? const Center(child: Text("No notifications available"))
           : ListView.separated(
-        itemCount: notifications.length,
-        separatorBuilder: (_, __) => _divider(),
-        itemBuilder: (context, index) {
-          final item = notifications[index];
+              itemCount: notifications.length,
+              separatorBuilder: (_, __) => _divider(),
+              itemBuilder: (context, index) {
+                final item = notifications[index];
 
-          return _item(
-            initial: item["notification"] != null
-                ? item["notification"][0].toUpperCase()
-                : "?",
-            color: _avatarColor(index),
-            text: item["notification"] ?? "",
-            bold: "",
-            time: item["time_ago"] ?? "",
-            isRead: item["read_status"] == "1",
-            logo: item["logo"],
-          );
-        },
-      ),
-
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) => setState(() => selectedIndex = index),
-      ),
+                return _item(
+                  initial: item["notification"] != null
+                      ? item["notification"][0].toUpperCase()
+                      : "?",
+                  color: _avatarColor(index),
+                  text: item["notification"] ?? "",
+                  bold: "",
+                  time: item["time_ago"] ?? "",
+                  isRead: item["read_status"] == "1",
+                  logo: item["logo"],
+                );
+              },
+            ),
     );
   }
 
@@ -136,16 +131,17 @@ class _NotificationScreenState extends State<NotificationScreen> {
           CircleAvatar(
             radius: 20,
             backgroundColor: color,
-            backgroundImage:
-            logo != null && logo.isNotEmpty ? NetworkImage(logo) : null,
+            backgroundImage: logo != null && logo.isNotEmpty
+                ? NetworkImage(logo)
+                : null,
             child: logo == null
                 ? Text(
-              initial,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            )
+                    initial,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  )
                 : null,
           ),
 
@@ -173,15 +169,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
             children: [
               Text(
                 time,
-                style: const TextStyle(
-                  fontSize: 10,
-                  color: Colors.black54,
-                ),
+                style: const TextStyle(fontSize: 10, color: Colors.black54),
               ),
               const SizedBox(height: 8),
               if (isRead)
-                const Icon(Icons.done_all,
-                    size: 16, color: Color(0xFF64BE43))
+                const Icon(Icons.done_all, size: 16, color: Color(0xFF64BE43))
               else
                 Container(
                   width: 6,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../Utils/sidebar_state.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
@@ -12,6 +13,7 @@ class Reviews extends StatefulWidget {
   @override
   State<Reviews> createState() => _ReviewsState();
 }
+
 class _ReviewsState extends State<Reviews> {
   int selectedIndex = 0;
   final navItems = buildNavItems();
@@ -20,11 +22,11 @@ class _ReviewsState extends State<Reviews> {
   bool isLoading = true;
 
   bool _isTextOverflow(
-      String text,
-      TextStyle style,
-      double maxWidth, {
-        int maxLines = 2,
-      }) {
+    String text,
+    TextStyle style,
+    double maxWidth, {
+    int maxLines = 2,
+  }) {
     final textPainter = TextPainter(
       text: TextSpan(text: text, style: style),
       maxLines: maxLines,
@@ -33,7 +35,6 @@ class _ReviewsState extends State<Reviews> {
 
     return textPainter.didExceedMaxLines;
   }
-
 
   @override
   void initState() {
@@ -46,9 +47,7 @@ class _ReviewsState extends State<Reviews> {
       final res = await AuthUser().callApi(
         method: "GET",
         api: "/user/reviews", // ✅ correct endpoint
-        data: {
-          "page": "1",
-        },
+        data: {"page": "1"},
       );
 
       debugPrint("📥 Reviews API Response = $res");
@@ -57,12 +56,13 @@ class _ReviewsState extends State<Reviews> {
 
       if (res != null && res["status"] == 1) {
         setState(() {
-          reviews =
-          List<Map<String, dynamic>>.from(res["response"]["data"]["list"]);
+          reviews = List<Map<String, dynamic>>.from(
+            res["response"]["data"]["list"],
+          );
           isLoading = false;
         });
 
-// ⭐ update sidebar badge
+        // ⭐ update sidebar badge
         reviewCount.value = reviews.length;
       } else {
         setState(() => isLoading = false);
@@ -102,28 +102,25 @@ class _ReviewsState extends State<Reviews> {
           : reviews.isEmpty
           ? const Center(child: Text("No reviews available"))
           : ListView.separated(
-        padding: const EdgeInsets.fromLTRB(15, 20, 15, 30),
-        itemCount: reviews.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 20),
-        itemBuilder: (context, index) {
-          final item = reviews[index];
+              padding: const EdgeInsets.fromLTRB(15, 20, 15, 30),
+              itemCount: reviews.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 20),
+              itemBuilder: (context, index) {
+                final item = reviews[index];
 
-          return _buildReviewItem(
-            name: item["member_name"] ?? "",
-            date: DateFormatter.formatDateTime(item["review_date"] ?? ""),
-            profile: item["logo"] ?? "",
-            rating: double.tryParse(
-                item["average_review"]?.toString() ?? "0") ??
-                0,
-            review: item["review_comments"] ?? "",
-          );
-        },
-      ),
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) => setState(() => selectedIndex = index),
-      ),
+                return _buildReviewItem(
+                  name: item["member_name"] ?? "",
+                  date: DateFormatter.formatDateTime(item["review_date"] ?? ""),
+                  profile: item["logo"] ?? "",
+                  rating:
+                      double.tryParse(
+                        item["average_review"]?.toString() ?? "0",
+                      ) ??
+                      0,
+                  review: item["review_comments"] ?? "",
+                );
+              },
+            ),
     );
   }
 
@@ -143,12 +140,8 @@ class _ReviewsState extends State<Reviews> {
         // Avatar
         CircleAvatar(
           radius: 18,
-          backgroundImage: profile.isNotEmpty
-              ? NetworkImage(profile)
-              : null,
-          child: profile.isEmpty
-              ? const Icon(Icons.person, size: 18)
-              : null,
+          backgroundImage: profile.isNotEmpty ? NetworkImage(profile) : null,
+          child: profile.isEmpty ? const Icon(Icons.person, size: 18) : null,
         ),
 
         const SizedBox(width: 10),
@@ -171,10 +164,7 @@ class _ReviewsState extends State<Reviews> {
                   ),
                   Text(
                     date,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: Colors.grey,
-                    ),
+                    style: const TextStyle(fontSize: 10, color: Colors.grey),
                   ),
                 ],
               ),
@@ -206,13 +196,11 @@ class _ReviewsState extends State<Reviews> {
                       style: textStyle,
                       children: isOverflow
                           ? const [
-                        TextSpan(
-                          text: "  Read More",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ]
+                              TextSpan(
+                                text: "  Read More",
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                            ]
                           : [],
                     ),
                     maxLines: 2,
@@ -220,7 +208,6 @@ class _ReviewsState extends State<Reviews> {
                   );
                 },
               ),
-
             ],
           ),
         ),
@@ -248,5 +235,4 @@ class _ReviewsState extends State<Reviews> {
       ],
     );
   }
-
 }

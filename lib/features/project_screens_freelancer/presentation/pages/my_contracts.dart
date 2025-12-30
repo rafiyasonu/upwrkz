@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
@@ -55,10 +56,10 @@ class _MyContractsState extends State<MyContracts> {
         merged.addAll(completed);
 
         merged.sort((a, b) {
-          return DateTime.parse(b.contractDate)
-              .compareTo(DateTime.parse(a.contractDate));
+          return DateTime.parse(
+            b.contractDate,
+          ).compareTo(DateTime.parse(a.contractDate));
         });
-
 
         setState(() {
           allContracts = merged;
@@ -115,13 +116,6 @@ class _MyContractsState extends State<MyContracts> {
             ),
           ),
         ],
-      ),
-
-      /// ---------- BOTTOM NAV ----------
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) => setState(() => selectedIndex = index),
       ),
     );
   }

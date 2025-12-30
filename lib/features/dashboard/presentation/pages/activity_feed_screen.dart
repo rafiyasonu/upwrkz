@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -10,20 +11,17 @@ import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 class ActivityFeedScreen extends StatefulWidget {
   const ActivityFeedScreen({Key? key}) : super(key: key);
 
-@override
-State<ActivityFeedScreen> createState() => _ActivityFeedScreenState();
+  @override
+  State<ActivityFeedScreen> createState() => _ActivityFeedScreenState();
 }
 
 class _ActivityFeedScreenState extends State<ActivityFeedScreen>
-    with SingleTickerProviderStateMixin{
-
+    with SingleTickerProviderStateMixin {
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
   int tabIndex = 0;
   late TabController _tabController;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
-
 
   @override
   void initState() {
@@ -34,8 +32,6 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
         setState(() {});
       }
     });
-
-
   }
 
   @override
@@ -59,9 +55,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {
@@ -81,22 +75,14 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
                     _buildTabs(),
                     const SizedBox(height: 10),
                     tabIndex == 0
-                        ? _buildDetailsContent()       // <-- your existing UI
+                        ? _buildDetailsContent() // <-- your existing UI
                         : _application(),
                   ],
                 ),
               ),
             ),
           ),
-
         ],
-      ),
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
       ),
     );
   }
@@ -118,9 +104,14 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
             style: TextStyle(fontSize: 14, color: Colors.black54),
           ),
           SizedBox(height: 12),
-          Text("Fixed Budget:  \$100.00",
-              style: TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary)),
+          Text(
+            "Fixed Budget:  \$100.00",
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.primary,
+            ),
+          ),
         ],
       ),
     );
@@ -186,18 +177,12 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
     padding: const EdgeInsets.only(bottom: 6),
     child: Row(
       children: [
-        Icon(icon, size: 20, color: iconColor),   // <-- custom color added
+        Icon(icon, size: 20, color: iconColor), // <-- custom color added
         const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(fontSize: 15),
-          ),
-        ),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 15))),
       ],
     ),
   );
-
 
   Widget _buildTabs() {
     return Container(
@@ -216,6 +201,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
       ),
     );
   }
+
   Widget _tabItem(String title, int index) {
     final bool isActive = tabIndex == index;
 
@@ -235,12 +221,9 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
       ),
     );
   }
+
   Widget _verticalDivider() {
-    return Container(
-      width: 1,
-      height: 25,
-      color: Colors.black12,
-    );
+    return Container(width: 1, height: 25, color: Colors.black12);
   }
 
   Widget _statCard(String title, String value, Color color) {
@@ -263,13 +246,21 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 13, color: Colors.black87, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              fontSize: 13,
+              color: Colors.black87,
+              fontWeight: FontWeight.w600,
+            ),
             textAlign: TextAlign.left,
           ),
           const SizedBox(height: 6),
           Text(
             value,
-            style: TextStyle(fontSize: 14, color: color, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 14,
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
             textAlign: TextAlign.left,
           ),
         ],
@@ -290,8 +281,8 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
               SizedBox(height: 2),
               const Text(
                 "I need a digital marketing specialist for my business "
-                    "social media marketing. I want a experienced digital "
-                    "marketer for my long term goals.",
+                "social media marketing. I want a experienced digital "
+                "marketer for my long term goals.",
                 style: TextStyle(fontSize: 15),
               ),
               SizedBox(height: 10),
@@ -299,8 +290,10 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
                 children: [
                   Icon(Icons.access_time, size: 18, color: Colors.black54),
                   SizedBox(width: 6),
-                  Text("Posted 3 days ago",
-                      style: TextStyle(color: Colors.black54)),
+                  Text(
+                    "Posted 3 days ago",
+                    style: TextStyle(color: Colors.black54),
+                  ),
                 ],
               ),
             ],
@@ -368,14 +361,20 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
               _sectionTitle("Client details"),
               Divider(),
               SizedBox(height: 4),
-              _clientRow(Icons.business, "Originate Soft Pvt. Ltd", Colors.blue),
+              _clientRow(
+                Icons.business,
+                "Originate Soft Pvt. Ltd",
+                Colors.blue,
+              ),
               _clientRow(Icons.location_on, "India", Colors.red),
               _clientRow(Icons.verified, "Payment Verified", Colors.green),
               _clientRow(Icons.wallet, "\$1499.00 Spent", Colors.purple),
-              _clientRow(Icons.file_copy,
-                  "167 Project posted • 74 hires", Colors.yellow),
-              _clientRow(Icons.star,
-                  "4.4 rating • 239 reviews", Colors.orange),
+              _clientRow(
+                Icons.file_copy,
+                "167 Project posted • 74 hires",
+                Colors.yellow,
+              ),
+              _clientRow(Icons.star, "4.4 rating • 239 reviews", Colors.orange),
             ],
           ),
         ),
@@ -390,8 +389,11 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
               SizedBox(height: 2),
               Row(
                 children: const [
-                  Icon(Icons.insert_drive_file,
-                      size: 40, color: Colors.black54),
+                  Icon(
+                    Icons.insert_drive_file,
+                    size: 40,
+                    color: Colors.black54,
+                  ),
                   SizedBox(width: 6),
                   Text("Project.pdf", style: TextStyle(fontSize: 18)),
                 ],
@@ -408,17 +410,19 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
               _sectionTitle("Screening questions"),
               Divider(),
               SizedBox(height: 6),
-              Text("1. Are you experienced ?",
-                  style: TextStyle(fontSize: 15)),
+              Text("1. Are you experienced ?", style: TextStyle(fontSize: 15)),
               SizedBox(height: 8),
-              Text("2. How many years of experience do you have?",
-                  style: TextStyle(fontSize: 15)),
+              Text(
+                "2. How many years of experience do you have?",
+                style: TextStyle(fontSize: 15),
+              ),
             ],
           ),
         ),
       ],
     );
   }
+
   Widget _application() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,43 +451,72 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
 
   Widget _segmentedTabs() {
     return Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            )
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: TabBar(
+          controller: _tabController,
+          isScrollable: true,
+          dividerColor: Colors.transparent,
+          tabAlignment: TabAlignment.start,
+          labelPadding: EdgeInsets.zero,
+          indicator: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.black87,
+          tabs: const [
+            Tab(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text('Proposals'),
+              ),
+            ),
+            Tab(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text('Archive'),
+              ),
+            ),
+            Tab(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text('Shortlisted'),
+              ),
+            ),
+            Tab(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text('Interview'),
+              ),
+            ),
+            Tab(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text('Invite'),
+              ),
+            ),
+            Tab(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text('Hire'),
+              ),
+            ),
           ],
         ),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            dividerColor: Colors.transparent,
-            tabAlignment: TabAlignment.start,
-            labelPadding: EdgeInsets.zero,
-            indicator: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.black87,
-            tabs: const [
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Proposals'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Archive'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Shortlisted'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Interview'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Invite'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Hire'))),
-            ],
-          ),
-        )
-
+      ),
     );
   }
 
@@ -615,11 +648,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 6,
-            offset: Offset(0, 3),
-          ),
+          BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
         ],
       ),
       child: Row(
@@ -689,7 +718,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
 
@@ -706,13 +735,17 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
                         ),
                       ),
                       const SizedBox(height: 10),
+
                       /// MENU BUTTON
                       GestureDetector(
                         onTapDown: (TapDownDetails details) {
                           _showInvoiceMenu(context, details.globalPosition);
                         },
-                        child: const Icon(Icons.more_vert, color: Colors.black54),
-                      )
+                        child: const Icon(
+                          Icons.more_vert,
+                          color: Colors.black54,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -730,18 +763,19 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
 
                       const SizedBox(width: 20),
 
-                      const Icon(Icons.attach_money_rounded,
-                          size: 18, color: Colors.pink),
+                      const Icon(
+                        Icons.attach_money_rounded,
+                        size: 18,
+                        color: Colors.pink,
+                      ),
                       const SizedBox(width: 4),
                       Text("\$${price.toStringAsFixed(2)}/hr"),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ),
-
-
         ],
       ),
     );
@@ -756,23 +790,25 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
         position.dx,
         position.dy,
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(2),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
       color: Colors.white,
       items: [
         PopupMenuItem(
           value: "view",
           child: Row(
             children: [
-              Icon(Icons.contact_page_outlined, size: 20, color: Colors.black54),
+              Icon(
+                Icons.contact_page_outlined,
+                size: 20,
+                color: Colors.black54,
+              ),
               const SizedBox(width: 6),
               Text(
                 "Proposal",
                 style: TextStyle(
                   color: Colors.black54,
                   fontWeight: FontWeight.w500,
-                  fontSize: 16
+                  fontSize: 16,
                 ),
               ),
             ],
@@ -871,6 +907,4 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
       print("Reject Invoice");
     }
   }
-
-
 }

@@ -3,15 +3,18 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/milestone_contract.dart';
 
+import '../../../../Utils/auth_user.dart';
+import '../../../../Utils/date_formatter.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
-import '../../../../core/widgets/cards/bid_card.dart';
 import '../../../../core/widgets/cards/contract_card.dart';
-import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../project_screens_freelancer/presentation/pages/my_contracts.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
+import 'activity_feed_list.dart';
 
 class EmployerDashboard extends StatefulWidget {
   const EmployerDashboard({Key? key}) : super(key: key);
@@ -28,189 +31,167 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  bool isLoading = true;
+
+  List notifications = [];
+  List contracts = [];
+
+  Map<String, dynamic>? stats;
+  Map<String, dynamic>? wallet;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchDashboard();
+  }
+
+  Future<void> fetchDashboard() async {
+    try {
+      final res = await AuthUser().callApi(
+        method: "GET",
+        api: "/dashboard",
+      );
+
+      if (!mounted) return;
+
+      if (res["status"] == 1) {
+        final data = res["response"];
+
+        setState(() {
+          notifications = List<Map<String, dynamic>>.from(
+              data["notification_list"] ?? []);
+
+          contracts = List<Map<String, dynamic>>.from(
+              data["contract_list"] ?? []);
+
+          stats = data["stat"];
+          wallet = data["member_wallet"];
+
+          isLoading = false;
+        });
+      } else {
+        setState(() => isLoading = false);
+      }
+    } catch (e) {
+      print("❌ Employer Dashboard error: $e");
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor, // green background
+      backgroundColor: AppColors.backgroundColor,
       drawer: const Sidebar(),
+
       body: Column(
         children: [
 
-          // --- REUSABLE HEADER ---
+          /// HEADER
           AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
-            },
+            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
+            onLanguageTap: () {},
           ),
 
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 25),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _infoCard(
-                        imagePath: "assets/images/money2.png",
-                        title: "Open Contracts",
-                        amount: "64",
-                      ),
-                      _infoCard(
-                        imagePath: "assets/images/money5.png",
-                        title: "Close Contracts",
-                        amount: "39",
-                      ),
-                      _infoCard(
-                        imagePath: "assets/images/money1.png",
-                        title: "Total Spent Money",
-                        amount: "\$NaN",
-                      ),
-                    ],
-                  ),
 
-                  const SizedBox(height: 15),
-
-                  // Activity Feed
-                  _sectionTitle("Activity ", "Feed"),
-                  const SizedBox(height: 10),
-                  ActivityCard(
-                    title: 'You got a new offer for..',
-                    profile: 'assets/images/profileimg.png',
-                    message: 'Work',
-                    date: '2023-02-02 09:51:17',
-                    timeAgo: '1 Month ago',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ActivityFeedScreen(),
-                        ),
-                      );
-                    },
-                  ),
-
-                  ActivityCard(
-                    title: 'A new offer from TCS',
-                    profile: 'assets/images/profileimg.png',
-                    message: 'Work',
-                    date: '2023-02-02 09:51:17',
-                    timeAgo: '1 Month ago',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ActivityFeedScreen(),
-                        ),
-                      );
-                    },
-                  ),
-
-                  ActivityCard(
-                    title: 'Chance to earn more..',
-                    profile: 'assets/images/profileimg.png',
-                    message: 'Work',
-                    date: '2023-02-02 09:51:17',
-                    timeAgo: '1 Month ago',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ActivityFeedScreen(),
-                        ),
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  // Recent Contracts
-                  _sectionTitle("Recent ", "Contracts"),
-                  const SizedBox(height: 10),
-
-                  ContractCard(
-                    title: 'Website Development',
-                    budget: '\$20.00',
-                    date: '2023-02-02 09:51:17',
-                    status: 'In Process',
-                    statusBg: const Color(0xFFD7EECE),
-                    statusText: const Color(0xFF64BE43),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MilestoneContract(),
-                        ),
-                      );
-                    },
-                  ),
-
-                  ContractCard(
-                    title: 'Digital Marketing',
-                    budget: '\$20.00',
-                    date: '2023-02-02 09:51:17',
-                    status: "Completed On: 2023-02-02 09:51:17",
-                    statusBg: const Color(0xFFBDE9F8),
-                    statusText: const Color(0xFF02A9E5),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MilestoneContract(),
-                        ),
-                      );
-                    },
-                  ),
-
-                  ContractCard(
-                    title: 'SEO Configuration',
-                    budget: '\$20.00',
-                    date: '2023-02-02 09:51:17',
-                    status: 'In Process',
-                    statusBg: const Color(0xFFD7EECE),
-                    statusText: const Color(0xFF64BE43),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MilestoneContract(),
-                        ),
-                      );
-                    },
-                  ),
+                  /// STATS
+                  _statsGrid(),
 
                   const SizedBox(height: 20),
+
+                  /// ACTIVITY FEED
+                  if (notifications.isNotEmpty) ...[
+                    _sectionTitle(
+                      "Activity ",
+                      "Feed",
+                      onSeeAllTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ActivityFeedList(),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
+
+                    ...notifications.take(3).map((n) {
+                      return ActivityCard(
+                        title: n["notification"] ?? "",
+                        profile: 'assets/images/profileimg.png',
+                        message: n["template_content"] ?? "",
+                        date: DateFormatter.formatDateTime(n["sent_date"]),
+                        timeAgo: n["time_ago"] ?? "",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ActivityFeedScreen(),
+                            ),
+                          );
+                        },
+                      );
+                    }).toList(),
+
+                    const SizedBox(height: 10),
+                  ],
+
+                  /// RECENT CONTRACTS
+                  if (contracts.isNotEmpty) ...[
+                    _sectionTitle(
+                      "Recent ",
+                      "Contracts",
+                      onSeeAllTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MyContracts(),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
+
+                    ...contracts.take(3).map((c) {
+                      return ContractCard(
+                        title: c["contract_title"] ?? "",
+                        budget: "\$${c["contract_amount"]}",
+                        date: DateFormatter.formatDateTime(c["contract_date"]),
+                        status: c["is_contract_ended"] == "1"
+                            ? "Completed"
+                            : "In Process",
+                        statusBg: c["is_contract_ended"] == "1"
+                            ? const Color(0xFFBDE9F8)
+                            : const Color(0xFFD7EECE),
+                        statusText: c["is_contract_ended"] == "1"
+                            ? const Color(0xFF02A9E5)
+                            : const Color(0xFF64BE43),
+                      );
+                    }).toList(),
+
+                    const SizedBox(height: 20),
+                  ],
                 ],
               ),
             ),
           ),
         ],
       ),
-
-      // Bottom navigation with centered action button
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-      ),
-
-
     );
   }
 
@@ -269,22 +250,46 @@ class _EmployerDashboardState extends State<EmployerDashboard>
   }
 
 
-  Widget _sectionTitle(String normal, String bold) {
-    return RichText(
-      text: TextSpan(
-        text: normal,
-        style: const TextStyle(
-          fontSize: 22,
-          color: Colors.black,
-          fontWeight: FontWeight.w600,
+  Widget _sectionTitle(
+      String normal,
+      String bold, {
+        VoidCallback? onSeeAllTap,
+      }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        RichText(
+          text: TextSpan(
+            text: normal,
+            style: const TextStyle(
+              fontSize: 19,
+              color: Colors.black,
+              fontWeight: FontWeight.w700,
+            ),
+            children: [
+              TextSpan(
+                text: bold,
+                style: const TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
         ),
-        children: [
-          TextSpan(
-            text: bold,
-            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
-          )
-        ],
-      ),
+        if (onSeeAllTap != null)
+          GestureDetector(
+            onTap: onSeeAllTap,
+            child: const Text(
+              "See All",
+              style: TextStyle(
+                fontSize: 13,
+                color: Colors.green,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -336,6 +341,40 @@ class _EmployerDashboardState extends State<EmployerDashboard>
           ),
         ],
       ),
+    );
+  }
+  Widget _statsGrid() {
+    if (stats == null) return const SizedBox();
+
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 13,
+      childAspectRatio: 2.2,
+      children: [
+        _statItem(
+          "Open Contracts",
+          stats!["open_contract"].toString(),
+          "assets/images/money2.png",
+        ),
+        _statItem(
+          "Completed Contracts",
+          stats!["complete_contract"].toString(),
+          "assets/images/money5.png",
+        ),
+        _statItem(
+          "Total Spent",
+          "\$${stats!["total_spent"]}",
+          "assets/images/money1.png",
+        ),
+        _statItem(
+          "Wallet Balance",
+          "\$${wallet?["balance"] ?? "0"}",
+          "assets/images/money4.png",
+        ),
+      ],
     );
   }
 

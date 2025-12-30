@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -28,7 +29,6 @@ class _SettingsState extends State<Settings> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           // ------- TOP NAV BAR (Menu, Flag, Bell, Profile) ---------
           AppHeader(
             onMenuTap: () {
@@ -37,9 +37,7 @@ class _SettingsState extends State<Settings> {
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {
@@ -63,7 +61,9 @@ class _SettingsState extends State<Settings> {
                     children: [
                       const CircleAvatar(
                         radius: 22,
-                        backgroundImage: AssetImage("assets/images/profileimg.png"),
+                        backgroundImage: AssetImage(
+                          "assets/images/profileimg.png",
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Column(
@@ -78,16 +78,13 @@ class _SettingsState extends State<Settings> {
                           ),
                           Text(
                             "Client",
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14,
-                            ),
-                          )
+                            style: TextStyle(color: Colors.grey, fontSize: 14),
+                          ),
                         ],
-                      )
+                      ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -101,18 +98,12 @@ class _SettingsState extends State<Settings> {
               children: const [
                 Text(
                   "Originate Soft Pvt. Ltd.",
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
                 SizedBox(height: 4),
                 Text(
                   "https://originatesoft.com",
-                  style: TextStyle(
-                    color: Colors.grey,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: Colors.grey, fontSize: 13),
                 ),
               ],
             ),
@@ -166,13 +157,6 @@ class _SettingsState extends State<Settings> {
           const SizedBox(height: 80),
         ],
       ),
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-      ),
     );
   }
 
@@ -203,10 +187,10 @@ class _SettingsState extends State<Settings> {
                 ),
               ),
               if (trailingIcon)
-                const Icon(Icons.edit, color: AppColors.primary, size: 20,),
+                const Icon(Icons.edit, color: AppColors.primary, size: 20),
             ],
           ),
-          const Divider(height: 10, color: Colors.black12,),
+          const Divider(height: 10, color: Colors.black12),
           child,
         ],
       ),

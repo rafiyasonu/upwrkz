@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../data/models/offer_details_model.dart';
@@ -9,19 +10,16 @@ import '../../data/models/offer_model.dart';
 import '../../services/offer_action_service.dart';
 import '../../services/offer_details_service.dart';
 
-class ContractDetails extends StatefulWidget {
+class OfferDetails extends StatefulWidget {
   final OfferModel offer;
 
-  const ContractDetails({
-    super.key,
-    required this.offer,
-  });
+  const OfferDetails({super.key, required this.offer});
 
   @override
-  State<ContractDetails> createState() => _ContractDetailsState();
+  State<OfferDetails> createState() => _OfferDetailsState();
 }
 
-class _ContractDetailsState extends State<ContractDetails> {
+class _OfferDetailsState extends State<OfferDetails> {
   int selectedIndex = 0; // if using bottom navigation
   final navItems = buildNavItems();
 
@@ -50,7 +48,6 @@ class _ContractDetailsState extends State<ContractDetails> {
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,15 +59,6 @@ class _ContractDetailsState extends State<ContractDetails> {
             : offerDetails == null
             ? const Center(child: Text("Failed to load offer details"))
             : _buildContent(),
-      ),
-
-      /// ⬇ Bottom Navigation (optional)
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
       ),
     );
   }
@@ -94,7 +82,7 @@ class _ContractDetailsState extends State<ContractDetails> {
               color: Colors.green,
               fontWeight: FontWeight.w600,
             ),
-          )
+          ),
         ],
       ),
     );
@@ -115,7 +103,10 @@ class _ContractDetailsState extends State<ContractDetails> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(m.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(
+                  m.title,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 6),
                 Text("Budget: \$${m.amount}"),
                 Text("Due: ${DateFormatter.formatDateTime(m.dueDate)}"),
@@ -157,10 +148,7 @@ class _ContractDetailsState extends State<ContractDetails> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-          )
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8),
         ],
       ),
       child: Column(
@@ -215,7 +203,12 @@ class _ContractDetailsState extends State<ContractDetails> {
                       children: [
                         /// PROFILE IMAGE
                         Padding(
-                          padding: const EdgeInsetsGeometry.fromSTEB(15, 15, 0, 0),
+                          padding: const EdgeInsetsGeometry.fromSTEB(
+                            15,
+                            15,
+                            0,
+                            0,
+                          ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(40),
                             child: Image.asset(
@@ -241,39 +234,54 @@ class _ContractDetailsState extends State<ContractDetails> {
                                   15,
                                   10,
                                   0,
-                                ),                      child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(
-                                        "Rafiya Parween",
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.black87,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          "Rafiya Parween",
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.black87,
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Image.asset("assets/images/flag.png", width: 20, height: 20),
-                                    ],
-                                  ),
-                                  /// MENU BUTTON
-                                  GestureDetector(
-                                    onTapDown: (TapDownDetails details) {
-                                      _showInvoiceMenu(context, details.globalPosition);
-                                    },
-                                    child: const Icon(
-                                      Icons.more_vert,
-                                      color: Colors.black54,
+                                        const SizedBox(width: 6),
+                                        Image.asset(
+                                          "assets/images/flag.png",
+                                          width: 20,
+                                          height: 20,
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ],
-                              ),
+
+                                    /// MENU BUTTON
+                                    GestureDetector(
+                                      onTapDown: (TapDownDetails details) {
+                                        _showInvoiceMenu(
+                                          context,
+                                          details.globalPosition,
+                                        );
+                                      },
+                                      child: const Icon(
+                                        Icons.more_vert,
+                                        color: Colors.black54,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
 
                               Padding(
-                                padding: const EdgeInsetsGeometry.fromSTEB(0, 0, 10, 0),
+                                padding: const EdgeInsetsGeometry.fromSTEB(
+                                  0,
+                                  0,
+                                  10,
+                                  0,
+                                ),
                                 child: Text(
                                   "Mobile App Developer",
                                   style: const TextStyle(
@@ -304,6 +312,7 @@ class _ContractDetailsState extends State<ContractDetails> {
       ),
     );
   }
+
   Widget _header() {
     return Row(
       children: [
@@ -325,11 +334,7 @@ class _ContractDetailsState extends State<ContractDetails> {
             ),
             child: const Padding(
               padding: EdgeInsetsDirectional.fromSTEB(7, 0, 0, 0),
-              child: Icon(
-                Icons.arrow_back_ios,
-                size: 18,
-                color: Colors.black,
-              ),
+              child: Icon(Icons.arrow_back_ios, size: 18, color: Colors.black),
             ),
           ),
         ),
@@ -337,16 +342,14 @@ class _ContractDetailsState extends State<ContractDetails> {
         Expanded(
           child: Text(
             offerDetails?.projectTitle ?? "",
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             overflow: TextOverflow.ellipsis,
           ),
         ),
       ],
     );
   }
+
   void _showInvoiceMenu(BuildContext context, Offset position) async {
     final selected = await showMenu(
       context: context,
@@ -356,9 +359,7 @@ class _ContractDetailsState extends State<ContractDetails> {
         position.dx,
         position.dy,
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(2),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
       color: Colors.white,
       items: [
         PopupMenuItem(
@@ -404,6 +405,7 @@ class _ContractDetailsState extends State<ContractDetails> {
       _handleRejectOffer();
     }
   }
+
   Future<void> _handleAcceptOffer() async {
     setState(() => isActionLoading = true);
 
@@ -419,6 +421,7 @@ class _ContractDetailsState extends State<ContractDetails> {
       _showError("Failed to accept offer");
     }
   }
+
   Future<void> _handleRejectOffer() async {
     setState(() => isActionLoading = true);
 
@@ -434,14 +437,13 @@ class _ContractDetailsState extends State<ContractDetails> {
       _showError("Failed to reject offer");
     }
   }
+
   void _showSuccessDialog(String message) {
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: const Text("Success"),
         content: Text(message),
         actions: [
@@ -456,13 +458,10 @@ class _ContractDetailsState extends State<ContractDetails> {
       ),
     );
   }
+
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-      ),
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
     );
   }
-
 }

@@ -29,15 +29,33 @@ class AppBottomNavigationBar extends StatelessWidget {
     required this.items,
   });
 
-  @ override
+  void _handleTap(
+      BuildContext context,
+      int index,
+      ) {
+    final item = items[index];
+
+    // 🔥 ACTION ITEM (NO TAB CHANGE)
+    if (item.onTap != null) {
+      item.onTap!(context);
+      return;
+    }
+
+    // 🔥 NORMAL TAB
+    if (item.screen != null) {
+      onItemSelected(index);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        /// 🔹 Main Bar
+        /// 🔹 MAIN BAR
         Container(
-          height: 78,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          height: 70,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: const BorderRadius.only(
@@ -55,59 +73,45 @@ class AppBottomNavigationBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(items.length, (index) {
-              if (index == 2) {
-                /// Empty space for center button
-                return const SizedBox(width: 90);
-              }
+              if (index == 2) return const SizedBox(width: 80);
 
               final item = items[index];
               final isSelected = selectedIndex == index;
 
               return Expanded(
                 child: GestureDetector(
-                  onTap: () {
-                    onItemSelected(index);
-
-                    if (item.onTap != null) {
-                      item.onTap!(context);
-                      return;
-                    }
-
-                    if (item.screen != null) {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(builder: (_) => item.screen!),
-                      );
-                    }
-                  },
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      item.imagePath != null
-                          ? CircleAvatar(
-                        radius: 15,
-                        backgroundImage:
-                        AssetImage(item.imagePath!),
-                      )
-                          : Icon(
-                        item.icon,
-                        size: 24,
-                        color: isSelected
-                            ? AppColors.primary
-                            : Colors.grey,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        item.label,
-                        style: TextStyle(
-                          fontSize: 12,
+                  onTap: () => _handleTap(context, index),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        item.imagePath != null
+                            ? CircleAvatar(
+                          radius: 10,
+                          backgroundImage:
+                          AssetImage(item.imagePath!),
+                        )
+                            : Icon(
+                          item.icon,
+                          size: 20,
                           color: isSelected
                               ? AppColors.primary
                               : Colors.grey,
-                          fontWeight: FontWeight.w500,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          item.label,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                            color: isSelected
+                                ? AppColors.primary
+                                : Colors.black54,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -115,29 +119,19 @@ class AppBottomNavigationBar extends StatelessWidget {
           ),
         ),
 
-        /// 🔹 Floating Center Button
-        /// 🔹 Floating Center Button + Label
+        /// 🔵 CENTER FLOATING BUTTON
         Positioned(
-          top: -28,
+          top: -24,
           left: MediaQuery.of(context).size.width / 2 - 32,
           child: GestureDetector(
-            onTap: () {
-              onItemSelected(2);
-              final item = items[2];
-              if (item.screen != null) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => item.screen!),
-                );
-              }
-            },
+            onTap: () => _handleTap(context, 2),
             child: Column(
               children: [
                 Container(
-                  height: 60,
-                  width: 60,
+                  height: 50,
+                  width: 50,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                     boxShadow: const [
                       BoxShadow(
@@ -149,21 +143,19 @@ class AppBottomNavigationBar extends StatelessWidget {
                   ),
                   child: Icon(
                     items[2].icon,
+                    color: Colors.white,
                     size: 26,
-                    color: selectedIndex == 2
-                        ? AppColors.primary
-                        : Colors.grey,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Text(
-                  items[2].label, // ✅ Dashboard
+                  items[2].label,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 10,
                     fontWeight: FontWeight.w500,
                     color: selectedIndex == 2
                         ? AppColors.primary
-                        : Colors.grey,
+                        : Colors.black54,
                   ),
                 ),
               ],

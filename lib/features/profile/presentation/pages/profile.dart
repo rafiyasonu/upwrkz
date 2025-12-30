@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/popups/about_popup.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
@@ -16,10 +17,10 @@ class Profile extends StatefulWidget {
   State<Profile> createState() => _ProfileState();
 }
 
-class _ProfileState extends State<Profile>
-    with SingleTickerProviderStateMixin {
+class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final String imagePath = 'assets/images/profileimg.png'; // <-- uploaded file path
+  final String imagePath =
+      'assets/images/profileimg.png'; // <-- uploaded file path
 
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
@@ -28,17 +29,19 @@ class _ProfileState extends State<Profile>
     {
       "title": "Digital Marketing for Vendors",
       "subtitle": "Social Media Marketing",
-      'imageUrl': 'assets/images/portfolio1.png'    },
+      'imageUrl': 'assets/images/portfolio1.png',
+    },
     {
       "title": "Full Website Branding",
       "subtitle": "UI/UX + SEO",
-      'imageUrl': 'assets/images/portfolio2.png'    },
+      'imageUrl': 'assets/images/portfolio2.png',
+    },
     {
       "title": "Mobile App Redesign",
       "subtitle": "Flutter + Material UI",
-      'imageUrl': 'assets/images/portfolio3.png'    },
+      'imageUrl': 'assets/images/portfolio3.png',
+    },
   ];
-
 
   @override
   void initState() {
@@ -49,8 +52,6 @@ class _ProfileState extends State<Profile>
         setState(() {});
       }
     });
-
-
   }
 
   @override
@@ -111,7 +112,10 @@ class _ProfileState extends State<Profile>
                     ),
                     const Text(
                       'Profile',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     Stack(
                       clipBehavior: Clip.none,
@@ -137,13 +141,15 @@ class _ProfileState extends State<Profile>
                         ),
                       ],
                     ),
-
                   ],
                 ),
               ),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 0, vertical:0 ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 0,
+                    vertical: 0,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -162,7 +168,7 @@ class _ProfileState extends State<Profile>
                       _infoCard(
                         child: Padding(
                           padding: const EdgeInsets.all(14.0),
-                          child:   GestureDetector(
+                          child: GestureDetector(
                             onTap: () {
                               showDialog(
                                 context: context,
@@ -172,7 +178,7 @@ class _ProfileState extends State<Profile>
                             child: RichText(
                               text: const TextSpan(
                                 text:
-                                "Hi, I am Mobile App Developer with total experience of 3 years. I build apps using Flutter and... ",
+                                    "Hi, I am Mobile App Developer with total experience of 3 years. I build apps using Flutter and... ",
                                 style: TextStyle(
                                   color: Colors.black87,
                                   fontSize: 16,
@@ -200,21 +206,50 @@ class _ProfileState extends State<Profile>
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
-                            _statCard('Hourly Rate', '\$ 5.00', Icons.access_time_filled, Color(0xFF64BE43)),
+                            _statCard(
+                              'Hourly Rate',
+                              '\$ 5.00',
+                              Icons.access_time_filled,
+                              Color(0xFF64BE43),
+                            ),
                             const SizedBox(width: 10),
-                            _statCard('Total hour', '312.52', Icons.hourglass_bottom, Color(0xFF02A9E5)),
+                            _statCard(
+                              'Total hour',
+                              '312.52',
+                              Icons.hourglass_bottom,
+                              Color(0xFF02A9E5),
+                            ),
                             const SizedBox(width: 10),
-                            _statCard('Earned', '\$ 5738.00', Icons.account_balance_wallet_outlined, Color(0xFFFFA91D)),
+                            _statCard(
+                              'Earned',
+                              '\$ 5738.00',
+                              Icons.account_balance_wallet_outlined,
+                              Color(0xFFFFA91D),
+                            ),
                             const SizedBox(width: 10),
-                            _statCard('Jobs', '60', Icons.work, Color(0xFF00DD84)),
+                            _statCard(
+                              'Jobs',
+                              '60',
+                              Icons.work,
+                              Color(0xFF00DD84),
+                            ),
                             const SizedBox(width: 10),
-                            _statCard('Availability', '30hr/week', Icons.hourglass_empty, Color(0xFFF25C5E)),
+                            _statCard(
+                              'Availability',
+                              '30hr/week',
+                              Icons.hourglass_empty,
+                              Color(0xFFF25C5E),
+                            ),
                             const SizedBox(width: 10),
-                            _statCard('Success Rate', '\$ 83%', Icons.bar_chart, Color(0xFF4AE3DB)),
+                            _statCard(
+                              'Success Rate',
+                              '\$ 83%',
+                              Icons.bar_chart,
+                              Color(0xFF4AE3DB),
+                            ),
                           ],
                         ),
                       ),
-
 
                       const SizedBox(height: 15),
 
@@ -235,29 +270,49 @@ class _ProfileState extends State<Profile>
                         ),
                       ),
 
-
                       // Reviews Card
                       _infoCard(
                         child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 15, 5),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            15,
+                            15,
+                            15,
+                            5,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Reviews', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                              const Text(
+                                'Reviews',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                               const Divider(color: Color(0xFF818181)),
                               const SizedBox(height: 10),
-                              _reviewItem('Rohit Rane', DateTime(2020, 12, 2, 12, 9), 4, 'Great experience working with Rafiya. They delivered the project on time...'),
+                              _reviewItem(
+                                'Rohit Rane',
+                                DateTime(2020, 12, 2, 12, 9),
+                                4,
+                                'Great experience working with Rafiya. They delivered the project on time...',
+                              ),
                               const SizedBox(height: 4),
                               const Divider(color: Color(0xFFEDEDED)),
                               const SizedBox(height: 2),
-                              _reviewItem('Soumya Raj', DateTime(2020, 10, 5, 22, 19), 4, 'Great experience working with Rafiya. They delivered the project on time...'),
+                              _reviewItem(
+                                'Soumya Raj',
+                                DateTime(2020, 10, 5, 22, 19),
+                                4,
+                                'Great experience working with Rafiya. They delivered the project on time...',
+                              ),
                               Align(
                                 alignment: Alignment.center,
                                 child: TextButton(
                                   onPressed: () {},
                                   child: const Text('See all reviews →'),
                                 ),
-                              )
+                              ),
                             ],
                           ),
                         ),
@@ -266,7 +321,13 @@ class _ProfileState extends State<Profile>
                       const SizedBox(height: 10),
 
                       // Portfolio
-                      const Text('Portfolio', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                      const Text(
+                        'Portfolio',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       _portfolioSlider(),
                       const SizedBox(height: 10),
@@ -292,17 +353,6 @@ class _ProfileState extends State<Profile>
           ),
         ),
       ),
-
-      // Bottom navigation with centered action button
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-      ),
-
-
     );
   }
 
@@ -316,9 +366,7 @@ class _ProfileState extends State<Profile>
             shape: BoxShape.circle,
             color: Colors.white,
           ),
-          child: ClipOval(
-            child: _profileImageWidget(),
-          ),
+          child: ClipOval(child: _profileImageWidget()),
         ),
         // Online indicator
         Positioned(
@@ -327,7 +375,11 @@ class _ProfileState extends State<Profile>
           child: Container(
             width: 16,
             height: 16,
-            decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
           ),
         ),
       ],
@@ -335,28 +387,41 @@ class _ProfileState extends State<Profile>
   }
 
   Widget _profileImageWidget() {
-    return Image.asset(
-      imagePath,
-      fit: BoxFit.cover,
-    );
+    return Image.asset(imagePath, fit: BoxFit.cover);
   }
 
   Widget _buildBasicInfo() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Rafiya Sheikh', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-        const Text('Mobile App Developer', style: TextStyle(fontSize: 14, color: Colors.black45, fontWeight: FontWeight.w600)),
+        const Text(
+          'Rafiya Sheikh',
+          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+        ),
+        const Text(
+          'Mobile App Developer',
+          style: TextStyle(
+            fontSize: 14,
+            color: Colors.black45,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 6),
         Row(
           children: const [
             Text('🇮🇳', style: TextStyle(fontSize: 16)),
             SizedBox(width: 6),
-            Text('India', style: TextStyle(fontSize: 13, color: Colors.black54)),
+            Text(
+              'India',
+              style: TextStyle(fontSize: 13, color: Colors.black54),
+            ),
             SizedBox(width: 12),
             Icon(Icons.star, color: Colors.amber, size: 18),
             SizedBox(width: 6),
-            Text('4.8, 239 reviews', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+            Text(
+              '4.8, 239 reviews',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
           ],
         ),
       ],
@@ -412,50 +477,64 @@ class _ProfileState extends State<Profile>
     );
   }
 
-
   Widget _segmentedTabs() {
     return Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            )
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: TabBar(
+          controller: _tabController,
+          isScrollable: true,
+          dividerColor: Colors.transparent,
+          tabAlignment: TabAlignment.start,
+          labelPadding: EdgeInsets.zero,
+          indicator: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.black87,
+          tabs: const [
+            Tab(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text('Education'),
+              ),
+            ),
+            Tab(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text('Skills'),
+              ),
+            ),
+            Tab(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text('Experience'),
+              ),
+            ),
+            Tab(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text('Language'),
+              ),
+            ),
           ],
         ),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            dividerColor: Colors.transparent,
-            tabAlignment: TabAlignment.start,
-            labelPadding: EdgeInsets.zero,
-            indicator: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.black87,
-            tabs: const [
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Education'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Skills'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Experience'))),
-              Tab(child: Padding(padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5), child: Text('Language'))),
-            ],
-          ),
-        )
-
+      ),
     );
   }
-
-
-
-
 
   Widget _educationTab() {
     return Padding(
@@ -466,11 +545,18 @@ class _ProfileState extends State<Profile>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Ranchi University, Ranchi', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text(
+                'Ranchi University, Ranchi',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: const [
-                  Icon(Icons.school_outlined, size: 18, color: AppColors.primary),
+                  Icon(
+                    Icons.school_outlined,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
                   SizedBox(width: 8),
                   Expanded(child: Text('Master of Computer Application')),
                 ],
@@ -478,7 +564,10 @@ class _ProfileState extends State<Profile>
               const SizedBox(height: 8),
               Row(
                 children: const [
-                  Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.primary
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 18,
+                    color: AppColors.primary,
                   ),
                   SizedBox(width: 8),
                   Text('DEC 2020 - Aug 2022'),
@@ -513,6 +602,7 @@ class _ProfileState extends State<Profile>
       ),
     );
   }
+
   Widget _skillRow(String title, String level) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -568,27 +658,33 @@ class _ProfileState extends State<Profile>
 
               const SizedBox(height: 12),
 
-              _experienceRow(Icons.business_center_outlined, "Originatesoft Pvt. Ltd. - Full Time"),
+              _experienceRow(
+                Icons.business_center_outlined,
+                "Originatesoft Pvt. Ltd. - Full Time",
+              ),
               const SizedBox(height: 10),
 
-              _experienceRow(Icons.location_on_outlined, "Kolkata, India - On-site"),
+              _experienceRow(
+                Icons.location_on_outlined,
+                "Kolkata, India - On-site",
+              ),
               const SizedBox(height: 10),
 
-              _experienceRow(Icons.calendar_today_outlined, "Nov 2024 - Present - 1 year"),
+              _experienceRow(
+                Icons.calendar_today_outlined,
+                "Nov 2024 - Present - 1 year",
+              ),
             ],
           ),
         ),
       ),
     );
   }
+
   Widget _experienceRow(IconData icon, String text) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 20,
-          color: AppColors.primary,
-        ),
+        Icon(icon, size: 20, color: AppColors.primary),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -603,7 +699,6 @@ class _ProfileState extends State<Profile>
       ],
     );
   }
-
 
   Widget _languageTab() {
     return Padding(
@@ -625,6 +720,7 @@ class _ProfileState extends State<Profile>
       ),
     );
   }
+
   Widget _languageRow(String language) {
     return Row(
       children: [
@@ -647,7 +743,11 @@ class _ProfileState extends State<Profile>
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CircleAvatar(radius: 16, backgroundColor: Colors.grey.shade300, child: const Icon(Icons.person, size: 16)),
+        CircleAvatar(
+          radius: 16,
+          backgroundColor: Colors.grey.shade300,
+          child: const Icon(Icons.person, size: 16),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -656,17 +756,32 @@ class _ProfileState extends State<Profile>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text(dateStr, style: const TextStyle(color: Colors.black45, fontSize: 12)),
+                  Text(
+                    name,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    dateStr,
+                    style: const TextStyle(color: Colors.black45, fontSize: 12),
+                  ),
                 ],
               ),
               const SizedBox(height: 6),
-              Row(children: List.generate(5, (i) => Icon(i < rating ? Icons.star : Icons.star_border, size: 16, color: Colors.amber))),
+              Row(
+                children: List.generate(
+                  5,
+                  (i) => Icon(
+                    i < rating ? Icons.star : Icons.star_border,
+                    size: 16,
+                    color: Colors.amber,
+                  ),
+                ),
+              ),
               const SizedBox(height: 6),
               Text(text, style: const TextStyle(fontSize: 13)),
             ],
           ),
-        )
+        ),
       ],
     );
   }
@@ -682,20 +797,14 @@ class _ProfileState extends State<Profile>
       margin: const EdgeInsets.only(right: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        image: DecorationImage(
-          image: AssetImage(imageUrl),
-          fit: BoxFit.cover,
-        ),
+        image: DecorationImage(image: AssetImage(imageUrl), fit: BoxFit.cover),
       ),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           gradient: LinearGradient(
-            colors: [
-              Colors.black.withOpacity(0.45),
-              Colors.transparent,
-            ],
+            colors: [Colors.black.withOpacity(0.45), Colors.transparent],
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
           ),
@@ -726,6 +835,7 @@ class _ProfileState extends State<Profile>
       ),
     );
   }
+
   Widget _portfolioSlider() {
     return SizedBox(
       height: 180,
@@ -783,19 +893,26 @@ class _ProfileState extends State<Profile>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 22, color: active ? AppColors.primary : Colors.black54),
+          Icon(
+            icon,
+            size: 22,
+            color: active ? AppColors.primary : Colors.black54,
+          ),
           const SizedBox(height: 2),
-          Text(label, style: TextStyle(fontSize: 10, color: active ? AppColors.primary : Colors.black54)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              color: active ? AppColors.primary : Colors.black54,
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _wrapTab(Widget child) {
-    return KeyedSubtree(
-      key: ValueKey(child.hashCode),
-      child: child,
-    );
+    return KeyedSubtree(key: ValueKey(child.hashCode), child: child);
   }
 
   Widget _activeTabWidget() {
@@ -814,6 +931,4 @@ class _ProfileState extends State<Profile>
         return _educationTab();
     }
   }
-
-
 }

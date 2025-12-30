@@ -90,7 +90,7 @@ class _SignupState extends State<Signup> {
   void _createAccount() {
     if (!isButtonEnabled) return;
 
-    userSession.isFreelancer = isFreelancer;
+    userSession.isFreelancer.value = isFreelancer;
 
     Navigator.push(
       context,
@@ -393,8 +393,14 @@ class _SignupState extends State<Signup> {
   void _filterCountries(String query) {
     setState(() {
       filteredCountries = countryList
-          .where((c) =>
-          c["name"].toLowerCase().contains(query.toLowerCase()))
+          .where((c) {
+        final name = c["name"];
+        if (name == null) return false;
+        return name
+            .toString()
+            .toLowerCase()
+            .contains(query.toLowerCase());
+      })
           .toList();
     });
   }
@@ -435,7 +441,7 @@ class _SignupState extends State<Signup> {
                   itemCount: filteredCountries.length,
                   itemBuilder: (context, index) {
                     final country = filteredCountries[index];
-                    final code = country["code"].toString();
+                    final code = country["code"]?.toString() ?? "";
                     return ListTile(
                       leading: code.length == 2
                           ? SizedBox(

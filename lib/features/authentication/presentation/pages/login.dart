@@ -11,6 +11,7 @@ import '../../../../Utils/auth_user.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
+import '../../../bottom_navigation/base_nav_screen.dart';
 import '../../../dashboard/presentation/pages/employer_dashboard.dart';
 import 'forgot_password.dart';
 
@@ -29,6 +30,7 @@ class _LoginState extends State<Login> {
 
   bool isLoading = false;
 
+  bool isPasswordVisible = false;
 
   @override
   void initState() {
@@ -62,12 +64,37 @@ class _LoginState extends State<Login> {
     );
 
     if (response != null && response["status"] == 1) {
+
+      // 🔥 MAP USER TYPE HERE (THIS WAS MISSING)
+      final memberType = response["response"]["data"]["member_type"];
+
+      userSession.isFreelancer.value = memberType == 'F';
+
+      debugPrint(
+        "✅ USER TYPE => ${userSession.isFreelancer.value ? 'FREELANCER' : 'EMPLOYER'}",
+      );
+
+      final memberId = response["response"]["data"]["member_id"].toString();
+
+      await prefs.remove("member_id");
+      await prefs.setString("member_id", memberId);
       await prefs.setString("member_data", jsonEncode(response));
 
+      debugPrint("✅ MEMBER ID SAVED => $memberId");
+
+      // ✅ NOW NAVIGATE
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const FreelancerDashboard()),
+        MaterialPageRoute(
+          builder: (_) => BaseNavScreen(
+            body: userSession.isFreelancer.value
+                ? const FreelancerDashboard()
+                : const EmployerDashboard(),
+            selectedIndex: 0, // ✅ Dashboard active
+          ),
+        ),
       );
+
     } else {
       _showError("Invalid email or password");
     }
@@ -169,8 +196,15 @@ class _LoginState extends State<Login> {
                   controller: passwordController,
                   label: "Your Password",
                   prefixIcon: Icons.lock,
-                  suffixIcon: Icons.visibility_off_outlined,
-                  obscureText: true,
+                  obscureText: !isPasswordVisible,
+                  suffixIcon: isPasswordVisible
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  onSuffixTap: () {
+                    setState(() {
+                      isPasswordVisible = !isPasswordVisible;
+                    });
+                  },
                 ),
 
                 // Forget Password

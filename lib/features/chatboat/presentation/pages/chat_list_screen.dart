@@ -1,10 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
+import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/constants/colors.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-
 import '../../../../core/widgets/chatboat/chat_list_item.dart';
 import '../../data/models/conversation_model.dart';
 import '../../services/conversation_service.dart';
@@ -18,30 +22,99 @@ class ChatListScreen extends StatefulWidget {
 }
 
 class _ChatListScreenState extends State<ChatListScreen> {
-  int selectedIndex = 0;
-
-  final String myUserId = "1"; // logged in user ID
-
+  String? myUserId;
   List<Conversation> conversations = [];
   bool loading = true;
+
+  final PusherChannelsFlutter _pusher = PusherChannelsFlutter.getInstance();
+
+  bool _pusherInitialized = false;
+  int selectedIndex = 0; // Profile tab active by default
+  final navItems = buildNavItems();
 
   @override
   void initState() {
     super.initState();
-    loadConversations();
+    _init();
+  }
+
+  Future<void> _init() async {
+    await _loadUserId();
+    await loadConversations();
+    await _initPusher();
+  }
+
+  Future<void> _loadUserId() async {
+    final prefs = await SharedPreferences.getInstance();
+    myUserId = prefs.getString("member_id");
   }
 
   Future<void> loadConversations() async {
-    try {
-      final list = await ConversationService.fetchConversations(myUserId);
-      setState(() {
-        conversations = list;
-        loading = false;
-      });
-    } catch (e) {
-      print("Error loading conversations: $e");
-      setState(() => loading = false);
+    if (myUserId == null) return;
+
+    final list = await ConversationService.fetchConversations(myUserId!);
+
+    setState(() {
+      conversations = list;
+      loading = false;
+    });
+  }
+
+  // 🔥 PUSHER FOR CHAT LIST
+  Future<void> _initPusher() async {
+    if (_pusherInitialized) return;
+
+    await _pusher.init(apiKey: "12e85646f71c57acb78a", cluster: "ap2");
+
+    await _pusher.connect();
+    _pusherInitialized = true;
+
+    for (final convo in conversations) {
+      _pusher.subscribe(
+        channelName: convo.chatroomId,
+        onEvent: (event) {
+          if (event.data == null) return;
+
+          final data = jsonDecode(event.data!);
+
+          // ❌ Ignore my own messages
+          if (data["senderid"].toString() == myUserId) return;
+
+          _handleIncomingMessage(data);
+        },
+      );
     }
+  }
+
+  void _handleIncomingMessage(Map<String, dynamic> data) {
+    final roomId = data["roomid"];
+    final text = data["message"] ?? "";
+    final time = data["created_datetime"];
+
+    final index = conversations.indexWhere((c) => c.chatroomId == roomId);
+
+    if (index == -1) return;
+
+    setState(() {
+      final convo = conversations[index];
+
+      convo.lastMessage = text;
+      convo.lastMessageTime = time;
+      convo.unreadCount += 1;
+      convo.hasUnread = true;
+
+      conversations.removeAt(index);
+      conversations.insert(0, convo); // move to top
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final convo in conversations) {
+      _pusher.unsubscribe(channelName: convo.chatroomId);
+    }
+    _pusher.disconnect();
+    super.dispose();
   }
 
   @override
@@ -51,59 +124,44 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        elevation: 0,
-        iconTheme: const IconThemeData(
-          color: Colors.white, // 👈 back arrow color
-        ),
-        title: const Text(
-          "Messages",
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        title: const Text("Messages", style: TextStyle(color: Colors.white)),
       ),
 
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
-        padding: const EdgeInsets.only(top: 10),
-        itemCount: conversations.length,
-        itemBuilder: (context, index) {
-          final c = conversations[index];
-          print("Chatroom: ${c.chatroomId}");
-          return ChatListItem(
-            name: c.otherUserName,
-            lastMessage: c.lastMessage,
-            time: DateFormatter.formatDateTime(c.lastMessageTime),
-            profileUrl: c.otherUserLogo,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ChatScreen(
-                    name: c.otherUserName,
-                    profileUrl: c.otherUserLogo,
-                    chatroomId: c.chatroomId,     // IMPORTANT
-                    myUserId: myUserId,
-                  ),
+              itemCount: conversations.length,
+              itemBuilder: (context, index) {
+                final c = conversations[index];
 
-                ),
-              );
-              print("Opening chatroom: ${c.chatroomId}");
-            },
-          );
-        },
-      ),
+                return ChatListItem(
+                  name: c.otherUserName,
+                  profileUrl: c.otherUserLogo,
+                  lastMessage: c.lastMessage,
+                  time: DateFormatter.formatDateTime(c.lastMessageTime),
+                  unreadCount: c.unreadCount,
+                  hasUnread: c.hasUnread,
+                  onTap: () async {
+                    setState(() {
+                      c.unreadCount = 0;
+                      c.hasUnread = false;
+                    });
 
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: buildNavItems(),
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-      ),
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ChatScreen(
+                          name: c.otherUserName,
+                          profileUrl: c.otherUserLogo,
+                          chatroomId: c.chatroomId,
+                          myUserId: myUserId!,
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
     );
   }
 }

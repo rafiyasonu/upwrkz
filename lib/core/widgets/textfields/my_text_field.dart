@@ -9,6 +9,7 @@ class MyTextField extends StatelessWidget {
   final bool obscureText;
   final TextInputType keyboardType;
   final Function(String)? onChanged;
+  final VoidCallback? onSuffixTap;
 
   const MyTextField({
     super.key,
@@ -19,6 +20,7 @@ class MyTextField extends StatelessWidget {
     this.obscureText = false,
     this.keyboardType = TextInputType.text,
     this.onChanged,
+    this.onSuffixTap,
   });
 
   @override
@@ -43,7 +45,13 @@ class MyTextField extends StatelessWidget {
         prefixIcon: Icon(prefixIcon, color: Colors.grey, size: 18),
 
         suffixIcon: suffixIcon != null
-            ? Icon(suffixIcon, color: Colors.grey, size: 19)
+            ? GestureDetector(
+          onTap: onSuffixTap,
+          child: Icon(
+            suffixIcon,
+            color: Colors.grey,
+          ),
+        )
             : null,
 
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

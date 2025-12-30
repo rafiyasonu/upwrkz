@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
@@ -56,7 +57,6 @@ class _TransactionState extends State<Transaction> {
     fetchTransactions();
   }
 
-
   Future<void> fetchTransactions({bool applyFilter = false}) async {
     try {
       final res = await AuthUser().callApi(
@@ -78,8 +78,9 @@ class _TransactionState extends State<Transaction> {
       if (!mounted) return;
 
       if (res != null && res["status"] == 1) {
-        final list =
-        List<Map<String, dynamic>>.from(res["response"]["data"]["list"]);
+        final list = List<Map<String, dynamic>>.from(
+          res["response"]["data"]["list"],
+        );
 
         double credit = 0;
         double debit = 0;
@@ -123,9 +124,7 @@ class _TransactionState extends State<Transaction> {
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {},
@@ -236,7 +235,6 @@ class _TransactionState extends State<Transaction> {
                     const SizedBox(height: 12),
 
                     // ---------------- SHOW TRANSACTION BUTTON ----------------
-
                     FullWidthButton(
                       title: "Show Transaction History",
                       onTap: () {
@@ -244,7 +242,6 @@ class _TransactionState extends State<Transaction> {
                         fetchTransactions(applyFilter: true);
                       },
                     ),
-
 
                     const SizedBox(height: 10),
 
@@ -333,9 +330,11 @@ class _TransactionState extends State<Transaction> {
                           return transactionCard(
                             title: item["description"] ?? "",
                             amountText:
-                            "${isCredit ? "Credit" : "Debit"}: \$${amount.abs().toStringAsFixed(2)}, "
+                                "${isCredit ? "Credit" : "Debit"}: \$${amount.abs().toStringAsFixed(2)}, "
                                 "Date: ${DateFormatter.formatDateTime(item["transaction_date"])}",
-                            status: item["status"] == "1" ? "Success" : "Pending",
+                            status: item["status"] == "1"
+                                ? "Success"
+                                : "Pending",
                             statusBg: item["status"] == "1"
                                 ? const Color(0xFFD7EECE)
                                 : Colors.orange.shade100,
@@ -345,18 +344,12 @@ class _TransactionState extends State<Transaction> {
                           );
                         },
                       ),
-
                   ],
                 ),
               ),
             ),
           ),
         ],
-      ),
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) => setState(() => selectedIndex = index),
       ),
     );
   }
@@ -388,7 +381,7 @@ class _TransactionState extends State<Transaction> {
 
   // ---------------- SUMMARY CARD ----------------
   Widget _summaryCard({
-    required String imagePath,   // <-- replaced IconData with imagePath
+    required String imagePath, // <-- replaced IconData with imagePath
     required String title,
     required String amount,
   }) {
@@ -409,20 +402,12 @@ class _TransactionState extends State<Transaction> {
       ),
       child: Column(
         children: [
-          Image.asset(
-            imagePath,
-            height: 28,
-            width: 28,
-            fit: BoxFit.contain,
-          ),
+          Image.asset(imagePath, height: 28, width: 28, fit: BoxFit.contain),
           const SizedBox(height: 5),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 4),
           Text(
@@ -477,10 +462,7 @@ class _TransactionState extends State<Transaction> {
 
           Text(
             amountText,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.black87,
-            ),
+            style: const TextStyle(fontSize: 13, color: Colors.black87),
           ),
 
           const SizedBox(height: 12),
@@ -504,5 +486,4 @@ class _TransactionState extends State<Transaction> {
       ),
     );
   }
-
 }

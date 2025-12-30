@@ -1,0 +1,39 @@
+class Freelancer {
+  final String id;
+  final String name;
+  final String hourlyRate;
+  final String country;
+  final String avatar;
+  final double rating;
+  final int successRate;
+  final List<String> skills;
+  final bool isFav;
+
+  Freelancer({
+    required this.id,
+    required this.name,
+    required this.hourlyRate,
+    required this.country,
+    required this.avatar,
+    required this.rating,
+    required this.successRate,
+    required this.skills,
+    required this.isFav,
+  });
+
+  factory Freelancer.fromJson(Map<String, dynamic> json) {
+    return Freelancer(
+      id: json['member_id'],
+      name: json['member_name'],
+      hourlyRate: json['member_hourly_rate'],
+      country: json['country_name'],
+      avatar: json['user_logo'],
+      rating: double.tryParse(json['avg_rating'] ?? '0') ?? 0,
+      successRate: int.tryParse(json['success_rate'] ?? '0') ?? 0,
+      isFav: json['is_fav'] == 1,
+      skills: (json['user_skill'] as List)
+          .map((e) => e['skill_name'].toString())
+          .toList(),
+    );
+  }
+}

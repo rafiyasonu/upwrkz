@@ -4,13 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_list.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
-import 'package:upwrkz/features/project_screens/presentation/pages/my_contracts.dart';
-import 'package:upwrkz/features/project_screens/presentation/pages/my_offers.dart';
-import 'package:upwrkz/features/project_screens/presentation/pages/my_proposals.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
@@ -19,6 +17,9 @@ import '../../../../core/widgets/cards/contract_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../project_screens_freelancer/presentation/pages/my_contracts.dart';
+import '../../../project_screens_freelancer/presentation/pages/my_offers.dart';
+import '../../../project_screens_freelancer/presentation/pages/my_proposals.dart';
 
 class FreelancerDashboard extends StatefulWidget {
   const FreelancerDashboard({Key? key}) : super(key: key);
@@ -29,7 +30,6 @@ class FreelancerDashboard extends StatefulWidget {
 
 class _FreelancerDashboardState extends State<FreelancerDashboard>
     with SingleTickerProviderStateMixin {
-
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
 
@@ -55,10 +55,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   Future<void> fetchDashboard() async {
     try {
-      final res = await AuthUser().callApi(
-        method: "GET",
-        api: "/dashboard",
-      );
+      final res = await AuthUser().callApi(method: "GET", api: "/dashboard");
 
       if (!mounted) return;
 
@@ -69,16 +66,20 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
           dashboardData = data;
 
           notifications = List<Map<String, dynamic>>.from(
-              data["notification_list"] ?? []);
+            data["notification_list"] ?? [],
+          );
 
           contracts = List<Map<String, dynamic>>.from(
-              data["contract_list"] ?? []);
+            data["contract_list"] ?? [],
+          );
 
           bidInvites = List<Map<String, dynamic>>.from(
-              data["bid_invitation_list"] ?? []);
+            data["bid_invitation_list"] ?? [],
+          );
 
           offerInvites = List<Map<String, dynamic>>.from(
-              data["offer_invitation_list"] ?? []);
+            data["offer_invitation_list"] ?? [],
+          );
 
           stats = data["stat"];
           wallet = data["member_wallet"];
@@ -86,33 +87,25 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
           isLoading = false;
         });
         print("🔔 NOTIFICATIONS LIST:");
-        print(const JsonEncoder.withIndent('  ')
-            .convert(notifications));
+        print(const JsonEncoder.withIndent('  ').convert(notifications));
 
         print("📄 CONTRACTS FULL DATA:");
-        print(const JsonEncoder.withIndent('  ')
-            .convert(contracts));
+        print(const JsonEncoder.withIndent('  ').convert(contracts));
 
         print("📨 BID INVITATIONS FULL DATA:");
-        print(const JsonEncoder.withIndent('  ')
-            .convert(bidInvites));
+        print(const JsonEncoder.withIndent('  ').convert(bidInvites));
 
         print("📨 OFFER INVITATIONS FULL DATA:");
-        print(const JsonEncoder.withIndent('  ')
-            .convert(offerInvites));
+        print(const JsonEncoder.withIndent('  ').convert(offerInvites));
 
         print("📊 STATS:");
-        print(const JsonEncoder.withIndent('  ')
-            .convert(stats));
+        print(const JsonEncoder.withIndent('  ').convert(stats));
 
         print("💰 WALLET:");
-        print(const JsonEncoder.withIndent('  ')
-            .convert(wallet));
+        print(const JsonEncoder.withIndent('  ').convert(wallet));
 
         print("📥 FULL DASHBOARD RESPONSE:");
         print(const JsonEncoder.withIndent('  ').convert(res));
-
-
       } else {
         setState(() => isLoading = false);
       }
@@ -122,7 +115,6 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -131,7 +123,6 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
       drawer: const Sidebar(),
       body: Column(
         children: [
-
           // --- REUSABLE HEADER ---
           AppHeader(
             onMenuTap: () {
@@ -140,9 +131,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {
@@ -151,188 +140,186 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
           ),
 
           Expanded(
-          child: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-
-                  // ------------------------------
-                  // STATS GRID
-                  // ------------------------------
-                  _statsGrid(),
-
-                  const SizedBox(height: 20),
-
-                  if (offerInvites.isNotEmpty) ...[
-                    _sectionTitle(
-                      "Invitation for ",
-                      "Offer",
-                      onSeeAllTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const MyOffers(),
-                          ),
-                        );
-                      },
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 0,
                     ),
-                    const SizedBox(height: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        // ------------------------------
+                        // STATS GRID
+                        // ------------------------------
+                        _statsGrid(),
 
-                    ...offerInvites.take(3).map((o) {
-                      return OfferCard(
-                        title: o["project_title"] ?? "Project",
-                        budget: o["is_hourly"] == "1"
-                            ? "Hourly"
-                            : "\$${o["budget"] ?? ''}",
-                        date: o["invite_date"] ?? "",
-                        status: "Pending",
-                        statusBg: const Color(0xFFFDE6BF),
-                        statusColor: const Color(0xFFFFA91D),
-                      );
-                    }).toList(),
+                        const SizedBox(height: 20),
 
-                    const SizedBox(height: 10),
-                  ],
-
-                  if (bidInvites.isNotEmpty) ...[
-                    _sectionTitle(
-                      "Invitation for ",
-                      "Bids",
-                      onSeeAllTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const MyProposals(),
+                        if (offerInvites.isNotEmpty) ...[
+                          _sectionTitle(
+                            "Invitation for ",
+                            "Offer",
+                            onSeeAllTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const MyOffers(),
+                                ),
+                              );
+                            },
                           ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 10),
+                          const SizedBox(height: 10),
 
-                    ...bidInvites.take(3).map((b) {
-                      final bidId = b["bid_id"];
-                      final hasBid = bidId != null &&
-                          bidId.toString().isNotEmpty &&
-                          bidId.toString() != "0";
+                          ...offerInvites.take(3).map((o) {
+                            return OfferCard(
+                              title: o["project_title"] ?? "Project",
+                              budget: o["is_hourly"] == "1"
+                                  ? "Hourly"
+                                  : "\$${o["budget"] ?? ''}",
+                              date: o["invite_date"] ?? "",
+                              status: "Pending",
+                              statusBg: const Color(0xFFFDE6BF),
+                              statusColor: const Color(0xFFFFA91D),
+                            );
+                          }).toList(),
 
-                      return BidCard(
-                        title: b["project_title"] ?? "",
-                        posted: "Invited on ${DateFormatter.formatDateTime(b["invite_date"])}",
-                        date: DateFormatter.formatDateTime(b["project_posted_date"]),
-                        tag1: b["is_hourly"] == "1"
-                            ? "Hourly"
-                            : b["is_fixed"] == "1"
-                            ? "Fixed"
-                            : "",
-                        tag1Bg: const Color(0xFFFDE6BF),
-                        tag1Color: const Color(0xFFFFA91D),
+                          const SizedBox(height: 10),
+                        ],
 
-                        // ✅ UPDATED TAG 2
-                        tag2: hasBid ? "Already Bid" : "Pending",
-                        tag2Bg: hasBid
-                            ? const Color(0xFFD7EECE)
-                            : const Color(0xFFFDE6BF),
-                        tag2Color: hasBid
-                            ? const Color(0xFF64BE43)
-                            : const Color(0xFFFFA91D),
-                      );
-                    }).toList(),
-
-                    const SizedBox(height: 10),
-                  ],
-
-                  if (notifications.isNotEmpty) ...[
-                    _sectionTitle(
-                      "Activity ",
-                      "Feed",
-                      onSeeAllTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ActivityFeedList(),
+                        if (bidInvites.isNotEmpty) ...[
+                          _sectionTitle(
+                            "Invitation for ",
+                            "Bids",
+                            onSeeAllTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const MyProposals(),
+                                ),
+                              );
+                            },
                           ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 10),
+                          const SizedBox(height: 10),
 
-                    ...notifications.take(3).map((item) {
-                      return ActivityCard(
-                        title: item["notification"] ?? "",
-                        profile: 'assets/images/profileimg.png',
-                        message: item["template_content"] ?? "",
-                        date: DateFormatter.formatDateTime(item["sent_date"]),
-                        timeAgo: item["time_ago"] ?? "",
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ActivityFeedScreen(),
-                            ),
-                          );
-                        },
-                      );
-                    }).toList(),
+                          ...bidInvites.take(3).map((b) {
+                            final bidId = b["bid_id"];
+                            final hasBid =
+                                bidId != null &&
+                                bidId.toString().isNotEmpty &&
+                                bidId.toString() != "0";
 
-                    const SizedBox(height: 10),
-                  ],
+                            return BidCard(
+                              title: b["project_title"] ?? "",
+                              posted:
+                                  "Invited on ${DateFormatter.formatDateTime(b["invite_date"])}",
+                              date: DateFormatter.formatDateTime(
+                                b["project_posted_date"],
+                              ),
+                              tag1: b["is_hourly"] == "1"
+                                  ? "Hourly"
+                                  : b["is_fixed"] == "1"
+                                  ? "Fixed"
+                                  : "",
+                              tag1Bg: const Color(0xFFFDE6BF),
+                              tag1Color: const Color(0xFFFFA91D),
 
-                  if (contracts.isNotEmpty) ...[
-                    _sectionTitle(
-                      "Recent ",
-                      "Contracts",
-                      onSeeAllTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const MyContracts(),
+                              // ✅ UPDATED TAG 2
+                              tag2: hasBid ? "Already Bid" : "Pending",
+                              tag2Bg: hasBid
+                                  ? const Color(0xFFD7EECE)
+                                  : const Color(0xFFFDE6BF),
+                              tag2Color: hasBid
+                                  ? const Color(0xFF64BE43)
+                                  : const Color(0xFFFFA91D),
+                            );
+                          }).toList(),
+
+                          const SizedBox(height: 10),
+                        ],
+
+                        if (notifications.isNotEmpty) ...[
+                          _sectionTitle(
+                            "Activity ",
+                            "Feed",
+                            onSeeAllTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const ActivityFeedList(),
+                                ),
+                              );
+                            },
                           ),
-                        );
-                      },
+                          const SizedBox(height: 10),
+
+                          ...notifications.take(3).map((item) {
+                            return ActivityCard(
+                              title: item["notification"] ?? "",
+                              profile: 'assets/images/profileimg.png',
+                              message: item["template_content"] ?? "",
+                              date: DateFormatter.formatDateTime(
+                                item["sent_date"],
+                              ),
+                              timeAgo: item["time_ago"] ?? "",
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const ActivityFeedScreen(),
+                                  ),
+                                );
+                              },
+                            );
+                          }).toList(),
+
+                          const SizedBox(height: 10),
+                        ],
+
+                        if (contracts.isNotEmpty) ...[
+                          _sectionTitle(
+                            "Recent ",
+                            "Contracts",
+                            onSeeAllTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const MyContracts(),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 10),
+
+                          ...contracts.take(3).map((c) {
+                            return ContractCard(
+                              title: c["contract_title"] ?? "",
+                              budget: "\$${c["contract_amount"]}",
+                              date: DateFormatter.formatDateTime(
+                                c["contract_date"],
+                              ),
+                              status: c["is_contract_ended"] == "1"
+                                  ? "Completed"
+                                  : "In Process",
+                              statusBg: c["is_contract_ended"] == "1"
+                                  ? const Color(0xFFBDE9F8)
+                                  : const Color(0xFFD7EECE),
+                              statusText: c["is_contract_ended"] == "1"
+                                  ? const Color(0xFF02A9E5)
+                                  : const Color(0xFF64BE43),
+                            );
+                          }).toList(),
+
+                          const SizedBox(height: 20),
+                        ],
+                      ],
                     ),
-                    const SizedBox(height: 10),
-
-                    ...contracts.take(3).map((c) {
-                      return ContractCard(
-                        title: c["contract_title"] ?? "",
-                        budget: "\$${c["contract_amount"]}",
-                        date: DateFormatter.formatDateTime(c["contract_date"]),
-                        status: c["is_contract_ended"] == "1"
-                            ? "Completed"
-                            : "In Process",
-                        statusBg: c["is_contract_ended"] == "1"
-                            ? const Color(0xFFBDE9F8)
-                            : const Color(0xFFD7EECE),
-                        statusText: c["is_contract_ended"] == "1"
-                            ? const Color(0xFF02A9E5)
-                            : const Color(0xFF64BE43),
-                      );
-                    }).toList(),
-
-                    const SizedBox(height: 20),
-                  ],
-
-                ],
-              ),
-            ),
+                  ),
           ),
         ],
       ),
-
-      // Bottom navigation with centered action button
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-      ),
-
-
     );
   }
 
@@ -375,7 +362,6 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
     );
   }
 
-
   Widget _statItem(String title, String value, String icon) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -383,10 +369,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(
-            blurRadius: 6,
-            color: Colors.black.withOpacity(0.05),
-          ),
+          BoxShadow(blurRadius: 6, color: Colors.black.withOpacity(0.05)),
         ],
       ),
       child: Row(
@@ -407,7 +390,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
-                    color: Colors.black54
+                    color: Colors.black54,
                   ),
                 ),
 
@@ -424,18 +407,17 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                 ),
               ],
             ),
-          )
+          ),
         ],
       ),
     );
   }
 
-
   Widget _sectionTitle(
-      String normal,
-      String bold, {
-        VoidCallback? onSeeAllTap,
-      }) {
+    String normal,
+    String bold, {
+    VoidCallback? onSeeAllTap,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -454,7 +436,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                   color: Colors.green,
                   fontWeight: FontWeight.w800,
                 ),
-              )
+              ),
             ],
           ),
         ),
@@ -474,8 +456,4 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
       ],
     );
   }
-
-
 }
-
-

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
@@ -34,10 +35,7 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
 
   Future<void> fetchDashboard() async {
     try {
-      final res = await AuthUser().callApi(
-        method: "GET",
-        api: "/dashboard",
-      );
+      final res = await AuthUser().callApi(method: "GET", api: "/dashboard");
 
       if (!mounted) return;
 
@@ -48,16 +46,13 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
           dashboardData = data;
 
           notifications = List<Map<String, dynamic>>.from(
-              data["notification_list"] ?? []);
+            data["notification_list"] ?? [],
+          );
 
           isLoading = false;
         });
         print("🔔 NOTIFICATIONS LIST:");
-        print(const JsonEncoder.withIndent('  ')
-            .convert(notifications));
-
-
-
+        print(const JsonEncoder.withIndent('  ').convert(notifications));
       } else {
         setState(() => isLoading = false);
       }
@@ -66,6 +61,7 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
       if (mounted) setState(() => isLoading = false);
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -74,7 +70,6 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
       drawer: const Sidebar(),
       body: Column(
         children: [
-
           // --- REUSABLE HEADER ---
           AppHeader(
             onMenuTap: () {
@@ -83,9 +78,7 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {
@@ -133,17 +126,6 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
           ),
         ],
       ),
-
-      // Bottom navigation with centered action button
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-      ),
-
-
     );
   }
 
@@ -159,8 +141,11 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
         children: [
           TextSpan(
             text: bold,
-            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w800),
-          )
+            style: const TextStyle(
+              color: Colors.green,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );

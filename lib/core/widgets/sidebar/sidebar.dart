@@ -4,16 +4,22 @@ import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dar
 import 'package:upwrkz/features/finance_screens/presentation/pages/invoice.dart';
 import 'package:upwrkz/features/finance_screens/presentation/pages/transaction.dart';
 import 'package:upwrkz/features/finance_screens/presentation/pages/widthraw.dart';
-import 'package:upwrkz/features/project_screens/presentation/pages/my_contracts.dart';
-import 'package:upwrkz/features/project_screens/presentation/pages/my_offers.dart';
-import 'package:upwrkz/features/project_screens/presentation/pages/my_proposals.dart';
+import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_contract.dart';
+import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_offers.dart';
+import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_posting.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/favorite.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/settings.dart';
 import '../../../Utils/sidebar_state.dart';
 import '../../../features/dashboard/presentation/pages/freelancer_dashboard.dart';
 import '../../../features/finance_screens/presentation/pages/add_fund.dart';
+import '../../../features/job_list/presentation/pages/job_list.dart';
+import '../../../features/job_post/presentation/pages/job_post_step_one.dart';
+import '../../../features/project_screens_freelancer/presentation/pages/my_contracts.dart';
+import '../../../features/project_screens_freelancer/presentation/pages/my_offers.dart';
+import '../../../features/project_screens_freelancer/presentation/pages/my_proposals.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/reviews.dart';
+import '../../session/session.dart';
 
 class Sidebar extends StatefulWidget {
   const Sidebar({super.key});
@@ -246,6 +252,7 @@ class _SidebarState extends State<Sidebar> {
                             ),
 
                           /// PROJECTS
+                          /// PROJECTS
                           SidebarItem(
                             icon: Icons.insert_drive_file_outlined,
                             label: "Projects",
@@ -256,7 +263,9 @@ class _SidebarState extends State<Sidebar> {
                           ),
 
                           if (expandedMenu == "projects")
-                            SubmenuList(
+                            userSession.isFreelancer.value
+                                ? SubmenuList(
+                              // 👩‍💻 FREELANCER MENU
                               items: const [
                                 "My Proposals",
                                 "My Offers",
@@ -272,6 +281,30 @@ class _SidebarState extends State<Sidebar> {
                                       "My Proposals": const MyProposals(),
                                       "My Offers": const MyOffers(),
                                       "My Contracts": const MyContracts(),
+                                    }[item]!,
+                                  ),
+                                );
+                              },
+                            )
+                                : SubmenuList(
+                              // 🏢 EMPLOYER MENU
+                              items: const [
+                                "All Posting",
+                                "All Offers",
+                                "All Contracts",
+                                "Post a Job",
+                              ],
+                              onItemTap: (item) {
+                                activeSidebarItem.value = item;
+                                Navigator.pop(context);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => {
+                                      "All Posting": const AllPosting(),          // 👈 adjust if needed
+                                      "All Offers": const AllOffers(),          // employer version if exists
+                                      "All Contracts": const AllContract(),    // employer version if exists
+                                      "Post a Job": const JobPostStepOne(),     // 🚫 no bottom nav
                                     }[item]!,
                                   ),
                                 );
@@ -398,6 +431,13 @@ final Map<String, IconData> submenuIcons = {
   "My Proposals": Icons.description_outlined,
   "My Offers": Icons.local_offer_outlined,
   "My Contracts": Icons.assignment_outlined,
+
+  // ✅ Employer Projects (ADD THESE)
+  "All Posting": Icons.work_outline,
+  "All Offers": Icons.local_offer_outlined,
+  "All Contracts": Icons.assignment_outlined,
+  "Post a Job": Icons.add_circle_outline,
+
 };
 
 class SubmenuList extends StatelessWidget {

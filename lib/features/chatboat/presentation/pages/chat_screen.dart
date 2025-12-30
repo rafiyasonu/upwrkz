@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/chatboat/chat_bubble.dart';
@@ -10,12 +12,11 @@ import '../../../../core/widgets/chatboat/chat_input_field.dart';
 
 import '../../data/models/chat_message_model.dart';
 import '../../services/chat_attachment_service.dart';
-import '../../services/pusher_service.dart';
 
 class ChatScreen extends StatefulWidget {
   final String name;
   final String profileUrl;
-  final String chatroomId;     // now correct
+  final String chatroomId; // example: 86
   final String myUserId;
 
   const ChatScreen({
@@ -34,70 +35,101 @@ class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
+  final PusherChannelsFlutter _pusher =
+  PusherChannelsFlutter.getInstance();
+
+  PusherChannel? _channel;
+  bool _pusherInitialized = false;
+
   List<ChatMessage> messages = [];
 
   // ---------------- FETCH MESSAGES ---------------- //
   Future<void> loadMessages() async {
     final uri = Uri.parse(
       "https://upwrkz.com/app/user/message_list",
-    ).replace(
-      queryParameters: {
-        "originatesoft_lang": "en",
-        "member_id": widget.myUserId,
-        "chatroom": widget.chatroomId,
-        "page": "1",
-      },
-    );
+    ).replace(queryParameters: {
+      "originatesoft_lang": "en",
+      "member_id": widget.myUserId,
+      "chatroom": widget.chatroomId,
+      "page": "1",
+    });
+    print('my user id: ${widget.myUserId}');
 
     final response = await http.get(uri);
-
-    if (response.statusCode != 200) {
-      debugPrint("❌ Failed to load messages");
-      return;
-    }
+    if (response.statusCode != 200) return;
 
     final body = jsonDecode(response.body);
-
     final List list =
         body["response"]["data"]["all_mesages"] ?? [];
 
     messages = list
-        .map((json) => ChatMessage.fromApi(json, widget.myUserId))
+        .map((e) => ChatMessage.fromApi(e, widget.myUserId))
+        .toList()
+        .reversed
         .toList();
-
-    // API sends newest first → reverse
-    messages = messages.reversed.toList();
 
     setState(() {});
     scrollToBottom();
   }
 
-  @override
-  void initState() {
-    super.initState();
-    loadMessages();
-    initPusherAndSubscribe();
-  }
-
+  // ---------------- PUSHER ---------------- //
   Future<void> initPusherAndSubscribe() async {
-    print("🔌 Initializing Pusher...");
+    if (_pusherInitialized) return;
 
-    // WAIT for pusher connection
-    await PusherService.initPusher(
-      "12e85646f71c57acb78a",
-      "ap2",
+    await _pusher.init(
+      apiKey: "12e85646f71c57acb78a",
+      cluster: "ap2",
+      onConnectionStateChange: (c, p) {
+        debugPrint("🟢 Pusher: $p → $c");
+      },
+      onError: (msg, code, e) {
+        debugPrint("❌ Pusher error: $msg ($code)");
+      },
     );
 
-    print("🔌 Pusher initialized, now subscribing...");
+    await _pusher.connect();
+    _pusherInitialized = true;
 
-    // Now subscribe safely
-    await PusherService().subscribeToConversation(
-      widget.chatroomId,
-          (payload) {
-        print("🔥 Real-time message: $payload");
+    final channelName = widget.chatroomId; // ✅ already "channel_room_86"
+    debugPrint("📡 Subscribing to $channelName");
+
+    _channel = await _pusher.subscribe(
+      channelName: channelName,
+      onEvent: (event) {
+        if (event.data == null) return;
+
+        debugPrint("📥 PUSHER EVENT: ${event.data}");
+
+        final Map<String, dynamic> data =
+        jsonDecode(event.data!);
+
+        // ✅ Safety: ensure correct room
+        if (data["roomid"] != channelName) return;
+
+        final String messageId =
+        data["message_id"].toString();
+
+        // ✅ Prevent duplicates (important!)
+        if (messages.any((m) => m.id == messageId)) return;
+
+        final bool isMe =
+            data["senderid"].toString() == widget.myUserId;
+
+        final ChatMessage message = ChatMessage(
+          id: messageId,
+          senderId: data["senderid"].toString(),
+          message: data["message"] ?? "",
+          timestamp: DateTime.parse(
+            data["created_datetime"].replaceFirst(" ", "T"),
+          ),
+          isMe: isMe,
+          attachmentUrl: data["attachment"],
+          isImage: data["type"] == "IMAGE",
+          isFile: data["type"] == "ATTACHMENT",
+        );
 
         setState(() {
-          messages.add(ChatMessage.fromApi(payload, widget.myUserId));
+          messages.add(message);
         });
 
         scrollToBottom();
@@ -106,10 +138,20 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
 
+  @override
+  void initState() {
+    super.initState();
+    loadMessages();
+    initPusherAndSubscribe();
+  }
 
   @override
   void dispose() {
-    // PusherService().unsubscribeFromConversation(widget.chatroomId);
+    _pusher.unsubscribe(
+      channelName: widget.chatroomId,
+    );
+    _pusher.disconnect();
+
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -119,16 +161,6 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> sendMessage(String text) async {
     if (text.trim().isEmpty) return;
 
-    final temp = ChatMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      senderId: widget.myUserId,
-      message: text,
-      timestamp: DateTime.now(),
-      isMe: true,
-    );
-
-    setState(() => messages.add(temp));
-    scrollToBottom();
     _controller.clear();
 
     final uri = Uri.parse(
@@ -138,46 +170,30 @@ class _ChatScreenState extends State<ChatScreen> {
       "member_id": widget.myUserId,
     });
 
-    try {
-      await http.post(
-        uri,
-        body: {
-          "parent_id": "0",
-          "channel_id": "channel_room_${widget.chatroomId}",
-          "message": text,
-          "attachment": "",
-        },
-      );
-    } catch (e) {
-      debugPrint("❌ Send error: $e");
-    }
-  }
-
-  // ---------------- Scroll to bottom ---------------- //
-  void scrollToBottom() {
-    Future.delayed(const Duration(milliseconds: 200), () {
-      if (!_scrollController.hasClients) return;
-      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
-    });
-  }
-
-  Future<void> pickAndUploadAttachment() async {
-    final result = await FilePicker.platform.pickFiles(
-      allowMultiple: false,
+    await http.post(
+      uri,
+      body: {
+        "parent_id": "0",
+        "channel_id": widget.chatroomId,
+        "message": text,
+        "attachment": "",
+      },
     );
+  }
 
+  // ---------------- ATTACHMENT ---------------- //
+  Future<void> pickAndUploadAttachment() async {
+    final result = await FilePicker.platform.pickFiles();
     if (result == null) return;
 
     final file = File(result.files.single.path!);
 
-    // show temporary uploading bubble
     final temp = ChatMessage(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       senderId: widget.myUserId,
       message: "",
       timestamp: DateTime.now(),
       isMe: true,
-      attachmentUrl: null,
       isUploading: true,
     );
 
@@ -187,18 +203,17 @@ class _ChatScreenState extends State<ChatScreen> {
     final service = ChatAttachmentService();
     final data = await service.uploadAttachment(file);
 
+    messages.remove(temp);
     if (data == null) {
-      messages.remove(temp);
       setState(() {});
       return;
     }
 
     await sendAttachmentMessage(data);
-
-    messages.remove(temp);
   }
 
-  Future<void> sendAttachmentMessage(Map<String, dynamic> attachment) async {
+  Future<void> sendAttachmentMessage(
+      Map<String, dynamic> attachment) async {
     final msg = ChatMessage(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       senderId: widget.myUserId,
@@ -224,52 +239,48 @@ class _ChatScreenState extends State<ChatScreen> {
       uri,
       body: {
         "parent_id": "0",
-        "channel_id": "channel_room_${widget.chatroomId}",
+        "channel_id": widget.chatroomId,
         "message": "",
         "attachment": jsonEncode(attachment),
       },
     );
   }
 
+  // ---------------- SCROLL ---------------- //
+  void scrollToBottom() {
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (!_scrollController.hasClients) return;
+      _scrollController.jumpTo(
+        _scrollController.position.maxScrollExtent,
+      );
+    });
+  }
 
+  // ---------------- UI ---------------- //
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        elevation: 0,
-        titleSpacing: 0,
-        iconTheme: const IconThemeData(
-          color: Colors.white, // 👈 back arrow color
-        ),
+        iconTheme: const IconThemeData(color: Colors.white),
         title: Row(
           children: [
             CircleAvatar(
               backgroundImage: NetworkImage(widget.profileUrl),
             ),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.name,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-                const Text(
-                  "Online",
-                  style: TextStyle(fontSize: 12, color: Colors.white),
-                ),
-              ],
+            Text(
+              widget.name,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
             ),
           ],
         ),
       ),
-
       body: Column(
         children: [
           Expanded(
@@ -277,10 +288,10 @@ class _ChatScreenState extends State<ChatScreen> {
               controller: _scrollController,
               padding: const EdgeInsets.symmetric(vertical: 12),
               itemCount: messages.length,
-              itemBuilder: (context, index) => ChatBubble(message: messages[index]),
+              itemBuilder: (_, i) =>
+                  ChatBubble(message: messages[i]),
             ),
           ),
-
           ChatInputField(
             controller: _controller,
             onSend: sendMessage,

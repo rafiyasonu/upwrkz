@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
@@ -22,9 +23,6 @@ class MyOffers extends StatefulWidget {
 
 class _MyOffersState extends State<MyOffers>
     with SingleTickerProviderStateMixin {
-
-  int selectedIndex = 0; // Profile tab active by default
-  final navItems = buildNavItems();
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -47,6 +45,30 @@ class _MyOffersState extends State<MyOffers>
     });
   }
 
+  Map<String, dynamic> getStatusUI(OfferStatus status) {
+    switch (status) {
+      case OfferStatus.approved:
+        return {
+          "label": "Approved",
+          "bg": const Color(0xFFD7EECE),
+          "color": const Color(0xFF64BE43),
+        };
+      case OfferStatus.rejected:
+        return {
+          "label": "Rejected",
+          "bg": const Color(0xFFFADADA),
+          "color": const Color(0xFFD32F2F),
+        };
+      case OfferStatus.pending:
+      default:
+        return {
+          "label": "Pending",
+          "bg": const Color(0xFFFDE6BF),
+          "color": const Color(0xFFFFA91D),
+        };
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,7 +77,6 @@ class _MyOffersState extends State<MyOffers>
       drawer: const Sidebar(),
       body: Column(
         children: [
-
           // --- REUSABLE HEADER ---
           AppHeader(
             onMenuTap: () {
@@ -64,9 +85,7 @@ class _MyOffersState extends State<MyOffers>
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {
@@ -92,15 +111,14 @@ class _MyOffersState extends State<MyOffers>
                   else
                     Column(
                       children: offers.map((item) {
-                        final isApproved = item.contractStatus == "1";
-
+                        final statusUI = getStatusUI(item.status);
                         return InkWell(
                           borderRadius: BorderRadius.circular(16),
                           onTap: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => ContractDetails(
+                                builder: (_) => OfferDetails(
                                   offer: item, // pass data (recommended)
                                 ),
                               ),
@@ -112,14 +130,11 @@ class _MyOffersState extends State<MyOffers>
                                 ? "\$${item.contractAmount}/hr"
                                 : "\$${item.contractAmount}",
                             date: DateFormatter.formatDateTime(item.contractDate),
-                            status: isApproved ? "Approved" : "Pending",
-                            statusBg: isApproved
-                                ? const Color(0xFFD7EECE)
-                                : const Color(0xFFFDE6BF),
-                            statusColor: isApproved
-                                ? const Color(0xFF64BE43)
-                                : const Color(0xFFFFA91D),
+                            status: statusUI["label"],
+                            statusBg: statusUI["bg"],
+                            statusColor: statusUI["color"],
                           ),
+
                         );
                       }).toList(),
                     ),
@@ -131,17 +146,6 @@ class _MyOffersState extends State<MyOffers>
           ),
         ],
       ),
-
-      // Bottom navigation with centered action button
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-      ),
-
-
     );
   }
 
@@ -157,13 +161,13 @@ class _MyOffersState extends State<MyOffers>
         children: [
           TextSpan(
             text: bold,
-            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
-          )
+            style: const TextStyle(
+              color: Colors.green,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
   }
-
 }
-
-

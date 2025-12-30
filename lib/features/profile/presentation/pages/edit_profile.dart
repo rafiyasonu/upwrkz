@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_sheets/add_education_sheet.dart';
 import '../../../../core/widgets/bottom_sheets/add_experience_sheet.dart';
@@ -211,7 +212,8 @@ class _EditProfileState extends State<EditProfile>
                                     context: context,
                                     isScrollControlled: true,
                                     backgroundColor: Colors.transparent,
-                                    builder: (context) => const EditAboutSheet(),
+                                    builder: (context) =>
+                                        const EditAboutSheet(),
                                   );
 
                                   if (result != null) {
@@ -226,7 +228,6 @@ class _EditProfileState extends State<EditProfile>
                                 ),
                               ),
                             ),
-
                           ],
                         ),
                       ),
@@ -383,15 +384,6 @@ class _EditProfileState extends State<EditProfile>
             ],
           ),
         ),
-      ),
-
-      // Bottom navigation with centered action button
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
       ),
     );
   }
@@ -684,7 +676,10 @@ class _EditProfileState extends State<EditProfile>
                   }
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(26),
                     border: Border.all(color: AppColors.primary, width: 1.5),
@@ -705,6 +700,7 @@ class _EditProfileState extends State<EditProfile>
       ),
     );
   }
+
   void _openEditEducationSheet() {
     showModalBottomSheet(
       context: context,
@@ -713,9 +709,6 @@ class _EditProfileState extends State<EditProfile>
       builder: (context) => const EditEducationSheet(),
     );
   }
-
-
-
 
   Widget _skillsTab() {
     return Padding(
@@ -745,7 +738,8 @@ class _EditProfileState extends State<EditProfile>
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
-                      builder: (_) => const AddSkillSheet(), // <-- Your new popup
+                      builder: (_) =>
+                          const AddSkillSheet(), // <-- Your new popup
                     );
                   },
                   child: Container(
@@ -803,11 +797,14 @@ class _EditProfileState extends State<EditProfile>
                         builder: (_) => const EditExperienceSheet(),
                       );
                     },
-                    child: const Icon(Icons.edit, size: 20, color: AppColors.primary),
+                    child: const Icon(
+                      Icons.edit,
+                      size: 20,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ],
               ),
-
 
               const SizedBox(height: 12),
 
@@ -836,41 +833,41 @@ class _EditProfileState extends State<EditProfile>
               const SizedBox(height: 18),
 
               // Add More Button
-          GestureDetector(
-            onTap: () {
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (_) => const AddExperienceSheet(), // <-- Your new popup
-              );
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 10,
-              ),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: AppColors.primary, width: 1.5),
-              ),
-              child: const Text(
-                "+Add More",
-                style: TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+              GestureDetector(
+                onTap: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) =>
+                        const AddExperienceSheet(), // <-- Your new popup
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: AppColors.primary, width: 1.5),
+                  ),
+                  child: const Text(
+                    "+Add More",
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          ],
+            ],
           ),
         ),
       ),
     );
   }
-
 
   Widget _languageTab() {
     return Padding(
@@ -900,7 +897,8 @@ class _EditProfileState extends State<EditProfile>
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
-                      builder: (_) => const AddLanguageSheet(), // <-- Your new popup
+                      builder: (_) =>
+                          const AddLanguageSheet(), // <-- Your new popup
                     );
                   },
                   child: Container(

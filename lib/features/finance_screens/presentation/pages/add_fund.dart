@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
@@ -33,7 +34,6 @@ class _AddFundState extends State<AddFund> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           AppHeader(
             onMenuTap: () {
               _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
@@ -41,9 +41,7 @@ class _AddFundState extends State<AddFund> {
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
             onLanguageTap: () {
@@ -91,10 +89,7 @@ class _AddFundState extends State<AddFund> {
                 // ------------ PAYMENT OPTIONS TITLE ------------
                 const Text(
                   "Payment options",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                 ),
 
                 const SizedBox(height: 10),
@@ -116,27 +111,14 @@ class _AddFundState extends State<AddFund> {
                 const SizedBox(height: 35),
 
                 // ------------ PAY NOW BUTTON ------------
-                FullWidthButton(
-                  title: "Pay Now",
-                  onTap: () {
-                  },
-                ),
+                FullWidthButton(title: "Pay Now", onTap: () {}),
 
                 const SizedBox(height: 100),
               ],
             ),
           ),
-            ],
-          ),
-      // Bottom navigation with centered action button
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
+        ],
       ),
-
     );
   }
 
@@ -182,20 +164,21 @@ class _AddFundState extends State<AddFund> {
               ),
               child: selectedMethod == value
                   ? Container(
-                margin: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.green,
-                ),
-              )
+                      margin: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.green,
+                      ),
+                    )
                   : null,
-            )
+            ),
           ],
         ),
       ),
     );
   }
 }
+
 Widget _sectionTitle(String normal, String bold) {
   return RichText(
     text: TextSpan(
@@ -208,8 +191,11 @@ Widget _sectionTitle(String normal, String bold) {
       children: [
         TextSpan(
           text: bold,
-          style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w800),
-        )
+          style: const TextStyle(
+            color: Colors.green,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ],
     ),
   );
