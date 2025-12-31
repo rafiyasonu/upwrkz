@@ -4,51 +4,50 @@ import '../../core/session/session.dart';
 import '../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../core/widgets/bottom_navigation/nav_item.dart';
 
-class BaseNavScreen extends StatelessWidget {
-  final Widget body;
-  final int selectedIndex;
+class BaseNavScreen extends StatefulWidget {
+  final int initialIndex;
 
   const BaseNavScreen({
     super.key,
-    required this.body,
-    required this.selectedIndex,
+    this.initialIndex = 0,
   });
+
+  @override
+  State<BaseNavScreen> createState() => _BaseNavScreenState();
+}
+
+class _BaseNavScreenState extends State<BaseNavScreen> {
+  late int _selectedIndex;
+  late List<BottomNavItem> _navItems;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialIndex;
+    _navItems = buildNavItems();
+  }
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
       valueListenable: userSession.isFreelancer,
-      builder: (context, isFreelancer, _) {
-        final navItems = buildNavItems(); // 👈 uses userSession
+      builder: (context, _, __) {
+        _navItems = buildNavItems(); // refresh when role changes
 
         return Scaffold(
-          body: body,
+          body: _navItems[_selectedIndex].screen,
+
           bottomNavigationBar: AppBottomNavigationBar(
-            selectedIndex: selectedIndex,
-            items: navItems,
+            selectedIndex: _selectedIndex,
+            items: _navItems,
             onItemSelected: (index) {
-              _navigate(context, index);
+              setState(() {
+                _selectedIndex = index;
+              });
             },
           ),
         );
       },
-    );
-  }
-
-  void _navigate(BuildContext context, int index) {
-    final items = buildNavItems();
-    final item = items[index];
-
-    if (item.screen == null) return;
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => BaseNavScreen(
-          body: item.screen!,
-          selectedIndex: index,
-        ),
-      ),
     );
   }
 }

@@ -294,19 +294,36 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                           const SizedBox(height: 10),
 
                           ...contracts.take(3).map((c) {
-                            return ContractCard(
+                            final bool completed =
+                                c["is_contract_ended"] == "1";
+
+                            /// Freelancer usually doesn’t need approval status,
+                            /// but we keep it future-safe
+                            // final bool approved =
+                            //     c["contract_status"] == "1";
+
+                            return FreelancerContractCard(
                               title: c["contract_title"] ?? "",
                               budget: "\$${c["contract_amount"]}",
                               date: DateFormatter.formatDateTime(
                                 c["contract_date"],
                               ),
-                              status: c["is_contract_ended"] == "1"
-                                  ? "Completed"
-                                  : "In Process",
-                              statusBg: c["is_contract_ended"] == "1"
+
+                              // approvalStatus:
+                              // approved ? "Approved" : "Active",
+                              // approvalBg: approved
+                              //     ? const Color(0xFFD7EECE)
+                              //     : const Color(0xFFE3F2FD),
+                              // approvalText: approved
+                              //     ? const Color(0xFF64BE43)
+                              //     : const Color(0xFF1976D2),
+
+                              progressStatus:
+                              completed ? "Completed" : "In Process",
+                              progressBg: completed
                                   ? const Color(0xFFBDE9F8)
                                   : const Color(0xFFD7EECE),
-                              statusText: c["is_contract_ended"] == "1"
+                              progressText: completed
                                   ? const Color(0xFF02A9E5)
                                   : const Color(0xFF64BE43),
                             );
@@ -454,6 +471,107 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
             ),
           ),
       ],
+    );
+  }
+}
+
+
+class FreelancerContractCard extends StatelessWidget {
+  final String title;
+  final String budget;
+  final String date;
+
+  // final String approvalStatus;
+  // final Color approvalBg;
+  // final Color approvalText;
+
+  final String progressStatus;
+  final Color progressBg;
+  final Color progressText;
+
+  const FreelancerContractCard({
+    super.key,
+    required this.title,
+    required this.budget,
+    required this.date,
+    // required this.approvalStatus,
+    // required this.approvalBg,
+    // required this.approvalText,
+    required this.progressStatus,
+    required this.progressBg,
+    required this.progressText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            blurRadius: 6,
+            color: Colors.black.withOpacity(0.06),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          /// TITLE
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Icon(Icons.keyboard_arrow_right,
+                  color: AppColors.primary),
+            ],
+          ),
+
+          const SizedBox(height: 4),
+
+          /// BUDGET + DATE
+          Text(
+            "Budget: $budget • $date",
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, color: Colors.black54),
+          ),
+
+          const SizedBox(height: 10),
+
+          /// STATUS CHIPS
+          Row(
+            children: [
+              // _chip(approvalStatus, approvalBg, approvalText),
+              // const SizedBox(width: 8),
+              _chip(progressStatus, progressBg, progressText),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(String label, Color bg, Color text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration:
+      BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+      child: Text(label,
+          style: TextStyle(
+              fontSize: 12, fontWeight: FontWeight.w600, color: text)),
     );
   }
 }

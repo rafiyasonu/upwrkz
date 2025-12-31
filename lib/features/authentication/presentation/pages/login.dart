@@ -86,14 +86,12 @@ class _LoginState extends State<Login> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => BaseNavScreen(
-            body: userSession.isFreelancer.value
-                ? const FreelancerDashboard()
-                : const EmployerDashboard(),
-            selectedIndex: 0, // ✅ Dashboard active
+          builder: (_) => const BaseNavScreen(
+            initialIndex: 0, // Dashboard
           ),
         ),
       );
+
 
     } else {
       _showError("Invalid email or password");

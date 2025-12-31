@@ -3,8 +3,8 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/job_list/data/models/job_model.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/milestone_submit_proposal.dart';
 
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
+import '../../../test.dart';
 
 class JobDetails extends StatefulWidget {
   final JobModel job;
@@ -28,21 +28,22 @@ class _JobDetailsState extends State<JobDetails> {
 
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(15, 0, 15, 40),
+          padding: const EdgeInsets.fromLTRB(15, 2, 15, 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
 
               // ---------------- HEADER ----------------
               Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   GestureDetector(
                     onTap: () {
                       Navigator.pop(context); // ← Go back
                     },
                     child: Container(
-                      width: 30,
-                      height: 30,
+                      width: 28,
+                      height: 28,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
@@ -63,31 +64,31 @@ class _JobDetailsState extends State<JobDetails> {
                         ),
                         child: Icon(
                           Icons.arrow_back_ios,
-                          size: 20, // optional: reduce size so it fits nicely
+                          size: 18, // optional: reduce size so it fits nicely
                           color: Colors.black,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 15),
+                  const SizedBox(width: 12),
                   const Text(
-                    "Job ",
+                    "Project ",
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const Text(
                     "details",
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 20,
                       fontWeight: FontWeight.w600,
                       color: AppColors.primary,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 15),
 
               // ---------- JOB TITLE ----------
               Expanded(
@@ -102,7 +103,15 @@ class _JobDetailsState extends State<JobDetails> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      Text(
+                        "Data Warehousing Expert, Data Science & Analytics",
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black54
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
@@ -333,14 +342,24 @@ class _JobDetailsState extends State<JobDetails> {
           children: [
             // SAVE JOB BUTTON
             Expanded(
-              child: Container(
-                alignment: Alignment.center,
-                child: const Text(
-                  "Save Job",
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.green,
+              child: GestureDetector(
+                onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ProjectDetailsScreen(),
+                      ),
+                    );
+                },
+                child: Container(
+                  alignment: Alignment.center,
+                  child: const Text(
+                    "Save Job",
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.green,
+                    ),
                   ),
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/widgets/cards/contract_card.dart';
 
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -87,21 +88,27 @@ class _AllContractState extends State<AllContract> {
                       children: contracts.map((c) {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: OfferCard(
+                          child: ContractCard(
                             title: c.title,
-                            budget: c.isHourly
-                                ? "\$${c.amount}/hr"
-                                : "\$${c.amount}",
-                            date:
-                            "${c.date.day}-${c.date.month}-${c.date.year}",
-                            status: c.status,
-                            statusBg: c.status == "Completed"
+                            budget: c.isHourly ? "\$${c.amount}/hr" : "\$${c.amount}",
+                            date: "${c.date.day}-${c.date.month}-${c.date.year}",
+
+                            /// Approval badge
+                            approvalStatus: c.contractStatus,
+                            approvalBg: _approvalBg(c.contractStatus),
+                            approvalText: _approvalColor(c.contractStatus),
+
+                            /// Progress badge
+                            progressStatus: c.progressStatus,
+                            progressBg: c.progressStatus == "Completed"
                                 ? const Color(0xFFBDE9F8)
                                 : const Color(0xFFD7EECE),
-                            statusColor: c.status == "Completed"
+                            progressText: c.progressStatus == "Completed"
                                 ? const Color(0xFF02A9E5)
                                 : const Color(0xFF64BE43),
                           ),
+
+
                         );
                       }).toList(),
                     ),
@@ -184,4 +191,32 @@ class _AllContractState extends State<AllContract> {
       ),
     );
   }
+
+  Color _approvalBg(String status) {
+    switch (status) {
+      case "Approved":
+        return const Color(0xFFD7EECE);
+      case "Pending":
+        return const Color(0xFFFDE6BF);
+      case "Rejected":
+        return const Color(0xFFF8D7DA);
+      default:
+        return Colors.grey.shade300;
+    }
+  }
+
+  Color _approvalColor(String status) {
+    switch (status) {
+      case "Approved":
+        return const Color(0xFF64BE43);
+      case "Pending":
+        return const Color(0xFFFFA91D);
+      case "Rejected":
+        return const Color(0xFFD32F2F);
+      default:
+        return Colors.black54;
+    }
+  }
+
+
 }

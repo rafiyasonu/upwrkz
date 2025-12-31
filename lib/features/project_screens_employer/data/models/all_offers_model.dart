@@ -41,13 +41,14 @@ class MyOffer {
 
   String get statusText {
     switch (contractStatus) {
-      case "2":
-        return "Approved";
-      case "1":
-        return "Pending";
       case "0":
-      default:
+        return "Pending";
+      case "1":
+        return "Approved";
+      case "2":
         return "Rejected";
+      default:
+        return "Unknown";
     }
   }
 }

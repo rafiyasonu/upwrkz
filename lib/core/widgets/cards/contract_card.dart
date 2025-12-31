@@ -7,9 +7,17 @@ class ContractCard extends StatelessWidget {
   final String title;
   final String budget;
   final String date;
-  final String status;
-  final Color statusBg;
-  final Color statusText;
+
+  /// APPROVAL STATUS
+  final String approvalStatus;
+  final Color approvalBg;
+  final Color approvalText;
+
+  /// PROGRESS STATUS
+  final String progressStatus;
+  final Color progressBg;
+  final Color progressText;
+
   final VoidCallback? onTap;
 
   const ContractCard({
@@ -17,9 +25,15 @@ class ContractCard extends StatelessWidget {
     required this.title,
     required this.budget,
     required this.date,
-    required this.status,
-    required this.statusBg,
-    required this.statusText,
+
+    required this.approvalStatus,
+    required this.approvalBg,
+    required this.approvalText,
+
+    required this.progressStatus,
+    required this.progressBg,
+    required this.progressText,
+
     this.onTap,
   });
 
@@ -31,7 +45,7 @@ class ContractCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Title + arrow
+            /// TITLE + ARROW
             Row(
               children: [
                 Expanded(
@@ -54,7 +68,7 @@ class ContractCard extends StatelessWidget {
 
             const SizedBox(height: 4),
 
-            // Budget + Date
+            /// BUDGET + DATE
             Text(
               "Budget: $budget, Date: $date",
               maxLines: 1,
@@ -67,10 +81,21 @@ class ContractCard extends StatelessWidget {
 
             const SizedBox(height: 10),
 
-            StatusChip(
-              label: status,
-              bgColor: statusBg,
-              textColor: statusText,
+            /// STATUS BADGES
+            Row(
+              children: [
+                StatusChip(
+                  label: approvalStatus,
+                  bgColor: approvalBg,
+                  textColor: approvalText,
+                ),
+                const SizedBox(width: 8),
+                StatusChip(
+                  label: progressStatus,
+                  bgColor: progressBg,
+                  textColor: progressText,
+                ),
+              ],
             ),
           ],
         ),

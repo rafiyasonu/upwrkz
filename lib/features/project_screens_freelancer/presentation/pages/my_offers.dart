@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../../Utils/date_formatter.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
-import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../../core/widgets/cards/bid_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';

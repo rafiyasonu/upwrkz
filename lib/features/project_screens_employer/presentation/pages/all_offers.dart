@@ -8,6 +8,7 @@ import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/all_offers_model.dart';
 import '../../services/all_offers_services.dart';
+import 'offer_detail_employer.dart';
 
 class AllOffers extends StatefulWidget {
   const AllOffers({Key? key}) : super(key: key);
@@ -87,6 +88,13 @@ class _AllOffersState extends State<AllOffers> {
                         borderRadius: BorderRadius.circular(16),
                         onTap: () {
                           // TODO: open offer details
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => OfferDetailEmployer(contractId: offer.contractId,
+                              ),
+                            ),
+                          );
                         },
                         child: OfferCard(
                           title: offer.projectTitle,
@@ -134,23 +142,28 @@ class _AllOffersState extends State<AllOffers> {
 
   Color _statusBg(String status) {
     switch (status) {
-      case "2":
-        return const Color(0xFFD7EECE); // Approved
-      case "1":
-        return const Color(0xFFFDE6BF); // Pending
+      case "0": // Pending
+        return const Color(0xFFFDE6BF);
+      case "1": // Approved
+        return const Color(0xFFD7EECE);
+      case "2": // Rejected
+        return const Color(0xFFF8D7DA);
       default:
-        return const Color(0xFFF8D7DA); // Rejected
+        return Colors.grey.shade300;
     }
   }
 
   Color _statusColor(String status) {
     switch (status) {
-      case "2":
-        return const Color(0xFF64BE43);
-      case "1":
+      case "0": // Pending
         return const Color(0xFFFFA91D);
-      default:
+      case "1": // Approved
+        return const Color(0xFF64BE43);
+      case "2": // Rejected
         return const Color(0xFFD32F2F);
+      default:
+        return Colors.black54;
     }
   }
+
 }

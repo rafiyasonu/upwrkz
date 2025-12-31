@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../data/models/offer_details_model.dart';
 import '../../data/models/offer_model.dart';
@@ -25,6 +23,9 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   OfferDetailsModel? offerDetails;
   bool isLoading = true;
+
+  bool get isPendingContract =>
+      offerDetails?.contractStatus == 0;
 
   final OfferActionService _offerActionService = OfferActionService();
   bool isActionLoading = false;
@@ -77,7 +78,7 @@ class _OfferDetailsState extends State<OfferDetails> {
           ),
           const SizedBox(height: 12),
           Text(
-            widget.offer.projectId ?? "",
+            widget.offer.projectTitle ?? "",
             style: const TextStyle(
               color: Colors.green,
               fontWeight: FontWeight.w600,
@@ -163,6 +164,7 @@ class _OfferDetailsState extends State<OfferDetails> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
+              Divider(),
               const Spacer(),
               if (trailing != null) trailing,
             ],
@@ -259,18 +261,16 @@ class _OfferDetailsState extends State<OfferDetails> {
                                     ),
 
                                     /// MENU BUTTON
-                                    GestureDetector(
-                                      onTapDown: (TapDownDetails details) {
-                                        _showInvoiceMenu(
-                                          context,
-                                          details.globalPosition,
-                                        );
-                                      },
-                                      child: const Icon(
-                                        Icons.more_vert,
-                                        color: Colors.black54,
+                                    if (isPendingContract)
+                                      GestureDetector(
+                                        onTapDown: (TapDownDetails details) {
+                                          _showInvoiceMenu(context, details.globalPosition);
+                                        },
+                                        child: const Icon(
+                                          Icons.more_vert,
+                                          color: Colors.black54,
+                                        ),
                                       ),
-                                    ),
                                   ],
                                 ),
                               ),
@@ -304,6 +304,8 @@ class _OfferDetailsState extends State<OfferDetails> {
                   _milestoneCard(),
                   const SizedBox(height: 15),
                   _attachmentCard(),
+                  const SizedBox(height: 15),
+                  _termCard(),
                 ],
               ),
             ),
@@ -464,4 +466,51 @@ class _OfferDetailsState extends State<OfferDetails> {
       SnackBar(content: Text(message), backgroundColor: Colors.red),
     );
   }
+
+  Widget _termCard() {
+    if (offerDetails?.allowManualHour == 0 ||
+        offerDetails!.maxHourLimit.isEmpty || offerDetails!.maxHourLimit ==0) {
+      return const SizedBox.shrink();
+    } else {
+
+    return _card(
+      title: "Term",
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                "Hourly Rate:  ",
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              Text("\$${widget.offer.contractAmount}/hr"),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              const Text(
+                "Max Limit:  ",
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              Text("${offerDetails!.maxHourLimit} hr/week"),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              const Text(
+                "Allow Manual Hour:  ",
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              Text(offerDetails!.allowManualHour == 1 ? "Yes" : "No"),
+            ],
+          ),
+        ],
+      ),
+    );
+    }
+  }
+
 }

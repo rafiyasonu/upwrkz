@@ -2,7 +2,10 @@ class OfferDetailsModel {
   final String projectTitle;
   final String contractDetails;
   final String contractAmount;
+  final String maxHourLimit;
   final String contractDate;
+  final int contractStatus; // 👈 ADD THIS
+  final int allowManualHour;
   final List<Milestone> milestones;
   final List<Attachment> attachments;
 
@@ -10,7 +13,10 @@ class OfferDetailsModel {
     required this.projectTitle,
     required this.contractDetails,
     required this.contractAmount,
+    required this.maxHourLimit,
     required this.contractDate,
+    required this.contractStatus,
+    required this.allowManualHour,
     required this.milestones,
     required this.attachments,
   });
@@ -22,7 +28,10 @@ class OfferDetailsModel {
       projectTitle: data['project_title'] ?? '',
       contractDetails: data['contract_details'] ?? '',
       contractAmount: data['contract_amount'] ?? '',
+      maxHourLimit: data['max_hour_limit'] ?? '',
       contractDate: data['contract_date'] ?? '',
+      contractStatus: int.tryParse(data['contract_status'] ?? '0') ?? 0,
+      allowManualHour: int.tryParse(data['allow_manual_hour'] ?? '0') ?? 0,
       milestones: (data['milestone'] as List? ?? [])
           .map((e) => Milestone.fromJson(e))
           .toList(),

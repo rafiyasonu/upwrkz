@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../features/job_list/data/models/job_model.dart';
-import '../../../features/job_list/presentation/pages/job_details.dart';
+import '../../../features/job_list/presentation/pages/project_details.dart';
 
 class JobCard extends StatelessWidget {
   final JobModel job;
