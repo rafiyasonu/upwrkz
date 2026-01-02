@@ -92,20 +92,33 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 25),
-
-                  // Invitation for Bids
+                  const SizedBox(height: 20),
                   _sectionTitle("Activity ", "Feed"),
                   const SizedBox(height: 10),
 
-                  if (notifications.isEmpty)
-                    const Text("No notifications available")
+                  if (isLoading)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 30),
+                        child: CircularProgressIndicator(),
+                      ),
+                    )
+                  else if (notifications.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20),
+                      child: Text(
+                        "No activity feed available",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    )
                   else
                     ...notifications.map((item) {
                       return ActivityCard(
                         title: item["notification"] ?? "",
-                        profile: 'assets/images/profileimg.png',
-                        message: item["template_content"] ?? "",
+                        senderName: item["template_data"]?["SENDER_NAME"] ?? "",
                         date: item["sent_date"] ?? "",
                         timeAgo: item["time_ago"] ?? "",
                         onTap: () {

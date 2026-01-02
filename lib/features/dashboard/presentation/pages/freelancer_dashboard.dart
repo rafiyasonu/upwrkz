@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_list.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
+import 'package:upwrkz/features/dashboard/presentation/pages/bid_list.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -197,7 +198,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const MyProposals(),
+                                  builder: (_) => const BidList(),
                                 ),
                               );
                             },
@@ -214,9 +215,9 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                             return BidCard(
                               title: b["project_title"] ?? "",
                               posted:
-                                  "Invited on ${DateFormatter.formatDateTime(b["invite_date"])}",
+                              yearsAgoFromDate(b["project_posted_date"] ?? ""),
                               date: DateFormatter.formatDateTime(
-                                b["project_posted_date"],
+                                b["invite_date"],
                               ),
                               tag1: b["is_hourly"] == "1"
                                   ? "Hourly"
@@ -258,8 +259,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                           ...notifications.take(3).map((item) {
                             return ActivityCard(
                               title: item["notification"] ?? "",
-                              profile: 'assets/images/profileimg.png',
-                              message: item["template_content"] ?? "",
+                              senderName: item["template_data"]?["SENDER_NAME"] ?? "",
                               date: DateFormatter.formatDateTime(
                                 item["sent_date"],
                               ),
@@ -574,4 +574,23 @@ class FreelancerContractCard extends StatelessWidget {
               fontSize: 12, fontWeight: FontWeight.w600, color: text)),
     );
   }
+}
+
+String yearsAgoFromDate(String dateString) {
+  if (dateString.isEmpty) return "";
+
+  final postedDate = DateTime.parse(dateString);
+  final now = DateTime.now();
+
+  int years = now.year - postedDate.year;
+
+  // Adjust if the anniversary hasn't occurred yet this year
+  if ((now.month == postedDate.month && now.day < postedDate.day)) {
+    years--;
+  }
+
+  if (years <= 0) return "Posted less than a year ago";
+  if (years == 1) return "Posted about 1 year ago";
+
+  return "Posted about $years years ago";
 }

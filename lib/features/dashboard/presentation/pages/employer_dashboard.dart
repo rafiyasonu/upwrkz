@@ -5,16 +5,13 @@ import 'package:upwrkz/features/dashboard/presentation/pages/milestone_contract.
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
-import '../../../../core/widgets/cards/contract_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../project_screens_freelancer/presentation/pages/my_contracts.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import 'activity_feed_list.dart';
+import 'contract_list.dart';
 
 class EmployerDashboard extends StatefulWidget {
   const EmployerDashboard({Key? key}) : super(key: key);
@@ -133,8 +130,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                     ...notifications.take(3).map((n) {
                       return ActivityCard(
                         title: n["notification"] ?? "",
-                        profile: 'assets/images/profileimg.png',
-                        message: n["template_content"] ?? "",
+                        senderName: n["template_data"]?["SENDER_NAME"] ?? "",
                         date: DateFormatter.formatDateTime(n["sent_date"]),
                         timeAgo: n["time_ago"] ?? "",
                         onTap: () {
@@ -153,7 +149,18 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
                   /// RECENT CONTRACTS
                   if (contracts.isNotEmpty) ...[
-                    _sectionTitle("Recent ", "Contracts"),
+                    _sectionTitle(
+                      "Recent ",
+                      "Contracts",
+                      onSeeAllTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ContractList(),
+                          ),
+                        );
+                      },
+                    ),
                     const SizedBox(height: 10),
 
                     ...contracts.take(3).map((c) {

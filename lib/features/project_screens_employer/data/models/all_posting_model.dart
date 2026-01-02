@@ -1,3 +1,5 @@
+import '../../../job_list/data/models/job_model.dart';
+
 class AllPostingModel {
   final String id;
   final String title;
@@ -33,4 +35,60 @@ class AllPostingModel {
   }
 
   String get type => isHourly ? "Hourly" : "Fixed";
+}
+
+extension AllPostingToJobMapper on AllPostingModel {
+  JobModel toJobModel() {
+    return JobModel(
+      id: id,
+      title: title,
+
+      // ❗ Not available in AllPosting API
+      description: "",
+
+      // Derived
+      type: isHourly ? "Hourly" : "Fixed",
+
+      // ❗ Not available
+      level: "",
+
+      // ❗ Not available
+      budget: "Not specified",
+
+      // ❗ Not available
+      projectType: "",
+
+      // ❗ Not available
+      location: "",
+
+      // Mapping closest meaning
+      proposals: bids,
+
+      // Convert "posted date" → "X days ago"
+      postedAgo: _formatPostedAgo(postedDate),
+
+      // API does not provide this
+      isPaymentVerified: true,
+
+      // UI-friendly
+      price: isHourly ? "Hourly" : "Fixed price",
+
+      // ❗ Skills not provided in AllPosting API
+      skills: const [],
+    );
+  }
+
+  /// Local helper (same logic as JobModel)
+  String _formatPostedAgo(String? date) {
+    if (date == null || date.isEmpty) return '';
+
+    final parsed = DateTime.tryParse(date);
+    if (parsed == null) return '';
+
+    final diff = DateTime.now().difference(parsed);
+
+    if (diff.inDays > 0) return "${diff.inDays} days ago";
+    if (diff.inHours > 0) return "${diff.inHours} hours ago";
+    return "Just now";
+  }
 }

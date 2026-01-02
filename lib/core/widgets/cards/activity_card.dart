@@ -4,8 +4,7 @@ import 'rounded_card.dart';
 
 class ActivityCard extends StatelessWidget {
   final String title;
-  final String profile;
-  final String message;
+  final String senderName;
   final String date;
   final String timeAgo;
   final VoidCallback? onTap;
@@ -13,8 +12,7 @@ class ActivityCard extends StatelessWidget {
   const ActivityCard({
     super.key,
     required this.title,
-    required this.profile,
-    required this.message,
+    required this.senderName,
     required this.date,
     required this.timeAgo,
     this.onTap,
@@ -27,13 +25,21 @@ class ActivityCard extends StatelessWidget {
       child: RoundedCard(
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(40),
-              child: Image.asset(
-                profile,
-                width: 40,
-                height: 40,
-                fit: BoxFit.cover,
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: _getAvatarColor(senderName),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                _getInitial(senderName),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -52,7 +58,7 @@ class ActivityCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
-                            fontSize: 16,
+                            fontSize: 14,
                           ),
                         ),
                       ),
@@ -63,18 +69,18 @@ class ActivityCard extends StatelessWidget {
                     ],
                   ),
 
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
 
                   // Message + Date
                   Row(
                     children: [
-                      const Icon(Icons.work_outline,
+                      const Icon(Icons.person_outline,
                           size: 14, color: Colors.black54),
                       const SizedBox(width: 6),
 
                       Expanded(
                         child: Text(
-                          message,
+                          senderName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -102,7 +108,7 @@ class ActivityCard extends StatelessWidget {
                     ],
                   ),
 
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
 
                   // Time ago
                   Row(
@@ -131,4 +137,23 @@ class ActivityCard extends StatelessWidget {
       ),
     );
   }
+}
+
+Color _getAvatarColor(String name) {
+  final colors = [
+    Colors.blue.shade100,
+    Colors.green.shade100,
+    Colors.orange.shade100,
+    Colors.purple.shade100,
+    Colors.teal.shade100,
+    Colors.indigo.shade100,
+    Colors.red.shade100,
+  ];
+
+  final index = name.isNotEmpty ? name.codeUnitAt(0) % colors.length : 0;
+  return colors[index];
+}
+
+String _getInitial(String name) {
+  return name.isNotEmpty ? name[0].toUpperCase() : '';
 }

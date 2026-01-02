@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/features/job_list/presentation/pages/project_details_employer.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../job_list/presentation/pages/project_details.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/all_posting_model.dart';
 import '../../services/all_posting_services.dart';
@@ -107,76 +109,88 @@ class _AllPostingState extends State<AllPosting>
   /// ------------------ UI PARTS BELOW ------------------
 
   Widget _projectCard(BuildContext context, AllPostingModel project) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 15),
-      elevation: 2,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProjectDetailsEmployer(
+              job: project.toJobModel(), // ✅ BEST
+            ),
+          ),
+        );
+      },
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 15),
+        elevation: 2,
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
 
-            /// Title + Type
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    project.title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+              /// Title + Type
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      project.title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                ),
-                _typeBadge(project.type),
-              ],
-            ),
+                  _typeBadge(project.type),
+                ],
+              ),
 
-            const SizedBox(height: 6),
+              const SizedBox(height: 6),
 
-            /// Posted
-            Row(
-              children: [
-                const Icon(Icons.schedule, size: 14, color: Colors.black54),
-                const SizedBox(width: 4),
-                Text(
-                  "Posted on ${project.postedDate}",
-                  style: const TextStyle(fontSize: 12, color: Colors.black45),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
-            /// Stats
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    _statItem("Bids", project.bids),
-                    const SizedBox(width: 30),
-                    _statItem("Messages", project.messages),
-                    const SizedBox(width: 30),
-                    _statItem("Hired", project.hired),
-                  ],
-                ),
-                GestureDetector(
-                  onTapDown: (TapDownDetails details) {
-                    _showInvoiceMenu(context, details.globalPosition);
-                  },
-                  child: const Icon(
-                    Icons.more_vert,
-                    color: AppColors.primary,
+              /// Posted
+              Row(
+                children: [
+                  const Icon(Icons.schedule, size: 14, color: Colors.black54),
+                  const SizedBox(width: 4),
+                  Text(
+                    "Posted on ${project.postedDate}",
+                    style: const TextStyle(fontSize: 12, color: Colors.black45),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+
+              const SizedBox(height: 10),
+
+              /// Stats
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      _statItem("Bids", project.bids),
+                      const SizedBox(width: 30),
+                      _statItem("Messages", project.messages),
+                      const SizedBox(width: 30),
+                      _statItem("Hired", project.hired),
+                    ],
+                  ),
+                  GestureDetector(
+                    onTapDown: (TapDownDetails details) {
+                      _showInvoiceMenu(context, details.globalPosition);
+                    },
+                    child: const Icon(
+                      Icons.more_vert,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

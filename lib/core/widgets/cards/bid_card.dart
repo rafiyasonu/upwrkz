@@ -56,13 +56,34 @@ class BidCard extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  '$posted, $date',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, color: Colors.black54),
-                ),
+              const Icon(
+                Icons.schedule,
+                color: Colors.black54,
+                size: 13,
+              ),
+              const SizedBox(width: 3),
+              Text(
+                '$posted',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: Colors.black54),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Text(
+                'Date:  ',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w600),
+              ),
+              Text(
+                '$date',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
           ),

@@ -3,8 +3,11 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/job_list/data/models/job_model.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/milestone_submit_proposal.dart';
 
+import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../test.dart';
+import '../../../../core/widgets/buttons/full_width_button.dart';
+import '../../data/models/job_details_model.dart';
+import '../../services/job_details_service.dart';
 
 class JobDetails extends StatefulWidget {
   final JobModel job;
@@ -20,15 +23,44 @@ class _JobDetailsState extends State<JobDetails> {
   final navItems = buildNavItems();
   bool hasSubmittedProposal = false;   // <= change this based on API or user action
 
-  @override
+  bool isLoading = true;
+  JobDetailsModel? details;
 
+  final JobDetailsService _service = JobDetailsService();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDetails();
+  }
+
+  Future<void> _loadDetails() async {
+    final data = await _service.fetchJobDetails(
+      projectId: widget.job.id,
+    );
+
+    if (data != null) {
+      setState(() {
+        details = JobDetailsModel.fromJson(data);
+        isLoading = false;
+      });
+    } else {
+      setState(() => isLoading = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(15, 2, 15, 40),
+        child: isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : details == null
+            ? const Center(child: Text("Failed to load job details"))
+            : Padding(
+          padding: const EdgeInsets.fromLTRB(15, 4, 15, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -39,7 +71,7 @@ class _JobDetailsState extends State<JobDetails> {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      Navigator.pop(context); // ← Go back
+                      Navigator.pop(context);
                     },
                     child: Container(
                       width: 28,
@@ -56,39 +88,48 @@ class _JobDetailsState extends State<JobDetails> {
                         ],
                       ),
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          6,
-                          0,
-                          0,
-                          0,
-                        ),
+                        padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
                         child: Icon(
                           Icons.arrow_back_ios,
-                          size: 18, // optional: reduce size so it fits nicely
+                          size: 18,
                           color: Colors.black,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    "Project ",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Text(
-                    "details",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+                  const SizedBox(width: 20),
+
+                  /// 👇 IMPORTANT
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          details!.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          '${details!.subCategory}, ${details!.category}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.black45,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 15),
 
               // ---------- JOB TITLE ----------
               Expanded(
@@ -96,184 +137,30 @@ class _JobDetailsState extends State<JobDetails> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        widget.job.title,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
+                      const SizedBox(height: 20),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.green.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(4),
                         ),
-                      ),
-                      Text(
-                        "Data Warehousing Expert, Data Science & Analytics",
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black54
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            _statCard('Payment verified', Icons.check_circle, Color(0xFF64BE43)),
-                            const SizedBox(width: 10),
-                            _statCard('2 Freelancers needed', Icons.people, Color(0xFF02A9E5)),
-                            const SizedBox(width: 10),
-                            _statCard('Posted 3 days ago', Icons.access_time_filled, Color(0xFFFFA91D)),
-                            const SizedBox(width: 10),
-                            _statCard('One time project', Icons.sticky_note_2, Color(0xFF00DD84)),
-                            const SizedBox(width: 10),
-                            _statCard('Located in India', Icons.share_location, Color(0xFFF25C5E)),
-                          ],
-                        ),
-                      ),
-                      // ---------- SUMMARY ----------
-                      Padding(
-                        padding: const EdgeInsetsGeometry.fromSTEB(0, 15, 0, 15),
-                        child: Container(
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(22),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                "Summary",
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                widget.job.description,
-                                style: const TextStyle(fontSize: 14),
-                              ),
-                            ],
+                        child: Center(
+                          child: Text(
+                            'Posted about ${postedAgo(details!.postedDate)}',
+                            style: const TextStyle(
+                              color: Colors.green,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
                       ),
-
-                      // ---------- PROJECT INFO ----------
-                      Padding(
-                        padding: const EdgeInsetsGeometry.fromSTEB(0, 0, 0, 15),
-                        child: Container(
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(22),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                "Project Info",
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-
-                              const SizedBox(height: 15),
-
-                              Row(
-                                children: [
-                                  const Icon(Icons.access_time, color: Colors.black54),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          "Less than 30hrs",
-                                          style: const TextStyle(fontSize: 14),
-                                        ),
-                                        Text(
-                                          "Hours/Week",
-                                          style: const TextStyle(fontSize: 13, color: Colors.grey),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 15),
-                                  const Icon(Icons.calendar_month_outlined, color: Colors.black54),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          "1-3 Months",
-                                          style: const TextStyle(fontSize: 14),
-                                        ),
-                                        Text(
-                                          "Duration",
-                                          style: const TextStyle(fontSize: 13, color: Colors.grey),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 10),
-
-                              Row(
-                                children: [
-                                  const Icon(Icons.work_outline, color: Colors.black54),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          "Intermediate",
-                                          style: const TextStyle(fontSize: 14),
-                                        ),
-                                        Text(
-                                          "Experience Level",
-                                          style: const TextStyle(fontSize: 13, color: Colors.grey),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 15),
-                                  const Icon(Icons.account_balance_wallet_outlined, color: Colors.black54),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          "\$15.00 - \$30.00",
-                                          style: const TextStyle(fontSize: 14),
-                                        ),
-                                        Text(
-                                          "Hourly",
-                                          style: const TextStyle(fontSize: 13, color: Colors.grey),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      // ---------- SKILLS ----------
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.0),
+                      const SizedBox(height: 15),
+                      _card(
+                        title: 'Project Description',
                         child: Text(
-                          "Skills and Experties",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          details!.description,
+                          style: const TextStyle(fontSize: 14, height: 1.5),
                         ),
                       ),
                       const SizedBox(height: 15),
@@ -281,45 +168,120 @@ class _JobDetailsState extends State<JobDetails> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
-                            _skillCard('Content Creation', Color(0xFFF25C5E)),
+                            _statCard(details!.isHourly ? "Hourly" : "Fixed", 'Payment Type', Icons.payments, Color(0xFF64BE43)),
                             const SizedBox(width: 10),
-                            _skillCard('Strategic Planning', Color(0xFF02A9E5)),
+                            _statCard(details!.experienceLevel, 'Experience Level', Icons.school, Color(0xFF02A9E5)),
                             const SizedBox(width: 10),
-                            _skillCard('Analysys Optimization', Color(0xFFFFA91D)),
+                            _statCard(details!.duration, 'Project Duration', Icons.calendar_today, Color(0xFFFFA91D)),
                             const SizedBox(width: 10),
-                            _skillCard('Community Management', Color(0xFF00DD84)),
+                            _statCard(details!.timeRequired, 'Time Required', Icons.schedule, Color(0xFF00DD84)),
+                            const SizedBox(width: 10),
+                            _statCard(details!.projectType, 'Project Type', Icons.work_outline, Color(0xFFF25C5E)),
+                            const SizedBox(width: 10),
+                            _statCard(details!.freelancers, 'No. of freelancer', Icons.person, Color(
+                                0xFF5CE5F2)),
                           ],
                         ),
+                      ),
+                      const SizedBox(height: 15),
+
+                      // ---------- SKILLS ----------
+                      Text(
+                        "Skills and Experties",
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: details!.skills.map((s) {
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: _skillCard(s, AppColors.primary),
+                            );
+                          }).toList(),
+                        ),
+
                       ),
 
                       const SizedBox(height: 15),
 
                       // ---------- ACTIVITIES ----------
-                      Container(
-                        padding: const EdgeInsets.all(15),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(22),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      _card(
+                        title: 'Activity',
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              "Activity on this job",
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            _StatItem(
+                              title: 'Proposal',
+                              value: details!.totalProposal.toString(),
+                              valueColor: Colors.pink,
                             ),
-                            const SizedBox(height: 16),
-
-                            _activityRow("Proposals:", "5"),
-                            _activityRow("Invites:", "2"),
-                            _activityRow("Interviews:", "3"),
-                            _activityRow("Hires:", "4"),
+                            _StatItem(
+                              title: 'Invite',
+                              value: details!.totalInvite.toString(),
+                              valueColor: Colors.blue,
+                            ),
+                            _StatItem(
+                              title: 'Interview',
+                              value: details!.totalInterview.toString(),
+                              valueColor: Colors.green,
+                            ),
+                            _StatItem(
+                              title: 'Hires',
+                              value: details!.totalHires.toString(),
+                              valueColor: Colors.red,
+                            ),
                           ],
                         ),
                       ),
+
+                      const SizedBox(height: 15),
+                      _card(
+                        title: 'Client Information',
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _InfoRow(
+                              icon: Icons.business,
+                              text: details!.clientName,
+                            ),
+                            _InfoRow(
+                              icon: Icons.location_on,
+                              text: details!.clientCountry,
+                            ),
+                            _InfoRow(
+                              icon: Icons.verified,
+                              text: details!.isPaymentVerified
+                                  ? "Payment method verified"
+                                  : "Payment not verified",
+                            ),
+                            _InfoRow(
+                              icon: Icons.star,
+                              text:
+                              "${details!.clientRating} of ${details!.clientReviews} reviews",
+                            ),
+                            _InfoRow(
+                              icon: Icons.work,
+                              text:
+                              "${details!.totalProjects} projects • ${details!.totalHired} hires",
+                            ),
+                            _InfoRow(
+                              icon: Icons.attach_money,
+                              text: "\$${details!.totalSpent} total spent",
+                            ),
+                            _InfoRow(
+                              icon: Icons.calendar_month,
+                              text:
+                              "Member since ${DateFormatter.formatDateTime(details!.memberSince)}",
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
                     ],
                   ),
                 ),
@@ -329,75 +291,25 @@ class _JobDetailsState extends State<JobDetails> {
         ),
       ),
       // ----------- BOTTOM BUTTONS -----------
-      bottomNavigationBar: Container(
-        height: 65,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black12, blurRadius: 6, offset: Offset(0, -2)),
-          ],
-        ),
-        child: Row(
-          children: [
-            // SAVE JOB BUTTON
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ProjectDetailsScreen(),
-                      ),
-                    );
-                },
-                child: Container(
-                  alignment: Alignment.center,
-                  child: const Text(
-                    "Save Job",
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.green,
-                    ),
-                  ),
-                ),
-              ),
-            ),
 
-            // SEND / REVISED PROPOSAL BUTTON
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  if (!hasSubmittedProposal) {
-                    // means button text = "Send Proposal"
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const SendProposal(),
-                      ),
-                    );
-                  } else {
-                    // Revised Proposal → Do nothing for now
-                    print("Revised Proposal clicked");
-                  }
-                },
-                child: Container(
-                  alignment: Alignment.center,
-                  color: Colors.green,
-                  child: Text(
-                    hasSubmittedProposal ? "Revised Proposal" : "Send Proposal",
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+        child: FullWidthButton(
+          title: hasSubmittedProposal ? "Revised Proposal" : "Send Proposal",
+          onTap: () {
+            if (!hasSubmittedProposal) {
+              // means button text = "Send Proposal"
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SendProposal(),
                 ),
-              ),
-            ),
-
-          ],
+              );
+            } else {
+              // Revised Proposal → Do nothing for now
+              print("Revised Proposal clicked");
+            }
+          },
         ),
       ),
     );
@@ -421,7 +333,38 @@ class _JobDetailsState extends State<JobDetails> {
   }
 }
 
-Widget _statCard(String title, IconData icon, Color color) {
+Widget _statCard(String title, String info, IconData icon, Color color) {
+  return Container(
+    width: 148, // optional: keeps slider consistent
+    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(10),
+      boxShadow: [
+        BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(height: 6),
+        Text(
+          info,
+          style: const TextStyle(fontSize: 12, color: Colors.black87,),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 12, color: Colors.black87,  fontWeight: FontWeight.w600),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    ),
+  );
+}
+Widget _skillCard(String title, Color color) {
   return Container(
     width: 110, // optional: keeps slider consistent
     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
@@ -435,61 +378,108 @@ Widget _statCard(String title, IconData icon, Color color) {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 22, color: color),
-        const SizedBox(height: 6),
         Text(
           title,
-          style: const TextStyle(fontSize: 12, color: Colors.black87),
+          style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
           textAlign: TextAlign.center,
         ),
       ],
     ),
   );
 }
-Widget _skillCard(String title, Color color) {
+
+Widget _card({required String title, required Widget child}) {
   return Container(
-    width: 114, // optional: keeps slider consistent
-    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+    width: double.infinity,
+    padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(10),
       boxShadow: [
-        BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8),
+        BoxShadow(
+          color: Colors.black.withOpacity(0.04),
+          blurRadius: 10,
+        ),
       ],
     ),
     child: Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: TextStyle(fontSize: 13, color: color, fontWeight: FontWeight.w600),
-          textAlign: TextAlign.center,
-        ),
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+        const SizedBox(height: 10),
+        child,
       ],
     ),
   );
 }
 
-
 // ---------- Activity Row ----------
-class _activityRow extends StatelessWidget {
+class _StatItem extends StatelessWidget {
   final String title;
   final String value;
+  final Color valueColor;
 
-  const _activityRow(this.title, this.value, {super.key});
+  const _StatItem({
+    required this.title,
+    required this.value,
+    required this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: valueColor,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 12, color: Colors.black54),
+        ),
+      ],
+    );
+  }
+}
+class _InfoRow extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _InfoRow({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(title, style: const TextStyle(fontSize: 15)),
-          Text(value,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+          Icon(icon, size: 18, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text)),
         ],
       ),
     );
+  }
+}
+
+String postedAgo(String dateTime) {
+  final posted = DateTime.tryParse(dateTime);
+  if (posted == null) return "";
+
+  final diff = DateTime.now().difference(posted);
+
+  if (diff.inDays > 0) {
+    return "${diff.inDays} days ago";
+  } else if (diff.inHours > 0) {
+    return "${diff.inHours} hours ago";
+  } else if (diff.inMinutes > 0) {
+    return "${diff.inMinutes} minutes ago";
+  } else {
+    return "Just now";
   }
 }

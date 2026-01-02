@@ -1,0 +1,178 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+
+import '../../../../Utils/auth_user.dart';
+import '../../../../Utils/date_formatter.dart';
+import '../../../../core/constants/colors.dart';
+import '../../../../core/session/session.dart';
+import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
+import '../../../../core/widgets/bottom_navigation/nav_item.dart';
+import '../../../../core/widgets/cards/activity_card.dart';
+import '../../../../core/widgets/header/header.dart';
+import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
+import 'activity_feed_screen.dart';
+import 'employer_dashboard.dart';
+import 'milestone_contract.dart';
+
+class ContractList extends StatefulWidget {
+  const ContractList({Key? key}) : super(key: key);
+
+  @override
+  State<ContractList> createState() => _ActivityFeedListState();
+}
+
+class _ActivityFeedListState extends State<ContractList> {
+  List contracts = [];
+  int selectedIndex = 0; // Profile tab active by default
+  final navItems = buildNavItems();
+  Map<String, dynamic>? dashboardData;
+  bool isLoading = true;
+
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  void initState() {
+    super.initState();
+    fetchDashboard();
+  }
+
+  Future<void> fetchDashboard() async {
+    try {
+      final res = await AuthUser().callApi(method: "GET", api: "/dashboard");
+
+      if (!mounted) return;
+
+      if (res["status"] == 1) {
+        final data = res["response"];
+
+        setState(() {
+          dashboardData = data;
+
+          contracts = List<Map<String, dynamic>>.from(
+            data["contract_list"] ?? [],
+          );
+
+          isLoading = false;
+        });
+        print("🔔 NOTIFICATIONS LIST:");
+        print(const JsonEncoder.withIndent('  ').convert(contracts));
+      } else {
+        setState(() => isLoading = false);
+      }
+    } catch (e) {
+      print("❌ Dashboard error: $e");
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: AppColors.backgroundColor, // green background
+      drawer: const Sidebar(),
+      body: Column(
+        children: [
+          // --- REUSABLE HEADER ---
+          AppHeader(
+            onMenuTap: () {
+              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
+            },
+            onNotificationTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const NotificationScreen()),
+              );
+            },
+            onLanguageTap: () {
+              // Open language selection popup
+            },
+          ),
+
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 25),
+
+                  // Invitation for Bids
+                  _sectionTitle("Recent ", "Contracts"),
+                  const SizedBox(height: 10),
+
+                  if (isLoading)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 30),
+                        child: CircularProgressIndicator(),
+                      ),
+                    )
+                  else if (contracts.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20),
+                      child: Text(
+                        "No contract available",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    )
+                  else
+                    ...contracts.map((c) {
+                      final bool completed = c["is_contract_ended"] == "1";
+
+                      return EmployerContractCard(
+                        title: c["contract_title"] ?? "",
+                        budget: "\$${c["contract_amount"]}",
+                        date: DateFormatter.formatDateTime(c["contract_date"]),
+                        progressStatus: completed ? "Completed" : "In Process",
+                        progressBg:
+                        completed ? const Color(0xFFBDE9F8) : const Color(0xFFD7EECE),
+                        progressText:
+                        completed ? const Color(0xFF02A9E5) : const Color(0xFF64BE43),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const MilestoneContract(),
+                            ),
+                          );
+                        },
+                      );
+                    }).toList(),
+
+
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String normal, String bold) {
+    return RichText(
+      text: TextSpan(
+        text: normal,
+        style: const TextStyle(
+          fontSize: 22,
+          color: Colors.black,
+          fontWeight: FontWeight.w600,
+        ),
+        children: [
+          TextSpan(
+            text: bold,
+            style: const TextStyle(
+              color: Colors.green,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
