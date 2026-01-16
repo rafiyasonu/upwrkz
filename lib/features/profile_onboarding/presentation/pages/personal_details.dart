@@ -18,156 +18,124 @@ import 'package:intl/intl.dart';
 import '../../../profile/presentation/pages/edit_profile.dart';
 import '../../../../Utils/auth_user.dart'; // REQUIRED for file upload
 
-
+enum AvailabilityStatus { available, notAvailable }
 
 class PersonalDetails extends StatefulWidget {
-  PersonalDetails({super.key});
+  final Map<String, dynamic> profileData;
+  PersonalDetails({super.key, required this.profileData});
 
   @override
   State<PersonalDetails> createState() => _PersonalDetailsState();
 }
 
 class _PersonalDetailsState extends State<PersonalDetails> {
-  final TextEditingController addressController = TextEditingController();
+  AvailabilityStatus availabilityStatus = AvailabilityStatus.available;
+  final TextEditingController amountController = TextEditingController();
   final TextEditingController pincodeController = TextEditingController();
   final TextEditingController dobController = TextEditingController();
 
-  String? selectedHours;
-  List<String> availableHours = [
-    "10 hrs/week",
-    "20 hrs/week",
-    "30 hrs/week",
-    "40 hrs/week",
-    "More than 40 hrs"
-  ];
+  final AuthUser _authUser = AuthUser();
 
-  // IMAGE PICK + UPLOAD
-  File? pickedImage;
-  String? uploadedImageUrl; // server full_path
-  bool isUploading = false;
+  String? selectedAvailabilityKey; // FullTime / PartTime / NotSure
+  List<Map<String, String>> availabilityOptions = [];
+  String? selectedAvailabilityName; // UI value
+  DateTime? selectedAvailableDate;
 
-  final ImagePicker picker = ImagePicker();
+  // Language
+  String? selectedLanguageId;
+  String? selectedLanguageName;
 
+  String? selectedLanguageLevelId;
+  String? selectedLanguageLevelName;
 
-  // Pick Image from Gallery
-  Future<void> pickFromGallery() async {
-    final XFile? img = await picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-    );
+  List<Map<String, String>> languageOptions = [];
+  List<Map<String, String>> languageLevelOptions = [];
 
-    if (img != null) {
-      setState(() {
-        pickedImage = File(img.path);
-      });
-    }
-  }
-
-  // Pick Image from Camera
-  Future<void> pickFromCamera() async {
-    final XFile? img = await picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 85,
-    );
-
-    if (img != null) {
-      setState(() {
-        pickedImage = File(img.path);
-      });
-    }
-  }
-
-  // Bottom Sheet for choosing option
-  Future<void> showImagePickerOptions() async {
-    return showModalBottomSheet(
+  Future<void> _selectDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
       context: context,
-      builder: (context) => SafeArea(
-        child: Wrap(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo),
-              title: const Text("Choose from Gallery"),
-              onTap: () async {
-                Navigator.pop(context);
-                await pickFromGallery();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.camera_alt),
-              title: const Text("Take a Photo"),
-              onTap: () async {
-                Navigator.pop(context);
-                await pickFromCamera();
-              },
-            ),
-          ],
-        ),
-      ),
+      initialDate: DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
     );
+
+    if (pickedDate != null) {
+      setState(() {
+        selectedAvailableDate = pickedDate;
+
+        // UI display only
+        dobController.text = DateFormat('dd MMM yyyy').format(pickedDate);
+      });
+    }
+  }
+  Future<void> _loadLanguageOptions() async {
+    final res = await _authUser.callApi(
+      method: "GET",
+      api: "/user/details",
+    );
+
+    if (res != null && res["status"] == 1) {
+      final options = res["response"]["options"];
+
+      // Languages
+      languageOptions = (options["all_language"] as List)
+          .map<Map<String, String>>((e) => {
+        "id": e["language_id"].toString(),
+        "name": e["language_name"].toString(),
+      })
+          .toList();
+
+      // Language levels
+      languageLevelOptions = (options["language_preference"] as List)
+          .map<Map<String, String>>((e) => {
+        "id": e["language_preference_id"].toString(),
+        "name": e["language_preference_name"].toString(),
+      })
+          .toList();
+
+      setState(() {});
+    }
+  }
+  void _prefillLanguage() {
+    final langs = widget.profileData["language"];
+    if (langs == null || langs.isEmpty) return;
+
+    final lang = langs.first;
+
+    selectedLanguageName = lang["language_name"];
+    selectedLanguageLevelName = lang["language_preference_name"];
   }
 
-
-
-
-  // Upload Image using your AuthUser CLASS
-  Future<void> uploadImage() async {
-    if (pickedImage == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please choose an image first")),
-      );
-      return;
-    }
-
-    setState(() {
-      isUploading = true;
-    });
-
-    try {
-      final data = {
-        "from": "postjob",
-        "fileinput[]": pickedImage!,
-      };
-
-      final AuthUser auth = AuthUser();
-
-      final response = await auth.callApi(
-        method: "CUSTOM_POST",
-        api: "/upload_attachment",
-        data: data,
-      );
-
-      print("UPLOAD RESPONSE => ${jsonEncode(response)}");
-
-      if (response != null && response["status"] == 1) {
-        final list = response["response"]["data"];
-        final fullPath = list[0]["full_path"];
-
-        setState(() {
-          uploadedImageUrl = fullPath;
-        });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Photo uploaded successfully")),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(response["message"] ?? "Upload failed")),
-        );
-      }
-    } catch (e) {
-      print("UPLOAD ERROR => $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Error uploading photo")),
-      );
-    }
-
-    setState(() {
-      isUploading = false;
-    });
+  @override
+  void initState() {
+    super.initState();
+    _loadAvailabilityOptions();
+    _loadLanguageOptions();
+    _prefillLanguage();
   }
 
+  Future<void> _loadAvailabilityOptions() async {
+    final res = await _authUser.callApi(
+      method: "GET",
+      api: "/project/postproject_option",
+    );
 
+    if (res != null &&
+        res["status"] == 1 &&
+        res["response"]?["data"]?["all_projectDurationTime"] != null) {
 
+      final map = res["response"]["data"]["all_projectDurationTime"] as Map;
+
+      availabilityOptions = map.entries.map<Map<String, String>>((e) {
+        return {
+          "key": e.key.toString(), // FullTime / PartTime / NotSure
+          "name": e.value["name"].toString(),
+        };
+      }).toList();
+
+      setState(() {});
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -177,7 +145,6 @@ class _PersonalDetailsState extends State<PersonalDetails> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             // Back Button
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
@@ -200,7 +167,11 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                     ),
                     child: Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
-                      child: Icon(Icons.arrow_back_ios, size: 18, color: Colors.black),
+                      child: Icon(
+                        Icons.arrow_back_ios,
+                        size: 18,
+                        color: Colors.black,
+                      ),
                     ),
                   ),
                 ),
@@ -219,11 +190,17 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                   ),
                   child: const Text(
                     "1",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Text("/", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                const Text(
+                  "/",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                ),
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.all(8),
@@ -231,7 +208,10 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                     color: Colors.white,
                     shape: BoxShape.circle,
                   ),
-                  child: const Text("4", style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    "4",
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),
@@ -239,231 +219,327 @@ class _PersonalDetailsState extends State<PersonalDetails> {
             const SizedBox(height: 20),
             const Center(
               child: Text(
-                "Add basic details",
+                "Add more details",
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
               ),
             ),
 
             const SizedBox(height: 20),
 
-            // -----------------------------------------------------
-            //               PROFILE PHOTO SECTION (UPDATED)
-            // -----------------------------------------------------
-            Center(
-              child: Column(
-                children: [
-                  Stack(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.green, width: 1.5),
-                        ),
-                        child: CircleAvatar(
-                          radius: 50,
-                          backgroundColor: Colors.grey.shade300,
-                          backgroundImage: uploadedImageUrl != null
-                              ? NetworkImage(uploadedImageUrl!)
-                              : pickedImage != null
-                              ? FileImage(pickedImage!) as ImageProvider
-                              : null,
-                          child: pickedImage == null && uploadedImageUrl == null
-                              ? const Icon(Icons.person, size: 55, color: Colors.grey)
-                              : null,
-                        ),
-                      ),
+            const Text(
+              "Language",
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+                fontSize: 13,
+              ),
+            ),
 
-                      Positioned(
-                        right: 5,
-                        bottom: 5,
-                        child: GestureDetector(
-                          onTap: showImagePickerOptions,
-                          child: CircleAvatar(
-                            radius: 18,
-                            backgroundColor: Colors.white,
-                            child: const Icon(Icons.camera_alt, color: AppColors.primary, size: 20),
-                          ),
-                        ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OnboardingHalfDropdown(
+                    value: selectedLanguageName,
+                    items: languageOptions.map((e) => e["name"]!).toList(),
+                    onChanged: (value) {
+                      final selected = languageOptions.firstWhere(
+                            (e) => e["name"] == value,
+                      );
+
+                      setState(() {
+                        selectedLanguageName = selected["name"];
+                        selectedLanguageId = selected["id"];
+                      });
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OnboardingHalfDropdown(
+                    value: selectedLanguageLevelName,
+                    items: languageLevelOptions.map((e) => e["name"]!).toList(),
+                    onChanged: (value) {
+                      final selected = languageLevelOptions.firstWhere(
+                            (e) => e["name"] == value,
+                      );
+
+                      setState(() {
+                        selectedLanguageLevelName = selected["name"];
+                        selectedLanguageLevelId = selected["id"];
+                      });
+                    },
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 15),
+            const Text(
+              "Hourly Rate",
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 8),
+            OnboardingTextField(controller: amountController, label: "Amount"),
+
+            const SizedBox(height: 15),
+            const Text(
+              "Availability Status",
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 2),
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    setState(() {
+                      availabilityStatus = AvailabilityStatus.available;
+                      selectedAvailabilityName = null;
+                      selectedAvailabilityKey = null;
+                    });
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Radio<AvailabilityStatus>(
+                        value: AvailabilityStatus.available,
+                        groupValue: availabilityStatus,
+                        activeColor: AppColors.primary,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        onChanged: (value) {
+                          setState(() {
+                            availabilityStatus = value!;
+                          });
+                        },
                       ),
+                      const Text("Available"),
                     ],
                   ),
-
-                  const SizedBox(height: 10),
-
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                    ),
-                    onPressed: isUploading
-                        ? null
-                        : () async {
-                      await showImagePickerOptions();
-                      if (pickedImage != null) {
-                        uploadImage();   // Upload only when user picks image
-                      }
-                    },
-                    child: isUploading
-                        ? const SizedBox(
-                      height: 16,
-                      width: 16,
-                      child: CircularProgressIndicator(
-                          color: Colors.white, strokeWidth: 2),
-                    )
-                        : const Text(
-                      "+ Upload Photo",
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-
-
-            // -----------------------------------------------------
-            //                REST OF YOUR ORIGINAL UI
-            // -----------------------------------------------------
-
-            const SizedBox(height: 15),
-            const Text("Address",
-                style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)
-            ),
-
-            const SizedBox(height: 8),
-            OnboardingTextField(
-              controller: addressController,
-              label: "Street Address",
-            ),
-
-            const SizedBox(height: 15),
-            Row(
-              children: [
-                Expanded(
-                  child: OnboardingHalfDropdown(
-                    value: null,
-                    items: ["State", "Bihar", "Jharkhand", "West Bengal", "UP"],
-                    onChanged: (value) {},
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    setState(() {
+                      availabilityStatus = AvailabilityStatus.notAvailable;
+                      selectedAvailabilityName = null;
+                      selectedAvailabilityKey = null;
+                      dobController.clear();
+                    });
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Radio<AvailabilityStatus>(
+                        value: AvailabilityStatus.notAvailable,
+                        groupValue: availabilityStatus,
+                        activeColor: AppColors.primary,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        onChanged: (value) {
+                          setState(() {
+                            availabilityStatus = value!;
+                          });
+                        },
+                      ),
+                      const Text("Not available"),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OnboardingHalfDropdown(
-                    value: null,
-                    items: ["City", "Patna", "Ranchi", "Kolkata", "Varanasi"],
-                    onChanged: (value) {},
-                  ),
+              ),
+            ],
+          ),
+            const SizedBox(height: 10),
+          if (availabilityStatus == AvailabilityStatus.available) ...[
+              const Text(
+                "Availability Per Week",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                  fontSize: 13,
                 ),
-              ],
-            ),
-
-            const SizedBox(height: 15),
-            OnboardingTextField(
-              controller: pincodeController,
-              label: "Pin Code",
-            ),
-
-
-            // DOB
-            const SizedBox(height: 15),
-            const Text("Date of Birth",
-                style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: () async {
-                DateTime? pickedDate = await showDatePicker(
-                  context: context,
-                  initialDate: DateTime(2000),
-                  firstDate: DateTime(1950),
-                  lastDate: DateTime.now(),
+              ),
+              const SizedBox(height: 10),
+            OnboardingDropdownField(
+              value: selectedAvailabilityName,
+              hintText: "Select Hours",
+              items: availabilityOptions.map((e) => e["name"]!).toList(),
+              onChanged: (value) {
+                final selected = availabilityOptions.firstWhere(
+                      (e) => e["name"] == value,
                 );
 
-                if (pickedDate != null) {
-                  setState(() {
-                    dobController.text =
-                    "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-                  });
-                }
-              },
-              child: AbsorbPointer(
-                child: OnboardingTextField(
-                  controller: dobController,
-                  label: "Date of Birth",
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-            const Text("Language",
-                style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)
-            ),
-
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OnboardingHalfDropdown(
-                    value: null,
-                    items: ["Select", "English", "Hindi", "Urdu"],
-                    onChanged: (value) {},
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OnboardingHalfDropdown(
-                    value: null,
-                    items: ["Level", "Basic", "Intermediate", "Fluent", "Native"],
-                    onChanged: (value) {},
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 15),
-            const Text("Hourly Rate",
-                style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
-            const SizedBox(height: 8),
-            OnboardingTextField(
-              controller: addressController,
-              label: "Amount",
-            ),
-
-            const SizedBox(height: 15),
-            const Text("Availability Per Week",
-                style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)
-            ),
-
-            const SizedBox(height: 8),
-            OnboardingDropdownField(
-              value: selectedHours,
-              hintText: "Select Hours",
-              items: availableHours,
-              onChanged: (value) {
                 setState(() {
-                  selectedHours = value!;
+                  selectedAvailabilityName = selected["name"];
+                  selectedAvailabilityKey = selected["key"]; // ✅ THIS WAS MISSING
                 });
               },
             ),
+          ],
+
+            if (availabilityStatus == AvailabilityStatus.notAvailable) ...[
+              const Text(
+                "When will you be available?",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 10),
+              DateSelectField(
+                controller: dobController,
+                hint: "Select Date",
+                onTap: () {
+                  _selectDate(context);
+                },
+              ),
+            ],
 
             const SizedBox(height: 30),
 
             FullWidthButton(
               title: "Submit Profile",
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => Profile(),
-                    settings: const RouteSettings(name: '/profile'),
-                  ),
+              onTap: () async {
+
+                // -------- SAVE LANGUAGE --------
+                if (selectedLanguageId != null && selectedLanguageLevelId != null) {
+                  final langResponse = await _authUser.callApi(
+                    method: "POST",
+                    api: "/user/save_profile",
+                    extraQuery: {
+                      "for": "language",
+                    },
+                    data: {
+                      "language": selectedLanguageId,
+                      "language_preference": selectedLanguageLevelId,
+                    },
+                  );
+
+                  if (langResponse == null || langResponse["status"] != 1) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Failed to save language")),
+                    );
+                    return;
+                  }
+
+                  // Save to profileData for next screen
+                  widget.profileData["language"] ??= [];
+                  widget.profileData["language"].add({
+                    "id": langResponse["response"]["data"]["id"],
+                    "language": selectedLanguageName,
+                    "level": selectedLanguageLevelName,
+                  });
+                }
+
+                final Map<String, dynamic> payload = {};
+
+// Hourly
+                payload["hourly"] = amountController.text.trim();
+
+// Availability
+                if (availabilityStatus == AvailabilityStatus.available) {
+                  payload.addAll({
+                    "is_available": "1",
+                    "available_per_week": selectedAvailabilityKey ?? "NotSure",
+                  });
+                } else {
+                  payload.addAll({
+                    "is_available": "0",
+                    "available_per_week": "",
+                    "not_available_until":
+                    DateFormat('yyyy-MM-dd').format(selectedAvailableDate!),
+                  });
+                }
+
+                final response = await _authUser.callApi(
+                  method: "POST",
+                  api: "/user/save_profile",
+                  extraQuery: {
+                    "for": "hourly_rate",
+                  },
+                  data: payload,
                 );
+
+                print("📥 FINAL RESPONSE = $response");
+
+                if (response != null && response["status"] == 1) {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EditProfile(),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Failed to save profile details")),
+                  );
+                }
+
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class DateSelectField extends StatelessWidget {
+  final TextEditingController controller;
+  final String hint;
+  final VoidCallback onTap;
+
+  const DateSelectField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AbsorbPointer(
+        child: TextField(
+          controller: controller,
+          style: const TextStyle(
+            color: Colors.grey, // ✅ selected date text color
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: const TextStyle(
+              color: Colors.grey, // ✅ hint color
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: const BorderSide(color: Colors.black12),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: const BorderSide(color: Colors.black12),
+            ),
+            suffixIcon: const Icon(
+              Icons.calendar_today,
+              size: 18,
+              color: Colors.grey, // ✅ icon color
+            ),
+          ),
         ),
       ),
     );

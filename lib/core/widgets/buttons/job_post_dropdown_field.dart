@@ -22,13 +22,13 @@ class JobPostDropdownField extends StatelessWidget {
         fillColor: Colors.white,
         labelText: label,
         floatingLabelBehavior: FloatingLabelBehavior.never,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
         enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.grey, width: 1.5),
+          borderSide: const BorderSide(color: Colors.black12, width: 1),
           borderRadius: BorderRadius.circular(30),
         ),
         focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.grey, width: 1.5),
+          borderSide: const BorderSide(color: Colors.black12, width: 1),
           borderRadius: BorderRadius.circular(30),
         ),
       ),
@@ -36,7 +36,7 @@ class JobPostDropdownField extends StatelessWidget {
         child: DropdownButton<String>(
           value: selectedValue,
           isExpanded: true,
-          hint: Text(label, style: const TextStyle(color: Colors.black54)),
+          hint: Text(label, style: const TextStyle(color: Colors.grey, fontSize: 14)),
           items: items.map((data) {
             return DropdownMenuItem(
               value: data,
@@ -44,7 +44,7 @@ class JobPostDropdownField extends StatelessWidget {
             );
           }).toList(),
           onChanged: onChanged,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
+          icon: const Icon(Icons.arrow_drop_down, color: Colors.grey),
         ),
       ),
     );

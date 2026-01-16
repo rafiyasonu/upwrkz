@@ -8,7 +8,7 @@ class PillDescriptionField extends StatelessWidget {
   const PillDescriptionField({
     Key? key,
     required this.controller,
-    this.maxLines = 5,
+    this.maxLines = 4,
     this.hintText,
   }) : super(key: key);
 
@@ -17,10 +17,10 @@ class PillDescriptionField extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.grey.shade300,
-          width: 1.2,
+          color: Colors.black12,
+          width: 1,
         ),
       ),
       child: TextField(
@@ -30,11 +30,11 @@ class PillDescriptionField extends StatelessWidget {
           hintText: hintText,
           hintStyle: TextStyle(color: Colors.grey.shade400),
           contentPadding:
-          const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           border: InputBorder.none,
         ),
         style: const TextStyle(
-          fontSize: 15,
+          fontSize: 14,
           color: Colors.black87,
           height: 1.4,
         ),

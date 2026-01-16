@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api_config.dart';
+import '../core/session/session.dart';
 
 class AuthUser {
   final String baseURL = ApiConfig.baseUrl;
@@ -24,32 +25,57 @@ class AuthUser {
     required String method,
     required String api,
     Map<String, dynamic> data = const {},
+    Map<String, dynamic> extraQuery = const {},
     bool requireAuth = true,
   }) async {
     Map<String, String> headers = {};
-    Map<String, String> queryParams = {"orginatesoft_lang": "en"};
-
-    final memberData = await getMemberData();
-    print("📌 Stored Member Data = $memberData");
+    Map<String, String> queryParams = {
+      "orginatesoft_lang": "en",
+      ...extraQuery.map((k, v) => MapEntry(k, v.toString())),
+    };
 
     if (requireAuth) {
-      final memberData = await getMemberData();
+      print("🧾 ===== USER SESSION DEBUG =====");
+      print("🆔 memberId     : ${userSession.memberId}");
+      print("🔐 authToken   : ${userSession.authToken}");
+      print("📧 email       : ${userSession.email}");
+      print("👤 username    : ${userSession.username}");
+      print("🧾 Raw Session : $userSession");
+      print("🧾 =============================");
+      final sessionMemberId = userSession.memberId;
+      final sessionToken = userSession.authToken;
 
-      if (memberData != null &&
-          memberData["response"] != null &&
-          memberData["response"]["data"] != null) {
-        final stored = memberData["response"]["data"];
+      if (sessionMemberId != null && sessionMemberId.isNotEmpty) {
+        queryParams["member_id"] = sessionMemberId;
+        queryParams["profile_id"] = sessionMemberId; // 🔥 SAME AS MEMBER ID
+      }
 
-        final memberId = stored["member_id"];
-        final memberToken = stored["member_token"];
+      if (sessionToken != null && sessionToken.isNotEmpty) {
+        headers["Authorization"] = "Bearer $sessionToken";
+      }
 
-        if (memberId != null) {
-          queryParams["member_id"] = "$memberId";
+      // Fallback (app restart)
+      if (!queryParams.containsKey("member_id")) {
+        final storedData = await getMemberData();
+        final stored = storedData?["response"]?["data"];
+
+        if (stored != null) {
+          final memberId = stored["member_id"];
+          final memberToken = stored["member_token"];
+
+          if (memberId != null) {
+            queryParams["member_id"] = memberId.toString();
+            queryParams["profile_id"] = memberId.toString(); // 🔥 SAME
+          }
+
+          if (memberToken != null) {
+            headers["Authorization"] = "Bearer $memberToken";
+          }
         }
+      }
 
-        if (memberToken != null) {
-          headers["Authorization"] = "Bearer $memberToken";
-        }
+      if (!queryParams.containsKey("member_id")) {
+        throw Exception("❌ member_id missing — session not initialized");
       }
     }
 

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/features/introduction/presentation/pages/post_job.dart';
 
 import 'core/theme/theme.dart';
+import 'features/introduction/presentation/pages/splash_screen.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
 }
 
@@ -15,7 +16,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Upwrkz',
       theme: AppTheme.lightTheme,
-      home: const PostJob(),
+      debugShowCheckedModeBanner: false,
+      home: const SplashScreen(),
     );
   }
 }

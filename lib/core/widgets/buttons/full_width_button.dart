@@ -4,7 +4,7 @@ import '../../constants/colors.dart';
 
 class FullWidthButton extends StatelessWidget {
   final String title;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Color color;
   final Color textColor;
 

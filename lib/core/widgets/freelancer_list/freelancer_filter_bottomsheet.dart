@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../features/freelancer_list/data/models/freelancer_filter_model.dart';
+import '../textfields/onboarding_dropdown_field.dart';
 
 class FreelancerFilterBottomsheet extends StatefulWidget {
   final FreelancerFilterResponse filters;
@@ -20,6 +21,10 @@ class _FreelancerFilterBottomsheetState
   String? selectedSkillKey;
   String? selectedCountry;
   double maxRate = 0;
+  late final List<String> skillKeys =
+  widget.filters.allSkills.map((e) => e.key).toList();
+  late final List<String> countryCodes =
+  widget.filters.allLocation.map((e) => e.name).toList();
 
   @override
   void initState() {
@@ -30,7 +35,7 @@ class _FreelancerFilterBottomsheetState
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(15, 15, 15, 20),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,57 +44,48 @@ class _FreelancerFilterBottomsheetState
             /// -------- Title --------
             const Text(
               "Filter Freelancers",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-
-            const SizedBox(height: 20),
 
             /// -------- Skill Dropdown --------
-            const Text(
-              "Skill",
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
 
-            DropdownButtonFormField<String>(
-              hint: const Text("Select Skill"),
+            // DropdownButtonFormField<String>(
+            //   hint: const Text("Select Skill"),
+            //   value: selectedSkillKey,
+            //   items: widget.filters.allSkills.map((skill) {
+            //     return DropdownMenuItem<String>(
+            //       value: skill.key,     // skill_key
+            //       child: Text(skill.name),
+            //     );
+            //   }).toList(),
+            //   onChanged: (value) {
+            //     setState(() => selectedSkillKey = value);
+            //   },
+            // ),
+            const SizedBox(height: 10),
+            OnboardingDropdownField(
               value: selectedSkillKey,
-              items: widget.filters.allSkills.map((skill) {
-                return DropdownMenuItem<String>(
-                  value: skill.key,     // skill_key
-                  child: Text(skill.name),
-                );
-              }).toList(),
+              hintText: "Select Skill",
+              items: skillKeys,
               onChanged: (value) {
-                setState(() => selectedSkillKey = value);
+                setState(() {
+                  selectedSkillKey = value!;
+                });
               },
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 15),
 
             /// -------- Location Dropdown --------
-            const Text(
-              "Location",
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
 
-            DropdownButtonFormField<String>(
-              isExpanded: true, // ⭐ IMPORTANT
-              hint: const Text("Select Country"),
+            OnboardingDropdownField(
               value: selectedCountry,
-              items: widget.filters.allLocation.map((loc) {
-                return DropdownMenuItem<String>(
-                  value: loc.shortCode,
-                  child: Text(
-                    loc.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                );
-              }).toList(),
+              hintText: "Select Country",
+              items: countryCodes,
               onChanged: (value) {
-                setState(() => selectedCountry = value);
+                setState(() {
+                  selectedCountry = value!;
+                });
               },
             ),
 

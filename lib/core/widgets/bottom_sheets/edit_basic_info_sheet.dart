@@ -5,20 +5,36 @@ import '../textfields/pill_dropdown_field.dart';
 import '../textfields/pill_text_field.dart';
 
 class EditBasicInfoSheet extends StatefulWidget {
-  const EditBasicInfoSheet({Key? key}) : super(key: key);
+  final String name;
+  final String designation;
+  final String country;
+
+  const EditBasicInfoSheet({
+    Key? key,
+    required this.name,
+    required this.designation,
+    required this.country,
+  }) : super(key: key);
 
   @override
   State<EditBasicInfoSheet> createState() => _EditBasicInfoSheetState();
 }
 
-class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
-  final _nameCtrl = TextEditingController(text: 'Rafiya Parween');
-  final _designationCtrl = TextEditingController(text: 'Mobile App Developer');
 
-  String? selectedCountry = "India";
-  List<String> countries = [
-    "India", "USA", "UK", "Canada", "Australia", "Dubai", "Germany", "France"
-  ];
+class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
+  late TextEditingController _nameCtrl;
+  late TextEditingController _designationCtrl;
+  String? selectedCountry;
+  List<String> countries = [];
+
+  @override
+  void initState() {
+    super.initState();
+
+    _nameCtrl = TextEditingController(text: widget.name);
+    _designationCtrl = TextEditingController(text: widget.designation);
+    selectedCountry = widget.country;
+  }
 
   Widget _label(String text) {
     return Align(
@@ -99,14 +115,11 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                   FullWidthButton(
                     title: "Save",
                     onTap: () {
-                      // Handle navigation here
-                      // Navigator.push(
-                      //   context,
-                      //   MaterialPageRoute(
-                      //     builder: (_) => Profile(),
-                      //     settings: const RouteSettings(name: '/profile'),
-                      //   ),
-                      // );
+                      Navigator.pop(context, {
+                        "name": _nameCtrl.text.trim(),
+                        "designation": _designationCtrl.text.trim(),
+                        "country": selectedCountry,
+                      });
                     },
                   ),
                 ],

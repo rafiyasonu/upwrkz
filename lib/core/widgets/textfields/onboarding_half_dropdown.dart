@@ -24,17 +24,25 @@ class OnboardingHalfDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isLoading = items.isEmpty;
+
     return DropdownButtonHideUnderline(
       child: DropdownButton2<String>(
         isExpanded: true,
-        value: value,
 
+        // ✅ value must be null if list is empty
+        value: isLoading ? null : value,
+
+        // ✅ safe hint
         hint: Text(
-          items.first,
+          isLoading ? "Loading..." : "Select",
           style: const TextStyle(color: Colors.grey, fontSize: 14),
         ),
 
-        items: items
+        // ✅ safe items
+        items: isLoading
+            ? []
+            : items
             .map(
               (e) => DropdownMenuItem<String>(
             value: e,
@@ -46,12 +54,13 @@ class OnboardingHalfDropdown extends StatelessWidget {
         )
             .toList(),
 
-        onChanged: onChanged,
+        // ✅ disable dropdown while loading
+        onChanged: isLoading ? null : onChanged,
 
         // Icon
         iconStyleData: IconStyleData(
           icon: Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(0, 0, 8, 0),
+            padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 8, 0),
             child: Icon(
               Icons.arrow_drop_down,
               color: iconColor,
@@ -63,7 +72,7 @@ class OnboardingHalfDropdown extends StatelessWidget {
         // Button Style
         buttonStyleData: ButtonStyleData(
           height: height,
-          padding: const EdgeInsets.symmetric(horizontal: 0),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(borderRadius),

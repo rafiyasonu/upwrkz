@@ -1,60 +1,109 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
-import 'package:upwrkz/core/constants/colors.dart';
+import 'package:http/http.dart' as http;
 
-import '../../../../core/widgets/buttons/two_action_button.dart';
-import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
+import 'package:upwrkz/core/constants/colors.dart';
+import '../../../../Utils/auth_user.dart';
+import '../../../../core/widgets/buttons/full_width_button.dart';
+import '../../../freelancer_list/data/models/freelancer_filter_model.dart';
 import 'add_experience.dart';
 
 class Skills extends StatefulWidget {
-  const Skills({super.key});
+  final Map<String, dynamic> profileData;
+  const Skills({super.key, required this.profileData,});
 
   @override
   State<Skills> createState() => _SkillsState();
 }
 
 class _SkillsState extends State<Skills> {
-  String? selectedCategory;
   final TextEditingController skillController = TextEditingController();
 
-  List<String> categories = [
-    "Frontend",
-    "Backend",
-    "Mobile",
-    "Design",
-    "Marketing",
-  ];
+  List<Skill> allSkills = [];
+  List<Skill> selectedSkills = [];
 
-  List<String> suggestedSkills = [
-    "React",
-    "Node.js",
-    "UI/UX",
-    "Flutter",
-    "Dart",
-    "Figma",
-    "Python",
-    "Java",
-  ];
+  bool isLoading = true;
+  final AuthUser authUser = AuthUser();
 
+  @override
+  void initState() {
+    super.initState();
+    fetchSkills();
+  }
+  Future<void> fetchSkills() async {
+    try {
+      final apiResult = await authUser.callApi(
+        method: "GET",
+        api: "/project/postproject_option",
+        extraQuery: {
+          "member_id": "135",
+          "originatesoft_lang": "en",
+        },
+      );
 
-  // This holds the skills the user has added
-  List<String> selectedSkills = [];
+      // 🔍 Debug types
+      debugPrint("🧪 apiResult type = ${apiResult.runtimeType}");
 
-  // This is your "database" of possible skills to suggest
-  final List<String> allSkills = [
-    "HTML",
-    "CSS",
-    "JavaScript",
-    "React",
-    "Flutter",
-    "Dart",
-    "Node.js",
-    "Python",
-    "UI/UX",
-    "Angular",
-    "Vue",
-    // add more as needed
-  ];
+      final Map<String, dynamic> decoded =
+      apiResult is String ? jsonDecode(apiResult) : apiResult;
+
+      final Map<String, dynamic> response = decoded['response'];
+      final Map<String, dynamic> data = response['data'];
+
+      final List skillsJson = data['all_skills'];
+
+      setState(() {
+        allSkills = skillsJson
+            .map((e) => Skill.fromJson(e as Map<String, dynamic>))
+            .toList();
+        isLoading = false;
+      });
+
+      debugPrint("✅ Skills loaded: ${allSkills.length}");
+    } catch (e, s) {
+      debugPrint("❌ Fetch skills error: $e");
+      debugPrintStack(stackTrace: s);
+      setState(() => isLoading = false);
+    }
+  }
+
+  Future<void> saveSkillsAndNext() async {
+    if (selectedSkills.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select at least one skill")),
+      );
+      return;
+    }
+
+    final skillIds = selectedSkills.map((e) => e.id).join(',');
+
+    final response = await authUser.callApi(
+      method: "POST",
+      api: "/user/save_profile",
+      data: {
+        "skills": skillIds,
+      },
+      extraQuery: {
+        "for": "skills",
+      },
+    );
+
+    if (response?["status"] == 1) {
+      final updatedProfileData = {
+        ...widget.profileData,
+        "skills": selectedSkills.map((e) => e.id).toList(),
+      };
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => AddExperience(profileData: updatedProfileData),
+        ),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -66,36 +115,21 @@ class _SkillsState extends State<Skills> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      resizeToAvoidBottomInset: false,   // ⭐ prevents pushing UI up
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.fromLTRB(15, 0, 15, 40),
-        child: TwoActionButtons(
-          leftText: "<  Back",
-          rightText: "Continue",
-          onLeftTap: () => Navigator.pop(context),
-          onRightTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AddExperience(),
-              ),
-            );
-          },
-        ),
-      ),
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical:10),
-          child: Column(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+          child: isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context); // ← Go back
-                    },
+                    onTap: () => Navigator.pop(context),
                     child: Container(
                       width: 28,
                       height: 28,
@@ -111,239 +145,196 @@ class _SkillsState extends State<Skills> {
                         ],
                       ),
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          6,
-                          0,
-                          0,
-                          0,
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios,
-                          size: 18, // optional: reduce size so it fits nicely
-                          color: Colors.black,
-                        ),
+                        padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
+                        child: Icon(Icons.arrow_back_ios, size: 18, color: Colors.black),
                       ),
                     ),
                   ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 20, 0, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
+              const SizedBox(height: 0),
+              // Top Step Indicator
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Text(
+                              "1",
+                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Text("/", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Text("4", style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
+                        ],
                       ),
-                      child: const Text(
-                        "1",
-                        style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white
+                      const SizedBox(height: 5),
+                      const Center(
+                        child: Text(
+                          "Add your skills",
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 0, 0),
-                      child: const Text(
-                        "/",
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(
+
+                      const SizedBox(height: 20),
+
+                      /// 🔍 TYPEAHEAD SKILLS
+                    TypeAheadField<Skill>(
+                      suggestionsCallback: (pattern) {
+                        return allSkills
+                            .where((skill) =>
+                        skill.name.toLowerCase().contains(pattern.toLowerCase()) &&
+                            !selectedSkills.any((s) => s.id == skill.id))
+                            .toList();
+                      },
+
+                      builder: (context, controller, focusNode) {
+                        return TextField(
+                          controller: controller,
+                          focusNode: focusNode,
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: Colors.white,
+                            labelText: "Add skills",
+                            floatingLabelBehavior: FloatingLabelBehavior.never,
+                            labelStyle: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 14,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                              borderSide: const BorderSide(color: Colors.black12, width: 1),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                              borderSide: const BorderSide(color: Colors.black12, width: 1),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                              borderSide: const BorderSide(color: Colors.black12, width: 1),
+                            ),
+                            contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          ),
+                        );
+                      },
+
+                      itemBuilder: (context, skill) {
+                        return Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Text(skill.name),
+                        );
+                      },
+
+                      onSelected: (skill) {
+                        setState(() {
+                          selectedSkills.add(skill);
+                        });
+                        skillController.clear();
+                      },
+
+                      decorationBuilder: (context, child) {
+                        return Material(
+                          elevation: 4,
+                          borderRadius: BorderRadius.circular(12),
                           color: Colors.white,
-                          shape: BoxShape.circle,
+                          child: child,
+                        );
+                      },
+                    ),
+
+                    const SizedBox(height: 12),
+
+                      /// 🏷 SELECTED SKILLS
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: selectedSkills.map((skill) {
+                            return InputChip(
+                              label: Text(skill.name),
+                              onDeleted: () {
+                                setState(() {
+                                  selectedSkills.remove(skill);
+                                });
+                              },
+                            );
+                          }).toList(),
                         ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      /// ⭐ SUGGESTED SKILLS (first 8 from API)
+                      Align(
+                        alignment: Alignment.centerLeft,
                         child: const Text(
-                          "4",
+                          "Suggested skills",
                           style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
 
-              // Section Title
-              Center(
-                child: const Text(
-                  "Add your skills",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
+                      const SizedBox(height: 10),
+
+                      Wrap(
+                        spacing: 8,
+                        children: allSkills
+                            .where((s) =>
+                        !selectedSkills.any((e) => e.id == s.id))
+                            .map((skill) {
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                selectedSkills.add(skill);
+                              });
+                            },
+                            child: Chip(
+                              label: Text(skill.name),
+                              backgroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                side: const BorderSide(
+                                    color: AppColors.primary),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                   ),
                 ),
               ),
 
-              const SizedBox(height: 25),
-              // CATEGORY FIELD
-
-              OnboardingDropdownField(
-                value: selectedCategory,
-                hintText: "Select category",
-                items: categories,
-                onChanged: (value) {
-                  setState(() {
-                    selectedCategory = value!;
-                  });
-                },
-              ),
-
-
-              const SizedBox(height: 15),
-
-              // SKILL INPUT WITH SUGGESTIONS
-              TypeAheadField<String>(
-                suggestionsCallback: (pattern) {
-                  return allSkills.where((skill) {
-                    return skill.toLowerCase().contains(pattern.toLowerCase()) &&
-                        !selectedSkills.contains(skill);
-                  }).toList();
-                },
-
-                builder: (context, controller, focusNode) {
-                  return TextField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: Colors.white,
-                      labelText: "Add skills",
-                      floatingLabelBehavior: FloatingLabelBehavior.never,
-                      labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        borderSide: const BorderSide(color: Colors.black12, width: 1),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        borderSide: const BorderSide(color: Colors.black12, width: 1),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        borderSide: const BorderSide(color: Colors.black12, width: 1),
-                      ),
-                      contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                    ),
-                  );
-                },
-
-                itemBuilder: (context, suggestion) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                    decoration: const BoxDecoration(
-                    ),
-                    child: Text(
-                      suggestion,
-                      style: const TextStyle(fontSize: 14, color: Colors.black87),
-                    ),
-                  );
-                },
-
-                onSelected: (suggestion) {
-                  if (!selectedSkills.contains(suggestion)) {
-                    setState(() => selectedSkills.add(suggestion));
-                  }
-                  skillController.clear();
-                },
-
-                // ⭐ Custom dropdown box (replacement for SuggestionsBoxDecoration)
-                decorationBuilder: (context, child) {
-                  return Material(
-                    elevation: 5,
-                    borderRadius: BorderRadius.circular(12),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxHeight: 185, // scrollable dropdown
-                      ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: child,
-                      ),
-                    )
-
-                  );
-                },
-
-              ),
-
-              const SizedBox(height: 10),
-
-              // SHOW SELECTED SKILLS AS CHIPS
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: selectedSkills.map((skill) {
-                  return InputChip(
-                    label: Text(skill),
-                    onDeleted: () {
-                      setState(() {
-                        selectedSkills.remove(skill);
-                      });
-                    },
-                  );
-                }).toList(),
-              ),
-
-              // ---------------------------
-          // SUGGESTED SKILLS SECTION
-          // ---------------------------
-              const SizedBox(height: 8),
-
-              const Text(
-                "Suggested skills",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+              /// ➡ NEXT
+              Padding(
+                padding: const EdgeInsetsGeometry.fromSTEB(0, 20, 0, 0),
+                child: FullWidthButton(
+                  title: "Next",
+                  onTap: saveSkillsAndNext,
                 ),
-              ),
-              SizedBox(height: 10),
-
-              Wrap(
-                spacing: 8,
-                children: suggestedSkills
-                    .where((s) => !selectedSkills.contains(s)) // hide already selected
-                    .map((s) {
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        if (!selectedSkills.contains(s)) {
-                          selectedSkills.add(s);
-                        }
-                      });
-                    },
-                    child: Chip(
-                      label: Text(s),
-                      backgroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        side: const BorderSide(color: AppColors.primary),
-                      ),
-                    ),
-                  );
-                }).toList(),
               ),
             ],
           ),
@@ -351,5 +342,4 @@ class _SkillsState extends State<Skills> {
       ),
     );
   }
-
 }

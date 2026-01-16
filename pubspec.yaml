@@ -20,9 +20,10 @@ dependencies:
   http: ^1.2.0
   shared_preferences: ^2.2.0
   image_picker: ^1.2.1
+  image_cropper: ^11.0.0
   pusher_channels_flutter: ^2.2.0
   file_picker: ^10.3.8
-  flutter_native_splash: 2.4.0
+  flutter_svg: ^2.0.9
 
 dev_dependencies:
   flutter_test:
@@ -33,13 +34,9 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/logoupwrkz.png"
-
-flutter_native_splash:
-  background_image: assets/splash.png
-  image: assets/images/logoupwrkz.png
-  android: true
-  ios: true
+  image_path: "assets/images/Launcher Icon.png"
+  adaptive_icon_background: "#EAF7EC"
+  adaptive_icon_foreground: "assets/images/Launcher Icon.png"
 
 flutter:
   uses-material-design: true

@@ -1,15 +1,25 @@
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/education.dart';
+import 'package:upwrkz/features/profile_onboarding/presentation/pages/personal_details.dart';
 
-import '../../../../core/widgets/textfields/my_text_field.dart';
+import '../../../../Utils/auth_user.dart';
+import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/textfields/onboarding_half_dropdown.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
+import '../../../../core/widgets/textfields/pill_description_field.dart';
+
 
 class AddEducation extends StatefulWidget {
-  const AddEducation({super.key});
+  final Map<String, dynamic> profileData;
+  final Map<String, dynamic>? educationData; // ✅ for edit
+
+  const AddEducation({
+    super.key,
+    required this.profileData,
+    this.educationData,
+  });
 
   @override
   State<AddEducation> createState() => _AddEducationState();
@@ -18,42 +28,127 @@ class AddEducation extends StatefulWidget {
 class _AddEducationState extends State<AddEducation> {
   final TextEditingController schoolController = TextEditingController();
   final TextEditingController degreeController = TextEditingController();
+  final TextEditingController areaController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
 
-  String? startMonth;
   String? startYear;
-  String? endMonth;
   String? endYear;
 
-  final List<String> months = [
-    "Month", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-  ];
+  bool isEdit = false;
+  Map<String, dynamic>? edu;
 
   final List<String> years = [
     "Year", "2018", "2019", "2020", "2021", "2022", "2023", "2024"
   ];
+  void _prefillEducation(Map<String, dynamic> edu) {
+    schoolController.text = edu['school'] ?? '';
+    degreeController.text = edu['degree'] ?? '';
+    areaController.text = edu['area_of_study'] ?? '';
+    descriptionController.text = edu['description'] ?? '';
+
+    startYear = edu['from_year']?.toString() ?? "Year";
+    endYear = edu['end_year']?.toString() ?? "Year";
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    edu = widget.educationData;
+    isEdit = edu != null;
+
+    startYear = "Year";
+    endYear = "Year";
+
+    if (isEdit) {
+      _prefillEducation(edu!);
+    }
+  }
+  Map<String, dynamic> _buildEducationPayload() {
+    final payload = <String, dynamic>{
+      "school": schoolController.text.trim(),
+      "degree": degreeController.text.trim(),
+      "area_of_study": areaController.text.trim(),
+      "description": descriptionController.text.trim(),
+      "from_year": startYear != "Year" ? startYear : null,
+      "end_year": endYear != "Year" ? endYear : null,
+    };
+
+    if (isEdit && edu?['id'] != null) {
+      payload["id"] = edu!['id'].toString();
+    }
+
+    payload.removeWhere((k, v) => v == null || v == "");
+
+    return payload;
+  }
+
+  Future<void> _saveEducationAndContinue() async {
+    final authUser = AuthUser();
+    final payload = _buildEducationPayload();
+
+    print("📦 EDUCATION PAYLOAD = $payload");
+
+    final response = await authUser.callApi(
+      method: "POST",
+      api: "/user/save_profile",
+      data: payload,
+      extraQuery: {
+        "for": "education",
+      },
+    );
+
+    print("📥 EDUCATION RESPONSE = $response");
+
+    if (response != null &&
+        response["status"] == 1 &&
+        response["response"]?["data"] != null) {
+
+      final educationId = response["response"]["data"]["id"];
+
+// build education map safely
+      final newEducation = Map<String, dynamic>.from(payload);
+      newEducation["id"] = educationId;
+
+// ensure list exists
+      widget.profileData["education"] ??= [];
+
+      if (isEdit) {
+        final index = widget.profileData["education"].indexWhere(
+              (e) => e["id"].toString() == edu?['id'].toString(),
+        );
+
+        if (index != -1) {
+          final updated = Map<String, dynamic>.from(newEducation);
+          updated["id"] = edu?['id']; // keep same id
+          widget.profileData["education"][index] = updated;
+        }
+      } else {
+        widget.profileData["education"].add(newEducation);
+      }
+
+      final result = Map<String, dynamic>.from(payload);
+      result["id"] = isEdit ? edu??['id'] : educationId;
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Education(profileData: widget.profileData),
+        ),
+      );
+
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Failed to save education")),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       resizeToAvoidBottomInset: false,   // ⭐ prevents pushing UI up
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.fromLTRB(15, 0, 15, 40),
-        child: TwoActionButtons(
-          leftText: "<  Back",
-          rightText: "Continue",
-          onLeftTap: () => Navigator.pop(context),
-          onRightTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const Education(),
-              ),
-            );
-          },
-        ),
-      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
@@ -61,7 +156,7 @@ class _AddEducationState extends State<AddEducation> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   GestureDetector(
                     onTap: () {
@@ -93,6 +188,24 @@ class _AddEducationState extends State<AddEducation> {
                           size: 18, // optional: reduce size so it fits nicely
                           color: Colors.black,
                         ),
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: (){
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => PersonalDetails(profileData: widget.profileData),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      "Skip",
+                      style: TextStyle(
+                          fontSize: 14,
+                          // fontWeight: FontWeight.bold,
+                          color: Colors.black87
                       ),
                     ),
                   ),
@@ -176,69 +289,87 @@ class _AddEducationState extends State<AddEducation> {
                 controller: degreeController,
                 label: "Degree",
               ),
-              const SizedBox(height: 15),
-
-              const Text("Start Date",
-                  style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
-
-              const SizedBox(height: 8),
-
+              const SizedBox(height: 14
+              ),
               Row(
                 children: [
+                  // -------- Start Year --------
                   Expanded(
-                    child: OnboardingHalfDropdown(
-                      value: startMonth,
-                      items: months,
-                      onChanged: (value) {
-                        setState(() => startMonth = value);
-                      },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsetsGeometry.fromSTEB(4, 0, 0, 0),
+                          child: const Text(
+                            "Start Year",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        OnboardingHalfDropdown(
+                          value: startYear,
+                          items: years,
+                          onChanged: (value) {
+                            setState(() => startYear = value);
+                          },
+                        ),
+                      ],
                     ),
                   ),
+
                   const SizedBox(width: 12),
+
+                  // -------- End Year --------
                   Expanded(
-                    child: OnboardingHalfDropdown(
-                      value: startYear,
-                      items: years,
-                      onChanged: (value) {
-                        setState(() => startYear = value);
-                      },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsetsGeometry.fromSTEB(4, 0, 0, 0),
+                          child: const Text(
+                            "End Year",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        OnboardingHalfDropdown(
+                          value: endYear, // ✅ FIXED
+                          items: years,
+                          onChanged: (value) {
+                            setState(() => endYear = value);
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-
-
+              const SizedBox(height: 15),
+              OnboardingTextField(
+                controller: areaController,
+                label: "Area of study (Optional)",
+              ),
               const SizedBox(height: 15),
 
-              const Text("End Date",
-                  style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
-
-              const SizedBox(height: 8),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: OnboardingHalfDropdown(
-                      value: startMonth,
-                      items: months,
-                      onChanged: (value) {
-                        setState(() => startMonth = value);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OnboardingHalfDropdown(
-                      value: startYear,
-                      items: years,
-                      onChanged: (value) {
-                        setState(() => startYear = value);
-                      },
-                    ),
-                  ),
-                ],
+              PillDescriptionField(
+                controller: descriptionController,
+                hintText: "Description (Optional)",
               ),
-
+              Spacer(),
+              FullWidthButton(
+                title: "Next",
+                onTap: () {
+                  _saveEducationAndContinue();
+                },
+              ),
             ],
           ),
         ),

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
-import 'package:upwrkz/features/dashboard/presentation/pages/freelancer_dashboard.dart';
 import '../../../../Utils/auth_user.dart';
 
 
@@ -12,7 +11,6 @@ import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
 import '../../../bottom_navigation/base_nav_screen.dart';
-import '../../../dashboard/presentation/pages/employer_dashboard.dart';
 import 'forgot_password.dart';
 
 class Login extends StatefulWidget {
@@ -64,41 +62,44 @@ class _LoginState extends State<Login> {
     );
 
     if (response != null && response["status"] == 1) {
+      final data = response["response"]["data"];
 
-      // 🔥 MAP USER TYPE HERE (THIS WAS MISSING)
-      final memberType = response["response"]["data"]["member_type"];
+      // ✅ STEP 1: Extract member type FIRST
+      final memberType = data["member_type"]; // 'F' or 'E'
 
-      userSession.isFreelancer.value = memberType == 'F';
-
-      debugPrint(
-        "✅ USER TYPE => ${userSession.isFreelancer.value ? 'FREELANCER' : 'EMPLOYER'}",
+      // ✅ STEP 2: Set session ONCE with correct values
+      userSession.setUser(
+        isFreelancer: memberType == 'F',
+        memberId: data["member_id"].toString(),
+        name: data["member_name"],
+        countryCode: data["country_code"],
+        authToken: data["member_token"],
       );
 
-      final memberId = response["response"]["data"]["member_id"].toString();
+      debugPrint(
+        "✅ LOGIN SESSION SET => ID=${data["member_id"]}, TYPE=$memberType",
+      );
 
-      await prefs.remove("member_id");
+      // ✅ STEP 3: Persist to SharedPreferences
+      final memberId = data["member_id"].toString();
+
       await prefs.setString("member_id", memberId);
       await prefs.setString("member_data", jsonEncode(response));
 
-      debugPrint("✅ MEMBER ID SAVED => $memberId");
-
-      // ✅ NOW NAVIGATE
+      // ✅ STEP 4: Navigate
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => const BaseNavScreen(
-            initialIndex: 0, // Dashboard
-          ),
+          builder: (_) => const BaseNavScreen(initialIndex: 0),
         ),
       );
-
-
     } else {
       _showError("Invalid email or password");
     }
 
     setState(() => isLoading = false);
   }
+
 
 
   void _showError(String message) {

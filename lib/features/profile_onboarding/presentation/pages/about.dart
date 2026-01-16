@@ -2,6 +2,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/skills.dart';
 
+import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
@@ -9,7 +10,8 @@ import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 
 class About extends StatefulWidget {
-  const About({super.key});
+  final Map<String, dynamic> profileData;
+  const About({super.key,  required this.profileData,});
 
   @override
   State<About> createState() => _AboutState();
@@ -18,8 +20,63 @@ class About extends StatefulWidget {
 class _AboutState extends State<About> {
   final TextEditingController designationController = TextEditingController();
   final TextEditingController aboutController = TextEditingController();
+  final AuthUser authUser = AuthUser();
+  bool isLoading = false;
 
-  String? experience;
+  Future<void> _saveBasicInfo() async {
+    if (designationController.text.trim().isEmpty ||
+        aboutController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please fill all fields")),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    final body = {
+      "heading": designationController.text.trim(),
+      "overview": aboutController.text.trim(),
+    };
+
+    final response = await authUser.callApi(
+      method: "POST",
+      api: "/user/save_profile",
+      data: body,
+      extraQuery: {
+        "for": "basic",
+      },
+    );
+
+    debugPrint("📥 BASIC INFO RESPONSE => $response");
+
+    if (response != null &&
+        response["status"] == 1 &&
+        response["response"]?["data"]?["status"] == 1) {
+
+      /// Merge data for next steps
+      final updatedProfileData = {
+        ...widget.profileData,
+        "heading": body["heading"],
+        "overview": body["overview"],
+      };
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Skills(profileData: updatedProfileData),
+          settings: const RouteSettings(name: '/skills'),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Failed to save basic info")),
+      );
+    }
+
+    setState(() => isLoading = false);
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -32,34 +89,35 @@ class _AboutState extends State<About> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Title
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 50, 0, 0),
-                child: RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black, // default text color
-                      height: 1.3
-                    ),
-                    children: [
-                      const TextSpan(text: "Welcome to "),
-                      TextSpan(
-                        text: "Upwrkz, ",
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                        ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
                       ),
-                      const TextSpan(text: "Please complete your profile"),
-                    ],
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
+                        child: Icon(Icons.arrow_back_ios, size: 18, color: Colors.black),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-
               const SizedBox(height: 50),
-
-              // ---- Page Indicator ----
+              // Top Step Indicator
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -71,77 +129,38 @@ class _AboutState extends State<About> {
                     ),
                     child: const Text(
                       "1",
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white
-                      ),
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 0, 0),
-                    child: const Text(
-                      "/",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
+                  const Text("/", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
                   const SizedBox(width: 8),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Text(
-                        "4",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
                     ),
+                    child: const Text("4", style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
 
-              // Section Title
-              Center(
-                child: const Text(
+              const SizedBox(height: 5),
+              const Center(
+                child: Text(
                   "Add about yourself",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 20),
 
               // Designation Field
               OnboardingTextField(
                 controller: designationController,
                 label: "Your Designation",
               ),
-              const SizedBox(height: 15),
-
-              // Experience Dropdown
-              OnboardingDropdownField(
-                value: experience,
-                hintText: "Total years of experience",
-                items: List.generate(21, (i) => "$i Years"),
-                onChanged: (value) {
-                  setState(() {
-                    experience = value!;
-                  });
-                },
-              ),
-
               const SizedBox(height: 15),
 
               // About Yourself Textarea
@@ -172,18 +191,12 @@ class _AboutState extends State<About> {
         ),
         const SizedBox(height: 30),
 
-              // Continue Button
               FullWidthButton(
-                title: "Continue",
-                onTap: () {
-                  // Handle navigation here
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const Skills(),
-                      settings: const RouteSettings(name: '/skills'),
-                    ),
-                  );
+                title: isLoading ? "Saving..." : "Next",
+                onTap: isLoading
+                    ? null
+                    : () {
+                  _saveBasicInfo();
                 },
               ),
             ],

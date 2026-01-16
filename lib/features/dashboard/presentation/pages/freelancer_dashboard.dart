@@ -48,6 +48,15 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   bool isLoading = true;
 
+  String get totalEarned =>
+      stats?["total_earning"]?.toString() ?? "0";
+
+  String get totalJobs =>
+      stats?["total_jobs"]?.toString() ?? "0";
+
+  String get totalHours =>
+      stats?["total_working_hour"]?.toString() ?? "0";
+
   @override
   void initState() {
     super.initState();
@@ -357,22 +366,22 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
       children: [
         _statItem(
           "Total Earned",
-          "\$${stats!["total_earning"]}",
+          "\$$totalEarned",
           "assets/images/money1.png",
         ),
         _statItem(
           "Total Jobs",
-          stats!["total_jobs"].toString(),
+          totalJobs,
           "assets/images/money2.png",
         ),
         _statItem(
           "Total Offers",
-          stats!["total_offer"].toString(),
+          stats?["total_offer"]?.toString() ?? "0",
           "assets/images/money3.png",
         ),
         _statItem(
           "Working Hours",
-          stats!["total_working_hour"].toString(),
+          totalHours,
           "assets/images/money4.png",
         ),
       ],

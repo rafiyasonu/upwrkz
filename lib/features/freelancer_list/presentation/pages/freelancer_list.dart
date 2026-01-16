@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/colors.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/freelancer_list/freelancer_card.dart';
 import '../../../../core/widgets/freelancer_list/freelancer_filter_bottomsheet.dart';
 import '../../data/models/freelancer_model.dart';
 import '../../services/freelancer_filter_services.dart';
 import '../../services/freelancer_service.dart';
+
+enum SortType { relevance, rating, newest, oldest }
 
 class FreelancerList extends StatefulWidget {
   const FreelancerList({super.key});
@@ -20,6 +20,7 @@ class FreelancerList extends StatefulWidget {
 class _JobListState extends State<FreelancerList> {
   int selectedIndex = 0; // default tab
   final navItems = buildNavItems();
+  String selectedSort = "Sort by";
 
   void _openFilterSheet() async {
     final filters = await FreelancerFilterServices.fetchFilters();
@@ -86,37 +87,25 @@ class _JobListState extends State<FreelancerList> {
                   children: [
                     Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: AppColors.primary.withOpacity(0.2)),
                         ),
-                        height: 46,
+                        height: 42,
                         child: Row(
                           children: [
-                            Padding(
-                              padding: const EdgeInsetsGeometry.fromSTEB(
-                                0,
-                                3,
-                                0,
-                                0,
-                              ),
-                              child: const Icon(
-                                Icons.search,
-                                color: Colors.black54,
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
+                            const Icon(Icons.search, color: Colors.black54, size: 20),
+                            const SizedBox(width: 5),
                             const Expanded(
                               child: TextField(
+                                cursorColor: Colors.black45,
+                                cursorHeight: 18,
                                 decoration: InputDecoration(
-                                  hintText: "Search jobs",
+                                  hintText: "Search talent",
                                   border: InputBorder.none,
-                                  hintStyle: TextStyle(
-                                    fontSize: 15,
-                                    color: Colors.black54,
-                                  ),
+                                  hintStyle: TextStyle(fontSize: 14, color: Colors.black54, height: 1.9),
                                 ),
                               ),
                             ),
@@ -125,19 +114,97 @@ class _JobListState extends State<FreelancerList> {
                       ),
                     ),
 
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 4),
 
-                    // Filter Icon
+                    // ---------------- SORT BY ----------------
+                    Theme(
+                      data: Theme.of(context).copyWith(
+                        splashColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                      ),
+                      child: PopupMenuButton<String>(
+                        onSelected: (value) {
+                          setState(() {
+                            selectedSort = value;
+                          });
+                      
+                          // TODO: Apply sorting logic here
+                        },
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(
+                            value: "Relevance",
+                            height: 35,
+                            child: Text("Relevance"),
+                          ),
+                          PopupMenuItem(
+                            value: "Rating",
+                            height: 35,
+                            child: Text("Rating"),
+                          ),
+                          PopupMenuItem(
+                            value: "Newest",
+                            height: 35,
+                            child: Text("Newest"),
+                          ),
+                          PopupMenuItem(
+                            value: "Oldest",
+                            height: 35,
+                            child: Text("Oldest"),
+                          ),
+                        ],
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        offset: const Offset(0, 46),
+                        color: Colors.white,
+                        child: Container(
+                          height: 42,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(
+                              color: AppColors.primary.withOpacity(0.2),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.swap_vert, size: 18, color: AppColors.primary),
+                              const SizedBox(width: 4),
+                              Text(
+                                selectedSort,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: AppColors.primary,
+                                size: 20,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 4),
+
+                    // ---------------- FILTER ----------------
                     GestureDetector(
                       onTap: _openFilterSheet,
                       child: const Icon(
                         Icons.sort,
                         color: AppColors.primary,
-                        size: 30,
+                        size: 24,
                       ),
                     ),
                   ],
                 ),
+
               ),
 
               // ---------------- JOB LIST ----------------

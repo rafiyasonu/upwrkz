@@ -1,12 +1,13 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
-import 'package:upwrkz/features/profile_onboarding/presentation/pages/about.dart';
+import 'package:upwrkz/features/authentication/presentation/pages/otp_screen.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
 import '../../services/country_service.dart';
+import '../../services/signup_service.dart';
 import 'login.dart';
 
 class Signup extends StatefulWidget {
@@ -21,6 +22,7 @@ class _SignupState extends State<Signup> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController selectedCountryController = TextEditingController();
+  final TextEditingController usernameController = TextEditingController();
   final FocusNode countryFocusNode = FocusNode();
 
   bool isButtonEnabled = false;
@@ -35,6 +37,11 @@ class _SignupState extends State<Signup> {
 
   List<Map<String, dynamic>> filteredCountries = [];
 
+  final SignupService _signupService = SignupService();
+  bool isLoading = false;
+
+  bool isPasswordVisible = false;
+
 
   @override
   void initState() {
@@ -44,17 +51,44 @@ class _SignupState extends State<Signup> {
     nameController.addListener(_validateForm);
     emailController.addListener(_validateForm);
     passwordController.addListener(_validateForm);
+    usernameController.addListener(_validateForm);
   }
 
   Future<void> loadCountries() async {
-    print("🔵 Fetching countries...");
+    final rawCountries = await CountryService.fetchCountries();
 
-    countryList = await CountryService.fetchCountries();
+    countryList = rawCountries.where((c) {
+      final name = c["country_name"] ?? c["name"];
+      final iso2 = c["country_code_short"] ?? c["iso2"] ?? c["code"];
 
-    print("🟢 Country list received: ${countryList.length}");
+      return name != null &&
+          name.toString().trim().isNotEmpty &&
+          iso2 != null &&
+          iso2.toString().length == 2;
+    }).map((c) {
+      final iso2 =
+          c["country_code_short"] ?? c["iso2"] ?? c["code"];
 
-    for (var c in countryList) {
-      print("➡ ${c["name"]} | Code: ${c["code"]}");
+      return {
+        "country_name": c["country_name"] ?? c["name"],
+
+        // ✅ 3-letter code (send to backend)
+        "country_code": c["country_code"],
+
+        // ✅ 2-letter code (flag only)
+        "country_code_short": iso2,
+      };
+
+    }).toList();
+
+    // 🔑 RESTORE FROM SESSION
+    final savedCode = userSession.countryCode;
+    if (savedCode != null && savedCode.isNotEmpty) {
+      final country = findCountryByCode(savedCode);
+      if (country != null) {
+        selectedCountry = country;
+        selectedCountryController.text = country["country_name"];
+      }
     }
 
     setState(() {
@@ -65,6 +99,7 @@ class _SignupState extends State<Signup> {
   @override
   void dispose() {
     nameController.dispose();
+    usernameController.dispose();
     emailController.dispose();
     passwordController.dispose();
     selectedCountryController.dispose();
@@ -83,22 +118,60 @@ class _SignupState extends State<Signup> {
               emailController.text.isNotEmpty &&
               _isValidEmail(emailController.text) &&
               passwordController.text.length >= 6 &&
-              selectedCountry != null;
+              selectedCountry != null &&
+              (isFreelancer ? usernameController.text.trim().isNotEmpty : true);
     });
   }
 
-  void _createAccount() {
-    if (!isButtonEnabled) return;
+  Future<void> _createAccount() async {
+    if (!isButtonEnabled || isLoading) return;
 
-    userSession.isFreelancer.value = isFreelancer;
+    setState(() => isLoading = true);
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const About(),
-        settings: const RouteSettings(name: '/about'),
-      ),
+    final data = await _signupService.signup(
+      name: nameController.text.trim(),
+      username: isFreelancer ? usernameController.text.trim() : null,
+      email: emailController.text.trim(),
+      password: passwordController.text,
+      countryCode: selectedCountry?["country_code"] ?? "",
+      isFreelancer: isFreelancer,
     );
+
+    setState(() => isLoading = false);
+
+    if (data != null && data["status"] == 1) {
+      userSession.isFreelancer.value = isFreelancer;
+
+      final memberId =
+      data["response"]["data"]["member_id"].toString();
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => OtpScreen(
+            memberId: memberId,
+            isFreelancer: isFreelancer,
+            name: nameController.text.trim(),
+            // countryCode: selectedCountry?["code"],
+            countryCode: selectedCountry?["country_code"] ?? "",
+            countryName: selectedCountry?["country_name"] ?? "",
+          ),
+        ),
+      );
+
+    } else {
+      String errorMessage = "Signup failed. Try again";
+
+      final errors = data?["response"]?["errors"];
+      if (errors is List && errors.isNotEmpty) {
+        errorMessage = errors.first["message"] ?? errorMessage;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(errorMessage)),
+      );
+    }
+
   }
 
   @override
@@ -107,7 +180,7 @@ class _SignupState extends State<Signup> {
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(15, 10, 15, 0),
+          padding: const EdgeInsetsDirectional.fromSTEB(15, 5, 15, 0),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,7 +217,7 @@ class _SignupState extends State<Signup> {
 
                 MyTextField(
                   controller: nameController,
-                  label: "Your Name",
+                  label: "Full Name",
                   prefixIcon: Icons.person,
                 ),
 
@@ -158,13 +231,29 @@ class _SignupState extends State<Signup> {
                 ),
 
                 const SizedBox(height: 15),
+                if (isFreelancer) ...[
+                  MyTextField(
+                    controller: usernameController,
+                    label: "Username",
+                    prefixIcon: Icons.person,
+                  ),
+                  const SizedBox(height: 15),
+                ],
 
                 MyTextField(
                   controller: passwordController,
                   label: "Create Password",
                   prefixIcon: Icons.lock,
-                  suffixIcon: Icons.visibility_off_outlined,
-                  obscureText: true,
+                  obscureText: !isPasswordVisible,
+                  suffixIcon: isPasswordVisible
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  onSuffixTap: () {
+                    setState(() {
+                      isPasswordVisible = !isPasswordVisible;
+                    });
+                  },
+
                 ),
 
                 const SizedBox(height: 15),
@@ -174,8 +263,8 @@ class _SignupState extends State<Signup> {
                 const SizedBox(height: 30),
 
                 DynamicButton(
-                  text: "Signup",
-                  isEnabled: isButtonEnabled,
+                  text: isLoading ? "Creating..." : "Get OTP",
+                  isEnabled: isButtonEnabled && !isLoading,
                   onPressed: _createAccount,
                 ),
 
@@ -218,7 +307,7 @@ class _SignupState extends State<Signup> {
 
   Widget _backButton() {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 15),
+      padding: const EdgeInsetsDirectional.only(bottom: 0),
       child: GestureDetector(
         onTap: () => Navigator.pop(context),
         child: Container(
@@ -269,6 +358,15 @@ class _SignupState extends State<Signup> {
         onTap: () {
           setState(() {
             isFreelancer = freelancerTab;
+
+            if (!isFreelancer) {
+              usernameController.clear();
+            }
+
+            // ✅ Force revalidation after tab switch
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _validateForm();
+            });
           });
         },
         child: AnimatedContainer(
@@ -276,7 +374,7 @@ class _SignupState extends State<Signup> {
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color: active
-                ? (freelancerTab ? AppColors.primary : const Color(0xFF5DBB63))
+                ? (freelancerTab ? AppColors.primary : AppColors.primary)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(30),
           ),
@@ -392,18 +490,17 @@ class _SignupState extends State<Signup> {
 
   void _filterCountries(String query) {
     setState(() {
-      filteredCountries = countryList
-          .where((c) {
-        final name = c["name"];
+      filteredCountries = countryList.where((c) {
+        final name = c["country_name"];
         if (name == null) return false;
         return name
             .toString()
             .toLowerCase()
             .contains(query.toLowerCase());
-      })
-          .toList();
+      }).toList();
     });
   }
+
   void _showCountryDropdown(BuildContext context) {
     _countryOverlayEntry?.remove();
     _countryOverlayEntry = null;
@@ -441,20 +538,26 @@ class _SignupState extends State<Signup> {
                   itemCount: filteredCountries.length,
                   itemBuilder: (context, index) {
                     final country = filteredCountries[index];
-                    final code = country["code"]?.toString() ?? "";
+                    final countryName = country["country_name"]?.toString() ?? "";
+                    final code = country["country_code_short"]?.toString() ?? "";
+
                     return ListTile(
                       leading: code.length == 2
                           ? SizedBox(
                         width: 28,
                         height: 20,
-                        child: CountryFlag.fromCountryCode(
-                          code.toUpperCase(),
-                        ),
+                        child: CountryFlag.fromCountryCode(code.toUpperCase()),
                       )
-                          : const SizedBox(),
-                      title: Text(country["name"]),
-                      onTap: () {
-                        selectedCountryController.text = country["name"];
+                          : const SizedBox(width: 28),
+
+                      title: Text(
+                        countryName.isNotEmpty ? countryName : "Unknown Country",
+                      ),
+
+                      onTap: countryName.isEmpty
+                          ? null
+                          : () {
+                        selectedCountryController.text = countryName;
                         selectedCountry = country;
 
                         _countryOverlayEntry?.remove();
@@ -463,6 +566,7 @@ class _SignupState extends State<Signup> {
                         _validateForm();
                       },
                     );
+
                   },
                 ),
               )
@@ -474,5 +578,17 @@ class _SignupState extends State<Signup> {
 
     Overlay.of(context).insert(_countryOverlayEntry!);
   }
-
+  Map<String, dynamic>? findCountryByCode(String iso3Code) {
+    try {
+      return countryList.firstWhere(
+            (c) =>
+        c["country_code"] != null &&
+            c["country_code"].toString().toUpperCase() ==
+                iso3Code.toUpperCase(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 }
+
