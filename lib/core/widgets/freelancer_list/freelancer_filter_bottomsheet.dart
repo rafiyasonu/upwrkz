@@ -4,46 +4,48 @@ import '../../../features/freelancer_list/data/models/freelancer_filter_model.da
 import '../../../features/freelancer_list/services/freelancer_filter_services.dart';
 import '../textfields/onboarding_dropdown_field.dart';
 
-class FreelancerFilterBottomsheet extends StatelessWidget {
+class FreelancerFilterBottomsheet extends StatefulWidget {
   const FreelancerFilterBottomsheet({super.key});
+
+  @override
+  State<FreelancerFilterBottomsheet> createState() =>
+      _FreelancerFilterBottomsheetState();
+}
+
+class _FreelancerFilterBottomsheetState
+    extends State<FreelancerFilterBottomsheet> {
+
+  late final Future<FreelancerFilterResponse?> _filtersFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _filtersFuture = FreelancerFilterServices.fetchFilters();
+  }
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.6,
-        minChildSize: 0.4,
-        maxChildSize: 0.9,
-        builder: (_, scrollController) {
-          return Container(
-            decoration: const BoxDecoration(
-              color: AppColors.backgroundColor,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-            ),
-            child: FutureBuilder<FreelancerFilterResponse?>(
-              future: FreelancerFilterServices.fetchFilters(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                }
+      child: Container(
+        height: MediaQuery.of(context).size.height * 0.6,
+        decoration: const BoxDecoration(
+          color: AppColors.backgroundColor,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        child: FutureBuilder<FreelancerFilterResponse?>(
+          future: _filtersFuture, // ✅ cached future
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-                if (!snapshot.hasData || snapshot.data == null) {
-                  return const Center(
-                    child: Text("Failed to load filters"),
-                  );
-                }
+            if (!snapshot.hasData || snapshot.data == null) {
+              return const Center(child: Text("Failed to load filters"));
+            }
 
-                return _FilterContent(
-                  filters: snapshot.data!,
-                  scrollController: scrollController,
-                );
-              },
-            ),
-          );
-        },
+            return _FilterContent(filters: snapshot.data!);
+          },
+        ),
       ),
     );
   }
@@ -51,19 +53,15 @@ class FreelancerFilterBottomsheet extends StatelessWidget {
 
 class _FilterContent extends StatefulWidget {
   final FreelancerFilterResponse filters;
-  final ScrollController scrollController;
 
-  const _FilterContent({
-    required this.filters,
-    required this.scrollController,
-  });
+  const _FilterContent({required this.filters});
 
   @override
   State<_FilterContent> createState() => _FilterContentState();
 }
 
 class _FilterContentState extends State<_FilterContent> {
-  String? selectedSkillKey;
+  List<String> selectedSkillKeys = [];
   String? selectedCountry;
   double maxRate = 0;
 
@@ -76,36 +74,67 @@ class _FilterContentState extends State<_FilterContent> {
 
   late final List<String> countryNames = countryNameToCode.keys.toList();
 
+  final LayerLink _skillLayerLink = LayerLink();
+  OverlayEntry? _skillOverlayEntry;
+
+  final TextEditingController skillController = TextEditingController();
+  final FocusNode skillFocusNode = FocusNode();
+
+  late List<String> filteredSkills;
+
   @override
   void initState() {
     super.initState();
     maxRate = widget.filters.maxHourlyRate.toDouble();
+    filteredSkills = skillKeys;
   }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      controller: widget.scrollController,
+    return Padding(
       padding: const EdgeInsets.fromLTRB(15, 15, 15, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 🔹 Title
           const Text(
             "Filter Freelancers",
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 2),
 
-          OnboardingDropdownField(
-            value: selectedSkillKey,
-            hintText: "Select Skill",
-            items: skillKeys,
-            onChanged: (v) => setState(() => selectedSkillKey = v),
+          // 🔹 Selected Skills Chips
+          SizedBox(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: selectedSkillKeys.map((skill) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Chip(
+                      label: Text(skill),
+                      deleteIcon: const Icon(Icons.close, size: 18),
+                      onDeleted: () {
+                        setState(() {
+                          selectedSkillKeys.remove(skill);
+                        });
+                      },
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
           ),
+
+          const SizedBox(height: 10),
+
+          // 🔹 Add Skill Dropdown
+          skillSearchField(),
 
           const SizedBox(height: 15),
 
+          // 🔹 Country Dropdown
           OnboardingDropdownField(
             value: selectedCountry,
             hintText: "Select Country",
@@ -115,6 +144,7 @@ class _FilterContentState extends State<_FilterContent> {
 
           const SizedBox(height: 20),
 
+          // 🔹 Rate Slider
           const Text(
             "Max Hourly Rate",
             style: TextStyle(fontWeight: FontWeight.w600),
@@ -130,8 +160,9 @@ class _FilterContentState extends State<_FilterContent> {
             onChanged: (v) => setState(() => maxRate = v),
           ),
 
-          const SizedBox(height: 135),
+          const Spacer(),
 
+          // 🔹 Apply Button
           SizedBox(
             width: double.infinity,
             height: 48,
@@ -142,7 +173,7 @@ class _FilterContentState extends State<_FilterContent> {
               ),
               onPressed: () {
                 Navigator.pop(context, {
-                  "skill": selectedSkillKey,
+                  "skills": selectedSkillKeys,
                   "country": countryNameToCode[selectedCountry],
                   "max_rate": maxRate.round(),
                 });
@@ -157,4 +188,102 @@ class _FilterContentState extends State<_FilterContent> {
       ),
     );
   }
+
+  Widget skillSearchField() {
+    return Builder(
+      builder: (fieldContext) => CompositedTransformTarget(
+        link: _skillLayerLink,
+        child: TextField(
+          controller: skillController,
+          focusNode: skillFocusNode,
+          decoration: InputDecoration(
+            hintText: "Add Skill",
+            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+            suffixIcon:
+            const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: const BorderSide(color: Colors.black12),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: const BorderSide(color: Colors.black12),
+            ),
+          ),
+          onTap: () {
+            _filterSkills(skillController.text);
+            _showSkillDropdown(fieldContext);
+          },
+          onChanged: (value) {
+            _filterSkills(value);
+            _showSkillDropdown(fieldContext);
+          },
+        ),
+      ),
+    );
+  }
+  void _filterSkills(String query) {
+    setState(() {
+      filteredSkills = skillKeys
+          .where((s) =>
+      !selectedSkillKeys.contains(s) &&
+          s.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    });
+  }
+  void _showSkillDropdown(BuildContext context) {
+    _skillOverlayEntry?.remove();
+    _skillOverlayEntry = null;
+
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    _skillOverlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        width: size.width,
+        child: CompositedTransformFollower(
+          link: _skillLayerLink,
+          showWhenUnlinked: false,
+          offset: Offset(0, size.height + 6),
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: 250,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                itemCount: filteredSkills.length,
+                itemBuilder: (context, index) {
+                  final skill = filteredSkills[index];
+                  return ListTile(
+                    title: Text(skill),
+                    onTap: () {
+                      setState(() {
+                        selectedSkillKeys.add(skill);
+                      });
+
+                      skillController.clear();
+                      _skillOverlayEntry?.remove();
+                      _skillOverlayEntry = null;
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Overlay.of(context).insert(_skillOverlayEntry!);
+  }
+
 }

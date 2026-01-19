@@ -33,12 +33,10 @@ class _JobListState extends State<FreelancerList> {
     ).then((result) {
       if (result == null) return;
 
-      setState(() {
-        isLoading = true;
-      });
+      setState(() => isLoading = true);
 
       loadFreelancers(
-        skill: result["skill"],
+        skills: List<String>.from(result["skills"] ?? []),
         country: result["country"],
         maxRate: result["max_rate"],
       );
@@ -57,14 +55,14 @@ class _JobListState extends State<FreelancerList> {
   }
 
   Future<void> loadFreelancers({
-    String? skill,
+    List<String>? skills,
     String? country,
     int? maxRate,
   }) async {
     try {
       final data = await FreelancerService.fetchFreelancers(
-        skill: skill,
-        country: country, // ✅ PASS COUNTRY
+        skills: skills,
+        country: country,
         maxRate: maxRate ?? 50,
       );
 

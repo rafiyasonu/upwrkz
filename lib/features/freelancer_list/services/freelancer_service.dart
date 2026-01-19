@@ -4,35 +4,37 @@ import '../data/models/freelancer_model.dart';
 class FreelancerService {
   static Future<List<Freelancer>> fetchFreelancers({
     int page = 1,
-    String? skill,
-    String? country, // IND
+    List<String>? skills, // ✅ multiple skills
+    String? country,
     String sortBy = 'default',
     int minRate = 0,
     int maxRate = 50,
   }) async {
 
-    final Map<String, dynamic> rawParams = {
-      "page": page,
+    // 🔹 Base query params
+    final Map<String, String> query = {
+      "page": page.toString(),
       "sort_by": sortBy,
-      "min": minRate,
-      "max": maxRate,
-
-      if (skill != null && skill.isNotEmpty)
-        "byskillsname[]": skill,
-
-      if (country != null && country.isNotEmpty)
-        "country": country, // ✅ FIXED
+      "min": minRate.toString(),
+      "max": maxRate.toString(),
     };
 
-    final Map<String, String> cleanQuery = {
-      for (final entry in rawParams.entries)
-        entry.key: entry.value.toString(),
-    };
+    // 🔹 Country
+    if (country != null && country.isNotEmpty) {
+      query["country"] = country;
+    }
+
+    // 🔥 Multiple skills → repeated query params
+    if (skills != null && skills.isNotEmpty) {
+      for (int i = 0; i < skills.length; i++) {
+        query["byskillsname[$i]"] = skills[i];
+      }
+    }
 
     final response = await AuthUser().callApi(
       method: "GET",
       api: "/findtalents",
-      data: cleanQuery,
+      data: query,
       requireAuth: false,
     );
 
