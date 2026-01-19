@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
 import '../../../features/freelancer_list/data/models/freelancer_filter_model.dart';
 import '../textfields/onboarding_dropdown_field.dart';
 
@@ -102,7 +101,6 @@ class _FreelancerFilterBottomsheetState
               min: 0,
               max: widget.filters.maxHourlyRate.toDouble(),
               divisions: 20,
-              activeColor: AppColors.primary,
               value: maxRate,
               label: maxRate.round().toString(),
               onChanged: (value) {
@@ -115,7 +113,6 @@ class _FreelancerFilterBottomsheetState
             /// -------- Apply Button --------
             SizedBox(
               width: double.infinity,
-              height: 48,
               child: ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context, {
