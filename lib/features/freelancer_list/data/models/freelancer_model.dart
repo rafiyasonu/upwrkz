@@ -23,17 +23,18 @@ class Freelancer {
 
   factory Freelancer.fromJson(Map<String, dynamic> json) {
     return Freelancer(
-      id: json['member_id'],
-      name: json['member_name'],
-      hourlyRate: json['member_hourly_rate'],
-      country: json['country_name'],
-      avatar: json['user_logo'],
-      rating: double.tryParse(json['avg_rating'] ?? '0') ?? 0,
-      successRate: int.tryParse(json['success_rate'] ?? '0') ?? 0,
+      id: json['member_id']?.toString() ?? '',
+      name: json['member_name'] ?? '',
+      hourlyRate: json['member_hourly_rate'] ?? '0',
+      country: json['country_name'] ?? '',
+      avatar: json['user_logo'] ?? '',
+      rating: double.tryParse(json['avg_rating']?.toString() ?? '0') ?? 0,
+      successRate: int.tryParse(json['success_rate']?.toString() ?? '0') ?? 0,
       isFav: json['is_fav'] == 1,
-      skills: (json['user_skill'] as List)
+      skills: (json['user_skill'] as List? ?? [])
           .map((e) => e['skill_name'].toString())
           .toList(),
     );
   }
+
 }

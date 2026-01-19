@@ -1,29 +1,53 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-
+import '../../../Utils/auth_user.dart';
 import '../data/models/freelancer_model.dart';
 
 class FreelancerService {
-  static const String baseUrl =
-      "https://upwrkz.com/app/findtalents";
-
   static Future<List<Freelancer>> fetchFreelancers({
     int page = 1,
-    String skill = 'php',
+    String? skill,
+    String sortBy = 'default',
+    int minRate = 0,
+    int maxRate = 50,
   }) async {
-    final uri = Uri.parse(
-      "$baseUrl?originatesoft_lang=en&byskillsname[]=$skill&country=&term&page=$page&min=0&max=50&sort_by=default",
+    /// 🔹 RAW QUERY PARAMS
+    final Map<String, dynamic> rawParams = {
+      "page": page,
+      "sort_by": sortBy,
+      "min": minRate,
+      "max": maxRate,
+
+      if (skill != null && skill.isNotEmpty)
+        "byskillsname[]": skill,
+    };
+
+    /// 🔥 REMOVE EMPTY / NULL VALUES
+    final Map<String, String> cleanQuery = {
+      for (final entry in rawParams.entries)
+        if (entry.value != null && entry.value.toString().isNotEmpty)
+          entry.key: entry.value.toString(),
+    };
+
+    /// 🧪 CONSOLE LOGS (BEFORE API CALL)
+    print("API PATH => /findtalents");
+    print("QUERY PARAMS => $cleanQuery");
+
+    final debugUri = Uri.parse("https://upwrkz.com/app/findtalents")
+        .replace(queryParameters: cleanQuery);
+    print("FINAL URL => $debugUri");
+
+    /// 🔹 API CALL
+    final response = await AuthUser().callApi(
+      method: "GET",
+      api: "/findtalents",
+      data: cleanQuery,
+      requireAuth: false,
     );
 
-    final response = await http.get(uri);
+    /// 🔹 SAFE PARSING
+    final list = response?['response']?['data']?['list'];
 
-    if (response.statusCode == 200) {
-      final json = jsonDecode(response.body);
-      final list = json['response']['data']['list'] as List;
+    if (list == null || list is! List) return [];
 
-      return list.map((e) => Freelancer.fromJson(e)).toList();
-    } else {
-      throw Exception("Failed to load freelancers");
-    }
+    return list.map((e) => Freelancer.fromJson(e)).toList();
   }
 }

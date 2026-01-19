@@ -41,12 +41,15 @@ class _JobListState extends State<FreelancerList> {
   @override
   void initState() {
     super.initState();
+    print ('ddadadd :$FreelancerList');
     loadFreelancers();
+
   }
 
   Future<void> loadFreelancers() async {
     try {
       final data = await FreelancerService.fetchFreelancers();
+      print("Freelancers length => ${freelancers.length}");
       setState(() {
         freelancers = data;
         isLoading = false;

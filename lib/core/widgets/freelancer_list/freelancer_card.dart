@@ -27,7 +27,13 @@ class FreelancerCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundImage: NetworkImage(freelancer.avatar),
+                  backgroundColor: Colors.grey.shade200,
+                  backgroundImage: freelancer.avatar.isNotEmpty
+                      ? NetworkImage(freelancer.avatar)
+                      : null,
+                  child: freelancer.avatar.isEmpty
+                      ? const Icon(Icons.person, size: 18, color: Colors.grey)
+                      : null,
                 ),
                 const SizedBox(width: 10),
 
