@@ -18,6 +18,15 @@ class FreelancerList extends StatefulWidget {
 }
 
 class _JobListState extends State<FreelancerList> {
+
+  // ✅ FILTER STATE (PERSISTED)
+  List<String> selectedSkills = [];
+  String? selectedCountry;
+  int? selectedMaxRate;
+
+  bool isLoading = true;
+  List<Freelancer> freelancers = [];
+
   int selectedIndex = 0; // default tab
   final navItems = buildNavItems();
   String selectedSort = "Sort by";
@@ -28,23 +37,29 @@ class _JobListState extends State<FreelancerList> {
       isScrollControlled: true,
       backgroundColor: AppColors.backgroundColor,
       builder: (_) {
-        return const FreelancerFilterBottomsheet();
+        return FreelancerFilterBottomsheet(
+          initialSkills: selectedSkills,
+          initialCountry: selectedCountry,
+          initialMaxRate: selectedMaxRate,
+        );
       },
     ).then((result) {
       if (result == null) return;
 
-      setState(() => isLoading = true);
+      setState(() {
+        selectedSkills = List<String>.from(result["skills"] ?? []);
+        selectedCountry = result["country"];
+        selectedMaxRate = result["max_rate"];
+        isLoading = true;
+      });
 
       loadFreelancers(
-        skills: List<String>.from(result["skills"] ?? []),
-        country: result["country"],
-        maxRate: result["max_rate"],
+        skills: selectedSkills,
+        country: selectedCountry,
+        maxRate: selectedMaxRate,
       );
     });
   }
-
-  bool isLoading = true;
-  List<Freelancer> freelancers = [];
 
   @override
   void initState() {

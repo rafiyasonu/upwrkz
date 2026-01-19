@@ -5,12 +5,22 @@ import '../../../features/freelancer_list/services/freelancer_filter_services.da
 import '../textfields/onboarding_dropdown_field.dart';
 
 class FreelancerFilterBottomsheet extends StatefulWidget {
-  const FreelancerFilterBottomsheet({super.key});
+  final List<String>? initialSkills;
+  final String? initialCountry;
+  final int? initialMaxRate;
+
+  const FreelancerFilterBottomsheet({
+    super.key,
+    this.initialSkills,
+    this.initialCountry,
+    this.initialMaxRate,
+  });
 
   @override
   State<FreelancerFilterBottomsheet> createState() =>
       _FreelancerFilterBottomsheetState();
 }
+
 
 class _FreelancerFilterBottomsheetState
     extends State<FreelancerFilterBottomsheet> {
@@ -43,7 +53,12 @@ class _FreelancerFilterBottomsheetState
               return const Center(child: Text("Failed to load filters"));
             }
 
-            return _FilterContent(filters: snapshot.data!);
+            return _FilterContent(
+              filters: snapshot.data!,
+              initialSkills: widget.initialSkills,
+              initialCountry: widget.initialCountry,
+              initialMaxRate: widget.initialMaxRate,
+            );
           },
         ),
       ),
@@ -53,8 +68,16 @@ class _FreelancerFilterBottomsheetState
 
 class _FilterContent extends StatefulWidget {
   final FreelancerFilterResponse filters;
+  final List<String>? initialSkills;
+  final String? initialCountry;
+  final int? initialMaxRate;
 
-  const _FilterContent({required this.filters});
+  const _FilterContent({
+    required this.filters,
+    this.initialSkills,
+    this.initialCountry,
+    this.initialMaxRate,
+  });
 
   @override
   State<_FilterContent> createState() => _FilterContentState();
@@ -71,7 +94,9 @@ class _FilterContentState extends State<_FilterContent> {
   late final Map<String, String> countryNameToCode = {
     for (var c in widget.filters.allLocation) c.name: c.code,
   };
-
+  late final Map<String, String> countryCodeToName = {
+    for (var c in widget.filters.allLocation) c.code: c.name,
+  };
   late final List<String> countryNames = countryNameToCode.keys.toList();
 
   final LayerLink _skillLayerLink = LayerLink();
@@ -82,11 +107,43 @@ class _FilterContentState extends State<_FilterContent> {
 
   late List<String> filteredSkills;
 
+  final LayerLink _countryLayerLink = LayerLink();
+  OverlayEntry? _countryOverlayEntry;
+
+  final TextEditingController countryController = TextEditingController();
+  final FocusNode countryFocusNode = FocusNode();
+
+  late List<String> filteredCountries;
+
   @override
   void initState() {
     super.initState();
-    maxRate = widget.filters.maxHourlyRate.toDouble();
+
+    selectedSkillKeys = List<String>.from(widget.initialSkills ?? []);
+
+    selectedCountry = widget.initialCountry;
+    countryController.text = widget.initialCountry ?? "";
+
+    maxRate = (widget.initialMaxRate ??
+        widget.filters.maxHourlyRate)
+        .toDouble();
+
     filteredSkills = skillKeys;
+    filteredCountries = countryNames;
+  }
+
+
+  @override
+  void dispose() {
+    _skillOverlayEntry?.remove();
+    _countryOverlayEntry?.remove();
+
+    skillController.dispose();
+    skillFocusNode.dispose();
+    countryController.dispose();
+    countryFocusNode.dispose();
+
+    super.dispose();
   }
 
   @override
@@ -135,12 +192,7 @@ class _FilterContentState extends State<_FilterContent> {
           const SizedBox(height: 15),
 
           // 🔹 Country Dropdown
-          OnboardingDropdownField(
-            value: selectedCountry,
-            hintText: "Select Country",
-            items: countryNames,
-            onChanged: (v) => setState(() => selectedCountry = v),
-          ),
+          countrySearchField(),
 
           const SizedBox(height: 20),
 
@@ -284,6 +336,104 @@ class _FilterContentState extends State<_FilterContent> {
     );
 
     Overlay.of(context).insert(_skillOverlayEntry!);
+  }
+
+  Widget countrySearchField() {
+    return Builder(
+      builder: (fieldContext) => CompositedTransformTarget(
+        link: _countryLayerLink,
+        child: TextField(
+          controller: countryController,
+          focusNode: countryFocusNode,
+          decoration: InputDecoration(
+            hintText: "Select Country",
+            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+            suffixIcon:
+            const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: const BorderSide(color: Colors.black12),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: const BorderSide(color: Colors.black12),
+            ),
+          ),
+          readOnly: false, // 👈 important (allows typing)
+          onTap: () {
+            _filterCountries(countryController.text);
+            _showCountryDropdown(fieldContext);
+          },
+          onChanged: (value) {
+            _filterCountries(value);
+            _showCountryDropdown(fieldContext);
+          },
+        ),
+      ),
+    );
+  }
+  void _filterCountries(String query) {
+    setState(() {
+      filteredCountries = countryNames
+          .where((c) =>
+          c.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    });
+  }
+  void _showCountryDropdown(BuildContext context) {
+    _countryOverlayEntry?.remove();
+    _countryOverlayEntry = null;
+
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    _countryOverlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        width: size.width,
+        child: CompositedTransformFollower(
+          link: _countryLayerLink,
+          showWhenUnlinked: false,
+          offset: Offset(0, size.height + 6),
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: 250,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                itemCount: filteredCountries.length,
+                itemBuilder: (context, index) {
+                  final country = filteredCountries[index];
+                  return ListTile(
+                    title: Text(country),
+                    onTap: () {
+                      setState(() {
+                        selectedCountry = country;
+                        countryController.text = country;
+                      });
+
+                      _countryOverlayEntry?.remove();
+                      _countryOverlayEntry = null;
+                      FocusScope.of(context).unfocus();
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Overlay.of(context).insert(_countryOverlayEntry!);
   }
 
 }
