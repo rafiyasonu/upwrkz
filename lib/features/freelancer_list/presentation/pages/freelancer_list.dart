@@ -22,17 +22,27 @@ class _JobListState extends State<FreelancerList> {
   final navItems = buildNavItems();
   String selectedSort = "Sort by";
 
-  void _openFilterSheet() async {
-    final filters = await FreelancerFilterServices.fetchFilters();
-    if (filters == null) return;
-
-    showModalBottomSheet(
+  void _openFilterSheet() {
+    showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
+      backgroundColor: AppColors.backgroundColor,
       builder: (_) {
-        return FreelancerFilterBottomsheet(filters: filters);
+        return const FreelancerFilterBottomsheet();
       },
-    );
+    ).then((result) {
+      if (result == null) return;
+
+      setState(() {
+        isLoading = true;
+      });
+
+      loadFreelancers(
+        skill: result["skill"],
+        country: result["country"],
+        maxRate: result["max_rate"],
+      );
+    });
   }
 
   bool isLoading = true;
@@ -46,16 +56,24 @@ class _JobListState extends State<FreelancerList> {
 
   }
 
-  Future<void> loadFreelancers() async {
+  Future<void> loadFreelancers({
+    String? skill,
+    String? country,
+    int? maxRate,
+  }) async {
     try {
-      final data = await FreelancerService.fetchFreelancers();
-      print("Freelancers length => ${freelancers.length}");
+      final data = await FreelancerService.fetchFreelancers(
+        skill: skill,
+        country: country, // ✅ PASS COUNTRY
+        maxRate: maxRate ?? 50,
+      );
+
       setState(() {
         freelancers = data;
         isLoading = false;
       });
     } catch (e) {
-      isLoading = false;
+      setState(() => isLoading = false);
     }
   }
 
@@ -131,7 +149,7 @@ class _JobListState extends State<FreelancerList> {
                           setState(() {
                             selectedSort = value;
                           });
-                      
+
                           // TODO: Apply sorting logic here
                         },
                         itemBuilder: (context) => const [
@@ -217,11 +235,11 @@ class _JobListState extends State<FreelancerList> {
                     : freelancers.isEmpty
                     ? const Center(child: Text("No freelancers found"))
                     : ListView.builder(
-                        itemCount: freelancers.length,
-                        itemBuilder: (context, index) {
-                          return FreelancerCard(freelancer: freelancers[index]);
-                        },
-                      ),
+                  itemCount: freelancers.length,
+                  itemBuilder: (context, index) {
+                    return FreelancerCard(freelancer: freelancers[index]);
+                  },
+                ),
               ),
             ],
           ),

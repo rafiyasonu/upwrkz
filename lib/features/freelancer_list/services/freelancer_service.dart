@@ -5,11 +5,12 @@ class FreelancerService {
   static Future<List<Freelancer>> fetchFreelancers({
     int page = 1,
     String? skill,
+    String? country, // IND
     String sortBy = 'default',
     int minRate = 0,
     int maxRate = 50,
   }) async {
-    /// 🔹 RAW QUERY PARAMS
+
     final Map<String, dynamic> rawParams = {
       "page": page,
       "sort_by": sortBy,
@@ -18,24 +19,16 @@ class FreelancerService {
 
       if (skill != null && skill.isNotEmpty)
         "byskillsname[]": skill,
+
+      if (country != null && country.isNotEmpty)
+        "country": country, // ✅ FIXED
     };
 
-    /// 🔥 REMOVE EMPTY / NULL VALUES
     final Map<String, String> cleanQuery = {
       for (final entry in rawParams.entries)
-        if (entry.value != null && entry.value.toString().isNotEmpty)
-          entry.key: entry.value.toString(),
+        entry.key: entry.value.toString(),
     };
 
-    /// 🧪 CONSOLE LOGS (BEFORE API CALL)
-    print("API PATH => /findtalents");
-    print("QUERY PARAMS => $cleanQuery");
-
-    final debugUri = Uri.parse("https://upwrkz.com/app/findtalents")
-        .replace(queryParameters: cleanQuery);
-    print("FINAL URL => $debugUri");
-
-    /// 🔹 API CALL
     final response = await AuthUser().callApi(
       method: "GET",
       api: "/findtalents",
@@ -43,9 +36,7 @@ class FreelancerService {
       requireAuth: false,
     );
 
-    /// 🔹 SAFE PARSING
     final list = response?['response']?['data']?['list'];
-
     if (list == null || list is! List) return [];
 
     return list.map((e) => Freelancer.fromJson(e)).toList();
