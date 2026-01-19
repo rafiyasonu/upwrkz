@@ -51,8 +51,6 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
 
           isLoading = false;
         });
-        print("🔔 NOTIFICATIONS LIST:");
-        print(const JsonEncoder.withIndent('  ').convert(notifications));
       } else {
         setState(() => isLoading = false);
       }

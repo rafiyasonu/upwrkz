@@ -85,6 +85,7 @@ class _LoginState extends State<Login> {
 
       await prefs.setString("member_id", memberId);
       await prefs.setString("member_data", jsonEncode(response));
+      await prefs.setBool('onboarding_done', true);
 
       // ✅ STEP 4: Navigate
       Navigator.pushReplacement(

@@ -96,31 +96,10 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
           isLoading = false;
         });
-        print("🔔 NOTIFICATIONS LIST:");
-        print(const JsonEncoder.withIndent('  ').convert(notifications));
-
-        print("📄 CONTRACTS FULL DATA:");
-        print(const JsonEncoder.withIndent('  ').convert(contracts));
-
-        print("📨 BID INVITATIONS FULL DATA:");
-        print(const JsonEncoder.withIndent('  ').convert(bidInvites));
-
-        print("📨 OFFER INVITATIONS FULL DATA:");
-        print(const JsonEncoder.withIndent('  ').convert(offerInvites));
-
-        print("📊 STATS:");
-        print(const JsonEncoder.withIndent('  ').convert(stats));
-
-        print("💰 WALLET:");
-        print(const JsonEncoder.withIndent('  ').convert(wallet));
-
-        print("📥 FULL DASHBOARD RESPONSE:");
-        print(const JsonEncoder.withIndent('  ').convert(res));
       } else {
         setState(() => isLoading = false);
       }
     } catch (e) {
-      print("❌ Dashboard error: $e");
       if (mounted) setState(() => isLoading = false);
     }
   }

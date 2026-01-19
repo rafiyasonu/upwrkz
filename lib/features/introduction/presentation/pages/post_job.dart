@@ -103,7 +103,7 @@ class PostJob extends StatelessWidget {
                   ),
                   const Spacer(),
                   NextButton(
-                    text: "Next",
+                    text: "Nexts",
                     onTap: () {
                       Navigator.push(
                         context,

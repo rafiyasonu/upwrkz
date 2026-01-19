@@ -16,7 +16,6 @@ class AuthUser {
 
       return memberData != null ? jsonDecode(memberData) : null;
     } catch (e) {
-      print("❌ Error reading member data: $e");
       return null;
     }
   }
@@ -35,13 +34,6 @@ class AuthUser {
     };
 
     if (requireAuth) {
-      print("🧾 ===== USER SESSION DEBUG =====");
-      print("🆔 memberId     : ${userSession.memberId}");
-      print("🔐 authToken   : ${userSession.authToken}");
-      print("📧 email       : ${userSession.email}");
-      print("👤 username    : ${userSession.username}");
-      print("🧾 Raw Session : $userSession");
-      print("🧾 =============================");
       final sessionMemberId = userSession.memberId;
       final sessionToken = userSession.authToken;
 
@@ -87,11 +79,6 @@ class AuthUser {
     } else {
       url = Uri.parse(baseURL + api).replace(queryParameters: queryParams);
     }
-
-    print("🌍 FINAL URL = $url");
-    print("📦 BODY = $data");
-    print("📌 HEADERS = $headers");
-
     try {
       http.Response response;
 
@@ -123,12 +110,9 @@ class AuthUser {
         default:
           throw Exception("❌ Unsupported HTTP method");
       }
-
-      print("📥 Raw Response = ${response.body}");
       return jsonDecode(response.body);
 
     } catch (e) {
-      print("❌ API ERROR: $e");
       return {"status": 0, "message": "Unexpected error occurred"};
     }
   }
@@ -143,19 +127,13 @@ class AuthUser {
 
     request.headers.addAll(headers);
 
-    // Loop through all fields
     data.forEach((key, value) async {
       if (value is File) {
-        // File upload
         request.files.add(await http.MultipartFile.fromPath(key, value.path));
       } else {
-        // Normal field
         request.fields[key] = value.toString();
       }
     });
-
-    print("📤 Sending Multipart FormData...");
-
     final streamedResponse = await request.send();
     return await http.Response.fromStream(streamedResponse);
   }

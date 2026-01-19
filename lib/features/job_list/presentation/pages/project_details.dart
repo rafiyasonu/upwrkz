@@ -295,7 +295,7 @@ class _JobDetailsState extends State<JobDetails> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: hasSubmittedProposal ? "Revised Proposal" : "Send Proposal",
+          title: hasSubmittedProposal ? "Revised Proposal" : "Send Proposals",
           onTap: () {
             if (!hasSubmittedProposal) {
               // means button text = "Send Proposal"
