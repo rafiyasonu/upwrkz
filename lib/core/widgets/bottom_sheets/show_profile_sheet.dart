@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
+import '../../session/session.dart';
 
 class ShowProfileSheet extends StatelessWidget {
   const ShowProfileSheet({Key? key}) : super(key: key);
@@ -14,7 +17,7 @@ class ShowProfileSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // USER INFO
+          /// USER INFO
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
@@ -55,26 +58,42 @@ class ShowProfileSheet extends StatelessWidget {
           ),
 
           const SizedBox(height: 18),
-          Divider(color: Colors.grey.shade300, thickness: 1),
+          Divider(color: Colors.grey.shade300),
           const SizedBox(height: 6),
 
+          /// SETTINGS
           _menuItem(
             icon: Icons.settings,
             title: "Settings",
             onTap: () {},
           ),
 
+          /// PROJECTS
           _menuItem(
             icon: Icons.description_outlined,
             title: "Projects",
             onTap: () {},
           ),
 
+          /// LOGOUT
           _menuItem(
             icon: Icons.logout,
             title: "Logout",
             iconColor: Colors.deepOrange,
-            onTap: () {},
+            onTap: () async {
+              final prefs = await SharedPreferences.getInstance();
+
+              await prefs.remove('member_data');
+
+              userSession.isFreelancer.value = false;
+
+              Navigator.pop(context);
+
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const Login()),
+                (route) => false,
+              );
+            },
           ),
         ],
       ),
@@ -82,6 +101,7 @@ class ShowProfileSheet extends StatelessWidget {
   }
 }
 
+/// MENU ITEM WIDGET
 Widget _menuItem({
   required IconData icon,
   required String title,
@@ -101,7 +121,7 @@ Widget _menuItem({
   );
 }
 
-/// 🚀 GLOBAL FUNCTION
+/// GLOBAL FUNCTION TO SHOW BOTTOM SHEET
 void showProfileSheet(BuildContext context) {
   showModalBottomSheet(
     context: context,
