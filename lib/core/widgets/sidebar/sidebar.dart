@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dart';
 import 'package:upwrkz/features/finance_screens/presentation/pages/invoice.dart';
 import 'package:upwrkz/features/finance_screens/presentation/pages/transaction.dart';
@@ -37,6 +39,28 @@ class _SidebarState extends State<Sidebar> {
     });
   }
 
+  Future<void> logout(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    // ✅ Clear stored user data
+    await prefs.remove('member_data');
+
+    // ✅ Reset runtime session values
+    userSession.isFreelancer.value = false;
+
+    // ✅ Reset sidebar state
+    activeSidebarItem.value = "";
+
+    // ✅ Close drawer first
+    Navigator.of(context).pop();
+
+    // ✅ Navigate to Login and clear stack
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const Login()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String>(
@@ -51,15 +75,17 @@ class _SidebarState extends State<Sidebar> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   /// HEADER
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Image.asset("assets/images/logo.png", height: 32),
                       IconButton(
-                        icon: const Icon(Icons.close,
-                            size: 28, color: AppColors.primary),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 28,
+                          color: AppColors.primary,
+                        ),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
@@ -71,18 +97,29 @@ class _SidebarState extends State<Sidebar> {
                     children: const [
                       CircleAvatar(
                         radius: 26,
-                        backgroundImage: AssetImage("assets/images/profileimg.png"),
+                        backgroundImage: AssetImage(
+                          "assets/images/profileimg.png",
+                        ),
                       ),
                       SizedBox(width: 12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Rafiya Sheikh",
-                              style: TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.w600)),
+                          Text(
+                            "Rafiya Sheikh",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           SizedBox(height: 3),
-                          Text("Mobile App Developer",
-                              style: TextStyle(fontSize: 13, color: Colors.black54)),
+                          Text(
+                            "Mobile App Developer",
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.black54,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -120,7 +157,6 @@ class _SidebarState extends State<Sidebar> {
                       physics: const BouncingScrollPhysics(),
                       child: Column(
                         children: [
-
                           /// DASHBOARD
                           SidebarItem(
                             icon: Icons.dashboard_outlined,
@@ -132,8 +168,8 @@ class _SidebarState extends State<Sidebar> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                    builder: (_) =>
-                                    const FreelancerDashboard()),
+                                  builder: (_) => const FreelancerDashboard(),
+                                ),
                               );
                             },
                           ),
@@ -149,7 +185,8 @@ class _SidebarState extends State<Sidebar> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                    builder: (_) => const ChatListScreen()),
+                                  builder: (_) => const ChatListScreen(),
+                                ),
                               );
                             },
                           ),
@@ -169,7 +206,8 @@ class _SidebarState extends State<Sidebar> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) => const NotificationScreen(),
+                                      builder: (_) =>
+                                          const NotificationScreen(),
                                     ),
                                   );
                                 },
@@ -188,7 +226,8 @@ class _SidebarState extends State<Sidebar> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                    builder: (_) => const Favorite()),
+                                  builder: (_) => const Favorite(),
+                                ),
                               );
                             },
                           ),
@@ -265,51 +304,55 @@ class _SidebarState extends State<Sidebar> {
                           if (expandedMenu == "projects")
                             userSession.isFreelancer.value
                                 ? SubmenuList(
-                              // 👩‍💻 FREELANCER MENU
-                              items: const [
-                                "My Proposals",
-                                "My Offers",
-                                "My Contracts",
-                              ],
-                              onItemTap: (item) {
-                                activeSidebarItem.value = item;
-                                Navigator.pop(context);
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => {
-                                      "My Proposals": const MyProposals(),
-                                      "My Offers": const MyOffers(),
-                                      "My Contracts": const MyContracts(),
-                                    }[item]!,
-                                  ),
-                                );
-                              },
-                            )
+                                    // 👩‍💻 FREELANCER MENU
+                                    items: const [
+                                      "My Proposals",
+                                      "My Offers",
+                                      "My Contracts",
+                                    ],
+                                    onItemTap: (item) {
+                                      activeSidebarItem.value = item;
+                                      Navigator.pop(context);
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => {
+                                            "My Proposals": const MyProposals(),
+                                            "My Offers": const MyOffers(),
+                                            "My Contracts": const MyContracts(),
+                                          }[item]!,
+                                        ),
+                                      );
+                                    },
+                                  )
                                 : SubmenuList(
-                              // 🏢 EMPLOYER MENU
-                              items: const [
-                                "All Posting",
-                                "All Offers",
-                                "All Contracts",
-                                "Post a Job",
-                              ],
-                              onItemTap: (item) {
-                                activeSidebarItem.value = item;
-                                Navigator.pop(context);
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => {
-                                      "All Posting": const AllPosting(),          // 👈 adjust if needed
-                                      "All Offers": const AllOffers(),          // employer version if exists
-                                      "All Contracts": const AllContract(),    // employer version if exists
-                                      "Post a Job": const JobPostStepOne(),     // 🚫 no bottom nav
-                                    }[item]!,
+                                    // 🏢 EMPLOYER MENU
+                                    items: const [
+                                      "All Posting",
+                                      "All Offers",
+                                      "All Contracts",
+                                      "Post a Job",
+                                    ],
+                                    onItemTap: (item) {
+                                      activeSidebarItem.value = item;
+                                      Navigator.pop(context);
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => {
+                                            "All Posting":
+                                                const AllPosting(), // 👈 adjust if needed
+                                            "All Offers":
+                                                const AllOffers(), // employer version if exists
+                                            "All Contracts":
+                                                const AllContract(), // employer version if exists
+                                            "Post a Job":
+                                                const JobPostStepOne(), // 🚫 no bottom nav
+                                          }[item]!,
+                                        ),
+                                      );
+                                    },
                                   ),
-                                );
-                              },
-                            ),
 
                           const SizedBox(height: 10),
                           const Divider(),
@@ -325,7 +368,8 @@ class _SidebarState extends State<Sidebar> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                    builder: (_) => const Settings()),
+                                  builder: (_) => const Settings(),
+                                ),
                               );
                             },
                           ),
@@ -335,6 +379,9 @@ class _SidebarState extends State<Sidebar> {
                             icon: Icons.logout,
                             label: "Logout",
                             fixedColor: Colors.red,
+                            onTap: () {
+                              logout(context);
+                            },
                           ),
 
                           const SizedBox(height: 20),
@@ -343,8 +390,7 @@ class _SidebarState extends State<Sidebar> {
                     ),
                   ),
                 ],
-              )
-
+              ),
             ),
           ),
         );
@@ -378,8 +424,7 @@ class SidebarItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const Color activeColor = AppColors.primary;
-    final Color color =
-        fixedColor ?? (isActive ? activeColor : Colors.black87);
+    final Color color = fixedColor ?? (isActive ? activeColor : Colors.black87);
 
     return InkWell(
       onTap: onTap,
@@ -389,23 +434,29 @@ class SidebarItem extends StatelessWidget {
           children: [
             Icon(icon, color: color),
             const SizedBox(width: 14),
-            Text(label,
-                style: TextStyle(
-                    color: color,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500)),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
             const Spacer(),
             if (badgeCount != null)
               Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 2,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.red,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(badgeCount.toString(),
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 12)),
+                child: Text(
+                  badgeCount.toString(),
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                ),
               ),
             if (showArrow)
               Icon(
@@ -420,6 +471,7 @@ class SidebarItem extends StatelessWidget {
     );
   }
 }
+
 final Map<String, IconData> submenuIcons = {
   // Finance
   "Add Fund": Icons.account_balance_wallet_outlined,
@@ -437,18 +489,13 @@ final Map<String, IconData> submenuIcons = {
   "All Offers": Icons.local_offer_outlined,
   "All Contracts": Icons.assignment_outlined,
   "Post a Job": Icons.add_circle_outline,
-
 };
 
 class SubmenuList extends StatelessWidget {
   final List<String> items;
   final Function(String)? onItemTap;
 
-  const SubmenuList({
-    super.key,
-    required this.items,
-    this.onItemTap,
-  });
+  const SubmenuList({super.key, required this.items, this.onItemTap});
 
   @override
   Widget build(BuildContext context) {
@@ -458,14 +505,12 @@ class SubmenuList extends StatelessWidget {
         return Column(
           children: items.map((item) {
             final bool isActive = activeItem == item;
-            final Color color =
-            isActive ? AppColors.primary : Colors.black87;
+            final Color color = isActive ? AppColors.primary : Colors.black87;
 
             return InkWell(
               onTap: () => onItemTap?.call(item),
               child: Padding(
-                padding:
-                const EdgeInsets.only(left: 32, top: 10, bottom: 10),
+                padding: const EdgeInsets.only(left: 32, top: 10, bottom: 10),
                 child: Row(
                   children: [
                     Icon(
@@ -479,8 +524,9 @@ class SubmenuList extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         color: color,
-                        fontWeight:
-                        isActive ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: isActive
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   ],
@@ -493,4 +539,3 @@ class SubmenuList extends StatelessWidget {
     );
   }
 }
-
