@@ -18,6 +18,7 @@ class UserSession {
   String? countryCode; // IN
   String? countryName; // India ✅ ADD
   bool get isEmployer => !isFreelancer.value;
+  String? userType;
 
   /// Save user after signup / login
   void setUser({
@@ -29,6 +30,7 @@ class UserSession {
     String? countryCode,
     String? countryName, // ✅ ADD
     String? authToken,
+    String? userType,
   }) {
     this.isFreelancer.value = isFreelancer;
     this.memberId = memberId;
@@ -38,6 +40,7 @@ class UserSession {
     this.countryCode = countryCode;
     this.countryName = countryName; // ✅ ADD
     this.authToken = authToken;
+    this.userType = userType;
   }
 
 

@@ -14,10 +14,10 @@ class FreelancerList extends StatefulWidget {
   const FreelancerList({super.key});
 
   @override
-  State<FreelancerList> createState() => _JobListState();
+  State<FreelancerList> createState() => _FreelancerListState();
 }
 
-class _JobListState extends State<FreelancerList> {
+class _FreelancerListState extends State<FreelancerList> {
 
   // ✅ FILTER STATE (PERSISTED)
   List<String> selectedSkills = [];
@@ -29,7 +29,15 @@ class _JobListState extends State<FreelancerList> {
 
   int selectedIndex = 0; // default tab
   final navItems = buildNavItems();
-  String selectedSort = "Sort by";
+  String selectedSortLabel = "Sort by"; // UI text
+  String selectedSortBy = "default";    // API value
+
+  final Map<String, String> sortMap = {
+    "Relevance": "relevance",
+    "Rating": "rating",
+    "Newest": "latest",
+    "Oldest": "old",
+  };
 
   void _openFilterSheet() {
     showModalBottomSheet<Map<String, dynamic>>(
@@ -57,7 +65,9 @@ class _JobListState extends State<FreelancerList> {
         skills: selectedSkills,
         country: selectedCountry,
         maxRate: selectedMaxRate,
+        sortBy: selectedSortBy,
       );
+
     });
   }
 
@@ -73,12 +83,14 @@ class _JobListState extends State<FreelancerList> {
     List<String>? skills,
     String? country,
     int? maxRate,
+    String? sortBy,
   }) async {
     try {
       final data = await FreelancerService.fetchFreelancers(
         skills: skills,
         country: country,
         maxRate: maxRate ?? 50,
+        sortBy: sortBy ?? selectedSortBy,
       );
 
       setState(() {
@@ -160,11 +172,19 @@ class _JobListState extends State<FreelancerList> {
                       child: PopupMenuButton<String>(
                         onSelected: (value) {
                           setState(() {
-                            selectedSort = value;
+                            selectedSortLabel = value;
+                            selectedSortBy = sortMap[value]!;
+                            isLoading = true;
                           });
 
-                          // TODO: Apply sorting logic here
+                          loadFreelancers(
+                            skills: selectedSkills,
+                            country: selectedCountry,
+                            maxRate: selectedMaxRate,
+                            sortBy: selectedSortBy,
+                          );
                         },
+
                         itemBuilder: (context) => const [
                           PopupMenuItem(
                             value: "Relevance",
@@ -207,7 +227,7 @@ class _JobListState extends State<FreelancerList> {
                               const Icon(Icons.swap_vert, size: 18, color: AppColors.primary),
                               const SizedBox(width: 4),
                               Text(
-                                selectedSort,
+                                selectedSortLabel,
                                 style: const TextStyle(
                                   fontSize: 13,
                                   color: AppColors.primary,
@@ -241,7 +261,7 @@ class _JobListState extends State<FreelancerList> {
 
               ),
 
-              // ---------------- JOB LIST ----------------
+              // ---------------- Freelancer LIST ----------------
               Expanded(
                 child: isLoading
                     ? const Center(child: CircularProgressIndicator())

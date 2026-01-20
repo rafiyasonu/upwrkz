@@ -74,6 +74,7 @@ class _LoginState extends State<Login> {
         name: data["member_name"],
         countryCode: data["country_code"],
         authToken: data["member_token"],
+        userType: data["member_type"]
       );
 
       debugPrint(

@@ -11,6 +11,7 @@ import '../bottom_sheets/show_profile_sheet.dart';
 import 'bottom_navigation bar.dart';
 
 List<BottomNavItem> buildNavItems() {
+  print("isFreelancer: ${userSession.userType}");
   if (userSession.isFreelancer.value) {
     return [
       BottomNavItem(

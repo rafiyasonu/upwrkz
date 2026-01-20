@@ -94,10 +94,13 @@ class _FilterContentState extends State<_FilterContent> {
   late final Map<String, String> countryNameToCode = {
     for (var c in widget.filters.allLocation) c.name: c.code,
   };
+
   late final Map<String, String> countryCodeToName = {
     for (var c in widget.filters.allLocation) c.code: c.name,
   };
+
   late final List<String> countryNames = countryNameToCode.keys.toList();
+
 
   final LayerLink _skillLayerLink = LayerLink();
   OverlayEntry? _skillOverlayEntry;
@@ -121,8 +124,10 @@ class _FilterContentState extends State<_FilterContent> {
 
     selectedSkillKeys = List<String>.from(widget.initialSkills ?? []);
 
-    selectedCountry = widget.initialCountry;
-    countryController.text = widget.initialCountry ?? "";
+    if (widget.initialCountry != null) {
+      selectedCountry = countryCodeToName[widget.initialCountry];
+      countryController.text = selectedCountry ?? "";
+    }
 
     maxRate = (widget.initialMaxRate ??
         widget.filters.maxHourlyRate)
