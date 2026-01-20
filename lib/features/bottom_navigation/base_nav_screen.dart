@@ -18,34 +18,50 @@ class BaseNavScreen extends StatefulWidget {
 
 class _BaseNavScreenState extends State<BaseNavScreen> {
   late int _selectedIndex;
-  late List<BottomNavItem> _navItems;
 
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex;
-    _navItems = buildNavItems();
   }
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
       valueListenable: userSession.isFreelancer,
-      builder: (context, _, __) {
-        _navItems = buildNavItems(); // refresh when role changes
+      builder: (context, isFreelancer, _) {
+        return FutureBuilder<List<BottomNavItem>>(
+          future: buildNavItems(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
 
-        return Scaffold(
-          body: _navItems[_selectedIndex].screen,
+            if (snapshot.hasError) {
+              return Scaffold(
+                body: Center(
+                  child: Text('Error: ${snapshot.error}'),
+                ),
+              );
+            }
 
-          bottomNavigationBar: AppBottomNavigationBar(
-            selectedIndex: _selectedIndex,
-            items: _navItems,
-            onItemSelected: (index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            },
-          ),
+            final navItems = snapshot.data!;
+
+            return Scaffold(
+              body: navItems[_selectedIndex].screen,
+              bottomNavigationBar: AppBottomNavigationBar(
+                selectedIndex: _selectedIndex,
+                items: navItems,
+                onItemSelected: (index) {
+                  setState(() {
+                    _selectedIndex = index;
+                  });
+                },
+              ),
+            );
+          },
         );
       },
     );

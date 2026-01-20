@@ -49,7 +49,7 @@ class _LoginState extends State<Login> {
     setState(() => isLoading = true);
 
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove("member_data"); // clear old session
+    await prefs.remove("member_data");
 
     final response = await AuthUser().callApi(
       method: "POST",
@@ -64,10 +64,8 @@ class _LoginState extends State<Login> {
     if (response != null && response["status"] == 1) {
       final data = response["response"]["data"];
 
-      // ✅ STEP 1: Extract member type FIRST
-      final memberType = data["member_type"]; // 'F' or 'E'
+      final memberType = data["member_type"];
 
-      // ✅ STEP 2: Set session ONCE with correct values
       userSession.setUser(
         isFreelancer: memberType == 'F',
         memberId: data["member_id"].toString(),
@@ -83,7 +81,7 @@ class _LoginState extends State<Login> {
 
       // ✅ STEP 3: Persist to SharedPreferences
       final memberId = data["member_id"].toString();
-
+      await prefs.setString("member_type", memberType);
       await prefs.setString("member_id", memberId);
       await prefs.setString("member_data", jsonEncode(response));
       await prefs.setBool('onboarding_done', true);
