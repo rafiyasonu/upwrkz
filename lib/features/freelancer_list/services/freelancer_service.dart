@@ -4,27 +4,40 @@ import '../data/models/freelancer_model.dart';
 class FreelancerService {
   static Future<List<Freelancer>> fetchFreelancers({
     int page = 1,
-    List<String>? skills, // ✅ multiple skills
+    List<String>? skills,
     String? country,
-    String sortBy = 'default',
+    String? sortBy,
     int minRate = 0,
     int maxRate = 50,
+    String? term,
   }) async {
 
-    // 🔹 Base query params
+    // 🔹 REQUIRED BASE PARAMS (matches Postman)
     final Map<String, String> query = {
+      "originatesoft_lang": "en", // ✅ REQUIRED
       "page": page.toString(),
-      "sort_by": sortBy,
-      "min": minRate.toString(),
-      "max": maxRate.toString(),
     };
 
-    // 🔹 Country
+    // 🔹 Optional range filter (only if user touched it)
+    if (minRate != 0 || maxRate != 50) {
+      query["min"] = minRate.toString();
+      query["max"] = maxRate.toString();
+    }
+    // 🔹 search by name
+    if (term != null && term.trim().isNotEmpty) {
+      query["term"] = term.trim();
+    }
+    // 🔹 Optional sort
+    if (sortBy != null && sortBy.isNotEmpty) {
+      query["sort_by"] = sortBy;
+    }
+
+    // 🔹 Optional country
     if (country != null && country.isNotEmpty) {
       query["country"] = country;
     }
 
-    // 🔥 Multiple skills → repeated query params
+    // 🔹 Optional skills (repeat params)
     if (skills != null && skills.isNotEmpty) {
       for (int i = 0; i < skills.length; i++) {
         query["byskillsname[$i]"] = skills[i];

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/job_list/data/models/job_model.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/milestone_submit_proposal.dart';
+import 'package:upwrkz/features/job_list/presentation/pages/project_submit_proposal.dart';
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
@@ -302,7 +303,7 @@ class _JobDetailsState extends State<JobDetails> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const SendProposal(),
+                  builder: (_) => const SubmitProposal(),
                 ),
               );
             } else {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/colors.dart';
@@ -5,7 +7,6 @@ import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/freelancer_list/freelancer_card.dart';
 import '../../../../core/widgets/freelancer_list/freelancer_filter_bottomsheet.dart';
 import '../../data/models/freelancer_model.dart';
-import '../../services/freelancer_filter_services.dart';
 import '../../services/freelancer_service.dart';
 
 enum SortType { relevance, rating, newest, oldest }
@@ -18,7 +19,9 @@ class FreelancerList extends StatefulWidget {
 }
 
 class _FreelancerListState extends State<FreelancerList> {
-
+  final TextEditingController searchController = TextEditingController();
+  Timer? _debounce;
+  String? searchTerm;
   // ✅ FILTER STATE (PERSISTED)
   List<String> selectedSkills = [];
   String? selectedCountry;
@@ -29,11 +32,11 @@ class _FreelancerListState extends State<FreelancerList> {
 
   int selectedIndex = 0; // default tab
   final navItems = buildNavItems();
-  String selectedSortLabel = "Sort by"; // UI text
-  String selectedSortBy = "default";    // API value
+  String selectedSortLabel = "Relevance";
+  String? selectedSortBy; // ✅ null means relevance
 
-  final Map<String, String> sortMap = {
-    "Relevance": "relevance",
+  final Map<String, String?> sortMap = {
+    "Relevance": null,      // ✅ default behavior
     "Rating": "rating",
     "Newest": "latest",
     "Oldest": "old",
@@ -66,6 +69,7 @@ class _FreelancerListState extends State<FreelancerList> {
         country: selectedCountry,
         maxRate: selectedMaxRate,
         sortBy: selectedSortBy,
+        term: searchTerm,
       );
 
     });
@@ -74,9 +78,15 @@ class _FreelancerListState extends State<FreelancerList> {
   @override
   void initState() {
     super.initState();
-    print ('ddadadd :$FreelancerList');
-    loadFreelancers();
 
+    // ✅ Explicitly reset everything
+    selectedSkills = [];
+    selectedCountry = null;
+    selectedMaxRate = null;
+    selectedSortBy = null;
+    selectedSortLabel = "Relevance";
+
+    loadFreelancers(); // 🔥 pure API call
   }
 
   Future<void> loadFreelancers({
@@ -84,13 +94,15 @@ class _FreelancerListState extends State<FreelancerList> {
     String? country,
     int? maxRate,
     String? sortBy,
+    String? term,
   }) async {
     try {
       final data = await FreelancerService.fetchFreelancers(
         skills: skills,
         country: country,
         maxRate: maxRate ?? 50,
-        sortBy: sortBy ?? selectedSortBy,
+        sortBy: sortBy, // null = relevance
+        term: term,
       );
 
       setState(() {
@@ -100,6 +112,12 @@ class _FreelancerListState extends State<FreelancerList> {
     } catch (e) {
       setState(() => isLoading = false);
     }
+  }
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -144,15 +162,38 @@ class _FreelancerListState extends State<FreelancerList> {
                           children: [
                             const Icon(Icons.search, color: Colors.black54, size: 20),
                             const SizedBox(width: 5),
-                            const Expanded(
+                            Expanded(
                               child: TextField(
+                                controller: searchController,
                                 cursorColor: Colors.black45,
                                 cursorHeight: 18,
-                                decoration: InputDecoration(
+                                decoration: const InputDecoration(
                                   hintText: "Search talent",
                                   border: InputBorder.none,
-                                  hintStyle: TextStyle(fontSize: 14, color: Colors.black54, height: 1.9),
+                                  hintStyle: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.black54,
+                                    height: 1.9,
+                                  ),
                                 ),
+                                onChanged: (value) {
+                                  if (_debounce?.isActive ?? false) _debounce!.cancel();
+
+                                  _debounce = Timer(const Duration(milliseconds: 500), () {
+                                    setState(() {
+                                      searchTerm = value.trim();
+                                      isLoading = true;
+                                    });
+
+                                    loadFreelancers(
+                                      skills: selectedSkills,
+                                      country: selectedCountry,
+                                      maxRate: selectedMaxRate,
+                                      sortBy: selectedSortBy,
+                                      term: searchTerm, // 🔥 search by name
+                                    );
+                                  });
+                                },
                               ),
                             ),
                           ],
@@ -173,7 +214,7 @@ class _FreelancerListState extends State<FreelancerList> {
                         onSelected: (value) {
                           setState(() {
                             selectedSortLabel = value;
-                            selectedSortBy = sortMap[value]!;
+                            selectedSortBy = sortMap[value]; // may be null
                             isLoading = true;
                           });
 
@@ -182,6 +223,7 @@ class _FreelancerListState extends State<FreelancerList> {
                             country: selectedCountry,
                             maxRate: selectedMaxRate,
                             sortBy: selectedSortBy,
+                            term: searchTerm,
                           );
                         },
 
