@@ -19,33 +19,63 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
   int selectedIndex = 0; // default tab
   final navItems = buildNavItems();
 
-  List<JobModel> jobs = [];
   bool isLoading = true;
+  bool isLoadMore = false;
+  bool hasMore = true;
+
   int page = 1;
+
+  List<JobModel> jobs = [];
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     fetchJobList();
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200) {
+        fetchJobList(loadMore: true);
+      }
+    });
   }
 
-  Future<void> fetchJobList() async {
+  Future<void> fetchJobList({bool loadMore = false}) async {
+    if (loadMore && (!hasMore || isLoadMore)) return;
+
+    if (loadMore) {
+      setState(() => isLoadMore = true);
+    } else {
+      setState(() => isLoading = true);
+    }
+
     try {
       final data = await JobService.fetchJobs(page: page);
+
       setState(() {
-        jobs = data;
-        isLoading = false;
+        if (loadMore) {
+          jobs.addAll(data); // ✅ append
+        } else {
+          jobs = data;
+        }
+
+        if (data.length < 10) {
+          hasMore = false; // last page reached
+        } else {
+          page++;
+        }
       });
     } catch (e) {
-      isLoading = false;
       debugPrint("❌ Job API Error: $e");
+    } finally {
+      setState(() {
+        isLoading = false;
+        isLoadMore = false;
+      });
     }
   }
 
-  void _openFilterSheet() async {
-    final filters = await JobFilterService.fetchFilters();
-    if (filters == null) return;
-
+  void _openFilterSheet() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -53,7 +83,7 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (_) {
-        return FilterBottomSheet(filters: filters);
+        return const FilterBottomSheet();
       },
     );
   }
@@ -135,12 +165,20 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                     : jobs.isEmpty
                     ? const Center(child: Text("No jobs found"))
                     : ListView.separated(
-                        itemCount: jobs.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 0),
-                        itemBuilder: (context, index) {
-                          return JobCard(job: jobs[index]);
-                        },
-                      ),
+                  controller: _scrollController,
+                  itemCount: jobs.length + (hasMore ? 1 : 0),
+                  separatorBuilder: (_, __) => const SizedBox(height: 0),
+                  itemBuilder: (context, index) {
+                    if (index < jobs.length) {
+                      return JobCard(job: jobs[index]);
+                    } else {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                  },
+                )
               ),
             ],
           ),

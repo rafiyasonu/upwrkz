@@ -36,16 +36,23 @@ class _JobDetailsState extends State<JobDetails> {
   }
 
   Future<void> _loadDetails() async {
-    final data = await _service.fetchJobDetails(
-      projectId: widget.job.id,
-    );
+    try {
+      final res = await _service.fetchJobDetails(
+        projectId: widget.job.id,
+      );
 
-    if (data != null) {
-      setState(() {
-        details = JobDetailsModel.fromJson(data);
-        isLoading = false;
-      });
-    } else {
+      final jobData = res?['response']?['data'];
+
+      if (jobData != null) {
+        setState(() {
+          details = JobDetailsModel.fromJson(jobData);
+          isLoading = false;
+        });
+      } else {
+        setState(() => isLoading = false);
+      }
+    } catch (e) {
+      debugPrint("JobDetails error: $e");
       setState(() => isLoading = false);
     }
   }

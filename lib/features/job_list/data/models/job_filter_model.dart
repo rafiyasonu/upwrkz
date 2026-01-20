@@ -13,21 +13,26 @@ class JobFilterResponse {
 
   factory JobFilterResponse.fromJson(Map<String, dynamic> json) {
     return JobFilterResponse(
-      categories: (json["category"] as List)
+      categories: (json["category"] as List? ?? [])
           .map((e) => Category.fromJson(e))
           .toList(),
-      jobTypes: (json["job_type"] as List)
+
+      jobTypes: (json["job_type"] as List? ?? [])
           .map((e) => SimpleOption.fromJson(e))
           .toList(),
-      hourlyTypes: (json["is_hourly"] as List)
+
+      hourlyTypes: (json["is_hourly"] as List? ?? [])
           .map((e) => SimpleOption.fromJson(e))
           .toList(),
-      experienceLevels: (json["experience_level"] as List)
+
+      experienceLevels: (json["experience_level"] as List? ?? [])
           .map((e) => ExperienceLevel.fromJson(e))
           .toList(),
     );
   }
 }
+
+/* ===================== CATEGORY ===================== */
 
 class Category {
   final String id;
@@ -42,53 +47,68 @@ class Category {
 
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
-      id: json["category_id"],
-      name: json["category_name"],
-      subCategories: (json["sub_category"] as List)
+      id: json["category_id"].toString(),
+      name: json["category_name"] ?? "",
+      subCategories: (json["sub_category"] as List? ?? [])
           .map((e) => SubCategory.fromJson(e))
           .toList(),
     );
   }
 }
 
+/* ===================== SUB CATEGORY ===================== */
+
 class SubCategory {
   final String id;
   final String name;
 
-  SubCategory({required this.id, required this.name});
+  SubCategory({
+    required this.id,
+    required this.name,
+  });
 
   factory SubCategory.fromJson(Map<String, dynamic> json) {
     return SubCategory(
-      id: json["category_subchild_id"],
-      name: json["category_subchild_name"],
+      id: json["category_subchild_id"].toString(),
+      name: json["category_subchild_name"] ?? "",
     );
   }
 }
+
+/* ===================== SIMPLE OPTION ===================== */
 
 class SimpleOption {
   final String name;
   final String value;
 
-  SimpleOption({required this.name, required this.value});
+  SimpleOption({
+    required this.name,
+    required this.value,
+  });
 
   factory SimpleOption.fromJson(Map<String, dynamic> json) {
     return SimpleOption(
-      name: json["name"],
-      value: json["value"],
+      name: json["name"] ?? "",
+      value: json["value"].toString(),
     );
   }
 }
+
+/* ===================== EXPERIENCE LEVEL ===================== */
 
 class ExperienceLevel {
   final String id;
   final String name;
 
-  ExperienceLevel({required this.id, required this.name});
+  ExperienceLevel({
+    required this.id,
+    required this.name,
+  });
 
   factory ExperienceLevel.fromJson(Map<String, dynamic> json) {
     return ExperienceLevel(
-      id: json["experience_level_id"],
-      name: json["experience_level_name"],
+      id: json["experience_level_id"].toString(),
+      name: json["experience_level_name"] ?? "",
     );
   }
 }

@@ -84,15 +84,15 @@ class JobDetailsModel {
   });
 
   factory JobDetailsModel.fromJson(Map<String, dynamic> json) {
-    final data = json["data"];
-    final projectData = data["projectData"];
+    final projectData = json["projectData"] ?? {};
 
-    final project = projectData["project"];
-    final additional = projectData["project_additional"];
-    final category = projectData["project_category"];
-    final settings = projectData["project_settings"];
-    final proposal = projectData["proposal"];
-    final client = projectData["clientInfo"];
+    final project = projectData["project"] ?? {};
+    final additional = projectData["project_additional"] ?? {};
+    final category = projectData["project_category"] ?? {};
+    final settings = projectData["project_settings"] ?? {};
+    final proposal = projectData["proposal"] ?? {};
+    final client = projectData["clientInfo"] ?? {};
+
 
     return JobDetailsModel(
       // -------- BASIC --------
@@ -144,10 +144,11 @@ class JobDetailsModel {
       memberSince: client["client_member_since"] ?? "",
 
       // -------- USER STATE --------
-      isOwner: data["is_owner"] ?? false,
-      alreadyBid: data["is_already_bid"] != null
-          ? AlreadyBidInfo.fromJson(data["is_already_bid"])
+      isOwner: json["is_owner"] ?? false,
+      alreadyBid: json["is_already_bid"] != null
+          ? AlreadyBidInfo.fromJson(json["is_already_bid"])
           : null,
+
     );
   }
 }
