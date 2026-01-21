@@ -28,7 +28,9 @@ Future<List<BottomNavItem>> buildNavItems() async {
       BottomNavItem(
           label: "Home",
           icon: Icons.home_outlined,
-          screen: Profile()),
+        onTap: (context) {
+        },
+      ),
       BottomNavItem(
           label: "Jobs",
           icon: Icons.work_outline,

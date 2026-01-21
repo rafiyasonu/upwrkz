@@ -1,86 +1,197 @@
-import 'dart:io';
+import 'dart:convert';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:country_flags/country_flags.dart';
 import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/Utils/auth_user.dart';
+import 'package:upwrkz/core/session/session.dart';
+import 'package:upwrkz/core/widgets/bottom_navigation/nav_item.dart';
+import '../../../sidebar_menu_screens/presentation/pages/reviews.dart';
 
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/popups/about_popup.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
-import '../../../../core/widgets/buttons/full_width_button.dart';
-import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import 'edit_profile.dart';
+class PublicProfile extends StatefulWidget {
+  final String profileId; // Profile ID to fetch
+  final String memberId; // Member ID to fetch
 
-class Profile extends StatefulWidget {
-  const Profile({Key? key}) : super(key: key);
+  const PublicProfile({
+    Key? key,
+    required this.profileId,
+    required this.memberId,
+  }) : super(key: key);
 
   @override
-  State<Profile> createState() => _ProfileState();
+  State<PublicProfile> createState() => _PublicProfileState();
 }
 
-class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
+class _PublicProfileState extends State<PublicProfile>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final String imagePath =
-      'assets/images/profileimg.png'; // <-- uploaded file path
 
-  int selectedIndex = 0; // Profile tab active by default
-  final navItems = buildNavItems();
+  Map<String, dynamic>? profileData;
+  Map<String, dynamic>? memberInfo;
 
-  final List<Map<String, String>> portfolios = [
-    {
-      "title": "Digital Marketing for Vendors",
-      "subtitle": "Social Media Marketing",
-      'imageUrl': 'assets/images/portfolio1.png',
-    },
-    {
-      "title": "Full Website Branding",
-      "subtitle": "UI/UX + SEO",
-      'imageUrl': 'assets/images/portfolio2.png',
-    },
-    {
-      "title": "Mobile App Redesign",
-      "subtitle": "Flutter + Material UI",
-      'imageUrl': 'assets/images/portfolio3.png',
-    },
-  ];
+  List<dynamic> educations = [];
+  List<dynamic> experiences = [];
+  List<dynamic> languages = [];
+  List<dynamic> skills = [];
+  List<dynamic> portfolios = [];
+  List<dynamic> badges = [];
+  List<dynamic> reviews = [];
+
+  bool isLoading = true;
+  bool isReviewsLoading = true;
+
+  final AuthUser authUser = AuthUser();
+
+  String? displayCountryCode;
+  String? displayCountryName;
+  String? profileImageUrl;
+
+  String hourlyRate = "0";
+  String availabilityText = "";
+  String successRate = "0";
+  String totalEarned = "0";
+  String totalJobs = "0";
+  String totalHours = "0";
+  String avgRating = "0";
+  String noOfReviews = "0";
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
-    _tabController.addListener(() {
-      if (_tabController.indexIsChanging == false) {
-        setState(() {});
-      }
-    });
+    fetchProfileDetails();
+    fetchReviews();
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
+  Future<void> fetchProfileDetails() async {
+    final response = await authUser.callApi(
+      method: "GET",
+      api: "/user/details",
+      extraQuery: {
+        "member_id": widget.memberId,
+        "profile_id": widget.profileId,
+        "originatesoft_lang": "en",
+      },
+    );
+
+    if (response != null && response["status"] == 1) {
+      final data = response["response"]["data"];
+      setState(() {
+        profileData = data;
+        memberInfo = data["memberInfo"];
+
+        // Personal Info
+        displayCountryCode = memberInfo?["country_code_short"];
+        displayCountryName = memberInfo?["country_name"];
+        profileImageUrl = memberInfo?["logo"];
+
+        // Stats
+        hourlyRate = memberInfo?["member_hourly_rate"]?.toString() ?? "0";
+        successRate = memberInfo?["success_rate"]?.toString() ?? "0";
+        totalEarned = memberInfo?["total_earning"]?.toString() ?? "0";
+        totalJobs = memberInfo?["total_jobs"]?.toString() ?? "0";
+        totalHours = memberInfo?["total_working_hour"]?.toString() ?? "0";
+        avgRating = memberInfo?["avg_rating"]?.toString() ?? "0";
+        noOfReviews = memberInfo?["no_of_reviews"]?.toString() ?? "0";
+
+        // Availability
+        final perWeek = memberInfo?["available_per_week"]?.toString();
+        final until = memberInfo?["not_available_until"];
+        final isAvailable = memberInfo?["is_available"]?.toString() != "0";
+
+        if (!isAvailable && until != null) {
+          availabilityText =
+          "Offline till ${DateFormat('dd MMM yyyy').format(DateTime.parse(until))}";
+        } else {
+          availabilityText = _mapAvailability(perWeek ?? "");
+        }
+
+        // Lists
+        badges = memberInfo?["badges"] ?? [];
+        educations = memberInfo?["education"] ?? [];
+        experiences = memberInfo?["employment"] ?? [];
+        skills = memberInfo?["skills"] ?? [];
+        languages = memberInfo?["language"] ?? [];
+        portfolios = memberInfo?["portfolio"] ?? [];
+
+        isLoading = false;
+      });
+    } else {
+      debugPrint("❌ Failed to load public profile");
+      setState(() => isLoading = false);
+    }
+  }
+
+  Future<void> fetchReviews() async {
+    try {
+      final res = await authUser.callApi(
+        method: "GET",
+        api: "/user/reviews",
+        extraQuery: {
+          "member_id": widget.memberId,
+          "originatesoft_lang": "en",
+          "page": "1",
+        },
+      );
+
+      if (!mounted) return;
+
+      if (res != null && res["status"] == 1) {
+        setState(() {
+          reviews = res["response"]["data"]["list"] ?? [];
+          isReviewsLoading = false;
+        });
+      } else {
+        setState(() => isReviewsLoading = false);
+      }
+    } catch (e) {
+      debugPrint("❌ Reviews error: $e");
+      if (mounted) setState(() => isReviewsLoading = false);
+    }
+  }
+
+  String _mapAvailability(String? value) {
+    if (value == null || value.isEmpty) return "Not sure";
+    switch (value.toLowerCase()) {
+      case "fulltime":
+        return "More than 30 hrs/week";
+      case "parttime":
+        return "Less than 30 hrs/week";
+      case "notsure":
+        return "Not sure";
+      default:
+        return "Not sure";
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context).size;
 
+    if (isLoading) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(15, 10, 15, 20),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
           child: Column(
             children: [
-              // Header
+              // Header with Back Button
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 15),
+                padding: const EdgeInsets.only(bottom: 15),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     GestureDetector(
-                      onTap: () {
-                        Navigator.pop(context); // ← Go back
-                      },
+                      onTap: () => Navigator.pop(context),
                       child: Container(
                         width: 30,
                         height: 30,
@@ -91,20 +202,15 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
                             BoxShadow(
                               color: Colors.black.withOpacity(0.1),
                               blurRadius: 4,
-                              offset: Offset(0, 2),
+                              offset: const Offset(0, 2),
                             ),
                           ],
                         ),
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            6,
-                            0,
-                            0,
-                            0,
-                          ),
+                        child: const Padding(
+                          padding: EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
                           child: Icon(
                             Icons.arrow_back_ios,
-                            size: 20, // optional: reduce size so it fits nicely
+                            size: 20,
                             color: Colors.black,
                           ),
                         ),
@@ -117,135 +223,79 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Icon(
-                          Icons.notifications,
-                          color: AppColors.primary,
-                          size: 26,
-                        ),
-
-                        // Notification Badge
-                        Positioned(
-                          right: 1,
-                          top: 1,
-                          child: Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    Container(width: 30), // Spacer for alignment
                   ],
                 ),
               ),
+
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 0,
-                    vertical: 0,
-                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 6),
-                      // Avatar and basic info
+
+                      // Avatar and Basic Info
                       Row(
                         children: [
-                          _buildAvatar(media),
+                          _buildAvatar(),
                           const SizedBox(width: 12),
                           Expanded(child: _buildBasicInfo()),
                         ],
                       ),
 
                       const SizedBox(height: 12),
-                      // Bio card
-                      _infoCard(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14.0),
-                          child: GestureDetector(
-                            onTap: () {
-                              showDialog(
-                                context: context,
-                                builder: (context) => const AboutPopup(),
-                              );
-                            },
-                            child: RichText(
-                              text: const TextSpan(
-                                text:
-                                    "Hi, I am Mobile App Developer with total experience of 3 years. I build apps using Flutter and... ",
-                                style: TextStyle(
-                                  color: Colors.black87,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                children: [
-                                  TextSpan(
-                                    text: "Read more",
-                                    style: TextStyle(
-                                      color: Color(0xFF5DBB63),
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+
+                      // Bio/Overview Card
+                      _memberOverviewCard(),
 
                       const SizedBox(height: 12),
 
-                      // Stats slider row
+                      // Stats Slider
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
                             _statCard(
                               'Hourly Rate',
-                              '\$ 5.00',
+                              '\$ $hourlyRate / hr',
                               Icons.access_time_filled,
-                              Color(0xFF64BE43),
-                            ),
-                            const SizedBox(width: 10),
-                            _statCard(
-                              'Total hour',
-                              '312.52',
-                              Icons.hourglass_bottom,
-                              Color(0xFF02A9E5),
-                            ),
-                            const SizedBox(width: 10),
-                            _statCard(
-                              'Earned',
-                              '\$ 5738.00',
-                              Icons.account_balance_wallet_outlined,
-                              Color(0xFFFFA91D),
-                            ),
-                            const SizedBox(width: 10),
-                            _statCard(
-                              'Jobs',
-                              '60',
-                              Icons.work,
-                              Color(0xFF00DD84),
+                              const Color(0xFF64BE43),
                             ),
                             const SizedBox(width: 10),
                             _statCard(
                               'Availability',
-                              '30hr/week',
+                              availabilityText,
                               Icons.hourglass_empty,
-                              Color(0xFFF25C5E),
+                              const Color(0xFDE47626),
+                            ),
+                            const SizedBox(width: 10),
+                            _statCard(
+                              'Total Hours',
+                              totalHours,
+                              Icons.hourglass_bottom,
+                              const Color(0xFF02A9E5),
+                            ),
+                            const SizedBox(width: 10),
+                            _statCard(
+                              'Earned',
+                              '\$ $totalEarned',
+                              Icons.account_balance_wallet_outlined,
+                              const Color(0xFFFFA91D),
+                            ),
+                            const SizedBox(width: 10),
+                            _statCard(
+                              'Jobs',
+                              totalJobs,
+                              Icons.work,
+                              const Color(0xFF00DD84),
                             ),
                             const SizedBox(width: 10),
                             _statCard(
                               'Success Rate',
-                              '\$ 83%',
+                              '$successRate%',
                               Icons.bar_chart,
-                              Color(0xFF4AE3DB),
+                              const Color(0xFF4AE3DB),
                             ),
                           ],
                         ),
@@ -253,98 +303,97 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
 
                       const SizedBox(height: 15),
 
-                      // Tab selector
+                      // Tab Selector
                       _segmentedTabs(),
+
+                      // Active Tab Content
                       AnimatedSize(
                         duration: const Duration(milliseconds: 300),
                         curve: Curves.easeInOut,
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 250),
-                          switchInCurve: Curves.easeIn,
-                          switchOutCurve: Curves.easeOut,
                           child: KeyedSubtree(
-                            // ensure proper identity so AnimatedSwitcher animates on index change
                             key: ValueKey<int>(_tabController.index),
                             child: _activeTabWidget(),
                           ),
                         ),
                       ),
 
-                      // Reviews Card
-                      _infoCard(
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            15,
-                            15,
-                            15,
-                            5,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Reviews',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const Divider(color: Color(0xFF818181)),
-                              const SizedBox(height: 10),
-                              _reviewItem(
-                                'Rohit Rane',
-                                DateTime(2020, 12, 2, 12, 9),
-                                4,
-                                'Great experience working with Rafiya. They delivered the project on time...',
-                              ),
-                              const SizedBox(height: 4),
-                              const Divider(color: Color(0xFFEDEDED)),
-                              const SizedBox(height: 2),
-                              _reviewItem(
-                                'Soumya Raj',
-                                DateTime(2020, 10, 5, 22, 19),
-                                4,
-                                'Great experience working with Rafiya. They delivered the project on time...',
-                              ),
-                              Align(
-                                alignment: Alignment.center,
-                                child: TextButton(
-                                  onPressed: () {},
-                                  child: const Text('See all reviews →'),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      const SizedBox(height: 8),
 
-                      const SizedBox(height: 10),
+                      // Reviews Section
+                      if (!isReviewsLoading && reviews.isNotEmpty) ...[
+                        _infoCard(
+                          child: Padding(
+                            padding: const EdgeInsets.all(15),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Reviews',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const Divider(color: Color(0xFF818181)),
+                                const SizedBox(height: 8),
 
-                      // Portfolio
-                      const Text(
-                        'Portfolio',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _portfolioSlider(),
-                      const SizedBox(height: 10),
-                      // Submit Button
-                      FullWidthButton(
-                        title: "Edit Profile",
-                        onTap: () {
-                          // Handle navigation here
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => EditProfile(),
-                              settings: const RouteSettings(name: '/profile'),
+                                for (final review in reviews.take(2))
+                                  Column(
+                                    children: [
+                                      _reviewItem(
+                                        review["member_name"] ?? "",
+                                        DateTime.parse(review["review_date"]),
+                                        double.tryParse(
+                                          review["average_review"]
+                                              ?.toString() ??
+                                              "0",
+                                        )?.round() ??
+                                            0,
+                                        review["review_comments"] ?? "",
+                                        avatar: review["logo"],
+                                      ),
+                                      const Divider(color: Color(0xFFEDEDED)),
+                                    ],
+                                  ),
+
+                                if (reviews.length > 2)
+                                  Align(
+                                    alignment: Alignment.center,
+                                    child: TextButton(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => Reviews(
+                                              memberId: widget.memberId,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: const Text('See all reviews →'),
+                                    ),
+                                  ),
+                              ],
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+
+                      // Portfolio Section
+                      if (portfolios.isNotEmpty) ...[
+                        const Text(
+                          'Portfolio',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _portfolioSlider(),
+                      ],
                     ],
                   ),
                 ),
@@ -356,22 +405,33 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
     );
   }
 
-  Widget _buildAvatar(Size media) {
+  Widget _buildAvatar() {
     return Stack(
       children: [
+        // Green outer border
         Container(
-          width: 100,
-          height: 100,
-          decoration: BoxDecoration(
+          width: 84,
+          height: 84,
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white,
+            color: Colors.green,
           ),
-          child: ClipOval(child: _profileImageWidget()),
+          child: Center(
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+              ),
+              child: ClipOval(child: _profileImageWidget()),
+            ),
+          ),
         ),
         // Online indicator
         Positioned(
-          right: 6,
-          bottom: 6,
+          right: 4,
+          bottom: 5,
           child: Container(
             width: 16,
             height: 16,
@@ -387,44 +447,126 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
   }
 
   Widget _profileImageWidget() {
-    return Image.asset(imagePath, fit: BoxFit.cover);
+    if (profileImageUrl != null &&
+        profileImageUrl!.isNotEmpty &&
+        !profileImageUrl!.contains("default")) {
+      if (profileImageUrl!.endsWith(".svg")) {
+        return SvgPicture.network(
+          profileImageUrl!,
+          fit: BoxFit.cover,
+          placeholderBuilder: (_) =>
+          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        );
+      }
+      return Image.network(
+        profileImageUrl!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) =>
+        const Icon(Icons.person, size: 50, color: Colors.grey),
+      );
+    }
+    return const Icon(Icons.person, size: 50, color: Colors.grey);
   }
 
   Widget _buildBasicInfo() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Rafiya Sheikh',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+        Text(
+          memberInfo?["member_name"] ?? "",
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         ),
-        const Text(
-          'Mobile App Developer',
-          style: TextStyle(
+
+        // Badges
+        if (badges.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              children: [
+                for (final badge in badges)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Image.network(
+                      badge["url"],
+                      width: 18,
+                      height: 18,
+                      errorBuilder: (_, __, ___) => const SizedBox(),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+
+        Text(
+          memberInfo?["member_heading"] ?? "",
+          style: const TextStyle(
             fontSize: 14,
             color: Colors.black45,
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Row(
-          children: const [
-            Text('🇮🇳', style: TextStyle(fontSize: 16)),
-            SizedBox(width: 6),
-            Text(
-              'India',
-              style: TextStyle(fontSize: 13, color: Colors.black54),
-            ),
-            SizedBox(width: 12),
-            Icon(Icons.star, color: Colors.amber, size: 18),
-            SizedBox(width: 6),
-            Text(
-              '4.8, 239 reviews',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          children: [
+            // Country
+            if (displayCountryCode != null && displayCountryCode!.isNotEmpty)
+              Row(
+                children: [
+                  SizedBox(
+                    width: 18,
+                    height: 12,
+                    child: CountryFlag.fromCountryCode(
+                      displayCountryCode!.toUpperCase(),
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    displayCountryName ?? "",
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+
+            if (displayCountryCode != null) const SizedBox(width: 10),
+
+            // Rating
+            Row(
+              children: [
+                const Icon(Icons.star, color: Colors.amber, size: 16),
+                const SizedBox(width: 4),
+                Text(
+                  "$avgRating ($noOfReviews reviews)",
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ],
             ),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _memberOverviewCard() {
+    final overview = memberInfo?["member_overview"] ?? "";
+
+    return _infoCard(
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Text(
+          overview.isNotEmpty
+              ? overview
+              : "No description available",
+          style: const TextStyle(
+            color: Colors.black54,
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            height: 1.4,
+          ),
+        ),
+      ),
     );
   }
 
@@ -444,7 +586,8 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
 
   Widget _statCard(String title, String value, IconData icon, Color color) {
     return Container(
-      width: 110, // optional: keeps slider consistent
+      width: 110,
+      height: 105,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -455,9 +598,10 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 22, color: color),
-          const SizedBox(height: 6),
+          Icon(icon, size: 20, color: color),
+          const SizedBox(height: 4),
           Text(
             title,
             style: const TextStyle(fontSize: 12, color: Colors.black87),
@@ -467,8 +611,8 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
           Text(
             value,
             style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
               color: color,
             ),
           ),
@@ -537,216 +681,289 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
   }
 
   Widget _educationTab() {
+    if (educations.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 12),
+        child: Text(
+          'No education information available',
+          style: TextStyle(color: Colors.grey),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: _infoCard(
-        child: Padding(
-          padding: const EdgeInsets.all(14.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Ranchi University, Ranchi',
-                style: TextStyle(fontWeight: FontWeight.w700),
+      child: Column(
+        children: [
+          for (final edu in educations)
+            _infoCard(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          edu["education_school"] ?? "",
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(height: 16, width: 1, color: Colors.grey),
+                        const SizedBox(width: 8),
+                        Text(
+                          edu["education_degree"] ?? "",
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 13,
+                          color: Colors.black87,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          "${edu["education_from_year"]} - ${edu["education_end_year"]},",
+                        ),
+                        const SizedBox(width: 10),
+                        Text("${edu["education_area_of_study"]}"),
+                      ],
+                    ),
+                    if (edu["education_description"] != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text("${edu["education_description"]}"),
+                      ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                children: const [
-                  Icon(
-                    Icons.school_outlined,
-                    size: 18,
-                    color: AppColors.primary,
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(child: Text('Master of Computer Application')),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: const [
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 18,
-                    color: AppColors.primary,
-                  ),
-                  SizedBox(width: 8),
-                  Text('DEC 2020 - Aug 2022'),
-                ],
-              ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
     );
   }
 
   Widget _skillsTab() {
+    if (skills.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 12),
+        child: Text(
+          'No skills information available',
+          style: TextStyle(color: Colors.grey),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: _infoCard(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _skillRow("Node.js", "Beginner"),
-              const SizedBox(height: 14),
-              _skillRow("HTML", "Advanced"),
-              const SizedBox(height: 14),
-              _skillRow("PHP", "Intermediate"),
-              const SizedBox(height: 14),
-              _skillRow("CSS", "Intermediate"),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _skillRow(String title, String level) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        // Icon for skill
-        Icon(
-          Icons.check_circle, // You can switch to any icon later
-          size: 20,
-          color: AppColors.primary,
-        ),
-        const SizedBox(width: 10),
-        RichText(
-          text: TextSpan(
-            text: title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Colors.black,
-            ),
-            children: [
-              TextSpan(
-                text: "  -  $level",
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w400,
-                ),
+      child: Column(
+        children: [
+          for (final skill in skills)
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundColor,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-      ],
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.check_circle,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    skill["skill_name"] ?? "",
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 
   Widget _experienceTab() {
+    if (experiences.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 12),
+        child: Text(
+          'No experience information available',
+          style: TextStyle(color: Colors.grey),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: _infoCard(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                "Mobile App Developer",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.black,
+      child: Column(
+        children: [
+          for (final exp in experiences)
+            _infoCard(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      exp["employment_title"] ?? "",
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(exp["employment_company"] ?? ""),
+                    Text(
+                      (exp["employment_is_working_on"].toString() == "1")
+                          ? "Present"
+                          : "${exp["employment_from"]} - ${exp["employment_to"]}",
+                    ),
+                    if (exp["country_name"] != null)
+                      Row(
+                        children: [
+                          if (displayCountryCode != null)
+                            SizedBox(
+                              width: 18,
+                              height: 12,
+                              child: CountryFlag.fromCountryCode(
+                                displayCountryCode!.toUpperCase(),
+                              ),
+                            ),
+                          const SizedBox(width: 5),
+                          Text(
+                            exp["country_name"] ?? "",
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (exp["employment_description"] != null &&
+                        exp["employment_description"].toString().isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          exp["employment_description"].toString(),
+                          style: const TextStyle(color: Colors.black54),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-
-              const SizedBox(height: 12),
-
-              _experienceRow(
-                Icons.business_center_outlined,
-                "Originatesoft Pvt. Ltd. - Full Time",
-              ),
-              const SizedBox(height: 10),
-
-              _experienceRow(
-                Icons.location_on_outlined,
-                "Kolkata, India - On-site",
-              ),
-              const SizedBox(height: 10),
-
-              _experienceRow(
-                Icons.calendar_today_outlined,
-                "Nov 2024 - Present - 1 year",
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _experienceRow(IconData icon, String text) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: AppColors.primary),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(
-              fontSize: 15,
-              color: Colors.grey.shade800,
-              fontWeight: FontWeight.w400,
             ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _languageTab() {
+    if (languages.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 12),
+        child: Text(
+          'No language information available',
+          style: TextStyle(color: Colors.grey),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: _infoCard(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _languageRow("English"),
-              const SizedBox(height: 12),
-              _languageRow("Hindi"),
-              const SizedBox(height: 12),
-              _languageRow("Bengali"),
-            ],
-          ),
-        ),
+      child: Column(
+        children: [
+          for (final lang in languages)
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.language, color: AppColors.primary, size: 22),
+                  const SizedBox(width: 12),
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: lang["language_name"] ?? "Unknown",
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black,
+                          ),
+                        ),
+                        const TextSpan(
+                          text: "  -  ",
+                          style: TextStyle(fontSize: 15, color: Colors.grey),
+                        ),
+                        TextSpan(
+                          text: lang["language_preference_name"] ?? "",
+                          style: const TextStyle(
+                            fontSize: 15,
+                            color: Colors.grey,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
 
-  Widget _languageRow(String language) {
-    return Row(
-      children: [
-        Icon(Icons.language, color: AppColors.primary, size: 22),
-        const SizedBox(width: 12),
-        Text(
-          language,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _reviewItem(
+      String name,
+      DateTime datetime,
+      int rating,
+      String text, {
+        String? avatar,
+      }) {
+    final dateStr = DateFormat('d MMM yyyy').format(datetime);
 
-  Widget _reviewItem(String name, DateTime datetime, int rating, String text) {
-    final dateStr = DateFormat('d MMM yyyy, h:mm a').format(datetime);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CircleAvatar(
           radius: 16,
-          backgroundColor: Colors.grey.shade300,
-          child: const Icon(Icons.person, size: 16),
+          backgroundImage: avatar != null && avatar.isNotEmpty
+              ? NetworkImage(avatar)
+              : null,
+          child: avatar == null || avatar.isEmpty
+              ? const Icon(Icons.person, size: 16)
+              : null,
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -766,23 +983,47 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Row(
                 children: List.generate(
                   5,
-                  (i) => Icon(
+                      (i) => Icon(
                     i < rating ? Icons.star : Icons.star_border,
-                    size: 16,
+                    size: 14,
                     color: Colors.amber,
                   ),
                 ),
               ),
               const SizedBox(height: 6),
-              Text(text, style: const TextStyle(fontSize: 13)),
+              Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13),
+              ),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _portfolioSlider() {
+    return SizedBox(
+      height: 180,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: portfolios.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 16),
+        itemBuilder: (context, index) {
+          final item = portfolios[index];
+          return _portfolioCard(
+            title: item["portfolio_title"] ?? "",
+            subtitle: item["category_subchild_name"] ?? "",
+            imageUrl: item["portfolio_image"]?["url"] ?? "",
+          );
+        },
+      ),
     );
   }
 
@@ -797,7 +1038,13 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
       margin: const EdgeInsets.only(right: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        image: DecorationImage(image: AssetImage(imageUrl), fit: BoxFit.cover),
+        image: DecorationImage(
+          image: imageUrl.isNotEmpty
+              ? NetworkImage(imageUrl)
+              : const AssetImage('assets/images/portfolio1.png')
+          as ImageProvider,
+          fit: BoxFit.cover,
+        ),
       ),
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -836,88 +1083,7 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
     );
   }
 
-  Widget _portfolioSlider() {
-    return SizedBox(
-      height: 180,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: portfolios.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 16),
-        itemBuilder: (context, index) {
-          final item = portfolios[index];
-          return _portfolioCard(
-            title: item['title']!,
-            subtitle: item['subtitle']!,
-            imageUrl: item['imageUrl']!, // <-- now asset path
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildBottomNavigation() {
-    return BottomAppBar(
-      shape: const CircularNotchedRectangle(),
-      notchMargin: 8,
-      elevation: 10,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                _bottomNavItem(Icons.home, 'Home', true),
-                const SizedBox(width: 6),
-                _bottomNavItem(Icons.chat_bubble_outline, 'Chats', false),
-              ],
-            ),
-            Row(
-              children: [
-                _bottomNavItem(Icons.dashboard_outlined, 'Dashboard', false),
-                const SizedBox(width: 6),
-                _bottomNavItem(Icons.work_outline, 'Jobs', false),
-                const SizedBox(width: 6),
-                _bottomNavItem(Icons.person, 'Profile', false),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _bottomNavItem(IconData icon, String label, bool active) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            size: 22,
-            color: active ? AppColors.primary : Colors.black54,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              color: active ? AppColors.primary : Colors.black54,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _wrapTab(Widget child) {
-    return KeyedSubtree(key: ValueKey(child.hashCode), child: child);
-  }
-
   Widget _activeTabWidget() {
-    // return only the currently active tab widget — this ensures
-    // the layout measures to the active tab's height only.
     switch (_tabController.index) {
       case 0:
         return _educationTab();
@@ -930,5 +1096,11 @@ class _ProfileState extends State<Profile> with SingleTickerProviderStateMixin {
       default:
         return _educationTab();
     }
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 }

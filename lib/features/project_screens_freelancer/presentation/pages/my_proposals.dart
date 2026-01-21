@@ -7,6 +7,8 @@ import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../job_list/data/models/job_model.dart';
+import '../../../job_list/presentation/pages/project_details.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/proposal_model.dart';
 
@@ -237,26 +239,27 @@ class _MyProposalsState extends State<MyProposals>
                                 final isHourly = item.isHourly == "1" || item.isHourly == 1;
                                 final isFixed = item.isHired == "1" || item.isHired == 1;
                                 final isHired = item.isHired == "1" || item.isHired == 1;
-                                
+
                                 return BidCard(
                                   title: item.title,
-                                  posted:
-                                      "Posted on ${DateFormatter.formatDateTime(item.postedDate)}",
+                                  posted: "Posted on ${DateFormatter.formatDateTime(item.postedDate)}",
                                   date: DateFormatter.formatDateTime(item.bidDate),
                                   tag1: isHourly ? "Hourly" : "Fixed",
-                                  tag1Bg: isHourly
-                                      ? const Color(0xFFFDE6BF)
-                                      : const Color(0xFFD7EECE),
-                                  tag1Color: isHourly
-                                      ? const Color(0xFFFFA91D)
-                                      : const Color(0xFF64BE43),
+                                  tag1Bg: isHourly ? Color(0xFFFDE6BF) : Color(0xFFD7EECE),
+                                  tag1Color: isHourly ? Color(0xFFFFA91D) : Color(0xFF64BE43),
                                   tag2: isHired ? "Hired" : "Pending",
-                                  tag2Bg: isHired
-                                      ? const Color(0xFFD7EECE)
-                                      : const Color(0xFFFDE6BF),
-                                  tag2Color: isHired
-                                      ? const Color(0xFF64BE43)
-                                      : const Color(0xFFFFA91D),
+                                  tag2Bg: isHired ? Color(0xFFD7EECE) : Color(0xFFFDE6BF),
+                                  tag2Color: isHired ? Color(0xFF64BE43) : Color(0xFFFFA91D),
+
+                                  onTap: () {
+                                    final job = JobModel.fromProposal(item); // 🔥 SAME PATTERN
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => JobDetails(job: job),
+                                      ),
+                                    );
+                                  },
                                 );
                               }).toList(),
 

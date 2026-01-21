@@ -1,3 +1,5 @@
+import '../../../project_screens_freelancer/data/models/proposal_model.dart';
+
 class JobModel {
   final String id;
   final String title;
@@ -68,4 +70,22 @@ class JobModel {
     if (diff.inHours > 0) return "${diff.inHours} hours ago";
     return "Just now";
   }
+  factory JobModel.fromProposal(ProposalModel p) {
+    return JobModel(
+      id: p.projectId,
+      title: p.title,
+      description: "",
+      type: p.isHourly == "1" ? "Hourly" : "Fixed",
+      level: "",
+      budget: "",
+      projectType: "",
+      location: "",
+      proposals: 0,
+      postedAgo: "",
+      isPaymentVerified: true,
+      price: "",
+      skills: const [],
+    );
+  }
+
 }
