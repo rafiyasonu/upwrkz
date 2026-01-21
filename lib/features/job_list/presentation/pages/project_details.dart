@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/job_list/data/models/job_model.dart';
-import 'package:upwrkz/features/job_list/presentation/pages/project_submit_proposal.dart';
+import 'package:upwrkz/features/job_list/presentation/pages/milestone_submit_proposal.dart';
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
@@ -12,7 +12,7 @@ import '../../services/job_details_service.dart';
 class JobDetails extends StatefulWidget {
   final JobModel job;
 
-  const JobDetails({super.key, required this.job});
+  const JobDetails({super.key, required this.job, required String projectId, required bool isHourly});
 
   @override
   State<JobDetails> createState() => _JobDetailsState();
@@ -316,7 +316,10 @@ class _JobDetailsState extends State<JobDetails> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const SubmitProposal(),
+                  builder: (_) => SendProposal(
+                    projectId: details?.projectId ,
+                    isHourly :details?.isHourly
+                    ),
                 ),
               );
             } else {

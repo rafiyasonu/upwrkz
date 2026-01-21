@@ -1,4 +1,3 @@
-
 import '../../../Utils/auth_user.dart';
 import '../data/models/proposal_model.dart';
 
@@ -10,7 +9,7 @@ class MyProposalsService {
       method: "GET",
       api: "/project/bid_freelancer",
       data: {
-        "page": page.toString(),
+        "page": page.toString(), // Send page parameter
       },
     );
 
