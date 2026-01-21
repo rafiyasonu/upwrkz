@@ -4,16 +4,21 @@ import '../../../features/job_list/data/models/job_filter_model.dart';
 import '../../../features/job_list/services/job_filter_service.dart';
 
 class FilterBottomSheet extends StatefulWidget {
-  const FilterBottomSheet({super.key});
+  final Map<String, dynamic>? initialFilters;
+
+  const FilterBottomSheet({
+    super.key,
+    this.initialFilters,
+  });
 
   @override
   State<FilterBottomSheet> createState() => _FilterBottomSheetState();
 }
 
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
-  static const double _dropdownHeight = 100;
+  static const double _dropdownHeight = 200;
   static const Color _dropdownBg = Colors.white;
-
+  bool isMaxChanged = false;
   late Future<JobFilterResponse?> _filtersFuture;
   JobFilterResponse? filters;
 
@@ -25,7 +30,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   SimpleOption? selectedJobType;
 
   double minBudget = 0;
-  double maxBudget = 100000;
+  double maxBudget = 10000;
 
   /// Controllers
   final categoryCtrl = TextEditingController();
@@ -54,7 +59,15 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   void initState() {
     super.initState();
     _filtersFuture = JobFilterService.fetchFilters();
+
+    final f = widget.initialFilters;
+    if (f == null) return;
+
+    minBudget = (f["min"] ?? 0).toDouble();
+    maxBudget = (f["max"] ?? 10000).toDouble();
+    isMaxChanged = f.containsKey("max");
   }
+
 
   @override
   void dispose() {
@@ -91,21 +104,60 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
             filters ??= snapshot.data!;
 
-            filteredCategories = filteredCategories.isEmpty
-                ? filters!.categories
-                : filteredCategories;
+            // filteredCategories = filteredCategories.isEmpty
+            //     ? filters!.categories
+            //     : filteredCategories;
+            //
+            // filteredExperienceLevels = filteredExperienceLevels.isEmpty
+            //     ? filters!.experienceLevels
+            //     : filteredExperienceLevels;
+            //
+            // filteredPaymentTypes = filteredPaymentTypes.isEmpty
+            //     ? filters!.hourlyTypes
+            //     : filteredPaymentTypes;
+            //
+            // filteredJobTypes = filteredJobTypes.isEmpty
+            //     ? filters!.jobTypes
+            //     : filteredJobTypes;
 
-            filteredExperienceLevels = filteredExperienceLevels.isEmpty
-                ? filters!.experienceLevels
-                : filteredExperienceLevels;
+            if (widget.initialFilters != null) {
+              final f = widget.initialFilters!;
 
-            filteredPaymentTypes = filteredPaymentTypes.isEmpty
-                ? filters!.hourlyTypes
-                : filteredPaymentTypes;
+              // -------- CATEGORY --------
+              if (f["category"] != null && selectedCategory == null) {
+                selectedCategory = filters!.categories
+                    .firstWhere((c) => c.id == f["category"]);
+                categoryCtrl.text = selectedCategory!.name;
+              }
 
-            filteredJobTypes = filteredJobTypes.isEmpty
-                ? filters!.jobTypes
-                : filteredJobTypes;
+              // -------- SUB CATEGORY --------
+              if (f["sub_category"] != null && selectedSubCategory == null) {
+                selectedSubCategory = selectedCategory?.subCategories
+                    .firstWhere((s) => s.id == f["sub_category"]);
+                specialityCtrl.text = selectedSubCategory!.name;
+              }
+
+              // -------- EXPERIENCE --------
+              if (f["experience_level"] != null && selectedExperience == null) {
+                selectedExperience = filters!.experienceLevels
+                    .firstWhere((e) => e.id == f["experience_level"]);
+                experienceCtrl.text = selectedExperience!.name;
+              }
+
+              // -------- PAYMENT TYPE --------
+              if (f["is_hourly"] != null && selectedPaymentType == null) {
+                selectedPaymentType = filters!.hourlyTypes
+                    .firstWhere((p) => p.value == f["is_hourly"]);
+                paymentCtrl.text = selectedPaymentType!.name;
+              }
+
+              // -------- JOB TYPE --------
+              if (f["job_type"] != null && selectedJobType == null) {
+                selectedJobType = filters!.jobTypes
+                    .firstWhere((j) => j.value == f["job_type"]);
+                jobTypeCtrl.text = selectedJobType!.name;
+              }
+            }
 
             return _buildContent(context);
           },
@@ -209,6 +261,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   /// -------------------- DROPDOWNS --------------------
 
   void _showCategoryDropdown() {
+    filteredCategories = filters!.categories; // ✅ ADD THIS
+
     _showOverlay<Category>(
       _categoryLink,
       filteredCategories,
@@ -227,9 +281,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   void _showSubCategoryDropdown() {
     if (selectedCategory == null) return;
 
-    filteredSubCategories = filteredSubCategories.isEmpty
-        ? selectedCategory!.subCategories
-        : filteredSubCategories;
+    filteredSubCategories = selectedCategory!.subCategories; // ✅ FORCE LOAD
 
     _showOverlay<SubCategory>(
       _specialityLink,
@@ -244,6 +296,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   void _showExperienceDropdown() {
+    filteredExperienceLevels = filters!.experienceLevels; // ✅ ADD
+
     _showOverlay<ExperienceLevel>(
       _experienceLink,
       filteredExperienceLevels,
@@ -257,6 +311,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   void _showPaymentDropdown() {
+    filteredPaymentTypes = filters!.hourlyTypes; // ✅ ADD
+
     _showOverlay<SimpleOption>(
       _paymentLink,
       filteredPaymentTypes,
@@ -270,6 +326,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   void _showJobTypeDropdown() {
+    filteredJobTypes = filters!.jobTypes; // ✅ ADD
+
     _showOverlay<SimpleOption>(
       _jobTypeLink,
       filteredJobTypes,
@@ -283,13 +341,15 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   /// -------------------- OVERLAY --------------------
-
   void _showOverlay<T>(
       LayerLink link,
       List<T> items,
       Function(T) onSelect,
       ) {
     _overlayEntry?.remove();
+
+    final overlay = Overlay.of(context);
+    final screenHeight = MediaQuery.of(context).size.height;
 
     _overlayEntry = OverlayEntry(
       builder: (context) => GestureDetector(
@@ -298,47 +358,54 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
           _overlayEntry?.remove();
           _overlayEntry = null;
         },
-        child: Positioned(
-          width: link.leaderSize?.width,
-          child: CompositedTransformFollower(
-            link: link,
-            offset: const Offset(0, 50),
-            child: Material(
-              elevation: 6,
-              color: Colors.transparent, // IMPORTANT
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                height: _dropdownHeight,
-                decoration: BoxDecoration(
-                  color: _dropdownBg, // 👈 solid background
+        child: Stack(
+          children: [
+            Positioned(
+              width: link.leaderSize?.width,
+              child: CompositedTransformFollower(
+                link: link,
+                showWhenUnlinked: false,
+                offset: const Offset(0, 52),
+                child: Material(
+                  elevation: 6,
+                  color: Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: ListView.builder(
-                    padding: EdgeInsets.zero,
-                    itemCount: items.length,
-                    itemBuilder: (_, i) {
-                      final item = items[i];
-                      return ListTile(
-                        title: Text((item as dynamic).name),
-                        onTap: () {
-                          onSelect(item);
-                          _overlayEntry?.remove();
-                          _overlayEntry = null;
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: _dropdownHeight, // ✅ HARD LIMIT
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: _dropdownBg,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: ListView.builder(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        itemCount: items.length,
+                        itemBuilder: (_, i) {
+                          final item = items[i];
+                          return ListTile(
+                            title: Text((item as dynamic).name),
+                            onTap: () {
+                              onSelect(item);
+                              _overlayEntry?.remove();
+                              _overlayEntry = null;
+                            },
+                          );
                         },
-                      );
-                    },
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
 
-    Overlay.of(context).insert(_overlayEntry!);
+    overlay.insert(_overlayEntry!);
   }
 
   /// -------------------- UI --------------------
@@ -428,13 +495,14 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             ),
             child: RangeSlider(
               min: 0,
-              max: 100000,
+              max: 10000,
               values: RangeValues(minBudget, maxBudget),
               activeColor: AppColors.primary,
               onChanged: (v) {
                 setState(() {
                   minBudget = v.start;
                   maxBudget = v.end;
+                  isMaxChanged = true; // ✅ USER TOUCHED SLIDER
                 });
               },
             ),
@@ -450,15 +518,21 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 backgroundColor: AppColors.primary,
               ),
               onPressed: () {
-                Navigator.pop(context, {
+                final Map<String, dynamic> filters = {
                   "category": selectedCategory?.id,
                   "sub_category": selectedSubCategory?.id,
                   "experience_level": selectedExperience?.id,
                   "is_hourly": selectedPaymentType?.value,
                   "job_type": selectedJobType?.value,
-                  "min_budget": minBudget.round(),
-                  "max_budget": maxBudget.round(),
-                });
+                  "min": minBudget.round(),
+                };
+
+                // ✅ SEND MAX ONLY IF USER CHANGED IT
+                if (isMaxChanged) {
+                  filters["max"] = maxBudget.round();
+                }
+
+                Navigator.pop(context, filters);
               },
               child: const Text(
                 "Apply Filters",

@@ -45,35 +45,59 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.backgroundColor,
-      drawer: const Sidebar(),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(70),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.12),
+                blurRadius: 3,
+                offset: const Offset(0, 3), // 👈 bottom shadow
+              ),
+            ],
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+
+            leadingWidth: 40,
+            leading: IconButton(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              icon: const Icon(Icons.arrow_back, color: Colors.black),
+              onPressed: () => Navigator.pop(context),
+            ),
+
+            titleSpacing: 12,
+            title: const Text(
+              "Looking for an Experienced Web Developer to Build a Modern Responsive Website",
+              maxLines: 3,
+              softWrap: true,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
+            ),
+          ),
+        ),
+      ),
       body: Column(
         children: [
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
-          ),
           // TOP CARD
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsetsGeometry.fromSTEB(15, 25, 15, 30),
+                padding: const EdgeInsetsGeometry.fromSTEB(15, 30, 15, 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _titleCard(),
-                    const SizedBox(height: 15),
+                    // _titleCard(),
                     _buildTabs(),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 15),
                     tabIndex == 0
                         ? _buildDetailsContent() // <-- your existing UI
                         : _application(),

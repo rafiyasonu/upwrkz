@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/job_list/data/models/job_model.dart';
-import 'package:upwrkz/features/job_list/presentation/pages/milestone_submit_proposal.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/project_submit_proposal.dart';
 
 import '../../../../Utils/date_formatter.dart';
@@ -41,16 +40,23 @@ class _JobDetailsState extends State<JobDetails> {
         projectId: widget.job.id,
       );
 
-      final jobData = res?['response']?['data'];
-
-      if (jobData != null) {
+      if (res != null) {
         setState(() {
-          details = JobDetailsModel.fromJson(jobData);
+          details = JobDetailsModel.fromJson(res);
           isLoading = false;
         });
       } else {
         setState(() => isLoading = false);
       }
+
+      // if (jobData != null) {
+      //   setState(() {
+      //     details = JobDetailsModel.fromJson(jobData);
+      //     isLoading = false;
+      //   });
+      // } else {
+      //   setState(() => isLoading = false);
+      // }
     } catch (e) {
       debugPrint("JobDetails error: $e");
       setState(() => isLoading = false);

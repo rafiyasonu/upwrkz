@@ -210,7 +210,7 @@ class JobCard extends StatelessWidget {
                 Flexible(
                   flex: 2,
                   child: Text(
-                    job.price,
+                    job.budget,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 14),

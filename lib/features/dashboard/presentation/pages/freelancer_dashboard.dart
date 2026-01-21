@@ -21,6 +21,7 @@ import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../project_screens_freelancer/presentation/pages/my_contracts.dart';
 import '../../../project_screens_freelancer/presentation/pages/my_offers.dart';
 import '../../../project_screens_freelancer/presentation/pages/my_proposals.dart';
+import 'milestone_contract.dart';
 
 class FreelancerDashboard extends StatefulWidget {
   const FreelancerDashboard({Key? key}) : super(key: key);
@@ -314,6 +315,15 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               progressText: completed
                                   ? const Color(0xFF02A9E5)
                                   : const Color(0xFF64BE43),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                    const MilestoneContract(),
+                                  ),
+                                );
+                              },
                             );
                           }).toList(),
 
@@ -476,6 +486,7 @@ class FreelancerContractCard extends StatelessWidget {
   final String progressStatus;
   final Color progressBg;
   final Color progressText;
+  final VoidCallback? onTap;
 
   const FreelancerContractCard({
     super.key,
@@ -488,66 +499,70 @@ class FreelancerContractCard extends StatelessWidget {
     required this.progressStatus,
     required this.progressBg,
     required this.progressText,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 6,
-            color: Colors.black.withOpacity(0.06),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          /// TITLE
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              blurRadius: 6,
+              color: Colors.black.withOpacity(0.06),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// TITLE
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              const Icon(Icons.keyboard_arrow_right,
-                  color: AppColors.primary),
-            ],
-          ),
+                const Icon(Icons.keyboard_arrow_right,
+                    color: AppColors.primary),
+              ],
+            ),
 
-          const SizedBox(height: 4),
+            const SizedBox(height: 4),
 
-          /// BUDGET + DATE
-          Text(
-            "Budget: $budget • $date",
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: Colors.black54),
-          ),
+            /// BUDGET + DATE
+            Text(
+              "Budget: $budget • $date",
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, color: Colors.black54),
+            ),
 
-          const SizedBox(height: 10),
+            const SizedBox(height: 10),
 
-          /// STATUS CHIPS
-          Row(
-            children: [
-              // _chip(approvalStatus, approvalBg, approvalText),
-              // const SizedBox(width: 8),
-              _chip(progressStatus, progressBg, progressText),
-            ],
-          ),
-        ],
+            /// STATUS CHIPS
+            Row(
+              children: [
+                // _chip(approvalStatus, approvalBg, approvalText),
+                // const SizedBox(width: 8),
+                _chip(progressStatus, progressBg, progressText),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
