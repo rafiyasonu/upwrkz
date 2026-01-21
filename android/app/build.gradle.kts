@@ -40,4 +40,5 @@ flutter {
 /* 🔥 THIS WAS MISSING */
 dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }

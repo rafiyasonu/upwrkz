@@ -140,14 +140,7 @@ class _SignupState extends State<Signup> {
     setState(() => isLoading = false);
 
     if (data != null && data["status"] == 1) {
-
-      // ✅ PRINT OTP IN CONSOLE
-      final otp = data["response"]?["code"];
-      if (otp != null) {
-        debugPrint("🔐 OTP FROM SIGNUP: $otp");
-      } else {
-        debugPrint("❌ OTP not found in response");
-      }
+      userSession.isFreelancer.value = isFreelancer;
 
       final memberId =
       data["response"]["data"]["member_id"].toString();
@@ -159,11 +152,13 @@ class _SignupState extends State<Signup> {
             memberId: memberId,
             isFreelancer: isFreelancer,
             name: nameController.text.trim(),
+            // countryCode: selectedCountry?["code"],
             countryCode: selectedCountry?["country_code"] ?? "",
             countryName: selectedCountry?["country_name"] ?? "",
           ),
         ),
       );
+
     } else {
       String errorMessage = "Signup failed. Try again";
 

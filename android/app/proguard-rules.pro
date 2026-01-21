@@ -2,10 +2,14 @@
 -keep class io.flutter.** { *; }
 -dontwarn io.flutter.**
 
-# App classes (IMPORTANT)
--keep class com.pusher.channels_flutter_example.** { *; }
+# App classes
+-keep class com.example.upwrkz.** { *; }
 
-# Google Play Core (FIX FOR R8 ERROR)
+# OkHttp (uCrop dependency)
+-keep class okhttp3.** { *; }
+-dontwarn okhttp3.**
+
+# Google Play Core
 -keep class com.google.android.play.core.** { *; }
 -dontwarn com.google.android.play.core.**
 
@@ -13,6 +17,6 @@
 -keep class kotlin.** { *; }
 -dontwarn kotlin.**
 
-# Gson / JSON (safe)
+# Gson / JSON
 -keep class com.google.gson.** { *; }
 -dontwarn com.google.gson.**

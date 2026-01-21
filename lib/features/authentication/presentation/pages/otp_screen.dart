@@ -156,16 +156,13 @@ class _OtpScreenState extends State<OtpScreen> {
     setState(() => isLoading = false);
 
     if (response != null && response["status"] == 1) {
-
-      final otp = response["response"]?["code"];
-      if (otp != null) {
-        debugPrint("🔁 RESENT OTP: $otp");
-      }
-
+      // ✅ OTP resent successfully
       _startTimer();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("OTP has been resent successfully")),
+        const SnackBar(
+          content: Text("OTP has been resent successfully"),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

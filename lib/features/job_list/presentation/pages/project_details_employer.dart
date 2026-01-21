@@ -260,10 +260,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => SendProposal(
-                    projectId: details?.projectId,
-                    isHourly: details?.isHourly,
-                  ),
+                  builder: (_) => const SendProposal(),
                 ),
               );
             } else {

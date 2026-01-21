@@ -12,7 +12,7 @@ import '../../services/job_details_service.dart';
 class JobDetails extends StatefulWidget {
   final JobModel job;
 
-  const JobDetails({super.key, required this.job});
+  const JobDetails({super.key, required this.job, required String projectId, required bool isHourly});
 
   @override
   State<JobDetails> createState() => _JobDetailsState();
@@ -317,9 +317,9 @@ class _JobDetailsState extends State<JobDetails> {
                 context,
                 MaterialPageRoute(
                   builder: (_) => SendProposal(
-                    projectId: details?.projectId,
-                    isHourly: details?.isHourly,
-                  ),
+                    projectId: details?.projectId ,
+                    isHourly :details?.isHourly
+                    ),
                 ),
               );
             } else {

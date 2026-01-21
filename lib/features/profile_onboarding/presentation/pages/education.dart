@@ -39,10 +39,6 @@ class _EducationState extends State<Education> {
               if (success) {
                 setState(() {
                   educationList.removeAt(index);
-
-                  // 🔥 KEEP PROFILE DATA IN SYNC
-                  widget.profileData['education'] = educationList;
-                  widget.profileData['educations'] = educationList; // optional (API-safe)
                 });
 
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -50,8 +46,7 @@ class _EducationState extends State<Education> {
                     content: Text("Education deleted successfully"),
                   ),
                 );
-              }
-              else {
+              } else {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text("Failed to delete education"),
@@ -104,54 +99,54 @@ class _EducationState extends State<Education> {
 
               /// ===== LIST =====
               Expanded(
-                child: ListView.separated(
-                  itemCount: educationList.length + 1, // 👈 +1 for buttons
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                child: educationList.isEmpty
+                    ? const Center(
+                  child: Text(
+                    "No education added yet",
+                    style: TextStyle(color: Colors.black54),
+                  ),
+                )
+                    : ListView.builder(
+                  itemCount: educationList.length,
                   itemBuilder: (context, index) {
-
-                    /// 👉 LAST ITEM → ACTION BUTTONS
-                    if (index == educationList.length) {
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 20),
-                        child: TwoActionButtons(
-                          leftText: "+ Add More",
-                          rightText: "Continue",
-                          onLeftTap: () async {
-                            final newEdu = await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    AddEducation(profileData: widget.profileData),
-                              ),
-                            );
-
-                            if (newEdu != null) {
-                              setState(() => educationList.add(newEdu));
-                            }
-                          },
-                          onRightTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    PersonalDetails(profileData: widget.profileData),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    }
-
-                    /// 👉 NORMAL EDUCATION ITEM
-                    return _educationCard(
-                      context,
-                      educationList[index],
-                      index,
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _educationCard(
+                        context,
+                        educationList[index],
+                        index,
+                      ),
                     );
                   },
                 ),
               ),
 
+              /// ===== ACTION BUTTONS =====
+              TwoActionButtons(
+                leftText: "+ Add More",
+                rightText: "Continue",
+                onLeftTap: () async {
+                  final newEdu = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          AddEducation(profileData: widget.profileData),
+                    ),
+                  );
+
+                  if (newEdu != null) {
+                    setState(() => educationList.add(newEdu));
+                  }
+                },
+                onRightTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PersonalDetails(profileData: widget.profileData),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         ),
