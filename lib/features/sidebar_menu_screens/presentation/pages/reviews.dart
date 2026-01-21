@@ -8,7 +8,9 @@ import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
 class Reviews extends StatefulWidget {
-  const Reviews({super.key});
+  final String? memberId; // Add optional memberId parameter
+
+  const Reviews({super.key, this.memberId}); // Update constructor
 
   @override
   State<Reviews> createState() => _ReviewsState();
@@ -22,11 +24,11 @@ class _ReviewsState extends State<Reviews> {
   bool isLoading = true;
 
   bool _isTextOverflow(
-    String text,
-    TextStyle style,
-    double maxWidth, {
-    int maxLines = 2,
-  }) {
+      String text,
+      TextStyle style,
+      double maxWidth, {
+        int maxLines = 2,
+      }) {
     final textPainter = TextPainter(
       text: TextSpan(text: text, style: style),
       maxLines: maxLines,
@@ -44,10 +46,17 @@ class _ReviewsState extends State<Reviews> {
 
   Future<void> fetchReviews() async {
     try {
+      // Use widget.memberId if provided, otherwise use current user's memberId
+      final targetMemberId = widget.memberId ?? userSession.memberId;
+
       final res = await AuthUser().callApi(
         method: "GET",
-        api: "/user/reviews", // ✅ correct endpoint
-        data: {"page": "1"},
+        api: "/user/reviews",
+        extraQuery: { // Add extraQuery instead of data for GET requests
+          "member_id": targetMemberId,
+          "originatesoft_lang": "en",
+          "page": "1",
+        },
       );
 
       debugPrint("📥 Reviews API Response = $res");
@@ -62,8 +71,10 @@ class _ReviewsState extends State<Reviews> {
           isLoading = false;
         });
 
-        // ⭐ update sidebar badge
-        reviewCount.value = reviews.length;
+        // ⭐ update sidebar badge (only if viewing own reviews)
+        if (widget.memberId == null || widget.memberId == userSession.memberId) {
+          reviewCount.value = reviews.length;
+        }
       } else {
         setState(() => isLoading = false);
       }
@@ -102,25 +113,25 @@ class _ReviewsState extends State<Reviews> {
           : reviews.isEmpty
           ? const Center(child: Text("No reviews available"))
           : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(15, 20, 15, 30),
-              itemCount: reviews.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 20),
-              itemBuilder: (context, index) {
-                final item = reviews[index];
+        padding: const EdgeInsets.fromLTRB(15, 20, 15, 30),
+        itemCount: reviews.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 20),
+        itemBuilder: (context, index) {
+          final item = reviews[index];
 
-                return _buildReviewItem(
-                  name: item["member_name"] ?? "",
-                  date: DateFormatter.formatDateTime(item["review_date"] ?? ""),
-                  profile: item["logo"] ?? "",
-                  rating:
-                      double.tryParse(
-                        item["average_review"]?.toString() ?? "0",
-                      ) ??
-                      0,
-                  review: item["review_comments"] ?? "",
-                );
-              },
-            ),
+          return _buildReviewItem(
+            name: item["member_name"] ?? "",
+            date: DateFormatter.formatDateTime(item["review_date"] ?? ""),
+            profile: item["logo"] ?? "",
+            rating:
+            double.tryParse(
+              item["average_review"]?.toString() ?? "0",
+            ) ??
+                0,
+            review: item["review_comments"] ?? "",
+          );
+        },
+      ),
     );
   }
 
@@ -196,11 +207,11 @@ class _ReviewsState extends State<Reviews> {
                       style: textStyle,
                       children: isOverflow
                           ? const [
-                              TextSpan(
-                                text: "  Read More",
-                                style: TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                            ]
+                        TextSpan(
+                          text: "  Read More",
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ]
                           : [],
                     ),
                     maxLines: 2,

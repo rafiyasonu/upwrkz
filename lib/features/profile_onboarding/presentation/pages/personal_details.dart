@@ -42,14 +42,14 @@ class _PersonalDetailsState extends State<PersonalDetails> {
   DateTime? selectedAvailableDate;
 
   // Language
-  String? selectedLanguageId;
-  String? selectedLanguageName;
-
-  String? selectedLanguageLevelId;
-  String? selectedLanguageLevelName;
-
-  List<Map<String, String>> languageOptions = [];
-  List<Map<String, String>> languageLevelOptions = [];
+  // String? selectedLanguageId;
+  // String? selectedLanguageName;
+  //
+  // String? selectedLanguageLevelId;
+  // String? selectedLanguageLevelName;
+  //
+  // List<Map<String, String>> languageOptions = [];
+  // List<Map<String, String>> languageLevelOptions = [];
 
   Future<void> _selectDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -68,50 +68,51 @@ class _PersonalDetailsState extends State<PersonalDetails> {
       });
     }
   }
-  Future<void> _loadLanguageOptions() async {
-    final res = await _authUser.callApi(
-      method: "GET",
-      api: "/user/details",
-    );
+  // Future<void> _loadLanguageOptions() async {
+  //   final res = await _authUser.callApi(
+  //     method: "GET",
+  //     api: "/user/details",
+  //   );
+  //
+  //   if (res != null && res["status"] == 1) {
+  //     final options = res["response"]["options"];
+  //
+  //     // Languages
+  //     languageOptions = (options["all_language"] as List)
+  //         .map<Map<String, String>>((e) => {
+  //       "id": e["language_id"].toString(),
+  //       "name": e["language_name"].toString(),
+  //     })
+  //         .toList();
+  //
+  //     // Language levels
+  //     languageLevelOptions = (options["language_preference"] as List)
+  //         .map<Map<String, String>>((e) => {
+  //       "id": e["language_preference_id"].toString(),
+  //       "name": e["language_preference_name"].toString(),
+  //     })
+  //         .toList();
+  //
+  //     setState(() {});
+  //   }
+  // }
 
-    if (res != null && res["status"] == 1) {
-      final options = res["response"]["options"];
-
-      // Languages
-      languageOptions = (options["all_language"] as List)
-          .map<Map<String, String>>((e) => {
-        "id": e["language_id"].toString(),
-        "name": e["language_name"].toString(),
-      })
-          .toList();
-
-      // Language levels
-      languageLevelOptions = (options["language_preference"] as List)
-          .map<Map<String, String>>((e) => {
-        "id": e["language_preference_id"].toString(),
-        "name": e["language_preference_name"].toString(),
-      })
-          .toList();
-
-      setState(() {});
-    }
-  }
-  void _prefillLanguage() {
-    final langs = widget.profileData["language"];
-    if (langs == null || langs.isEmpty) return;
-
-    final lang = langs.first;
-
-    selectedLanguageName = lang["language_name"];
-    selectedLanguageLevelName = lang["language_preference_name"];
-  }
+  // void _prefillLanguage() {
+  //   final langs = widget.profileData["language"];
+  //   if (langs == null || langs.isEmpty) return;
+  //
+  //   final lang = langs.first;
+  //
+  //   selectedLanguageName = lang["language_name"];
+  //   selectedLanguageLevelName = lang["language_preference_name"];
+  // }
 
   @override
   void initState() {
     super.initState();
     _loadAvailabilityOptions();
-    _loadLanguageOptions();
-    _prefillLanguage();
+    // _loadLanguageOptions();
+    // _prefillLanguage();
   }
 
   Future<void> _loadAvailabilityOptions() async {
@@ -226,55 +227,56 @@ class _PersonalDetailsState extends State<PersonalDetails> {
 
             const SizedBox(height: 20),
 
-            const Text(
-              "Language",
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-                fontSize: 13,
-              ),
-            ),
+            // const Text(
+            //   "Language",
+            //   style: TextStyle(
+            //     fontWeight: FontWeight.w600,
+            //     color: Colors.black87,
+            //     fontSize: 13,
+            //   ),
+            // ),
+            //
+            // const SizedBox(height: 8),
+            // Row(
+            //   children: [
+            //     Expanded(
+            //       child: OnboardingHalfDropdown(
+            //         value: selectedLanguageName,
+            //         items: languageOptions.map((e) => e["name"]!).toList(),
+            //         onChanged: (value) {
+            //           final selected = languageOptions.firstWhere(
+            //                 (e) => e["name"] == value,
+            //           );
+            //
+            //           setState(() {
+            //             selectedLanguageName = selected["name"];
+            //             selectedLanguageId = selected["id"];
+            //           });
+            //         },
+            //       ),
+            //     ),
+            //     const SizedBox(width: 8),
+            //     Expanded(
+            //       child: OnboardingHalfDropdown(
+            //         value: selectedLanguageLevelName,
+            //         items: languageLevelOptions.map((e) => e["name"]!).toList(),
+            //         onChanged: (value) {
+            //           final selected = languageLevelOptions.firstWhere(
+            //                 (e) => e["name"] == value,
+            //           );
+            //
+            //           setState(() {
+            //             selectedLanguageLevelName = selected["name"];
+            //             selectedLanguageLevelId = selected["id"];
+            //           });
+            //         },
+            //       ),
+            //     ),
+            //   ],
+            // ),
+            //
+            // const SizedBox(height: 15),
 
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OnboardingHalfDropdown(
-                    value: selectedLanguageName,
-                    items: languageOptions.map((e) => e["name"]!).toList(),
-                    onChanged: (value) {
-                      final selected = languageOptions.firstWhere(
-                            (e) => e["name"] == value,
-                      );
-
-                      setState(() {
-                        selectedLanguageName = selected["name"];
-                        selectedLanguageId = selected["id"];
-                      });
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OnboardingHalfDropdown(
-                    value: selectedLanguageLevelName,
-                    items: languageLevelOptions.map((e) => e["name"]!).toList(),
-                    onChanged: (value) {
-                      final selected = languageLevelOptions.firstWhere(
-                            (e) => e["name"] == value,
-                      );
-
-                      setState(() {
-                        selectedLanguageLevelName = selected["name"];
-                        selectedLanguageLevelId = selected["id"];
-                      });
-                    },
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 15),
             const Text(
               "Hourly Rate",
               style: TextStyle(
@@ -413,34 +415,34 @@ class _PersonalDetailsState extends State<PersonalDetails> {
               onTap: () async {
 
                 // -------- SAVE LANGUAGE --------
-                if (selectedLanguageId != null && selectedLanguageLevelId != null) {
-                  final langResponse = await _authUser.callApi(
-                    method: "POST",
-                    api: "/user/save_profile",
-                    extraQuery: {
-                      "for": "language",
-                    },
-                    data: {
-                      "language": selectedLanguageId,
-                      "language_preference": selectedLanguageLevelId,
-                    },
-                  );
-
-                  if (langResponse == null || langResponse["status"] != 1) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Failed to save language")),
-                    );
-                    return;
-                  }
-
-                  // Save to profileData for next screen
-                  widget.profileData["language"] ??= [];
-                  widget.profileData["language"].add({
-                    "id": langResponse["response"]["data"]["id"],
-                    "language": selectedLanguageName,
-                    "level": selectedLanguageLevelName,
-                  });
-                }
+                // if (selectedLanguageId != null && selectedLanguageLevelId != null) {
+                //   final langResponse = await _authUser.callApi(
+                //     method: "POST",
+                //     api: "/user/save_profile",
+                //     extraQuery: {
+                //       "for": "language",
+                //     },
+                //     data: {
+                //       "language": selectedLanguageId,
+                //       "language_preference": selectedLanguageLevelId,
+                //     },
+                //   );
+                //
+                //   if (langResponse == null || langResponse["status"] != 1) {
+                //     ScaffoldMessenger.of(context).showSnackBar(
+                //       const SnackBar(content: Text("Failed to save language")),
+                //     );
+                //     return;
+                //   }
+                //
+                //   // Save to profileData for next screen
+                //   widget.profileData["language"] ??= [];
+                //   widget.profileData["language"].add({
+                //     "id": langResponse["response"]["data"]["id"],
+                //     "language": selectedLanguageName,
+                //     "level": selectedLanguageLevelName,
+                //   });
+                // }
 
                 final Map<String, dynamic> payload = {};
 

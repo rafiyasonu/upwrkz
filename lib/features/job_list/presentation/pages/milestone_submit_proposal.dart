@@ -11,7 +11,14 @@ import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class SendProposal extends StatefulWidget {
-  const SendProposal({super.key});
+  final String? projectId;
+  final bool? isHourly;
+
+  const SendProposal({
+    super.key,
+    required this.projectId,
+    required this.isHourly,
+  });
 
   @override
   State<SendProposal> createState() => _SendProposalState();
