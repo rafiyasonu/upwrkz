@@ -9,7 +9,7 @@ import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class SubmitProposal extends StatefulWidget {
-  const SubmitProposal({super.key});
+  const SubmitProposal({super.key, String? projectId});
 
   @override
   State<SubmitProposal> createState() => _SubmitProposalState();

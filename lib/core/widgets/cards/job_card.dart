@@ -14,7 +14,7 @@ class JobCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => JobDetails(job: job), // <-- PASS JOB DATA
+            builder: (_) => JobDetails(job: job, projectId: '', isHourly: false,), 
           ),
         );
       },

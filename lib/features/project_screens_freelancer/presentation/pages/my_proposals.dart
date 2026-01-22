@@ -256,7 +256,7 @@ class _MyProposalsState extends State<MyProposals>
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => JobDetails(job: job),
+                                        builder: (_) => JobDetails(job: job, projectId: '', isHourly: isHourly,),
                                       ),
                                     );
                                   },

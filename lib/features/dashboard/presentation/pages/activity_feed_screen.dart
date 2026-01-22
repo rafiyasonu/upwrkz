@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../../core/widgets/header/header.dart';
-import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class ActivityFeedScreen extends StatefulWidget {
   const ActivityFeedScreen({Key? key}) : super(key: key);
@@ -95,10 +89,8 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // _titleCard(),
-                    _buildTabs(),
                     const SizedBox(height: 15),
-                    tabIndex == 0
+                    tabIndex == 1
                         ? _buildDetailsContent() // <-- your existing UI
                         : _application(),
                   ],
@@ -208,47 +200,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen>
     ),
   );
 
-  Widget _buildTabs() {
-    return Container(
-      height: 45,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.black12),
-      ),
-      child: Row(
-        children: [
-          _tabItem("Details", 0),
-          _verticalDivider(),
-          _tabItem("Application", 1),
-        ],
-      ),
-    );
-  }
-
-  Widget _tabItem(String title, int index) {
-    final bool isActive = tabIndex == index;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => tabIndex = index),
-        child: Center(
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? AppColors.primary : Colors.black54,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _verticalDivider() {
-    return Container(width: 1, height: 25, color: Colors.black12);
-  }
+ 
 
   Widget _statCard(String title, String value, Color color) {
     return Container(
