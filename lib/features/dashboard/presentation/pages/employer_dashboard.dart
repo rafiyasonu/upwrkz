@@ -137,7 +137,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const ActivityFeedScreen(),
+                              builder: (_) => const ActivityFeedScreen(projectId: '',),
                             ),
                           );
                         },

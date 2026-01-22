@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -123,7 +121,7 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const ActivityFeedScreen(),
+                              builder: (_) => const ActivityFeedScreen(projectId: '',),
                             ),
                           );
                         },

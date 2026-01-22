@@ -32,6 +32,20 @@ class Sidebar extends StatefulWidget {
 
 class _SidebarState extends State<Sidebar> {
   String expandedMenu = "";
+  String? memberType;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeMemberType();
+  }
+
+  Future<void> _initializeMemberType() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      memberType = prefs.getString('member_type');
+    });
+  }
 
   void toggleMenu(String menu) {
     setState(() {
@@ -41,7 +55,6 @@ class _SidebarState extends State<Sidebar> {
 
   Future<void> logout(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
-
     // ✅ Clear stored user data
     await prefs.remove('member_data');
 
@@ -302,7 +315,7 @@ class _SidebarState extends State<Sidebar> {
                           ),
 
                           if (expandedMenu == "projects")
-                            userSession.isFreelancer.value
+                            (memberType == 'F')
                                 ? SubmenuList(
                                     // 👩‍💻 FREELANCER MENU
                                     items: const [

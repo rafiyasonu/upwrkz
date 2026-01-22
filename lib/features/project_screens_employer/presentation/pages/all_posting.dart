@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/features/job_list/presentation/pages/project_details_employer.dart';
+import 'package:upwrkz/Utils/auth_user.dart';
+import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
 
 import '../../../../core/constants/colors.dart';
-import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../job_list/presentation/pages/project_details.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/all_posting_model.dart';
-import '../../services/all_posting_services.dart';
 
 class AllPosting extends StatefulWidget {
   const AllPosting({Key? key}) : super(key: key);
@@ -17,38 +15,160 @@ class AllPosting extends StatefulWidget {
   State<AllPosting> createState() => _AllPostingState();
 }
 
-class _AllPostingState extends State<AllPosting>
-    with SingleTickerProviderStateMixin {
+class _AllPostingState extends State<AllPosting> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
+  static final AuthUser _auth = AuthUser();
+  
   List<AllPostingModel> projects = [];
   bool isLoading = true;
+  bool isLoadingMore = false;
+  bool hasMore = true;
+  int currentPage = 1;
+  int totalPages = 1;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    fetchProjects();
+    fetchMyProjects();
+    _setupScrollListener();
   }
 
-  Future<void> fetchProjects() async {
-    final data = await AllPostingServices.fetchMyProjects();
-    setState(() {
-      projects = data;
-      isLoading = false;
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _setupScrollListener() {
+    _scrollController.addListener(() {
+      // Trigger when user is near the bottom (about 100 pixels from bottom)
+      if (_scrollController.position.pixels >= 
+          _scrollController.position.maxScrollExtent - 100) {
+        if (hasMore && !isLoadingMore) {
+          _loadMoreProjects();
+        }
+      }
     });
+  }
+
+  Future<void> fetchMyProjects({int page = 1}) async {
+    setState(() {
+      isLoading = true;
+      currentPage = page;
+    });
+
+    try {
+      final response = await _auth.callApi(
+        method: "GET",
+        api: "/project/myproject",
+        data: {
+          "page": page.toString(),
+        },
+        requireAuth: true,
+      );
+
+      if (response != null && response["status"] == 1) {
+        final data = response["response"]["data"];
+        final list = data["list"] as List;
+        final fetchedProjects = list.map((e) => AllPostingModel.fromJson(e)).toList();
+        
+        // Get pagination info from API response
+        final totalPage = data["total_page"] ?? 1;
+        final apiCurrentPage = int.tryParse(data["current_page"].toString()) ?? 1;
+        
+        totalPages = totalPage;
+        currentPage = apiCurrentPage;
+        
+        setState(() {
+          if (page == 1) {
+            projects = fetchedProjects;
+          } else {
+            projects.addAll(fetchedProjects);
+          }
+          hasMore = currentPage < totalPages;
+          isLoading = false;
+          isLoadingMore = false;
+        });
+      } else {
+        setState(() {
+          isLoading = false;
+          isLoadingMore = false;
+          hasMore = false;
+        });
+      }
+    } catch (e) {
+      debugPrint("Error fetching projects: $e");
+      setState(() {
+        isLoading = false;
+        isLoadingMore = false;
+      });
+    }
+  }
+
+  Future<void> _loadMoreProjects() async {
+    if (!hasMore || isLoadingMore) return;
+    
+    setState(() {
+      isLoadingMore = true;
+    });
+
+    try {
+      final nextPage = currentPage + 1;
+      final response = await _auth.callApi(
+        method: "GET",
+        api: "/project/myproject",
+        data: {
+          "page": nextPage.toString(),
+        },
+        requireAuth: true,
+      );
+
+      if (response != null && response["status"] == 1) {
+        final data = response["response"]["data"];
+        final list = data["list"] as List;
+        final newProjects = list.map((e) => AllPostingModel.fromJson(e)).toList();
+        
+        // Get updated pagination info
+        final totalPage = data["total_page"] ?? 1;
+        final apiCurrentPage = int.tryParse(data["current_page"].toString()) ?? nextPage;
+        
+        setState(() {
+          projects.addAll(newProjects);
+          currentPage = apiCurrentPage;
+          totalPages = totalPage;
+          hasMore = currentPage < totalPages;
+          isLoadingMore = false;
+        });
+      } else {
+        setState(() {
+          isLoadingMore = false;
+          hasMore = false;
+        });
+      }
+    } catch (e) {
+      debugPrint("Error loading more projects: $e");
+      setState(() {
+        isLoadingMore = false;
+      });
+    }
+  }
+
+  Future<void> _refreshProjects() async {
+    await fetchMyProjects(page: 1);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor, // green background
+      backgroundColor: AppColors.backgroundColor,
       drawer: const Sidebar(),
       body: Column(
         children: [
           AppHeader(
             onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
+              _scaffoldKey.currentState!.openDrawer();
             },
             onNotificationTap: () {
               Navigator.push(
@@ -56,21 +176,41 @@ class _AllPostingState extends State<AllPosting>
                 MaterialPageRoute(builder: (_) => const NotificationScreen()),
               );
             },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
+            onLanguageTap: () {},
           ),
           const SizedBox(height: 20),
           _sectionTitle("My Posted ", "Projects"),
           Expanded(
-            child: isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(15, 10, 15, 30),
-              itemCount: projects.length,
-              itemBuilder: (context, index) {
-                return _projectCard(context, projects[index]);
-              },
+            child: RefreshIndicator(
+              onRefresh: _refreshProjects,
+              child: isLoading && projects.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : projects.isEmpty
+                      ? const Center(
+                          child: Text(
+                            "No projects found",
+                            style: TextStyle(fontSize: 16, color: Colors.grey),
+                          ),
+                        )
+                      : ListView.builder(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
+                          itemCount: projects.length + (hasMore ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index >= projects.length) {
+                              // Loading more indicator
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 20),
+                                child: Center(
+                                  child: isLoadingMore
+                                      ? const CircularProgressIndicator()
+                                      : const SizedBox(),
+                                ),
+                              );
+                            }
+                            return _projectCard(context, projects[index]);
+                          },
+                        ),
             ),
           ),
         ],
@@ -79,50 +219,38 @@ class _AllPostingState extends State<AllPosting>
   }
 
   Widget _sectionTitle(String normal, String bold) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
-        child: RichText(
-          text: TextSpan(
-            text: normal,
-            style: const TextStyle(
-              fontSize: 22,
-              color: Colors.black,
-              fontWeight: FontWeight.w600,
-            ),
-            children: [
-              TextSpan(
-                text: bold,
-                style: const TextStyle(
-                  color: Colors.green,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15),
+      child: RichText(
+        text: TextSpan(
+          text: normal,
+          style: const TextStyle(
+            fontSize: 22,
+            color: Colors.black,
+            fontWeight: FontWeight.w600,
           ),
+          children: [
+            TextSpan(
+              text: bold,
+              style: const TextStyle(
+                color: Colors.green,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  /// ------------------ UI PARTS BELOW ------------------
+  // ---------------- PROJECT CARD ----------------
 
   Widget _projectCard(BuildContext context, AllPostingModel project) {
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ProjectDetailsEmployer(
-              job: project.toJobModel(), // ✅ BEST
-            ),
-          ),
-        );
-      },
+      onTap: () => _openProjectBottomSheet(project),
       child: Card(
         margin: const EdgeInsets.only(bottom: 15),
-        elevation: 2,
+        elevation: 0.25,
         color: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -132,7 +260,6 @@ class _AllPostingState extends State<AllPosting>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               /// Title + Type
               Row(
                 children: [
@@ -151,19 +278,21 @@ class _AllPostingState extends State<AllPosting>
 
               const SizedBox(height: 6),
 
-              /// Posted
+              /// Posted Date
               Row(
                 children: [
-                  const Icon(Icons.schedule, size: 14, color: Colors.black54),
+                  const Icon(Icons.schedule,
+                      size: 14, color: Colors.black54),
                   const SizedBox(width: 4),
                   Text(
                     "Posted on ${project.postedDate}",
-                    style: const TextStyle(fontSize: 12, color: Colors.black45),
+                    style: const TextStyle(
+                        fontSize: 12, color: Colors.black45),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
 
               /// Stats
               Row(
@@ -178,15 +307,6 @@ class _AllPostingState extends State<AllPosting>
                       _statItem("Hired", project.hired),
                     ],
                   ),
-                  GestureDetector(
-                    onTapDown: (TapDownDetails details) {
-                      _showInvoiceMenu(context, details.globalPosition);
-                    },
-                    child: const Icon(
-                      Icons.more_vert,
-                      color: AppColors.primary,
-                    ),
-                  ),
                 ],
               ),
             ],
@@ -196,68 +316,105 @@ class _AllPostingState extends State<AllPosting>
     );
   }
 
-  void _showInvoiceMenu(BuildContext context, Offset position) async {
-    final selected = await showMenu(
+  // ---------------- BOTTOM SHEET ----------------
+
+  void _openProjectBottomSheet(AllPostingModel project) {
+    showModalBottomSheet(
       context: context,
-      position: RelativeRect.fromLTRB(
-        position.dx,
-        position.dy,
-        position.dx,
-        position.dy,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
-      color: Colors.white,
-      items: [
-        PopupMenuItem(
-          value: "Manage Proposal",
-          child: Row(
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 15, 20, 30),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.edit_document,
-                size: 20,
-                color: Colors.black54,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                "Manage Proposal",
-                style: TextStyle(
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 16,
+              Container(
+                width: 40,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(5),
                 ),
+              ),
+              const SizedBox(height: 20),
+
+              _sheetItem(
+                icon: Icons.visibility,
+                title: "View Details",
+                onTap: () {
+                  Navigator.pop(context);
+                  // Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(
+                  //     builder: (_) => ProjectDetailsEmployer(
+                  //       projectId: project.id,
+                  //     ),
+                  //   ),
+                  // );
+                },
+              ),
+
+              _sheetItem(
+                icon: Icons.people_alt_rounded,
+                title: "Manage Proposal",
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ActivityFeedScreen(
+                        projectId: project.id,
+                      ),
+                    ),
+                  );
+                },
+              ),
+
+              _sheetItem(
+                icon: Icons.edit,
+                title: "Edit Project",
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ProjectDetails(
+                        projectId: project.id,
+                        isEdit: true,
+                      ),
+                    ),
+                  );
+                },
               ),
             ],
           ),
-        ),
-        PopupMenuItem(
-          value: "Edit Proposal",
-          child: Row(
-            children: [
-              Icon(Icons.edit, size: 20, color: Colors.black54),
-              const SizedBox(width: 6),
-              Text(
-                "Edit Proposal",
-                style: TextStyle(
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+        );
+      },
     );
-
-    if (selected == null) return;
-
-    if (selected == "view") {
-      print("View Invoice");
-    } else if (selected == "accept") {
-      print("Accept Invoice");
-    } else if (selected == "reject") {
-      print("Reject Invoice");
-    }
   }
+
+  Widget _sheetItem({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: AppColors.primary),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      onTap: onTap,
+    );
+  }
+
+  // ---------------- HELPERS ----------------
 
   Widget _typeBadge(String type) {
     final isFixed = type == "Fixed";
@@ -288,7 +445,6 @@ class _AllPostingState extends State<AllPosting>
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 0),
         Text(
           label,
           style: const TextStyle(fontSize: 12, color: Colors.black54),
@@ -296,54 +452,32 @@ class _AllPostingState extends State<AllPosting>
       ],
     );
   }
+}
 
-  /// ------------------ MOCK DATA ------------------
+class ProjectDetails extends StatefulWidget {
+  final String projectId;
+  final bool isEdit;
 
-  static final List<Map<String, dynamic>> _projects = [
-    {
-      "title": "ERP Mobile Application",
-      "type": "Hourly",
-      "posted": "Posted about 19 days ago",
-      "bids": 2,
-      "messages": 0,
-      "hired": 2,
-      "proposalCount": 2,
-    },
-    {
-      "title": "Rollrasen",
-      "type": "Hourly",
-      "posted": "Posted about 23 days ago",
-      "bids": 1,
-      "messages": 0,
-      "hired": 0,
-      "proposalCount": 1,
-    },
-    {
-      "title": "fdff",
-      "type": "Hourly",
-      "posted": "Posted about 13 days ago",
-      "bids": 1,
-      "messages": 0,
-      "hired": 0,
-      "proposalCount": 1,
-    },
-    {
-      "title": "bnhmh",
-      "type": "Hourly",
-      "posted": "Posted about 26 days ago",
-      "bids": 0,
-      "messages": 0,
-      "hired": 0,
-      "proposalCount": 0,
-    },
-    {
-      "title": "kjhu",
-      "type": "Fixed",
-      "posted": "Posted about 2 months ago",
-      "bids": 1,
-      "messages": 0,
-      "hired": 1,
-      "proposalCount": 1,
-    },
-  ];
+  const ProjectDetails({
+    Key? key,
+    required this.projectId,
+    required this.isEdit,
+  }) : super(key: key);
+
+  @override
+  State<ProjectDetails> createState() => _ProjectDetailsState();
+}
+
+class _ProjectDetailsState extends State<ProjectDetails> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.isEdit ? 'Edit Project' : 'Project Details'),
+      ),
+      body: Center(
+        child: Text('Project ID: ${widget.projectId}'),
+      ),
+    );
+  }
 }
