@@ -58,7 +58,7 @@ Future<List<BottomNavItem>> buildNavItems() async {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => JobPostStepOne(),
+              builder: (_) => const JobPostStepOne(),
             ),
           );
         },

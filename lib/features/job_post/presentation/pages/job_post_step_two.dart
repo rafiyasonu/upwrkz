@@ -16,6 +16,7 @@ import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class JobPostStepTwo extends StatefulWidget {
+  final String? projectId;
   final String title;
   final String description;
 
@@ -31,6 +32,7 @@ class JobPostStepTwo extends StatefulWidget {
 
   const JobPostStepTwo({
     super.key,
+    this.projectId,
     required this.title,
     required this.description,
     required this.categoryId,
@@ -517,6 +519,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
             context,
             MaterialPageRoute(
               builder: (_) => JobPostStepThree(
+                projectId: widget.projectId,
                 title: widget.title,
                 description: widget.description,
 

@@ -5,15 +5,14 @@ import '../../../../Utils/auth_user.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_one.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_three.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_two.dart';
-import '../../../../core/widgets/buttons/back_continue_button.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/popups/success.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../dashboard/presentation/pages/employer_dashboard.dart';
 import '../../../project_screens_employer/presentation/pages/all_posting.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class ReviewPost extends StatefulWidget {
+  final int? projectId;
   // STEP 1
   final String title;
   final String description;
@@ -45,6 +44,7 @@ class ReviewPost extends StatefulWidget {
 
   const ReviewPost({
     super.key,
+    this.projectId,
     required this.title,
     required this.description,
     required this.categoryId,

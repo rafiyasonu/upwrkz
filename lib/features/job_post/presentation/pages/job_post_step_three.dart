@@ -12,6 +12,7 @@ import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class JobPostStepThree extends StatefulWidget {
+  final String? projectId;
   final String title;
   final String description;
 
@@ -31,6 +32,7 @@ class JobPostStepThree extends StatefulWidget {
 
   const JobPostStepThree({
     super.key,
+    this.projectId,
     required this.title,
     required this.description,
     required this.categoryId,
