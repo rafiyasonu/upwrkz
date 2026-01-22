@@ -373,8 +373,8 @@ class _AllPostingState extends State<AllPosting> {
                   );
                 },
               ),
-
-              _sheetItem(
+              if (project.hired == 0)
+                _sheetItem(
                 icon: Icons.edit,
                 title: "Edit Project",
                 onTap: () {
