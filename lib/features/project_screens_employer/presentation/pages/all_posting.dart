@@ -6,6 +6,7 @@ import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_one.da
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../job_list/presentation/pages/project_details_employer.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/all_posting_model.dart';
 
@@ -346,14 +347,14 @@ class _AllPostingState extends State<AllPosting> {
                 title: "View Details",
                 onTap: () {
                   Navigator.pop(context);
-                  // Navigator.push(
-                  //   context,
-                  //   MaterialPageRoute(
-                  //     builder: (_) => ProjectDetailsEmployer(
-                  //       projectId: project.id,
-                  //     ),
-                  //   ),
-                  // );
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ProjectDetailsEmployer(
+                        projectId: project.id
+                      ),
+                    ),
+                  );
                 },
               ),
 

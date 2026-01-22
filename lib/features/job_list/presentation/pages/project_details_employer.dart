@@ -11,9 +11,8 @@ import '../../data/models/job_details_model.dart';
 import '../../services/job_details_service.dart';
 
 class ProjectDetailsEmployer extends StatefulWidget {
-  final JobModel job;
-
-  const ProjectDetailsEmployer({super.key, required this.job});
+  final String projectId;
+  const ProjectDetailsEmployer({super.key,  required this.projectId,});
 
   @override
   State<ProjectDetailsEmployer> createState() => _ProjectDetailsEmployerState();
@@ -37,7 +36,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
 
   Future<void> _loadDetails() async {
     final data = await _service.fetchJobDetails(
-      projectId: widget.job.id,
+      projectId: widget.projectId,
     );
 
     if (data != null) {
