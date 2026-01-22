@@ -3,6 +3,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../features/freelancer_list/data/models/freelancer_model.dart';
 import '../../../features/profile/presentation/pages/profile.dart';
+import 'hire_freelancer_dialog.dart';
 
 class FreelancerCard extends StatelessWidget {
   final Freelancer freelancer;
@@ -112,98 +113,68 @@ class FreelancerCard extends StatelessWidget {
               const SizedBox(height: 10),
       
               /// Skills
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: freelancer.skills
-                    .take(5)
-                    .map((skill) => _skillChip(skill))
-                    .toList(),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: freelancer.skills
+                      .take(5)
+                      .map(
+                        (skill) => Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: _skillChip(skill),
+                    ),
+                  )
+                      .toList(),
+                ),
               ),
-      
+
               const SizedBox(height: 15),
       
               /// Buttons
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-      
-              GestureDetector(
-                onTap: () {
-                  // Navigator.push(
-                  //   context,
-                  //   MaterialPageRoute(
-                  //     builder: (_) => const Experience(),
-                  //   ),
-                  // );
-                },
-                child: Container(
-                  height: 38,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.primary, width: 1),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 0),
-                    child: Text(
-                      "Hire Freelancer",
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                  GestureDetector(
+                    onTap: () {
+                      showHireFreelancerDialog(context);
+                    },
+                    child: Container(
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
                         color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+                        child: Text(
+                          "Hire Freelancer",
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
+
                   const SizedBox(width: 15),
-                    // Right button
-                    GestureDetector(
-                      onTap: () {
-                                // Navigator.push(
-                                //   context,
-                                //   MaterialPageRoute(
-                                //     builder: (_) => const Experience(),
-                                //   ),
-                                // );
-                      },
-                      child: Container(
-                                height: 38,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(30),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 0),
-                                  child: Text(
-                                    "Invite to Job",
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
+
+                  /// Job Success
+                  Row(
+                    children: [
+                      const Icon(Icons.trending_up, color: Colors.green, size: 15),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Job Success: ${freelancer.successRate}%",
+                        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
                       ),
-                    ),
-                ],
-              ),
-      
-              const SizedBox(height: 15),
-      
-              /// Job Success
-              Row(
-                children: [
-                  const Icon(Icons.trending_up, color: Colors.green, size: 15),
-                  const SizedBox(width: 5),
-                  Text(
-                    "Job Success: ${freelancer.successRate}%",
-                    style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
+                    ],
                   ),
                 ],
               ),
+
             ],
           ),
         ),
@@ -221,5 +192,14 @@ class FreelancerCard extends StatelessWidget {
       child: Text(text, style: const TextStyle(color: Colors.green, fontSize: 11)),
     );
   }
+
+  void showHireFreelancerDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => const HireFreelancerDialog(),
+    );
+  }
+
 
 }

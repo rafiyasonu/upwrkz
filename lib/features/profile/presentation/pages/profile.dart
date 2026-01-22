@@ -166,6 +166,145 @@ class _PublicProfileState extends State<PublicProfile>
     }
   }
 
+  Widget _reviewItem(
+      String name,
+      DateTime datetime,
+      int rating,
+      String text, {
+        String? avatar,
+      }) {
+    final dateStr = DateFormat('d MMM yyyy').format(datetime);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 16,
+          backgroundImage: avatar != null && avatar.isNotEmpty
+              ? NetworkImage(avatar)
+              : null,
+          child: avatar == null || avatar.isEmpty
+              ? const Icon(Icons.person, size: 16)
+              : null,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    name,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    dateStr,
+                    style: const TextStyle(color: Colors.black45, fontSize: 12),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: List.generate(
+                  5,
+                      (i) => Icon(
+                    i < rating ? Icons.star : Icons.star_border,
+                    size: 14,
+                    color: Colors.amber,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _portfolioCard({
+    required String title,
+    required String subtitle,
+    required String imageUrl,
+  }) {
+    return Container(
+      height: 160,
+      width: 300,
+      margin: const EdgeInsets.only(right: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        image: DecorationImage(
+          image: imageUrl.isNotEmpty
+              ? NetworkImage(imageUrl)
+              : const AssetImage('assets/images/portfolio1.png')
+          as ImageProvider,
+          fit: BoxFit.cover,
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          gradient: LinearGradient(
+            colors: [Colors.black.withOpacity(0.45), Colors.transparent],
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _portfolioSlider() {
+    return SizedBox(
+      height: 180,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: portfolios.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 16),
+        itemBuilder: (context, index) {
+          final item = portfolios[index];
+          return _portfolioCard(
+            title: item["portfolio_title"] ?? "",
+            subtitle: item["category_subchild_name"] ?? "",
+            imageUrl: item["portfolio_image"]?["url"] ?? "",
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context).size;
@@ -306,20 +445,21 @@ class _PublicProfileState extends State<PublicProfile>
                       // Tab Selector
                       _segmentedTabs(),
 
-                      // Active Tab Content
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 250),
-                          child: KeyedSubtree(
-                            key: ValueKey<int>(_tabController.index),
-                            child: _activeTabWidget(),
-                          ),
+                      // Tab Content with fixed height
+                      SizedBox(
+                        height: 300, // Fixed height for tab content
+                        child: TabBarView(
+                          controller: _tabController,
+                          children: [
+                            _educationTab(),
+                            _skillsTab(),
+                            _experienceTab(),
+                            _languageTab(),
+                          ],
                         ),
                       ),
 
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 20),
 
                       // Reviews Section
                       if (!isReviewsLoading && reviews.isNotEmpty) ...[
@@ -372,14 +512,17 @@ class _PublicProfileState extends State<PublicProfile>
                                           ),
                                         );
                                       },
-                                      child: const Text('See all reviews →'),
+                                      child: const Text('See all reviews →',
+                                      style: TextStyle(
+                                        color: AppColors.primary
+                                      ),),
                                     ),
                                   ),
                               ],
                             ),
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 15),
                       ],
 
                       // Portfolio Section
@@ -393,6 +536,7 @@ class _PublicProfileState extends State<PublicProfile>
                         ),
                         const SizedBox(height: 12),
                         _portfolioSlider(),
+                        const SizedBox(height: 20),
                       ],
                     ],
                   ),
@@ -684,14 +828,16 @@ class _PublicProfileState extends State<PublicProfile>
     if (educations.isEmpty) {
       return const Padding(
         padding: EdgeInsets.only(top: 12),
-        child: Text(
-          'No education information available',
-          style: TextStyle(color: Colors.grey),
+        child: Center(
+          child: Text(
+            'No education information available',
+            style: TextStyle(color: Colors.grey),
+          ),
         ),
       );
     }
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.only(top: 12),
       child: Column(
         children: [
@@ -730,7 +876,13 @@ class _PublicProfileState extends State<PublicProfile>
                           "${edu["education_from_year"]} - ${edu["education_end_year"]},",
                         ),
                         const SizedBox(width: 10),
-                        Text("${edu["education_area_of_study"]}"),
+                        Expanded(
+                          child: Text(
+                            edu["education_area_of_study"] ?? "",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ],
                     ),
                     if (edu["education_description"] != null)
@@ -751,14 +903,16 @@ class _PublicProfileState extends State<PublicProfile>
     if (skills.isEmpty) {
       return const Padding(
         padding: EdgeInsets.only(top: 12),
-        child: Text(
-          'No skills information available',
-          style: TextStyle(color: Colors.grey),
+        child: Center(
+          child: Text(
+            'No skills information available',
+            style: TextStyle(color: Colors.grey),
+          ),
         ),
       );
     }
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.only(top: 12),
       child: Column(
         children: [
@@ -767,7 +921,7 @@ class _PublicProfileState extends State<PublicProfile>
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               decoration: BoxDecoration(
-                color: AppColors.backgroundColor,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [
                   BoxShadow(
@@ -805,89 +959,99 @@ class _PublicProfileState extends State<PublicProfile>
     if (experiences.isEmpty) {
       return const Padding(
         padding: EdgeInsets.only(top: 12),
-        child: Text(
-          'No experience information available',
-          style: TextStyle(color: Colors.grey),
+        child: Center(
+          child: Text(
+            'No experience information available',
+            style: TextStyle(color: Colors.grey),
+          ),
         ),
       );
     }
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.only(top: 12),
       child: Column(
         children: [
           for (final exp in experiences)
-            _infoCard(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      exp["employment_title"] ?? "",
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(exp["employment_company"] ?? ""),
-                    Text(
-                      (exp["employment_is_working_on"].toString() == "1")
-                          ? "Present"
-                          : "${exp["employment_from"]} - ${exp["employment_to"]}",
-                    ),
-                    if (exp["country_name"] != null)
-                      Row(
-                        children: [
-                          if (displayCountryCode != null)
-                            SizedBox(
-                              width: 18,
-                              height: 12,
-                              child: CountryFlag.fromCountryCode(
-                                displayCountryCode!.toUpperCase(),
-                              ),
-                            ),
-                          const SizedBox(width: 5),
-                          Text(
-                            exp["country_name"] ?? "",
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    if (exp["employment_description"] != null &&
-                        exp["employment_description"].toString().isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          exp["employment_description"].toString(),
-                          style: const TextStyle(color: Colors.black54),
+            SizedBox(
+              width: double.infinity, // 👈 force full width
+              child: _infoCard(
+                child: Padding(
+                  padding: const EdgeInsets.all(15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        exp["employment_title"] ?? "",
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                  ],
+                      const SizedBox(height: 6),
+                      Text(exp["employment_company"] ?? ""),
+                      Text(
+                        (exp["employment_is_working_on"].toString() == "1")
+                            ? "Present"
+                            : "${exp["employment_from"]} - ${exp["employment_to"]}",
+                      ),
+                      if (exp["country_name"] != null)
+                        Row(
+                          children: [
+                            if (displayCountryCode != null)
+                              SizedBox(
+                                width: 18,
+                                height: 12,
+                                child: CountryFlag.fromCountryCode(
+                                  displayCountryCode!.toUpperCase(),
+                                ),
+                              ),
+                            const SizedBox(width: 5),
+                            Text(
+                              displayCountryName!,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      if (exp["employment_description"] != null &&
+                          exp["employment_description"]
+                              .toString()
+                              .isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            exp["employment_description"].toString(),
+                            style: const TextStyle(color: Colors.black54),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
         ],
       ),
     );
+
   }
 
   Widget _languageTab() {
     if (languages.isEmpty) {
       return const Padding(
         padding: EdgeInsets.only(top: 12),
-        child: Text(
-          'No language information available',
-          style: TextStyle(color: Colors.grey),
+        child: Center(
+          child: Text(
+            'No language information available',
+            style: TextStyle(color: Colors.grey),
+          ),
         ),
       );
     }
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.only(top: 12),
       child: Column(
         children: [
@@ -942,160 +1106,6 @@ class _PublicProfileState extends State<PublicProfile>
         ],
       ),
     );
-  }
-
-  Widget _reviewItem(
-      String name,
-      DateTime datetime,
-      int rating,
-      String text, {
-        String? avatar,
-      }) {
-    final dateStr = DateFormat('d MMM yyyy').format(datetime);
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CircleAvatar(
-          radius: 16,
-          backgroundImage: avatar != null && avatar.isNotEmpty
-              ? NetworkImage(avatar)
-              : null,
-          child: avatar == null || avatar.isEmpty
-              ? const Icon(Icons.person, size: 16)
-              : null,
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    name,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    dateStr,
-                    style: const TextStyle(color: Colors.black45, fontSize: 12),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: List.generate(
-                  5,
-                      (i) => Icon(
-                    i < rating ? Icons.star : Icons.star_border,
-                    size: 14,
-                    color: Colors.amber,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                text,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _portfolioSlider() {
-    return SizedBox(
-      height: 180,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: portfolios.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 16),
-        itemBuilder: (context, index) {
-          final item = portfolios[index];
-          return _portfolioCard(
-            title: item["portfolio_title"] ?? "",
-            subtitle: item["category_subchild_name"] ?? "",
-            imageUrl: item["portfolio_image"]?["url"] ?? "",
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _portfolioCard({
-    required String title,
-    required String subtitle,
-    required String imageUrl,
-  }) {
-    return Container(
-      height: 160,
-      width: 300,
-      margin: const EdgeInsets.only(right: 2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        image: DecorationImage(
-          image: imageUrl.isNotEmpty
-              ? NetworkImage(imageUrl)
-              : const AssetImage('assets/images/portfolio1.png')
-          as ImageProvider,
-          fit: BoxFit.cover,
-        ),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: LinearGradient(
-            colors: [Colors.black.withOpacity(0.45), Colors.transparent],
-            begin: Alignment.bottomCenter,
-            end: Alignment.topCenter,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _activeTabWidget() {
-    switch (_tabController.index) {
-      case 0:
-        return _educationTab();
-      case 1:
-        return _skillsTab();
-      case 2:
-        return _experienceTab();
-      case 3:
-        return _languageTab();
-      default:
-        return _educationTab();
-    }
   }
 
   @override
