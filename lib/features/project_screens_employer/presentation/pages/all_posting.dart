@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
+import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_one.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -380,9 +381,8 @@ class _AllPostingState extends State<AllPosting> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ProjectDetails(
-                        projectId: project.id,
-                        isEdit: true,
+                      builder: (_) => JobPostStepOne(
+                        projectId: project.id, // 🔥 THIS IS dataid
                       ),
                     ),
                   );
@@ -450,34 +450,6 @@ class _AllPostingState extends State<AllPosting> {
           style: const TextStyle(fontSize: 12, color: Colors.black54),
         ),
       ],
-    );
-  }
-}
-
-class ProjectDetails extends StatefulWidget {
-  final String projectId;
-  final bool isEdit;
-
-  const ProjectDetails({
-    Key? key,
-    required this.projectId,
-    required this.isEdit,
-  }) : super(key: key);
-
-  @override
-  State<ProjectDetails> createState() => _ProjectDetailsState();
-}
-
-class _ProjectDetailsState extends State<ProjectDetails> {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.isEdit ? 'Edit Project' : 'Project Details'),
-      ),
-      body: Center(
-        child: Text('Project ID: ${widget.projectId}'),
-      ),
     );
   }
 }
