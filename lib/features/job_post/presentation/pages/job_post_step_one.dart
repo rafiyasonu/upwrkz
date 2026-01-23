@@ -28,8 +28,9 @@ class JobPostStepOne extends StatefulWidget {
   State<JobPostStepOne> createState() => _JobPostStepOneState();
 }
 
+
 class _JobPostStepOneState extends State<JobPostStepOne> {
-  bool get isEdit => widget.projectId != null;
+
   String? selectedCategoryId;
   String? selectedSubCategoryId;
 
@@ -62,89 +63,30 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
     super.initState();
     _loadProjectOptions();
   }
-  // Future<void> _loadProjectOptions() async {
-  //   setState(() => isLoading = true);
-  //
-  //   final response = await _authUser.callApi(
-  //     method: "GET",
-  //     api: "/project/postproject_option",
-  //     requireAuth: true,
-  //   );
-  //
-  //   setState(() => isLoading = false);
-  //
-  //   if (response != null && response["status"] == 1) {
-  //     final data = response["response"]["data"]["all_category"] as List;
-  //
-  //     setState(() {
-  //       categories = data
-  //           .map((e) => ProjectCategory.fromJson(e))
-  //           .toList();
-  //     });
-  //   } else {
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       const SnackBar(content: Text("Failed to load categories")),
-  //     );
-  //   }
-  // }
-
   Future<void> _loadProjectOptions() async {
     setState(() => isLoading = true);
 
     final response = await _authUser.callApi(
       method: "GET",
-      api: "/project/postproject",
+      api: "/project/postproject_option",
       requireAuth: true,
-      extraQuery: {
-        "originatesoft_lang": "en",
-        "member_id": "6",
-        if (isEdit) "dataid": widget.projectId.toString(), // 🔥 KEY
-      },
     );
 
     setState(() => isLoading = false);
 
     if (response != null && response["status"] == 1) {
-      final data = response["response"]["data"];
+      final data = response["response"]["data"]["all_category"] as List;
 
-      /// 1️⃣ LOAD CATEGORY OPTIONS
-      final categoryList = data["all_category"] as List;
-      categories = categoryList
-          .map((e) => ProjectCategory.fromJson(e))
-          .toList();
-
-      /// 2️⃣ PREFILL DATA (ONLY IN EDIT MODE)
-      if (isEdit) {
-        _prefillForm(data["project_details"]);
-      }
-
-      setState(() {});
+      setState(() {
+        categories = data
+            .map((e) => ProjectCategory.fromJson(e))
+            .toList();
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Failed to load categories")),
+      );
     }
-  }
-
-  void _prefillForm(Map<String, dynamic> project) {
-    // TEXT FIELDS
-    titleController.text = project["title"] ?? "";
-    descriptionController.text = project["description"] ?? "";
-
-    attachmentOriginalName = project["attachment"];
-
-    // CATEGORY
-    selectedCategory = categories.firstWhere(
-          (c) => c.id == project["category_id"],
-      orElse: () => categories.first,
-    );
-
-    selectedCategoryId = selectedCategory!.id;
-    subCategories = selectedCategory!.subCategories;
-
-    // SUB CATEGORY
-    selectedSubCategory = subCategories.firstWhere(
-          (s) => s.id == project["subcategory_id"],
-      orElse: () => subCategories.first,
-    );
-
-    selectedSubCategoryId = selectedSubCategory!.id;
   }
 
   Future<void> _pickFile() async {
@@ -371,7 +313,6 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
               context,
               MaterialPageRoute(
                 builder: (_) => JobPostStepTwo(
-                  projectId: widget.projectId, // 🔥 pass forward
                   title: titleController.text,
                   description: descriptionController.text,
 

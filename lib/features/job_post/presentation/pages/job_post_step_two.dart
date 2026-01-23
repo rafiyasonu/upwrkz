@@ -519,7 +519,6 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
             context,
             MaterialPageRoute(
               builder: (_) => JobPostStepThree(
-                projectId: widget.projectId,
                 title: widget.title,
                 description: widget.description,
 

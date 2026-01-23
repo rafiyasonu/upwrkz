@@ -17,7 +17,8 @@ import 'employer_dashboard.dart';
 import 'milestone_contract.dart';
 
 class ContractList extends StatefulWidget {
-  const ContractList({Key? key}) : super(key: key);
+  final bool isHourly;
+  const ContractList({Key? key, required this.isHourly,}) : super(key: key);
 
   @override
   State<ContractList> createState() => _ActivityFeedListState();
@@ -29,7 +30,7 @@ class _ActivityFeedListState extends State<ContractList> {
   final navItems = buildNavItems();
   Map<String, dynamic>? dashboardData;
   bool isLoading = true;
-
+  bool get isHourly => widget.isHourly;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   void initState() {
     super.initState();
@@ -136,7 +137,9 @@ class _ActivityFeedListState extends State<ContractList> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const MilestoneContract(),
+                              builder: (_) => MilestoneContract(
+                                isHourly: isHourly,
+                              ),
                             ),
                           );
                         },

@@ -11,65 +11,86 @@ import '../bottom_sheets/show_profile_sheet.dart';
 import 'bottom_navigation bar.dart';
 
 Future<List<BottomNavItem>> buildNavItems() async {
-   final prefs = await SharedPreferences.getInstance();
+  final prefs = await SharedPreferences.getInstance();
 
-   final memberType = prefs.getString('member_type');
+  final memberType = prefs.getString('member_type');
+
+  /// 👇 read cached profile image
+  final profileImage = prefs.getString('profile_image');
+
+  /// 👇 decide image source
+  final ImageProvider profileProvider =
+  (profileImage != null && profileImage.isNotEmpty)
+      ? NetworkImage(profileImage)
+      : const AssetImage("assets/images/profileimg.png");
+
+  void showProfileSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => const ShowProfileSheet(),
+    );
+  }
 
   if (memberType == 'F') {
     return [
       BottomNavItem(
-          label: "Dashboard",
-          icon: Icons.grid_view,
-          screen: FreelancerDashboard()),
-      BottomNavItem(
-          label: "Chats",
-          icon: Icons.chat_bubble_outline,
-          screen: ChatListScreen()),
-      BottomNavItem(
-          label: "Home",
-          icon: Icons.home_outlined,
-        onTap: (context) {
-        },
+        label: "Dashboard",
+        icon: Icons.grid_view,
+        screen: FreelancerDashboard(),
       ),
       BottomNavItem(
-          label: "Jobs",
-          icon: Icons.work_outline,
-          screen: JobList()),
+        label: "Chats",
+        icon: Icons.chat_bubble_outline,
+        screen: ChatListScreen(),
+      ),
+      BottomNavItem(
+        label: "Home",
+        icon: Icons.home_outlined,
+        onTap: (context) {},
+      ),
+      BottomNavItem(
+        label: "Jobs",
+        icon: Icons.work_outline,
+        screen: JobList(),
+      ),
       BottomNavItem(
         label: "Profile",
-        imagePath: "assets/images/profileimg.png",
+        imageProvider: profileProvider, // ✅ dynamic
         onTap: (context) => showProfileSheet(context),
       ),
     ];
   } else {
     return [
       BottomNavItem(
-          label: "Dashboard",
-          icon: Icons.grid_view,
-          screen: EmployerDashboard()),
+        label: "Dashboard",
+        icon: Icons.grid_view,
+        screen: EmployerDashboard(),
+      ),
       BottomNavItem(
-          label: "Chats",
-          icon: Icons.chat_bubble_outline,
-          screen: ChatListScreen()),
+        label: "Chats",
+        icon: Icons.chat_bubble_outline,
+        screen: ChatListScreen(),
+      ),
       BottomNavItem(
         label: "Add Post",
         icon: Icons.add,
         onTap: (context) {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const JobPostStepOne(),
-            ),
+            MaterialPageRoute(builder: (_) => JobPostStepOne()),
           );
         },
       ),
       BottomNavItem(
-          label: "Freelancers",
-          icon: Icons.people_outline,
-          screen: FreelancerList()),
+        label: "Freelancers",
+        icon: Icons.people_outline,
+        screen: FreelancerList(),
+      ),
       BottomNavItem(
         label: "Profile",
-        imagePath: "assets/images/profileimg.png",
+        imageProvider: profileProvider, // ✅ dynamic
         onTap: (context) => showProfileSheet(context),
       ),
     ];

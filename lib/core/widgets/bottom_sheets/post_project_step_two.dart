@@ -347,7 +347,7 @@ class _EditRequiredDetailsSheetState
               spacing: 8,
               children: selectedSkills.map((skill) {
                 return InputChip(
-                  label: Text(skill["skill_name"]!),
+                  label: Text(skill["name"] ?? ""),
                   onDeleted: () {
                     setState(() {
                       selectedSkills.remove(skill);

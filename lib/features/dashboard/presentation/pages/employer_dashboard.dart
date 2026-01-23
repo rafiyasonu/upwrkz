@@ -14,8 +14,8 @@ import 'activity_feed_list.dart';
 import 'contract_list.dart';
 
 class EmployerDashboard extends StatefulWidget {
-  const EmployerDashboard({Key? key}) : super(key: key);
-
+  const EmployerDashboard({Key? key, this.isHourly,}) : super(key: key);
+  final bool? isHourly;
   @override
   State<EmployerDashboard> createState() => _EmployerDashboardState();
 }
@@ -25,7 +25,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
-
+  bool get isHourly => widget.isHourly??false;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   bool isLoading = true;
@@ -156,7 +156,9 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const ContractList(),
+                            builder: (_) => MilestoneContract(
+                              isHourly: isHourly,
+                            ),
                           ),
                         );
                       },

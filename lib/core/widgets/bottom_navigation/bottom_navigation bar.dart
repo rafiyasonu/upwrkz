@@ -4,15 +4,15 @@ import 'package:upwrkz/core/constants/colors.dart';
 class BottomNavItem {
   final String label;
   final IconData? icon;
-  final String? imagePath;
   final Widget? screen;
-  final Function(BuildContext context)? onTap;
+  final ImageProvider? imageProvider;
+  final void Function(BuildContext)? onTap;
 
   BottomNavItem({
     required this.label,
     this.icon,
-    this.imagePath,
     this.screen,
+    this.imageProvider,
     this.onTap,
   });
 }
@@ -45,6 +45,20 @@ class AppBottomNavigationBar extends StatelessWidget {
     if (item.screen != null) {
       onItemSelected(index);
     }
+  }
+  Widget buildIcon(BottomNavItem item, bool isSelected) {
+    if (item.imageProvider != null) {
+      return CircleAvatar(
+        radius: 10,
+        backgroundImage: item.imageProvider,
+      );
+    }
+
+    return Icon(
+      item.icon,
+      size: 20,
+      color: isSelected ? AppColors.primary : Colors.grey,
+    );
   }
 
   @override
@@ -86,19 +100,7 @@ class AppBottomNavigationBar extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        item.imagePath != null
-                            ? CircleAvatar(
-                          radius: 10,
-                          backgroundImage:
-                          AssetImage(item.imagePath!),
-                        )
-                            : Icon(
-                          item.icon,
-                          size: 20,
-                          color: isSelected
-                              ? AppColors.primary
-                              : Colors.grey,
-                        ),
+                        buildIcon(item, isSelected),
                         const SizedBox(height: 4),
                         Text(
                           item.label,

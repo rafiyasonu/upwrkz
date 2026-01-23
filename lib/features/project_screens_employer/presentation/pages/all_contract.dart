@@ -5,6 +5,7 @@ import 'package:upwrkz/core/widgets/cards/contract_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../dashboard/presentation/pages/milestone_contract.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/all_contract_model.dart';
 import '../../services/all_contract_services.dart';
@@ -106,6 +107,16 @@ class _AllContractState extends State<AllContract> {
                             progressText: c.progressStatus == "Completed"
                                 ? const Color(0xFF02A9E5)
                                 : const Color(0xFF64BE43),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => MilestoneContract(
+                                    isHourly: c.isHourly,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
 
 

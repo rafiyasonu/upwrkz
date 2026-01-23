@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
-import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_one.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../edit_project/edit_project.dart';
 import '../../../job_list/presentation/pages/project_details_employer.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/all_posting_model.dart';
@@ -374,15 +374,24 @@ class _AllPostingState extends State<AllPosting> {
                 },
               ),
               if (project.hired == 0)
+
                 _sheetItem(
                 icon: Icons.edit,
                 title: "Edit Project",
                 onTap: () {
                   Navigator.pop(context);
+                  // Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(
+                  //     builder: (_) => JobPostStepOne(
+                  //       projectId: project.id, // 🔥 THIS IS dataid
+                  //     ),
+                  //   ),
+                  // );
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => JobPostStepOne(
+                      builder: (_) => EditProject(
                         projectId: project.id, // 🔥 THIS IS dataid
                       ),
                     ),

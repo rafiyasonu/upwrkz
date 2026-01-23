@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dart';
@@ -12,16 +15,19 @@ import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/favorite.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/settings.dart';
+
+import '../../../Utils/auth_user.dart';
 import '../../../Utils/sidebar_state.dart';
+import '../../../core/session/session.dart';
+
+import '../../../features/bottom_navigation/base_nav_screen.dart';
 import '../../../features/dashboard/presentation/pages/freelancer_dashboard.dart';
 import '../../../features/finance_screens/presentation/pages/add_fund.dart';
-import '../../../features/job_list/presentation/pages/job_list.dart';
 import '../../../features/job_post/presentation/pages/job_post_step_one.dart';
 import '../../../features/project_screens_freelancer/presentation/pages/my_contracts.dart';
 import '../../../features/project_screens_freelancer/presentation/pages/my_offers.dart';
 import '../../../features/project_screens_freelancer/presentation/pages/my_proposals.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/reviews.dart';
-import '../../session/session.dart';
 
 class Sidebar extends StatefulWidget {
   const Sidebar({super.key});
@@ -31,13 +37,43 @@ class Sidebar extends StatefulWidget {
 }
 
 class _SidebarState extends State<Sidebar> {
+  final AuthUser _authUser = AuthUser();
+
   String expandedMenu = "";
   String? memberType;
+
+  SidebarProfileModel? profile;
+  bool isProfileLoading = true;
 
   @override
   void initState() {
     super.initState();
     _initializeMemberType();
+    _loadSidebarProfile();
+  }
+
+  Future<void> _loadSidebarProfile() async {
+    try {
+      final response = await _authUser.callApi(
+        method: "GET",
+        api: "/user/details",
+        requireAuth: true,
+      );
+
+      if (response != null &&
+          response["status"] == 1 &&
+          response["response"]?["data"] != null) {
+        setState(() {
+          profile =
+              SidebarProfileModel.fromJson(response["response"]["data"]);
+          isProfileLoading = false;
+        });
+      } else {
+        isProfileLoading = false;
+      }
+    } catch (e) {
+      isProfileLoading = false;
+    }
   }
 
   Future<void> _initializeMemberType() async {
@@ -46,6 +82,7 @@ class _SidebarState extends State<Sidebar> {
       memberType = prefs.getString('member_type');
     });
   }
+
 
   void toggleMenu(String menu) {
     setState(() {
@@ -73,6 +110,21 @@ class _SidebarState extends State<Sidebar> {
       (route) => false,
     );
   }
+
+  // Future<void> logout(BuildContext context) async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //
+  //   await prefs.clear(); // 🔥 important
+  //
+  //   userSession.isFreelancer.value = false;
+  //   activeSidebarItem.value = "";
+  //
+  //   Navigator.of(context).pop();
+  //   Navigator.of(context).pushAndRemoveUntil(
+  //     MaterialPageRoute(builder: (_) => const Login()),
+  //         (route) => false,
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -106,37 +158,7 @@ class _SidebarState extends State<Sidebar> {
                   const SizedBox(height: 20),
 
                   /// PROFILE
-                  Row(
-                    children: const [
-                      CircleAvatar(
-                        radius: 26,
-                        backgroundImage: AssetImage(
-                          "assets/images/profileimg.png",
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Rafiya Sheikh",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          SizedBox(height: 3),
-                          Text(
-                            "Mobile App Developer",
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.black54,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                  _buildProfileSection(),
                   const SizedBox(height: 15),
 
                   /// SEARCH
@@ -181,7 +203,7 @@ class _SidebarState extends State<Sidebar> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const FreelancerDashboard(),
+                                  builder: (_) => const BaseNavScreen(initialIndex: 0),
                                 ),
                               );
                             },
@@ -410,6 +432,68 @@ class _SidebarState extends State<Sidebar> {
       },
     );
   }
+
+  Widget _buildProfileSection() {
+    if (isProfileLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Row(
+          children: [
+            CircleAvatar(radius: 26),
+            SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 14, width: 120, child: DecoratedBox(decoration: BoxDecoration(color: Colors.black12))),
+                SizedBox(height: 6),
+                SizedBox(height: 12, width: 80, child: DecoratedBox(decoration: BoxDecoration(color: Colors.black12))),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 26,
+          backgroundImage: profile?.image.isNotEmpty == true
+              ? NetworkImage(profile!.image)
+              : const AssetImage("assets/images/profileimg.png")
+          as ImageProvider,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                profile?.name ?? "—",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                profile?.designation ?? "—",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.black54,
+                ),
+              ),
+            ],
+          ),
+        )
+      ],
+    );
+  }
+
 }
 
 class SidebarItem extends StatelessWidget {
@@ -549,6 +633,27 @@ class SubmenuList extends StatelessWidget {
           }).toList(),
         );
       },
+    );
+  }
+}
+class SidebarProfileModel {
+  final String name;
+  final String designation;
+  final String image;
+
+  SidebarProfileModel({
+    required this.name,
+    required this.designation,
+    required this.image,
+  });
+
+  factory SidebarProfileModel.fromJson(Map<String, dynamic> json) {
+    final memberInfo = json['memberInfo'];
+
+    return SidebarProfileModel(
+      name: memberInfo['member_name'] ?? '',
+      designation: memberInfo['member_heading'] ?? '',
+      image: memberInfo['logo'] ?? '',
     );
   }
 }

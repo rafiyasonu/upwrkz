@@ -1,10 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
+import 'package:upwrkz/features/project_screens_freelancer/presentation/pages/my_proposals.dart';
+import '../../../features/project_screens_employer/presentation/pages/all_posting.dart';
+import '../../../features/sidebar_menu_screens/presentation/pages/settings.dart';
 import '../../session/session.dart';
+import '../../../Utils/auth_user.dart';
+import '../sidebar/sidebar.dart';
 
-class ShowProfileSheet extends StatelessWidget {
+class ShowProfileSheet extends StatefulWidget {
   const ShowProfileSheet({Key? key}) : super(key: key);
+
+  @override
+  State<ShowProfileSheet> createState() => _ShowProfileSheetState();
+}
+
+class _ShowProfileSheetState extends State<ShowProfileSheet> {
+  final AuthUser _authUser = AuthUser();
+  String? memberType;
+  SidebarProfileModel? profile;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    try {
+      final response = await _authUser.callApi(
+        method: "GET",
+        api: "/user/details",
+        requireAuth: true,
+      );
+
+      if (response != null &&
+          response["status"] == 1 &&
+          response["response"]?["data"] != null) {
+
+        profile = SidebarProfileModel.fromJson(response["response"]["data"]);
+
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('profile_image', profile!.image);
+
+        setState(() => isLoading = false);
+      }
+ else {
+        isLoading = false;
+      }
+    } catch (_) {
+      isLoading = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,78 +68,58 @@ class ShowProfileSheet extends StatelessWidget {
           /// USER INFO
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(50),
-                  child: Image.asset(
-                    "assets/images/profileimg.png",
-                    width: 50,
-                    height: 50,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Rafiya Sheikh",
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      "Mobile App Developer",
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            child: isLoading
+                ? _buildSkeleton()
+                : _buildProfileRow(),
           ),
 
           const SizedBox(height: 18),
           Divider(color: Colors.grey.shade300),
           const SizedBox(height: 6),
 
-          /// SETTINGS
-          _menuItem(
-            icon: Icons.settings,
-            title: "Settings",
-            onTap: () {},
+          _menuItem(icon: Icons.settings, title: "Settings",
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const Settings(),
+                ),
+              );
+            },
           ),
-
-          /// PROJECTS
           _menuItem(
             icon: Icons.description_outlined,
             title: "Projects",
-            onTap: () {},
+            onTap: () {
+              Navigator.pop(context);
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                  memberType == 'F'
+                      ? const MyProposals()
+                      : const AllPosting(),
+                ),
+              );
+            },
           ),
 
-          /// LOGOUT
           _menuItem(
             icon: Icons.logout,
             title: "Logout",
             iconColor: Colors.deepOrange,
             onTap: () async {
               final prefs = await SharedPreferences.getInstance();
-
-              await prefs.remove('member_data');
+              await prefs.clear();
 
               userSession.isFreelancer.value = false;
 
               Navigator.pop(context);
-
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(builder: (_) => const Login()),
-                (route) => false,
+                    (_) => false,
               );
             },
           ),
@@ -99,33 +127,84 @@ class ShowProfileSheet extends StatelessWidget {
       ),
     );
   }
-}
-
-/// MENU ITEM WIDGET
-Widget _menuItem({
-  required IconData icon,
-  required String title,
-  Color iconColor = Colors.black,
-  void Function()? onTap,
-}) {
-  return ListTile(
-    leading: Icon(icon, size: 26, color: iconColor),
-    title: Text(
-      title,
-      style: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
+  Widget _menuItem({
+    required IconData icon,
+    required String title,
+    Color iconColor = Colors.black,
+    void Function()? onTap,
+  }) {
+    return ListTile(
+      leading: Icon(icon, size: 26, color: iconColor),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
       ),
-    ),
-    onTap: onTap,
-  );
-}
+      onTap: onTap,
+    );
+  }
+  /// PROFILE UI
+  Widget _buildProfileRow() {
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 25,
+          backgroundImage: profile?.image.isNotEmpty == true
+              ? NetworkImage(profile!.image)
+              : const AssetImage("assets/images/profileimg.png")
+          as ImageProvider,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                profile?.name ?? "—",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                profile?.designation ?? "—",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
-/// GLOBAL FUNCTION TO SHOW BOTTOM SHEET
-void showProfileSheet(BuildContext context) {
-  showModalBottomSheet(
-    context: context,
-    backgroundColor: Colors.transparent,
-    builder: (_) => const ShowProfileSheet(),
-  );
+  /// LOADING SKELETON
+  Widget _buildSkeleton() {
+    return Row(
+      children: const [
+        CircleAvatar(radius: 25, backgroundColor: Colors.black12),
+        SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 14, width: 120,
+                child: DecoratedBox(decoration: BoxDecoration(color: Colors.black12))),
+            SizedBox(height: 6),
+            SizedBox(height: 12, width: 90,
+                child: DecoratedBox(decoration: BoxDecoration(color: Colors.black12))),
+          ],
+        ),
+      ],
+    );
+  }
 }

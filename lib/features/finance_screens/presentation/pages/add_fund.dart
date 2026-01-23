@@ -31,93 +31,96 @@ class _AddFundState extends State<AddFund> {
       key: _scaffoldKey,
       backgroundColor: AppColors.backgroundColor, // Light green background
       drawer: const Sidebar(),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.all(15),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 10),
-                // ------------ TITLE TEXT ------------
-                _sectionTitle("Add Fund to your ", "wallet"),
-                const SizedBox(height: 10),
-
-                // ------------ AMOUNT FIELD ------------
-                PillTextField(controller: _amountCtrl, hintText: "Amount"),
-                const SizedBox(height: 10),
-
-                // ------------ PROCESSING FEE TEXT ------------
-                const Row(
-                  children: [
-                    Text(
-                      "Processing Fee:",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
-                    ),
-                    SizedBox(width: 5),
-                    Text(
-                      "2.9% + \$0.30",
-                      style: TextStyle(
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 25),
-
-                // ------------ PAYMENT OPTIONS TITLE ------------
-                const Text(
-                  "Payment options",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-                ),
-
-                const SizedBox(height: 10),
-
-                // ------------ PAYPAL OPTION ------------
-                paymentOptionWidget(
-                  title: "PayPal",
-                  img: "assets/images/paypal.png",
-                  value: "paypal",
-                ),
-
-                // ------------ STRIPE OPTION ------------
-                paymentOptionWidget(
-                  title: "Stripe",
-                  img: "assets/images/stripe.png",
-                  value: "stripe",
-                ),
-
-                const SizedBox(height: 35),
-
-                // ------------ PAY NOW BUTTON ------------
-                FullWidthButton(title: "Pay Now", onTap: () {}),
-
-                const SizedBox(height: 100),
-              ],
+      body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppHeader(
+              onMenuTap: () {
+                _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
+              },
+              onNotificationTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const NotificationScreen()),
+                );
+              },
+              onLanguageTap: () {
+                // Open language selection popup
+              },
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 10),
+                  // ------------ TITLE TEXT ------------
+                  _sectionTitle("Add Fund to your ", "wallet"),
+                  const SizedBox(height: 10),
+
+                  // ------------ AMOUNT FIELD ------------
+                  PillTextField(controller: _amountCtrl, hintText: "Amount"),
+                  const SizedBox(height: 10),
+
+                  // ------------ PROCESSING FEE TEXT ------------
+                  const Row(
+                    children: [
+                      Text(
+                        "Processing Fee:",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      SizedBox(width: 5),
+                      Text(
+                        "2.9% + \$0.30",
+                        style: TextStyle(
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 25),
+
+                  // ------------ PAYMENT OPTIONS TITLE ------------
+                  const Text(
+                    "Payment options",
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // ------------ PAYPAL OPTION ------------
+                  paymentOptionWidget(
+                    title: "PayPal",
+                    img: "assets/images/paypal.png",
+                    value: "paypal",
+                  ),
+
+                  // ------------ STRIPE OPTION ------------
+                  paymentOptionWidget(
+                    title: "Stripe",
+                    img: "assets/images/stripe.png",
+                    value: "stripe",
+                  ),
+
+                  const SizedBox(height: 35),
+
+                  // ------------ PAY NOW BUTTON ------------
+                  FullWidthButton(title: "Pay Now", onTap: () {}),
+
+                  const SizedBox(height: 100),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

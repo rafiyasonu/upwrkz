@@ -14,12 +14,16 @@ import '../../../chatboat/data/models/conversation_model.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class MilestoneContract extends StatefulWidget {
-  const MilestoneContract({Key? key}) : super(key: key);
+  const MilestoneContract({
+    Key? key,
+    this.isHourly,
+  }) : super(key: key);
+
+  final bool? isHourly;
 
   @override
   State<MilestoneContract> createState() => _MilestoneContractState();
 }
-
 class _MilestoneContractState extends State<MilestoneContract>
     with SingleTickerProviderStateMixin {
   int selectedIndex = 0; // Profile tab active by default
@@ -28,15 +32,49 @@ class _MilestoneContractState extends State<MilestoneContract>
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int messageTabIndex = 0;
   int worklogsTabIndex = 0;
-
+  bool get isHourly => widget.isHourly ?? false;// 1 = hourly, 0 = milestone
+  List<String> get tabs {
+    if (isHourly == 1) {
+      return [
+        "Milestones",
+        "Message",
+        "Terms",
+        "Work Logs",
+        "Invoice",
+      ];
+    } else {
+      return [
+        "Milestones",
+        "Message",
+        "Terms",
+      ];
+    }
+  }
   @override
   void initState() {
     super.initState();
   }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
 
+    final maxIndex = isHourly ? 4 : 2;
+    if (tabIndex > maxIndex) {
+      setState(() => tabIndex = 0);
+    }
+  }
   @override
   void dispose() {
     super.dispose();
+  }
+  @override
+  void didUpdateWidget(covariant MilestoneContract oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (tabIndex >= tabs.length) {
+      setState(() {
+        tabIndex = 0;
+      });
+    }
   }
 
   @override
@@ -80,15 +118,7 @@ class _MilestoneContractState extends State<MilestoneContract>
                     const SizedBox(height: 15),
                     _buildTabs(),
                     const SizedBox(height: 10),
-                    (tabIndex == 0)
-                        ? _milestonesContent()
-                        : (tabIndex == 1)
-                        ? _messageContent()
-                        : (tabIndex == 2)
-                        ? _termsContent()
-                        : (tabIndex == 3)
-                        ? _worklogsContent()
-                        : _invoiceContent(),
+                    _getTabContent(),
                   ],
                 ),
               ),
@@ -112,6 +142,14 @@ class _MilestoneContractState extends State<MilestoneContract>
   );
 
   Widget _buildTabs() {
+    final tabs = [
+      "Milestones",
+      "Message",
+      "Terms",
+      if (isHourly) "Work Logs",
+      if (isHourly) "Invoice",
+    ];
+
     return Container(
       height: 45,
       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -123,20 +161,34 @@ class _MilestoneContractState extends State<MilestoneContract>
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
-          children: [
-            _tabItem("Milestones", 0),
-            _verticalDivider(),
-            _tabItem("Message", 1),
-            _verticalDivider(),
-            _tabItem("Terms", 2),
-            _verticalDivider(),
-            _tabItem("Work Logs", 3),
-            _verticalDivider(),
-            _tabItem("Invoice", 4),
-          ],
+          children: List.generate(tabs.length, (index) {
+            return Row(
+              children: [
+                _tabItem(tabs[index], index),
+                if (index != tabs.length - 1) _verticalDivider(),
+              ],
+            );
+          }),
         ),
       ),
     );
+  }
+
+  Widget _getTabContent() {
+    switch (tabIndex) {
+      case 0:
+        return _milestonesContent();
+      case 1:
+        return _messageContent();
+      case 2:
+        return _termsContent();
+      case 3:
+        return isHourly ? _worklogsContent() : const SizedBox();
+      case 4:
+        return isHourly ? _invoiceContent() : const SizedBox();
+      default:
+        return const SizedBox();
+    }
   }
 
   Widget _tabItem(String title, int index) {

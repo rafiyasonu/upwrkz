@@ -54,6 +54,11 @@ class _EditVisibilityBudgetSheetState
 
   bool isLoading = false;
 
+  /// 🔐 SAFETY FUNCTION (prevents dropdown crash)
+  String? safeValue(String? value, List<String> items) {
+    return items.contains(value) ? value : null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -94,9 +99,35 @@ class _EditVisibilityBudgetSheetState
 
   @override
   Widget build(BuildContext context) {
+    final experienceNames = experienceLevels
+        .map<String>((e) => e["experience_level_name"].toString())
+        .toList();
+
+    String? selectedExperienceName;
+
+    if (selectedExperienceKey != null) {
+      try {
+        selectedExperienceName = experienceLevels
+            .firstWhere(
+              (e) => e["experience_level_key"] == selectedExperienceKey,
+        )["experience_level_name"];
+      } catch (_) {
+        selectedExperienceName = null;
+      }
+    }
+
+
+    final durationNames = durationMap.values
+        .map<String>((e) => e["name"].toString())
+        .toList();
+
+    final timeNames = timeRequiredMap.values
+        .map<String>((e) => e["name"].toString())
+        .toList();
+
     return SafeArea(
       child: Container(
-        padding: const EdgeInsets.only(bottom: 20,),
+        padding: const EdgeInsets.only(bottom: 20),
         decoration: const BoxDecoration(
           color: AppColors.backgroundColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -104,8 +135,7 @@ class _EditVisibilityBudgetSheetState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
-            /// HEADER (same as other bottom sheets)
+            /// HEADER
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(15),
@@ -130,10 +160,12 @@ class _EditVisibilityBudgetSheetState
               ),
               child: Column(
                 children: [
-
                   /// VISIBILITY
                   OnboardingDropdownField(
-                    value: selectedVisibility,
+                    value: safeValue(
+                      selectedVisibility,
+                      const ["public", "private", "invite"],
+                    ),
                     hintText: "Who can see your project",
                     items: const ["public", "private", "invite"],
                     onChanged: (v) => setState(() => selectedVisibility = v),
@@ -143,7 +175,10 @@ class _EditVisibilityBudgetSheetState
 
                   /// FREELANCER TYPE
                   OnboardingDropdownField(
-                    value: selectedFreelancer,
+                    value: safeValue(
+                      selectedFreelancer,
+                      const ["S", "M"],
+                    ),
                     hintText: "No. of freelancer required",
                     items: const ["S", "M"],
                     onChanged: (v) => setState(() => selectedFreelancer = v),
@@ -161,37 +196,29 @@ class _EditVisibilityBudgetSheetState
 
                   /// PAYMENT TYPE
                   OnboardingDropdownField(
-                    value: selectedPaymentType,
+                    value: safeValue(
+                      selectedPaymentType,
+                      const ["hourly", "fixed"],
+                    ),
                     hintText: "Payment type",
                     items: const ["hourly", "fixed"],
                     onChanged: (v) => setState(() => selectedPaymentType = v),
                   ),
 
                   /// EXPERIENCE
-                  if (!isLoading && experienceLevels.isNotEmpty && selectedPaymentType != null) ...[
+                  if (!isLoading && experienceLevels.isNotEmpty) ...[
                     const SizedBox(height: 15),
                     OnboardingDropdownField(
-                      value: selectedExperienceKey != null &&
-                          experienceLevels.any(
-                                (e) =>
-                            e["experience_level_key"] ==
-                                selectedExperienceKey,
-                          )
-                          ? experienceLevels
-                          .firstWhere(
-                            (e) =>
-                        e["experience_level_key"] ==
-                            selectedExperienceKey,
-                      )["experience_level_name"]
-                          : null,
+                      value: safeValue(
+                        selectedExperienceName,
+                        experienceNames,
+                      ),
                       hintText: "Experience",
-                      items: experienceLevels
-                          .map<String>(
-                              (e) => e["experience_level_name"].toString())
-                          .toList(),
+                      items: experienceNames,
                       onChanged: (v) {
-                        final item = experienceLevels
-                            .firstWhere((e) => e["experience_level_name"] == v);
+                        final item = experienceLevels.firstWhere(
+                                (e) =>
+                            e["experience_level_name"].toString() == v);
                         setState(() {
                           selectedExperienceKey =
                           item["experience_level_key"];
@@ -204,17 +231,15 @@ class _EditVisibilityBudgetSheetState
                   if (selectedPaymentType == "hourly") ...[
                     const SizedBox(height: 15),
                     OnboardingDropdownField(
-                      value: selectedDurationKey != null &&
-                          durationMap.containsKey(selectedDurationKey)
-                          ? durationMap[selectedDurationKey]["name"]
-                          : null,
+                      value: safeValue(
+                        durationMap[selectedDurationKey]?["name"],
+                        durationNames,
+                      ),
                       hintText: "Duration",
-                      items: durationMap.values
-                          .map<String>((e) => e["name"].toString())
-                          .toList(),
+                      items: durationNames,
                       onChanged: (v) {
-                        final key = durationMap.keys
-                            .firstWhere((k) => durationMap[k]["name"] == v);
+                        final key = durationMap.keys.firstWhere(
+                                (k) => durationMap[k]["name"] == v);
                         setState(() => selectedDurationKey = key);
                       },
                     ),
@@ -222,20 +247,15 @@ class _EditVisibilityBudgetSheetState
                     const SizedBox(height: 15),
 
                     OnboardingDropdownField(
-                      value: selectedTimeRequiredKey != null &&
-                          timeRequiredMap.containsKey(selectedTimeRequiredKey)
-                          ? timeRequiredMap[selectedTimeRequiredKey]["name"]
-                          : null,
+                      value: safeValue(
+                        timeRequiredMap[selectedTimeRequiredKey]?["name"],
+                        timeNames,
+                      ),
                       hintText: "Time required",
-                      items: timeRequiredMap.values
-                          .map<String>(
-                              (e) => e["name"].toString())
-                          .toList(),
+                      items: timeNames,
                       onChanged: (v) {
                         final key = timeRequiredMap.keys.firstWhere(
-                              (k) =>
-                          timeRequiredMap[k]["name"] == v,
-                        );
+                                (k) => timeRequiredMap[k]["name"] == v);
                         setState(() => selectedTimeRequiredKey = key);
                       },
                     ),
