@@ -49,8 +49,8 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
             : offerDetails == null
-            ? const Center(child: Text("Failed to load offer details"))
-            : _buildContent(),
+                ? const Center(child: Text("Failed to load offer details"))
+                : _buildContent(),
       ),
     );
   }
@@ -109,15 +109,26 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  _profileCard(),
-                  const SizedBox(height: 15),
                   _detailsCard(),
                   const SizedBox(height: 15),
-                  _milestoneCard(),
+                  
+                  // Milestones before profile
+                  if (offerDetails!.milestones.isNotEmpty) _milestoneCard(),
+                  if (offerDetails!.milestones.isNotEmpty)
+                    const SizedBox(height: 15),
+                  
+                  // Profile card after milestones
+                  _profileCard(),
                   const SizedBox(height: 15),
-                  _attachmentCard(),
-                  const SizedBox(height: 15),
+                  
+                  // Attachments
+                  if (offerDetails!.attachments.isNotEmpty) _attachmentCard(),
+                  if (offerDetails!.attachments.isNotEmpty)
+                    const SizedBox(height: 15),
+                  
+                  // Terms
                   _termCard(),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
@@ -127,104 +138,116 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
     );
   }
 
-  // ================= PROFILE CARD =================
-
-  Widget _profileCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 6,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(15, 15, 0, 0),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(40),
-              child: Image.asset(
-                "assets/images/profileimg.png",
-                width: 45,
-                height: 45,
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(0, 15, 10, 15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Text(
-                            "Asim Patra",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Image.asset(
-                            "assets/images/flag.png",
-                            width: 20,
-                            height: 20,
-                          ),
-                        ],
-                      ),
-                      // if (isPendingContract)
-                      //   GestureDetector(
-                      //     onTapDown: (d) =>
-                      //         _showStaticMenu(context, d.globalPosition),
-                      //     child: const Icon(Icons.more_vert),
-                      //   ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    "Mobile App Developer",
-                    style: TextStyle(color: Colors.black54, fontSize: 14),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ================= DETAILS =================
+  // ================= OPTIMIZED DETAILS CARD =================
 
   Widget _detailsCard() {
     return _card(
-      title: "Details",
+      title: "Offer Details",
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Description
+          if (offerDetails!.contractDetails.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                
+                const SizedBox(height: 8),
+                Text(
+                  offerDetails!.contractDetails,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.5,
+                    color: Colors.black54,
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+
+          // Contract Info Grid
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                // Contract Type & Amount
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _infoItem(
+                      title: "Contract Type",
+                      value: offerDetails!.isHourly ? "Hourly" : "Fixed Price",
+                      valueColor:
+                          offerDetails!.isHourly ? Colors.orange : Colors.green,
+                    ),
+                    _infoItem(
+                      title: "Amount",
+                      value: "\$${offerDetails!.contractAmount}",
+                      valueColor: Colors.green,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Contract Status & Date
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _infoItem(
+                      title: "Status",
+                      value: _getStatusText(offerDetails!.contractStatus),
+                      valueColor: _getStatusColor(offerDetails!.contractStatus),
+                    ),
+                    _infoItem(
+                      title: "Date",
+                      value: DateFormatter.formatDateTime(
+                          offerDetails!.contractDate),
+                      valueColor: Colors.black54,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoItem({
+    required String title,
+    required String value,
+    Color valueColor = Colors.black87,
+  }) {
+    return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            offerDetails!.contractDetails,
-            style: const TextStyle(fontSize: 14, height: 1.5),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            offerDetails!.projectTitle,
+            title,
             style: const TextStyle(
-              color: Colors.green,
-              fontWeight: FontWeight.w600,
+              fontSize: 12,
+              color: Colors.grey,
+              fontWeight: FontWeight.w500,
             ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: valueColor,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
           ),
         ],
       ),
@@ -234,27 +257,86 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
   // ================= MILESTONES =================
 
   Widget _milestoneCard() {
-    if (offerDetails!.milestones.isEmpty) return const SizedBox();
-
     return _card(
       title: "Milestones (${offerDetails!.milestones.length})",
       child: Column(
-        children: offerDetails!.milestones.map((m) {
+        children: offerDetails!.milestones.asMap().entries.map((entry) {
+          final index = entry.key;
+          final milestone = entry.value;
           return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(12),
+            margin: EdgeInsets.only(bottom: index == offerDetails!.milestones.length - 1 ? 0 : 12),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
+              color: Colors.green.shade50,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: Colors.green.shade100),
             ),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(m.title,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 6),
-                Text("Budget: \$${m.amount}"),
-                Text("Due: ${DateFormatter.formatDateTime(m.dueDate)}"),
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade100,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    "${index + 1}",
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.green,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        milestone.title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              "Budget: \$${milestone.amount}",
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black54,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              "Due: ${DateFormatter.formatDateTime(milestone.dueDate)}",
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black54,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           );
@@ -263,18 +345,131 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
     );
   }
 
+  // ================= PROFILE CARD (MOVED BELOW MILESTONES) =================
+
+  Widget _profileCard() {
+    return _card(
+      title: "Freelancer Profile",
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(40),
+            child: Image.asset(
+              "assets/images/profileimg.png",
+              width: 60,
+              height: 60,
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        "Asim Patra",
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Image.asset(
+                      "assets/images/flag.png",
+                      width: 20,
+                      height: 20,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  "Mobile App Developer",
+                  style: const TextStyle(color: Colors.black54, fontSize: 14),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(Icons.star, color: Colors.orange, size: 16),
+                    const SizedBox(width: 4),
+                    const Text("4.9"),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        "79 Reviews",
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (isPendingContract)
+                  Row(
+                    children: [
+                      const SizedBox(width: 8),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ================= ATTACHMENTS =================
 
   Widget _attachmentCard() {
-    if (offerDetails!.attachments.isEmpty) return const SizedBox();
-
     return _card(
-      title: "Attachments",
+      title: "Attachments (${offerDetails!.attachments.length})",
       child: Column(
-        children: offerDetails!.attachments.map((a) {
-          return ListTile(
-            leading: const Icon(Icons.picture_as_pdf, color: Colors.red),
-            title: Text(a.name),
+        children: offerDetails!.attachments.map((attachment) {
+          return Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  _getFileIcon(attachment.name),
+                  color: _getFileColor(attachment.name),
+                  size: 24,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    attachment.name,
+                    style: const TextStyle(fontSize: 14),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.download, size: 20),
+                  onPressed: () {
+                    // Handle download
+                  },
+                ),
+              ],
+            ),
           );
         }).toList(),
       ),
@@ -284,26 +479,62 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
   // ================= TERMS =================
 
   Widget _termCard() {
-    final double maxHour = offerDetails!.maxHourLimit;
-
-    if (offerDetails!.allowManualHour == 0 || maxHour <= 0) {
+    if (offerDetails!.allowManualHour == 0 ||
+        offerDetails!.maxHourLimit <= 0) {
       return const SizedBox.shrink();
     }
 
     return _card(
-      title: "Term",
+      title: "Terms & Conditions",
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Hourly Rate: \$${offerDetails!.contractAmount}/hr"),
-          const SizedBox(height: 6),
-          Text("Max Limit: ${offerDetails!.maxHourLimit} hr/week"),
-          const SizedBox(height: 6),
-          Text(
-            "Allow Manual Hour: ${offerDetails!.allowManualHour == 1 ? "Yes" : "No"}",
+          _termRow(
+            title: "Hourly Rate",
+            value: "\$${offerDetails!.contractAmount}/hr",
+          ),
+          const SizedBox(height: 8),
+          _termRow(
+            title: "Max Weekly Limit",
+            value: "${offerDetails!.maxHourLimit} hours/week",
+          ),
+          const SizedBox(height: 8),
+          _termRow(
+            title: "Manual Hours",
+            value: offerDetails!.allowManualHour == 1 ? "Allowed" : "Not Allowed",
           ),
         ],
       ),
+    );
+  }
+
+  Widget _termRow({required String title, required String value}) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 2,
+          child: Text(
+            "$title:",
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Colors.black87,
+            ),
+          ),
+        ),
+        Expanded(
+          flex: 3,
+          child: Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.black54,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+          ),
+        ),
+      ],
     );
   }
 
@@ -312,20 +543,29 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
   Widget _card({required String title, required Widget child}) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style:
-              const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
+            ),
+          ),
           const SizedBox(height: 12),
           child,
         ],
@@ -333,21 +573,55 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
     );
   }
 
-  // ================= STATIC MENU =================
+  // ================= HELPERS =================
 
-  void _showStaticMenu(BuildContext context, Offset position) {
-    showMenu(
-      context: context,
-      position:
-      RelativeRect.fromLTRB(position.dx, position.dy, 0, 0),
-      items: const [
-        PopupMenuItem(
-          child: Text("Accept Offer"),
-        ),
-        PopupMenuItem(
-          child: Text("Reject Offer"),
-        ),
-      ],
-    );
+  String _getStatusText(int status) {
+    switch (status) {
+      case 0:
+        return "Pending";
+      case 1:
+        return "Approved";
+      case 2:
+        return "Rejected";
+      default:
+        return "Unknown";
+    }
+  }
+
+  Color _getStatusColor(int status) {
+    switch (status) {
+      case 0:
+        return Colors.orange;
+      case 1:
+        return Colors.green;
+      case 2:
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  IconData _getFileIcon(String fileName) {
+    final ext = fileName.toLowerCase().split('.').last;
+    if (ext.contains('pdf')) return Icons.picture_as_pdf;
+    if (ext.contains('doc') || ext.contains('docx')) return Icons.description;
+    if (ext.contains('xls') || ext.contains('xlsx')) return Icons.table_chart;
+    if (ext.contains('png') || ext.contains('jpg') || ext.contains('jpeg')) {
+      return Icons.image;
+    }
+    if (ext.contains('zip') || ext.contains('rar')) return Icons.archive;
+    return Icons.insert_drive_file;
+  }
+
+  Color _getFileColor(String fileName) {
+    final ext = fileName.toLowerCase().split('.').last;
+    if (ext.contains('pdf')) return Colors.red;
+    if (ext.contains('doc') || ext.contains('docx')) return Colors.blue;
+    if (ext.contains('xls') || ext.contains('xlsx')) return Colors.green;
+    if (ext.contains('png') || ext.contains('jpg') || ext.contains('jpeg')) {
+      return Colors.purple;
+    }
+    if (ext.contains('zip') || ext.contains('rar')) return Colors.orange;
+    return Colors.grey;
   }
 }

@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -17,28 +18,88 @@ class MyOffers extends StatefulWidget {
   State<MyOffers> createState() => _MyOffersState();
 }
 
-class _MyOffersState extends State<MyOffers>
-    with SingleTickerProviderStateMixin {
-
+class _MyOffersState extends State<MyOffers> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final ScrollController _scrollController = ScrollController();
+  final RefreshController _refreshController = RefreshController();
 
   final MyOffersService _service = MyOffersService();
 
   bool isLoading = true;
+  bool isLoadMore = false;
+
+  int currentPage = 1;
+  int totalPage = 1;
+
   List<OfferModel> offers = [];
 
   @override
   void initState() {
     super.initState();
     _loadOffers();
+
+    _scrollController.addListener(_onScroll);
   }
 
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _refreshController.dispose();
+    super.dispose();
+  }
+
+  /// 🔹 Initial load
   Future<void> _loadOffers() async {
-    final result = await _service.fetchMyOffers();
+    setState(() => isLoading = true);
+
+    final result = await _service.fetchMyOffers(page: 1);
+
     setState(() {
-      offers = result;
+      offers = result.list;
+      currentPage = result.currentPage;
+      totalPage = result.totalPage;
       isLoading = false;
     });
+  }
+
+  /// 🔹 Pull to refresh
+  Future<void> _refreshOffers() async {
+    final result = await _service.fetchMyOffers(page: 1);
+
+    setState(() {
+      offers = result.list;
+      currentPage = result.currentPage;
+      totalPage = result.totalPage;
+    });
+    
+    _refreshController.refreshCompleted();
+  }
+
+  /// 🔹 Load more on scroll
+  Future<void> _loadMoreOffers() async {
+    if (isLoadMore || currentPage >= totalPage) return;
+
+    setState(() => isLoadMore = true);
+
+    final nextPage = currentPage + 1;
+    final result = await _service.fetchMyOffers(page: nextPage);
+
+    setState(() {
+      offers.addAll(result.list);
+      currentPage = result.currentPage;
+      totalPage = result.totalPage;
+      isLoadMore = false;
+    });
+  }
+
+  /// 🔹 Scroll listener
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+            _scrollController.position.maxScrollExtent - 120 &&
+        !isLoadMore &&
+        currentPage < totalPage) {
+      _loadMoreOffers();
+    }
   }
 
   Map<String, dynamic> getStatusUI(OfferStatus status) {
@@ -69,74 +130,140 @@ class _MyOffersState extends State<MyOffers>
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor, // green background
+      backgroundColor: AppColors.backgroundColor,
       drawer: const Sidebar(),
       body: Column(
         children: [
-          // --- REUSABLE HEADER ---
           AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
-            },
+            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
               );
             },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
+            onLanguageTap: () {},
           ),
 
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 20),
+            child: RefreshIndicator(
+              onRefresh: _refreshOffers,
+              color: Colors.green,
+              backgroundColor: Colors.white,
+              strokeWidth: 2.5,
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 20),
+                    _sectionTitle("My ", "Offers"),
+                    const SizedBox(height: 10),
 
-                  // Invitation for Bids
-                  _sectionTitle("My ", "Offers"),
-                  const SizedBox(height: 10),
-                  if (isLoading)
-                    const Center(child: CircularProgressIndicator())
-                  else if (offers.isEmpty)
-                    const Center(child: Text("No offers found"))
-                  else
-                    Column(
-                      children: offers.map((item) {
-                        final statusUI = getStatusUI(item.status);
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(16),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => OfferDetails(
-                                  offer: item, // pass data (recommended)
+                    if (isLoading)
+                      Container(
+                        height: 300,
+                        alignment: Alignment.center,
+                        child: const CircularProgressIndicator(),
+                      )
+                    else if (offers.isEmpty)
+                      Container(
+                        height: 300,
+                        alignment: Alignment.center,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.hourglass_empty,
+                              size: 60,
+                              color: Colors.grey.shade400,
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              "No offers found",
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: _refreshOffers,
+                              child: const Text(
+                                "Refresh",
+                                style: TextStyle(
+                                  color: Colors.green,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      Column(
+                        children: [
+                          ...offers.map((item) {
+                            final statusUI = getStatusUI(item.status);
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 0),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(16),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          OfferDetails(offer: item),
+                                    ),
+                                  );
+                                },
+                                child: OfferCard(
+                                  title: item.projectTitle,
+                                  budget: item.isHourly
+                                      ? "\$${item.contractAmount}/hr"
+                                      : "\$${item.contractAmount}",
+                                  date: DateFormatter.formatDateTime(
+                                      item.contractDate),
+                                  status: statusUI["label"],
+                                  statusBg: statusUI["bg"],
+                                  statusColor: statusUI["color"],
                                 ),
                               ),
                             );
-                          },
-                          child: OfferCard(
-                            title: item.projectTitle,
-                            budget: item.isHourly
-                                ? "\$${item.contractAmount}/hr"
-                                : "\$${item.contractAmount}",
-                            date: DateFormatter.formatDateTime(item.contractDate),
-                            status: statusUI["label"],
-                            statusBg: statusUI["bg"],
-                            statusColor: statusUI["color"],
-                          ),
+                          }).toList(),
 
-                        );
-                      }).toList(),
-                    ),
+                          if (isLoadMore)
+                            Container(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                            ),
 
-                  const SizedBox(height: 20),
-                ],
+                          if (currentPage >= totalPage && offers.isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              alignment: Alignment.center,
+                              child: Text(
+                                "No more offers",
+                                style: TextStyle(
+                                  color: Colors.grey.shade500,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
             ),
           ),
@@ -166,4 +293,28 @@ class _MyOffersState extends State<MyOffers>
       ),
     );
   }
+}
+
+// Custom RefreshController for better control if needed
+class RefreshController {
+  Completer<void>? _refreshCompleter;
+
+  void refreshCompleted() {
+    if (_refreshCompleter != null && !_refreshCompleter!.isCompleted) {
+      _refreshCompleter!.complete();
+    }
+  }
+
+  void refreshFailed() {
+    if (_refreshCompleter != null && !_refreshCompleter!.isCompleted) {
+      _refreshCompleter!.completeError('Refresh failed');
+    }
+  }
+
+  Future<void> get onRefresh {
+    _refreshCompleter = Completer<void>();
+    return _refreshCompleter!.future;
+  }
+  
+  void dispose() {}
 }

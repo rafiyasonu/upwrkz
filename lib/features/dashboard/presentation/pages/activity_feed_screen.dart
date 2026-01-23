@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
+import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dart';
+import 'package:upwrkz/features/freelancer_list/presentation/pages/hire_freelancer.dart';
+import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
 
 class ActivityFeedScreen extends StatefulWidget {
   final String projectId;
@@ -74,7 +77,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
 
   Future<void> _handleAction({
     required String actionKey,
-    required String bidId,
+    required String bidId, required String memberId,
   }) async {
     Navigator.pop(context);
 
@@ -82,7 +85,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => HireScreen(projectId: widget.projectId, bidId: bidId),
+          builder: (_) => HireFreelancer(projectId: widget.projectId, bidId: bidId, projectTitle: '',memberId:memberId),
         ),
       );
       return;
@@ -93,16 +96,11 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
         context,
         MaterialPageRoute(
           builder: (_) =>
-              MessageListScreen(projectId: widget.projectId, bidId: bidId),
+              ChatListScreen(),
         ),
       );
       return;
     }
-
-    print('ssss :${widget.projectId}');
-    print('ssss :${bidId}');
-    print('ssss :${actionKey}');
-
     try {
       await _authUser.callApi(
         method: "POST",
@@ -123,7 +121,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
 
   // ---------------- BOTTOM SHEET ----------------
 
-  void _openBottomSheet({required List actions, required String bidId}) {
+  void _openBottomSheet({required List actions, required String bidId, required String memberId}) {
     _scaffoldKey.currentState?.showBottomSheet((context) {
       return Container(
         padding: const EdgeInsets.only(bottom: 20),
@@ -155,7 +153,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                   ),
                 ),
                 onTap: () =>
-                    _handleAction(actionKey: action["key"], bidId: bidId),
+                    _handleAction(actionKey: action["key"], bidId: bidId ,memberId:memberId),
               ),
             ),
           ],
@@ -179,7 +177,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
-          "(Application) Project Applicants",
+          "Project Applicants",
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
@@ -311,11 +309,25 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          /// PROFILE IMAGE + HIRED BADGE
           Column(
             children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundImage: NetworkImage(bid["logo"]),
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PublicProfile(
+                        memberId: bid["member_id"].toString(),
+                        profileId: bid["member_id"].toString(),
+                      ),
+                    ),
+                  );
+                },
+                child: CircleAvatar(
+                  radius: 28,
+                  backgroundImage: NetworkImage(bid["logo"]),
+                ),
               ),
               if (bid["is_hired"] == "1")
                 Container(
@@ -335,7 +347,10 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                 ),
             ],
           ),
+
           const SizedBox(width: 14),
+
+          /// DETAILS
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,29 +358,51 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    /// NAME (CLICKABLE)
                     Expanded(
-                      child: Text(
-                        bid["member_name"],
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PublicProfile(
+                                memberId: bid["member_id"].toString(),
+                                profileId: bid["member_id"].toString(),
+                              ),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          bid["member_name"],
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
+
+                    /// MORE MENU
                     GestureDetector(
                       onTap: () => _openBottomSheet(
                         actions: bid["button_action"] ?? [],
                         bidId: bid["bid_id"],
+                        memberId: bid["member_id"].toString(),
                       ),
                       child: const Icon(Icons.more_vert),
                     ),
                   ],
                 ),
+
+                /// HEADING
                 Text(
                   bid["member_heading"] ?? "",
                   style: TextStyle(color: Colors.grey.shade600),
                 ),
+
                 const SizedBox(height: 12),
+
+                /// RATE + REVIEWS
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

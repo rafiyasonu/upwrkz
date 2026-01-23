@@ -115,7 +115,7 @@ class _OtpScreenState extends State<OtpScreen> {
         context,
         MaterialPageRoute(
           builder: (_) =>
-          widget.isFreelancer ? UploadProfile() : const JobPostStepOne(),
+          widget.isFreelancer ? UploadProfile() : const JobPostStepOne(projectId: '',),
         ),
             (_) => false,
       );

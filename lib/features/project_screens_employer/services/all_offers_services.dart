@@ -1,10 +1,11 @@
 import '../../../../Utils/auth_user.dart';
 import '../data/models/all_offers_model.dart';
 
-class MyOfferService {
-  static final AuthUser _auth = AuthUser();
+class AllOffersServices {
+  // Your AuthUser instance
+  final AuthUser _auth = AuthUser();
 
-  static Future<List<MyOffer>> fetchOffers({int page = 1}) async {
+  Future<AllOffersResponse> fetchOffers({int page = 1}) async {
     final response = await _auth.callApi(
       method: "GET",
       api: "/project/offer_client",
@@ -15,10 +16,29 @@ class MyOfferService {
     );
 
     if (response != null && response["status"] == 1) {
-      final list = response["response"]["data"]["list"] as List;
-      return list.map((e) => MyOffer.fromJson(e)).toList();
+      final data = response["response"]["data"];
+      final list = data["list"] as List;
+      final offers = list.map((e) => MyOffer.fromJson(e)).toList();
+      
+      return AllOffersResponse(
+        list: offers,
+        totalPage: int.tryParse(data["total_page"]?.toString() ?? "1") ?? 1,
+        currentPage: int.tryParse(data["current_page"]?.toString() ?? "1") ?? 1,
+      );
     }
 
-    return [];
+    return AllOffersResponse(list: [], totalPage: 1, currentPage: 1);
   }
+}
+
+class AllOffersResponse {
+  final List<MyOffer> list;
+  final int totalPage;
+  final int currentPage;
+
+  AllOffersResponse({
+    required this.list,
+    required this.totalPage,
+    required this.currentPage,
+  });
 }

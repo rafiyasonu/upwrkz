@@ -7,8 +7,10 @@ class OfferDetailEmployerModel {
   final String contractDate;
   final int contractStatus;
   final int allowManualHour;
+  final bool isHourly; // Added this field
   final List<Milestone> milestones;
   final List<Attachment> attachments;
+  
 
   OfferDetailEmployerModel({
     required this.contractId,
@@ -19,26 +21,29 @@ class OfferDetailEmployerModel {
     required this.contractDate,
     required this.contractStatus,
     required this.allowManualHour,
+    required this.isHourly, // Added this
     required this.milestones,
     required this.attachments,
+    
   });
 
   factory OfferDetailEmployerModel.fromJson(Map<String, dynamic> json) {
     final data = json['contractDetails'];
 
     return OfferDetailEmployerModel(
-      contractId: data['contract_id'] ?? '',
-      projectTitle: data['project_title'] ?? '',
-      contractDetails: data['contract_details'] ?? '',
+      contractId: data['contract_id']?.toString() ?? '',
+      projectTitle: data['project_title']?.toString() ?? '',
+      contractDetails: data['contract_details']?.toString() ?? '',
       contractAmount:
-      double.tryParse(data['contract_amount'] ?? '0') ?? 0,
+          double.tryParse(data['contract_amount']?.toString() ?? '0') ?? 0,
       maxHourLimit:
-      double.tryParse(data['max_hour_limit'] ?? '0') ?? 0,
-      contractDate: data['contract_date'] ?? '',
+          double.tryParse(data['max_hour_limit']?.toString() ?? '0') ?? 0,
+      contractDate: data['contract_date']?.toString() ?? '',
       contractStatus:
-      int.tryParse(data['contract_status'] ?? '0') ?? 0,
+          int.tryParse(data['contract_status']?.toString() ?? '0') ?? 0,
       allowManualHour:
-      int.tryParse(data['allow_manual_hour'] ?? '0') ?? 0,
+          int.tryParse(data['allow_manual_hour']?.toString() ?? '0') ?? 0,
+      isHourly: data['is_hourly'] == "1", // Convert "1"/"0" to boolean
       milestones: (data['milestone'] as List? ?? [])
           .map((e) => Milestone.fromJson(e))
           .toList(),
@@ -62,9 +67,9 @@ class Milestone {
 
   factory Milestone.fromJson(Map<String, dynamic> json) {
     return Milestone(
-      title: json['milestone_title'] ?? '',
-      amount: json['milestone_amount'] ?? '',
-      dueDate: json['milestone_due_date'] ?? '',
+      title: json['milestone_title']?.toString() ?? '',
+      amount: json['milestone_amount']?.toString() ?? '',
+      dueDate: json['milestone_due_date']?.toString() ?? '',
     );
   }
 }
@@ -80,8 +85,8 @@ class Attachment {
 
   factory Attachment.fromJson(Map<String, dynamic> json) {
     return Attachment(
-      name: json['basename'] ?? '',
-      url: json['full_url'] ?? '',
+      name: json['basename']?.toString() ?? '',
+      url: json['full_url']?.toString() ?? '',
     );
   }
 }

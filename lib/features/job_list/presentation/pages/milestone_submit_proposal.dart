@@ -188,12 +188,10 @@ class _SendProposalState extends State<SendProposal> {
     if (bidDetails!["bid_amount"] != null) {
       final amount = bidDetails!["bid_amount"].toString();
       if (bidDetails!["bid_by_project"] == "1") {
-        // By Project
         jobTypeValue = "By Project";
         jobTypeKey = "1";
         isByMilestone = false;
       } else {
-        // By Milestone or Hourly
         bidAmountCtrl.text = amount;
         jobTypeValue = "By Milestone";
         jobTypeKey = "0";
@@ -201,18 +199,13 @@ class _SendProposalState extends State<SendProposal> {
       }
     }
 
-    // FIXED: Preserve original attachment objects from API
     if (bidDetails!["bid_attachment"] != null && bidDetails!["bid_attachment"] is List) {
       existingAttachmentsData = List<Map<String, dynamic>>.from(bidDetails!["bid_attachment"]);
       uploadedFiles.clear();
       
       for (var attachment in existingAttachmentsData) {
-        // Preserve the original object structure exactly as it came from API
         final originalAttachment = Map<String, dynamic>.from(attachment);
-        
-        // Add is_new flag to identify it as existing file
         originalAttachment["is_new"] = "0";
-        
         uploadedFiles.add(originalAttachment);
       }
     }
