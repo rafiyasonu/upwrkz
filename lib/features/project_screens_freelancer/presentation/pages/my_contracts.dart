@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/features/dashboard/presentation/pages/milestone_contract.dart';
 
 import '../../../../Utils/date_formatter.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
-import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
@@ -21,12 +19,9 @@ class MyContracts extends StatefulWidget {
 }
 
 class _MyContractsState extends State<MyContracts> {
-  int selectedIndex = 0;
-  int tabIndex = 0; // 0 = All, 1 = In Progress, 2 = Completed
+  int tabIndex = 0;
 
-  final navItems = buildNavItems();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
   final MyContractsService _service = MyContractsService();
 
   bool isLoading = true;
@@ -50,24 +45,19 @@ class _MyContractsState extends State<MyContracts> {
         final pending = await _service.fetchContracts(show: "pending");
         final completed = await _service.fetchContracts(show: "completed");
 
-        final merged = <ContractModel>[];
+        final merged = [...pending, ...completed]
+          ..sort(
+            (a, b) => DateTime.parse(b.contractDate)
+                .compareTo(DateTime.parse(a.contractDate)),
+          );
 
-        merged.addAll(pending);
-        merged.addAll(completed);
-
-        merged.sort((a, b) {
-          return DateTime.parse(
-            b.contractDate,
-          ).compareTo(DateTime.parse(a.contractDate));
-        });
-
-        setState(() {
-          allContracts = merged;
-        });
+        allContracts = merged;
       } else if (show == "pending") {
-        inProgressContracts = await _service.fetchContracts(show: "pending");
+        inProgressContracts =
+            await _service.fetchContracts(show: "pending");
       } else {
-        completedContracts = await _service.fetchContracts(show: "completed");
+        completedContracts =
+            await _service.fetchContracts(show: "completed");
       }
     } catch (e) {
       debugPrint("❌ Contract Load Error: $e");
@@ -83,21 +73,20 @@ class _MyContractsState extends State<MyContracts> {
       key: _scaffoldKey,
       backgroundColor: AppColors.backgroundColor,
       drawer: const Sidebar(),
-
       body: Column(
         children: [
-          /// ---------- HEADER ----------
           AppHeader(
             onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
+                MaterialPageRoute(
+                  builder: (_) => const NotificationScreen(),
+                ),
               );
             },
             onLanguageTap: () {},
           ),
-
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -110,7 +99,6 @@ class _MyContractsState extends State<MyContracts> {
                   _buildTabs(),
                   const SizedBox(height: 20),
                   _buildTabContent(),
-                  const SizedBox(height: 20),
                 ],
               ),
             ),
@@ -132,9 +120,9 @@ class _MyContractsState extends State<MyContracts> {
       child: Row(
         children: [
           _tabItem("All", 0),
-          _verticalDivider(),
+          _divider(),
           _tabItem("In Progress", 1),
-          _verticalDivider(),
+          _divider(),
           _tabItem("Completed", 2),
         ],
       ),
@@ -142,13 +130,12 @@ class _MyContractsState extends State<MyContracts> {
   }
 
   Widget _tabItem(String title, int index) {
-    final bool isActive = tabIndex == index;
+    final isActive = tabIndex == index;
 
     return Expanded(
       child: GestureDetector(
         onTap: () {
           setState(() => tabIndex = index);
-
           if (index == 0) _loadContracts("all");
           if (index == 1) _loadContracts("pending");
           if (index == 2) _loadContracts("completed");
@@ -167,9 +154,8 @@ class _MyContractsState extends State<MyContracts> {
     );
   }
 
-  Widget _verticalDivider() {
-    return Container(width: 1, height: 25, color: Colors.black12);
-  }
+  Widget _divider() =>
+      Container(width: 1, height: 25, color: Colors.black12);
 
   /// ---------------- TAB CONTENT ----------------
   Widget _buildTabContent() {
@@ -183,17 +169,15 @@ class _MyContractsState extends State<MyContracts> {
     final list = tabIndex == 0
         ? allContracts
         : tabIndex == 1
-        ? inProgressContracts
-        : completedContracts;
+            ? inProgressContracts
+            : completedContracts;
 
     if (list.isEmpty) {
       return const Padding(
         padding: EdgeInsets.only(top: 30),
         child: Center(
-          child: Text(
-            "No contracts found",
-            style: TextStyle(color: Colors.grey),
-          ),
+          child: Text("No contracts found",
+              style: TextStyle(color: Colors.grey)),
         ),
       );
     }
@@ -202,19 +186,30 @@ class _MyContractsState extends State<MyContracts> {
       children: list.map((item) {
         final isCompleted = item.isEnded;
 
-        return OfferCard(
-          title: item.projectTitle,
-          budget: item.isHourly
-              ? "\$${item.contractAmount}/hr"
-              : "\$${item.contractAmount}",
-          date: DateFormatter.formatDateTime(item.contractDate),
-          status: isCompleted ? "Completed" : "In Progress",
-          statusBg: isCompleted
-              ? const Color(0xFFBDE9F8)
-              : const Color(0xFFD7EECE),
-          statusColor: isCompleted
-              ? const Color(0xFF02A9E5)
-              : const Color(0xFF64BE43),
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    MilestoneContract(isHourly: item.isHourly),
+              ),
+            );
+          },
+          child: OfferCard(
+            title: item.projectTitle,
+            budget: item.isHourly
+                ? "\$${item.contractAmount}/hr"
+                : "\$${item.contractAmount}",
+            date: DateFormatter.formatDateTime(item.contractDate),
+            status: isCompleted ? "Completed" : "In Progress",
+            statusBg: isCompleted
+                ? const Color(0xFFBDE9F8)
+                : const Color(0xFFD7EECE),
+            statusColor: isCompleted
+                ? const Color(0xFF02A9E5)
+                : const Color(0xFF64BE43),
+          ),
         );
       }).toList(),
     );

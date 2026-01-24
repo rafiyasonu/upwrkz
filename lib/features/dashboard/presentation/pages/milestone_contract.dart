@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
+import 'package:upwrkz/features/dashboard/presentation/pages/milestone_details.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/chat_room/chat_room.dart';
-import '../../../../core/widgets/chatboat/chat_bubble.dart';
-import '../../../../core/widgets/chatboat/chat_input_field.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../chatboat/data/models/conversation_model.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class MilestoneContract extends StatefulWidget {
@@ -36,15 +31,15 @@ class _MilestoneContractState extends State<MilestoneContract>
   List<String> get tabs {
     if (isHourly == 1) {
       return [
-        "Milestones",
+        "Overview"
+        "Work Logs",
         "Message",
         "Terms",
-        "Work Logs",
         "Invoice",
       ];
     } else {
       return [
-        "Milestones",
+        "Milestone",
         "Message",
         "Terms",
       ];
@@ -76,6 +71,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       });
     }
   }
+  
 
   @override
   Widget build(BuildContext context) {
@@ -1007,69 +1003,79 @@ class _MilestoneContractState extends State<MilestoneContract>
   }
 
   Widget _milestoneCard() {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEFFCE9), // light green
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
-                  "1st Milestone",
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const MilestoneDetailsScreen(),
+          ),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEFFCE9), // light green
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    "1st Milestone",
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
                   ),
-                ),
-
-                SizedBox(height: 2),
-
-                Row(
-                  children: [
-                    Text(
-                      "Budget: ",
-                      style: TextStyle(
-                        color: Colors.black54,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+      
+                  SizedBox(height: 2),
+      
+                  Row(
+                    children: [
+                      Text(
+                        "Budget: ",
+                        style: TextStyle(
+                          color: Colors.black54,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                    Text(
-                      "\$12.00",
-                      style: TextStyle(color: Colors.black87, fontSize: 13),
-                    ),
-                    SizedBox(width: 16),
-                    Text(
-                      "Due date: ",
-                      style: TextStyle(
-                        color: Colors.black54,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                      Text(
+                        "\$12.00",
+                        style: TextStyle(color: Colors.black87, fontSize: 13),
                       ),
-                    ),
-                    Text(
-                      "19/11/2025",
-                      style: TextStyle(color: Colors.black87, fontSize: 13),
-                    ),
-                  ],
-                ),
-              ],
+                      SizedBox(width: 16),
+                      Text(
+                        "Due date: ",
+                        style: TextStyle(
+                          color: Colors.black54,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        "19/11/2025",
+                        style: TextStyle(color: Colors.black87, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-
-          const Icon(
-            Icons.arrow_forward_ios,
-            size: 16,
-            color: Color(0xFF3FB85F),
-          ),
-        ],
+      
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: 16,
+              color: Color(0xFF3FB85F),
+            ),
+          ],
+        ),
       ),
     );
   }

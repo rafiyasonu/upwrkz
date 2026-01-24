@@ -20,6 +20,8 @@ class SendProposal extends StatefulWidget {
   State<SendProposal> createState() => _SendProposalState();
 }
 
+
+
 class _SendProposalState extends State<SendProposal> {
   // ---------------- MAPS ----------------
   Map<String, String> jobTypeMap = {
