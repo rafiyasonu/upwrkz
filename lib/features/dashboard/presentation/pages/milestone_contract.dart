@@ -5,6 +5,8 @@ import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/chat_room/chat_room.dart';
 import '../../../../core/widgets/header/header.dart';
+import '../../../../core/widgets/milestone_contract/invoice_tab.dart';
+import '../../../../core/widgets/milestone_contract/worklog _tab.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
@@ -71,7 +73,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       });
     }
   }
-  
+
 
   @override
   Widget build(BuildContext context) {
@@ -179,9 +181,9 @@ class _MilestoneContractState extends State<MilestoneContract>
       case 2:
         return _termsContent();
       case 3:
-        return isHourly ? _worklogsContent() : const SizedBox();
+        return isHourly ? const WorklogsContent() : const SizedBox(); // Updated
       case 4:
-        return isHourly ? _invoiceContent() : const SizedBox();
+        return isHourly ? const InvoiceContent() : const SizedBox(); // Use the imported widget
       default:
         return const SizedBox();
     }
@@ -1033,9 +1035,9 @@ class _MilestoneContractState extends State<MilestoneContract>
                       color: Colors.black87,
                     ),
                   ),
-      
+
                   SizedBox(height: 2),
-      
+
                   Row(
                     children: [
                       Text(
@@ -1068,7 +1070,7 @@ class _MilestoneContractState extends State<MilestoneContract>
                 ],
               ),
             ),
-      
+
             const Icon(
               Icons.arrow_forward_ios,
               size: 16,
@@ -1080,97 +1082,6 @@ class _MilestoneContractState extends State<MilestoneContract>
     );
   }
 
-  Widget _worklogsContent() {
-    return DefaultTabController(
-      length: 4,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _worklogsinnerTabs(), // TabBar inside container
-
-          SizedBox(
-            height: 50,
-            child: TabBarView(
-              children: [
-                _allContent(),
-                _pendingContent(),
-                _worklogsinvoiceContent(),
-                _rejectedContent(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _worklogsTabs() {
-    return DefaultTabController(
-      length: 4, // number of tabs
-      child: Column(
-        children: [
-          _worklogsinnerTabs(), // container with TabBar only
-
-          SizedBox(
-            height: 50,
-            child: TabBarView(
-              children: [
-                _allContent(),
-                _pendingContent(),
-                _worklogsinvoiceContent(),
-                _rejectedContent(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _worklogsinnerTabs() {
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: TabBar(
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
-        dividerColor: Colors.transparent,
-        labelPadding: EdgeInsets.zero,
-        indicatorPadding: EdgeInsets.zero,
-        indicator: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        labelColor: Colors.white,
-        unselectedLabelColor: Colors.black87,
-        tabs: [
-          _worklogtabItem("All"),
-          _worklogtabItem("Pending"),
-          _worklogtabItem("Invoice"),
-          _worklogtabItem("Rejected"),
-        ],
-      ),
-    );
-  }
-
-  Widget _worklogtabItem(String text) {
-    return Tab(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Text(text),
-      ),
-    );
-  }
 
   Widget _allContent() {
     return Center(
@@ -1236,159 +1147,5 @@ class _MilestoneContractState extends State<MilestoneContract>
     );
   }
 
-  Widget _invoiceContent() {
-    return DefaultTabController(
-      length: 4,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _invoiceinnerTabs(), // TabBar inside container
 
-          SizedBox(
-            height: 50,
-            child: TabBarView(
-              children: [
-                _invoiceallContent(),
-                _invoicependingContent(),
-                _invoiceinvoiceContent(),
-                _invoicerejectedContent(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _invoiceTabs() {
-    return DefaultTabController(
-      length: 4, // number of tabs
-      child: Column(
-        children: [
-          _invoiceinnerTabs(), // container with TabBar only
-
-          SizedBox(
-            height: 50,
-            child: TabBarView(
-              children: [
-                _invoiceallContent(),
-                _invoicependingContent(),
-                _invoiceinvoiceContent(),
-                _invoicerejectedContent(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _invoiceinnerTabs() {
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: TabBar(
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
-        dividerColor: Colors.transparent,
-        labelPadding: EdgeInsets.zero,
-        indicatorPadding: EdgeInsets.zero,
-        indicator: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        labelColor: Colors.white,
-        unselectedLabelColor: Colors.black87,
-        tabs: [
-          _invoicetabItem("All"),
-          _invoicetabItem("Pending"),
-          _invoicetabItem("Invoice"),
-          _invoicetabItem("Rejected"),
-        ],
-      ),
-    );
-  }
-
-  Widget _invoicetabItem(String text) {
-    return Tab(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Text(text),
-      ),
-    );
-  }
-
-  Widget _invoiceallContent() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
-        child: Text(
-          "No Result",
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.red,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _invoicependingContent() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
-        child: Text(
-          "No Result Found",
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.red,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _invoiceinvoiceContent() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
-        child: Text(
-          "No Result Found here",
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.red,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _invoicerejectedContent() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsetsGeometry.fromSTEB(0, 10, 0, 0),
-        child: Text(
-          "No Result Found here now",
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.red,
-          ),
-        ),
-      ),
-    );
-  }
 }

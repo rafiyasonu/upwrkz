@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/widgets/buttons/full_width_button.dart';
@@ -43,7 +44,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
   final TextEditingController _rejectReasonController = TextEditingController();
   final TextEditingController reason = TextEditingController();
   final TextEditingController workDescription = TextEditingController();
-  
+
   // Data lists
   final List<SubmissionLog> submissions = [
     SubmissionLog(
@@ -62,13 +63,13 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       rejectReason: "Auto cancelled",
     ),
   ];
-  
+
   List<String> workFiles = [];
   List<Map<String, dynamic>> uploadedFiles = [];
-  
+
   // Loading state
   bool isUploading = false;
-  
+
   // Auth instance
   final AuthUser _authUser = AuthUser();
 
@@ -155,7 +156,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
 
       if (response is Map<String, dynamic> && response["status"] == 1) {
         final uploadResponse = response["response"]?["upload_response"];
-        
+
         if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
           // Create new file object with is_new flag
           final uploadedFileData = {
@@ -163,11 +164,11 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             "original_name": uploadResponse["original_name"]?.toString() ?? file.path.split('/').last,
             "is_new": "1", // Mark as newly uploaded
           };
-          
+
           setState(() {
             uploadedFiles.add(uploadedFileData);
           });
-          
+
           _showSuccess("File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}");
           return true;
         } else {
@@ -187,21 +188,21 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
   // ---------------- AUTO UPLOAD WHEN FILES ARE SELECTED ----------------
   Future<void> _autoUploadSelectedFiles(List<File> files) async {
     if (files.isEmpty) return;
-    
+
     setState(() {
       isUploading = true;
     });
-    
+
     int successCount = 0;
     for (var file in files) {
       final success = await _uploadAttachment(file);
       if (success) successCount++;
     }
-    
+
     setState(() {
       isUploading = false;
     });
-    
+
     if (successCount > 0) {
       _showSuccess("$successCount file(s) uploaded successfully!");
     }
@@ -212,7 +213,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
     if (index >= 0 && index < uploadedFiles.length) {
       final file = uploadedFiles[index];
       final isExistingFile = file["is_new"] == "0";
-      
+
       if (isExistingFile) {
         // For existing files, show confirmation dialog
         showDialog(
@@ -538,7 +539,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
               ),
               const SizedBox(height: 16),
             FullWidthButton(
-              title: "Submit Reason", 
+              title: "Submit Reason",
               onTap: (){
                 debugPrint(
                   "❌ Submission Rejected API called with reason: ${_rejectReasonController.text}"
