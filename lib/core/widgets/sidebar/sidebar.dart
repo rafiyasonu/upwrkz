@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/features/Resolution/dispute_list.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dart';
 import 'package:upwrkz/features/finance_screens/presentation/pages/invoice.dart';
@@ -21,7 +22,6 @@ import '../../../Utils/sidebar_state.dart';
 import '../../../core/session/session.dart';
 
 import '../../../features/bottom_navigation/base_nav_screen.dart';
-import '../../../features/dashboard/presentation/pages/freelancer_dashboard.dart';
 import '../../../features/finance_screens/presentation/pages/add_fund.dart';
 import '../../../features/job_post/presentation/pages/job_post_step_one.dart';
 import '../../../features/project_screens_freelancer/presentation/pages/my_contracts.dart';
@@ -92,39 +92,15 @@ class _SidebarState extends State<Sidebar> {
 
   Future<void> logout(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
-    // ✅ Clear stored user data
     await prefs.remove('member_data');
-
-    // ✅ Reset runtime session values
     userSession.isFreelancer.value = false;
-
-    // ✅ Reset sidebar state
     activeSidebarItem.value = "";
-
-    // ✅ Close drawer first
     Navigator.of(context).pop();
-
-    // ✅ Navigate to Login and clear stack
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const Login()),
       (route) => false,
     );
   }
-
-  // Future<void> logout(BuildContext context) async {
-  //   final prefs = await SharedPreferences.getInstance();
-  //
-  //   await prefs.clear(); // 🔥 important
-  //
-  //   userSession.isFreelancer.value = false;
-  //   activeSidebarItem.value = "";
-  //
-  //   Navigator.of(context).pop();
-  //   Navigator.of(context).pushAndRemoveUntil(
-  //     MaterialPageRoute(builder: (_) => const Login()),
-  //         (route) => false,
-  //   );
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -266,6 +242,22 @@ class _SidebarState extends State<Sidebar> {
                               );
                             },
                           ),
+                            /// FAVORITE
+                          SidebarItem(
+                            icon: Icons.favorite_border,
+                            label: "Resolutions",
+                            isActive: activeMenu == "Resolutions",
+                            onTap: () {
+                              activeSidebarItem.value = "Resolutions";
+                              Navigator.pop(context);
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const DisputeList(),
+                                ),
+                              );
+                            },
+                          ),
 
                           /// REVIEWS
                           ValueListenableBuilder<int>(
@@ -391,7 +383,7 @@ class _SidebarState extends State<Sidebar> {
 
                           const SizedBox(height: 10),
                           const Divider(),
-
+                          
                           /// SETTINGS
                           SidebarItem(
                             icon: Icons.settings,
@@ -408,7 +400,7 @@ class _SidebarState extends State<Sidebar> {
                               );
                             },
                           ),
-
+                       
                           /// LOGOUT
                           SidebarItem(
                             icon: Icons.logout,
