@@ -208,7 +208,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
       _showError("Please agree to terms and conditions");
       return;
     }
-
+     print('seleceted freelnacer in hire :${ widget.memberId}');
     // Prepare data for API
     final Map<String, dynamic> hireData = {
       "pid": widget.projectId,
@@ -229,7 +229,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
       if (depositFull) {
         // Full deposit - use due_date
         if (selectedDueDate != null) {
-          hireData["due_date"] = DateFormat('yyyy-MM-dd').format(selectedDueDate!);
+          hireData["milestone_due_date"] = DateFormat('yyyy-MM-dd').format(selectedDueDate!);
         }
       } else {
         // Milestone deposit - send milestones array
@@ -307,7 +307,8 @@ class _HireFreelancerState extends State<HireFreelancer> {
           controller: milestones[index]["desc"],
           decoration: InputDecoration(
             hintText: "Description",
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8),
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -432,24 +433,61 @@ class _HireFreelancerState extends State<HireFreelancer> {
 
   Future<bool> _uploadAttachment(File file) async {
     try {
-      // Replace with your actual API call
-      // For now, simulate a successful upload
-      await Future.delayed(const Duration(seconds: 1));
+      if (!await file.exists()) {
+        _showError("File does not exist: ${file.path}");
+        return false;
+      }
 
-      final uploadedFileData = {
-        "file_name": "uploaded_${DateTime.now().millisecondsSinceEpoch}",
-        "original_name": file.path.split('/').last,
-        "is_new": "1", // Mark as newly uploaded
-      };
+      final fileSize = await file.length();
+      const maxSize = 10 * 1024 * 1024; // 10MB limit
+      
+      if (fileSize > maxSize) {
+        _showError("File size exceeds limit (${(maxSize / 1024 / 1024).toStringAsFixed(0)}MB)");
+        return false;
+      }
 
-      setState(() {
-        uploadedFiles.add(uploadedFileData);
-      });
+      // Show uploading status for individual file
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Uploading ${file.path.split('/').last}..."),
+          duration: const Duration(seconds: 2),
+        ),
+      );
 
-      _showSuccess("File uploaded: ${file.path.split('/').last}");
-      return true;
+      final response = await AuthUser().callApi(
+        method: "CUSTOM_POST",
+        api: "/upload_attachment",
+        requireAuth: true,
+        data: {
+          "from": "bid",
+          "fileinput": file,
+        },
+      );
+      
+      print('upload file resp ${response}');
+      
+      if (response is Map<String, dynamic> && response["status"] == 1) {
+        final uploadResponse = response["response"]?["upload_response"];
+        
+        if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
+          setState(() {
+            uploadedFiles.add(uploadResponse);
+          });
+          setState(() {
+            attachments.removeWhere((f) => f.path == file.path);
+          });
+          
+          return true;
+        } else {
+          _showError("Invalid upload response format");
+          return false;
+        }
+      } else {
+        _showError("Upload failed: ${response?["message"] ?? "Unknown error"}");
+        return false;
+      }
     } catch (e) {
-      _showError("Upload error: $e");
+      _showError("Upload error: ${e.toString()}");
       return false;
     }
   }
@@ -463,7 +501,30 @@ class _HireFreelancerState extends State<HireFreelancer> {
     });
 
     int successCount = 0;
-    for (var file in files) {
+    int totalCount = files.length;
+    
+    // Show initial progress
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Uploading $totalCount file(s)..."),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+    
+    // Upload files sequentially to avoid overwhelming the server
+    for (int i = 0; i < files.length; i++) {
+      final file = files[i];
+      
+      // Show progress for each file
+      if (files.length > 1) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Uploading file ${i + 1} of $totalCount..."),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+      
       final success = await _uploadAttachment(file);
       if (success) successCount++;
     }
@@ -473,7 +534,13 @@ class _HireFreelancerState extends State<HireFreelancer> {
     });
 
     if (successCount > 0) {
-      _showSuccess("$successCount file(s) uploaded successfully!");
+      if (successCount == totalCount) {
+        _showSuccess("All $successCount file(s) uploaded successfully!");
+      } else {
+        _showSuccess("$successCount of $totalCount file(s) uploaded successfully!");
+      }
+    } else if (totalCount > 0) {
+      _showError("Failed to upload files. Please try again.");
     }
   }
 
@@ -523,18 +590,52 @@ class _HireFreelancerState extends State<HireFreelancer> {
     }
   }
 
+  // ---------------- FILE PICKER WITH AUTO UPLOAD ----------------
   Future<void> _pickFiles() async {
     final result = await FilePicker.platform.pickFiles(
       allowMultiple: true,
       type: FileType.any,
     );
-    if (result != null) {
-      final files = result.paths.map((e) => File(e!)).toList();
-      setState(() {
-        attachments.addAll(files);
-      });
+    
+    if (result != null && result.files.isNotEmpty) {
+      final files = result.paths.where((path) => path != null).map((path) => File(path!)).toList();
+      
+      if (files.isNotEmpty) {
+        // Clear any previously selected files that weren't uploaded yet
+        setState(() {
+          attachments.clear();
+          attachments.addAll(files);
+        });
+        
+        // Auto upload all selected files
+        await _autoUploadSelectedFiles(files);
+      }
+    }
+  }
 
-      _autoUploadSelectedFiles(files);
+  // ---------------- RETRY FAILED UPLOADS ----------------
+  void _retryFailedUploads() {
+    if (attachments.isNotEmpty) {
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text("Retry Uploads"),
+          content: Text("You have ${attachments.length} file(s) that failed to upload. Retry upload?"),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                _autoUploadSelectedFiles(attachments);
+              },
+              child: const Text("Retry"),
+            ),
+          ],
+        ),
+      );
     }
   }
 
@@ -671,6 +772,34 @@ class _HireFreelancerState extends State<HireFreelancer> {
                   onTap: isUploading ? null : _pickFiles,
                   child: _uploadBox(),
                 ),
+                
+                // Show retry button if there are failed uploads
+                if (attachments.isNotEmpty && !isUploading)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: GestureDetector(
+                      onTap: _retryFailedUploads,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.orange),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.refresh, color: Colors.orange, size: 16),
+                            SizedBox(width: 4),
+                            Text(
+                              "Retry ${attachments.length} failed upload(s)",
+                              style: TextStyle(color: Colors.orange, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                
                 const SizedBox(height: 10),
                 _uploadedFilesList(),
 

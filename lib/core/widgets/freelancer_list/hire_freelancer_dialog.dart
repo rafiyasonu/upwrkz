@@ -8,7 +8,9 @@ import '../buttons/two_action_button.dart';
 import '../textfields/onboarding_dropdown_field.dart';
 
 class HireFreelancerDialog extends StatefulWidget {
-  const HireFreelancerDialog({super.key});
+  final String memberId;
+
+  const HireFreelancerDialog({super.key, required this.memberId});
 
   @override
   State<HireFreelancerDialog> createState() => _HireFreelancerDialogState();
@@ -88,14 +90,14 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
 
                     // Close the dialog first
                     Navigator.pop(context);
-
+                    print('seleceted freelnacer :${ widget.memberId}');
                     // Navigate to Offer Screen
                     final result = await Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => HireFreelancer(
                           projectId: selectedProject!.id,
-                          projectTitle: selectedProject!.title, bidId: '', memberId: '',
+                          projectTitle: selectedProject!.title, bidId: '', memberId: widget.memberId,
                         ),
                       ),
                     );

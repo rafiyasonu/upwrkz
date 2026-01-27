@@ -197,7 +197,7 @@ class FreelancerCard extends StatelessWidget {
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (_) => const HireFreelancerDialog(),
+      builder: (_) => HireFreelancerDialog(memberId: freelancer.id,),
     );
   }
 
