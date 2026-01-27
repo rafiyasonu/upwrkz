@@ -3,14 +3,15 @@ import 'package:upwrkz/core/constants/colors.dart';
 
 class InvoiceTab extends StatefulWidget {
   final bool isHourly;
-  
+
   const InvoiceTab({Key? key, required this.isHourly}) : super(key: key);
 
   @override
   State<InvoiceTab> createState() => _InvoiceTabState();
 }
 
-class _InvoiceTabState extends State<InvoiceTab> with SingleTickerProviderStateMixin {
+class _InvoiceTabState extends State<InvoiceTab>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -31,7 +32,9 @@ class _InvoiceTabState extends State<InvoiceTab> with SingleTickerProviderStateM
       children: [
         _buildTopTabs(),
         const SizedBox(height: 16),
-        Expanded(
+        // Use a SizedBox with expanded height instead of Expanded
+        SizedBox(
+          height: MediaQuery.of(context).size.height * 0.6, // Adjust this as needed
           child: TabBarView(
             controller: _tabController,
             children: [
@@ -49,6 +52,7 @@ class _InvoiceTabState extends State<InvoiceTab> with SingleTickerProviderStateM
   Widget _buildTopTabs() {
     return Container(
       padding: const EdgeInsets.all(6),
+      margin: const EdgeInsets.symmetric(horizontal: 15),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10),
@@ -63,212 +67,257 @@ class _InvoiceTabState extends State<InvoiceTab> with SingleTickerProviderStateM
       child: TabBar(
         controller: _tabController,
         isScrollable: true,
+        padding: EdgeInsets.zero, // 👈 removes left & right margin
         dividerColor: Colors.transparent,
         indicatorPadding: EdgeInsets.zero,
-        labelPadding: const EdgeInsets.symmetric(horizontal: 20),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 10),
         indicator: BoxDecoration(
           color: AppColors.primary,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
         ),
         labelColor: Colors.white,
         unselectedLabelColor: Colors.black87,
-        labelStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-        ),
         tabs: const [
-          Tab(text: "All"),
-          Tab(text: "Pending"),
-          Tab(text: "Invoice"),
-          Tab(text: "Rejected"),
+          Tab(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              child: Text("All"),
+            ),
+          ),
+          Tab(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text("Pending"),
+            ),
+          ),
+          Tab(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              child: Text("Invoice"),
+            ),
+          ),
+          Tab(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              child: Text("Rejected"),
+            ),
+          ),
         ],
+
       ),
+
     );
   }
 
   Widget _buildAllInvoices() {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      children: [
-        _buildPendingHeader(count: 7, latestDate: "2026-01-21"),
-        const SizedBox(height: 16),
-        _buildInvoiceCard(
-          date: "2026-01-25",
-          startTime: "09:37",
-          endTime: "11:37",
-          duration: "2hr 0min",
-          description: "Work session - Project Development",
-          rate: "\$50/hr",
-          amount: "\$100.00",
-          status: "Completed",
-          statusColor: Colors.green,
-        ),
-        const SizedBox(height: 12),
-        _buildInvoiceCard(
-          date: "2026-01-24",
-          startTime: "14:00",
-          endTime: "16:30",
-          duration: "2hr 30min",
-          description: "Client Meeting & Requirements",
-          rate: "\$50/hr",
-          amount: "\$125.00",
-          status: "Pending",
-          statusColor: Colors.orange,
-        ),
-        const SizedBox(height: 12),
-        _buildInvoiceCard(
-          date: "2026-01-21",
-          startTime: "06:50",
-          endTime: "14:50",
-          duration: "8hr 0min",
-          description: "Full day development work",
-          rate: "\$50/hr",
-          amount: "\$400.00",
-          status: "Pending",
-          statusColor: Colors.orange,
-        ),
-        const SizedBox(height: 12),
-        _buildInvoiceCard(
-          date: "2026-01-20",
-          startTime: "09:00",
-          endTime: "13:00",
-          duration: "4hr 0min",
-          description: "UI/UX Design session",
-          rate: "\$45/hr",
-          amount: "\$180.00",
-          status: "Invoiced",
-          statusColor: Colors.blue,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPendingInvoices() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        _buildPendingHeader(count: 7, latestDate: "2026-01-21"),
-        const SizedBox(height: 16),
-        _buildInvoiceCard(
-          date: "2026-01-21",
-          startTime: "06:50",
-          endTime: "14:50",
-          duration: "8hr 0min",
-          description: "Full day development work",
-          rate: "\$50/hr",
-          amount: "\$400.00",
-          status: "Pending",
-          statusColor: Colors.orange,
-          isLatest: true,
-        ),
-        const SizedBox(height: 12),
-        _buildInvoiceCard(
-          date: "2026-01-20",
-          startTime: "09:00",
-          endTime: "17:00",
-          duration: "8hr 0min",
-          description: "UI/UX Design implementation",
-          rate: "\$45/hr",
-          amount: "\$360.00",
-          status: "Pending",
-          statusColor: Colors.orange,
-        ),
-        const SizedBox(height: 12),
-        _buildInvoiceCard(
-          date: "2026-01-19",
-          startTime: "10:30",
-          endTime: "18:30",
-          duration: "8hr 0min",
-          description: "Backend API development",
-          rate: "\$55/hr",
-          amount: "\$440.00",
-          status: "Pending",
-          statusColor: Colors.orange,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInvoicedTab() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        _buildInvoiceCard(
-          date: "2026-01-25",
-          startTime: "09:37",
-          endTime: "11:37",
-          duration: "2hr 0min",
-          description: "Work session - Project Development",
-          rate: "\$50/hr",
-          amount: "\$100.00",
-          status: "Invoiced",
-          statusColor: Colors.blue,
-        ),
-        const SizedBox(height: 12),
-        _buildInvoiceCard(
-          date: "2026-01-20",
-          startTime: "09:00",
-          endTime: "13:00",
-          duration: "4hr 0min",
-          description: "UI/UX Design session",
-          rate: "\$45/hr",
-          amount: "\$180.00",
-          status: "Invoiced",
-          statusColor: Colors.blue,
-        ),
-        const SizedBox(height: 12),
-        _buildInvoiceCard(
-          date: "2026-01-14",
-          startTime: "10:00",
-          endTime: "16:00",
-          duration: "6hr 0min",
-          description: "Previous project completion",
-          rate: "\$50/hr",
-          amount: "\$300.00",
-          status: "Paid",
-          statusColor: Colors.green,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRejectedInvoices() {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.receipt_long_outlined,
-            size: 64,
-            color: Colors.grey,
-          ),
-          SizedBox(height: 16),
-          Text(
-            "No rejected invoices",
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: Colors.grey,
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          children: [
+            _buildPendingHeader(
+              count: 97,
+              amount: "\$9.60",
+              date: "2026-01-21 06:50:14",
             ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            "All your invoices are currently approved",
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey,
+            const SizedBox(height: 16),
+            _buildInvoiceCard(
+              date: "2026-01-25",
+              startTime: "09:37",
+              endTime: "11:37",
+              duration: "2hr 0min",
+              description: "Work session - Project Development",
+              rate: "\$50/hr",
+              amount: "\$100.00",
+              status: "Completed",
+              statusColor: Colors.green,
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            _buildInvoiceCard(
+              date: "2026-01-24",
+              startTime: "14:00",
+              endTime: "16:30",
+              duration: "2hr 30min",
+              description: "Client Meeting & Requirements",
+              rate: "\$50/hr",
+              amount: "\$125.00",
+              status: "Pending",
+              statusColor: Colors.orange,
+            ),
+            const SizedBox(height: 12),
+            _buildInvoiceCard(
+              date: "2026-01-21",
+              startTime: "06:50",
+              endTime: "14:50",
+              duration: "8hr 0min",
+              description: "Full day development work",
+              rate: "\$50/hr",
+              amount: "\$400.00",
+              status: "Pending",
+              statusColor: Colors.orange,
+            ),
+            const SizedBox(height: 12),
+            _buildInvoiceCard(
+              date: "2026-01-20",
+              startTime: "09:00",
+              endTime: "13:00",
+              duration: "4hr 0min",
+              description: "UI/UX Design session",
+              rate: "\$45/hr",
+              amount: "\$180.00",
+              status: "Invoiced",
+              statusColor: Colors.blue,
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildPendingHeader({required int count, required String latestDate}) {
+  Widget _buildPendingInvoices() {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            _buildPendingHeader(
+              count: 97,
+              amount: "\$9.60",
+              date: "2026-01-21 06:50:14",
+            ),
+            const SizedBox(height: 16),
+            _buildInvoiceCard(
+              date: "2026-01-21",
+              startTime: "06:50",
+              endTime: "14:50",
+              duration: "8hr 0min",
+              description: "Full day development work",
+              rate: "\$50/hr",
+              amount: "\$400.00",
+              status: "Pending",
+              statusColor: Colors.orange,
+              isLatest: true,
+            ),
+            const SizedBox(height: 12),
+            _buildInvoiceCard(
+              date: "2026-01-20",
+              startTime: "09:00",
+              endTime: "17:00",
+              duration: "8hr 0min",
+              description: "UI/UX Design implementation",
+              rate: "\$45/hr",
+              amount: "\$360.00",
+              status: "Pending",
+              statusColor: Colors.orange,
+            ),
+            const SizedBox(height: 12),
+            _buildInvoiceCard(
+              date: "2026-01-19",
+              startTime: "10:30",
+              endTime: "18:30",
+              duration: "8hr 0min",
+              description: "Backend API development",
+              rate: "\$55/hr",
+              amount: "\$440.00",
+              status: "Pending",
+              statusColor: Colors.orange,
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInvoicedTab() {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            _buildInvoiceCard(
+              date: "2026-01-25",
+              startTime: "09:37",
+              endTime: "11:37",
+              duration: "2hr 0min",
+              description: "Work session - Project Development",
+              rate: "\$50/hr",
+              amount: "\$100.00",
+              status: "Invoiced",
+              statusColor: Colors.blue,
+            ),
+            const SizedBox(height: 12),
+            _buildInvoiceCard(
+              date: "2026-01-20",
+              startTime: "09:00",
+              endTime: "13:00",
+              duration: "4hr 0min",
+              description: "UI/UX Design session",
+              rate: "\$45/hr",
+              amount: "\$180.00",
+              status: "Invoiced",
+              statusColor: Colors.blue,
+            ),
+            const SizedBox(height: 12),
+            _buildInvoiceCard(
+              date: "2026-01-14",
+              startTime: "10:00",
+              endTime: "16:00",
+              duration: "6hr 0min",
+              description: "Previous project completion",
+              rate: "\$50/hr",
+              amount: "\$300.00",
+              status: "Paid",
+              statusColor: Colors.green,
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRejectedInvoices() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.receipt_long_outlined,
+              size: 64,
+              color: Colors.grey.shade400,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              "No rejected invoices",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: Colors.grey.shade600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "All your invoices are currently approved",
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey.shade500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPendingHeader({
+    required int count,
+    required String amount,
+    required String date,
+  }) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -282,26 +331,60 @@ class _InvoiceTabState extends State<InvoiceTab> with SingleTickerProviderStateM
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "$count Pending Invoices",
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.orange,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top row: Count and "Pending" text
+                Row(
+                  children: [
+                    Text(
+                      "$count",
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.orange,
+                        height: 1.0,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Pending",
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.orange,
+                            height: 1.0,
+                          ),
+                        ),
+                        Text(
+                          amount,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.orange,
+                            height: 1.0,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                "Latest: $latestDate",
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.orange.withOpacity(0.8),
+                const SizedBox(height: 8),
+                // Date row
+                Text(
+                  "Date: $date",
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black87,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           Container(
             padding: const EdgeInsets.all(10),
@@ -310,7 +393,7 @@ class _InvoiceTabState extends State<InvoiceTab> with SingleTickerProviderStateM
               shape: BoxShape.circle,
             ),
             child: Text(
-              count.toString(),
+              "$count",
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -337,6 +420,7 @@ class _InvoiceTabState extends State<InvoiceTab> with SingleTickerProviderStateM
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
