@@ -29,7 +29,7 @@ class AuthUser {
   }) async {
     Map<String, String> headers = {};
     Map<String, String> queryParams = {
-      "orginatesoft_lang": "en",
+      "originatesoft_lang": "en",
       ...extraQuery.map((k, v) => MapEntry(k, v.toString())),
     };
 

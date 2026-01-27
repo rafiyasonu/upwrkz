@@ -1,12 +1,58 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/make_dispute.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/milestone_details.dart';
 
+import '../../../Utils/auth_user.dart';
+import '../../../features/contract/data/models/contract_details_overview.dart';
 import '../../../features/dashboard/presentation/pages/end_contract_screen.dart';
 import '../buttons/full_width_button.dart';
 
-class MilestonesTab extends StatelessWidget {
-  const MilestonesTab({super.key});
+class MilestonesTab extends StatefulWidget {
+  final String contractId;
+
+  const MilestonesTab({super.key, required this.contractId,});
+
+  @override
+  State<MilestonesTab> createState() => _MilestonesTabState();
+}
+
+class _MilestonesTabState extends State<MilestonesTab> {
+  final AuthUser _auth = AuthUser();
+
+  ContractDetails? contract; // ✅ CORRECT TYPE
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchOverview();
+  }
+
+  Future<void> _fetchOverview() async {
+    print("contractid: ${widget.contractId}");
+
+    final response = await _auth.callApi(
+      method: "GET",
+      api: "/workroom/overview",
+      extraQuery: {
+        "contract_id": widget.contractId, // ✅ FIXED
+      },
+    );
+
+    debugPrint("OVERVIEW RESPONSE: $response");
+
+    if (response != null && response['status'] == 1) {
+      final parsed = WorkroomOverviewResponse.fromJson(response);
+
+      setState(() {
+        contract = parsed.data?.contractDetails;
+        isLoading = false;
+      });
+    } else {
+      setState(() => isLoading = false);
+    }
+  }
   Widget _activityRow(String title, String value) => Padding(
     padding: const EdgeInsets.only(bottom: 6),
     child: Row(
@@ -19,6 +65,14 @@ class MilestonesTab extends StatelessWidget {
   );
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (contract == null) {
+      return const Center(child: Text("Failed to load contract"));
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -62,19 +116,12 @@ class MilestonesTab extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              const Text(
-                                "Rafiya Parween",
-                                style: TextStyle(
+                              Text(
+                                contract!.contractor.memberName,
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.black87,
                                 ),
-                              ),
-                              const SizedBox(width: 6),
-                              Image.asset(
-                                "assets/images/flag.png",
-                                width: 20,
-                                height: 20,
                               ),
                             ],
                           ),
@@ -96,7 +143,7 @@ class MilestonesTab extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
                       child: Text(
-                        "Mobile App Developer",
+                        contract!.contractor.memberHeading,
                         style: const TextStyle(
                           color: Colors.black54,
                           fontSize: 14,
@@ -127,12 +174,13 @@ class MilestonesTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _activityRow("Budget", "\$12.00"),
-              _activityRow("In Escrow", "\$12.00"),
-              _activityRow("Milestones Paid:", "\$0"),
-              _activityRow("Not Started:", "\$66.00"),
-              _activityRow("Remaining", "\$12.00"),
-              _activityRow("Total Spent", "\$0"),
+              _activityRow("Budget", "\$${contract!.contractAmount}"),
+              _activityRow("In Escrow", "\$${contract!.inEscrow ?? 0}"),
+              _activityRow("Milestones Paid", "\$${contract!.milestonePaid ?? 0}"),
+              _activityRow("Not Started", "\$${contract!.notStarted ?? 0}"),
+              _activityRow("Remaining", "\$${contract!.balanceRemain}"),
+              _activityRow("Total Spent", "\$${contract!.totalBill}"),
+
             ],
           ),
         ),
@@ -201,121 +249,169 @@ class MilestonesTab extends StatelessWidget {
     );
   }
   Widget buildMilestonesSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 6,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                "Milestones",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-              const Divider(color: Colors.black12),
-              const SizedBox(height: 6),
-
-              // CARD 1
-              _milestoneCard(context),
-              const SizedBox(height: 10),
-// CARD 2
-              _milestoneCard(context),
-
-            ],
-          ),
+    if (contract == null || contract!.milestones.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Text(
+          "No milestones available",
+          style: TextStyle(color: Colors.black54),
         ),
-      ],
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 6,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "Milestones",
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const Divider(),
+
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: contract!.milestones.length,
+            itemBuilder: (context, index) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _milestoneCard(
+                  context,
+                  contract!.milestones[index],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
-  Widget _milestoneCard(BuildContext context) {
+
+  Widget _milestoneCard(
+      BuildContext context,
+      ContractMilestone milestone,
+      ) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => const MilestoneDetailsScreen(),
+            builder: (_) => MilestoneDetailsScreen(),
           ),
         );
       },
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: const Color(0xFFEFFCE9),
+          color: milestone.isEscrow
+              ? const Color(0xFFEFFCE9)
+              : const Color(0xFFFFF3E0),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            /// LEFT CONTENT
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
-                    "1st Milestone",
-                    style: TextStyle(
+                    milestone.title,
+                    style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black87,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Row(
                     children: [
-                      Text(
+                      const Text(
                         "Budget: ",
-                        style: TextStyle(
-                          color: Colors.black54,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: TextStyle(fontSize: 13),
                       ),
-                      Text("\$12.00",
-                          style:
-                          TextStyle(color: Colors.black87, fontSize: 13)),
-                      SizedBox(width: 16),
                       Text(
-                        "Due date: ",
-                        style: TextStyle(
-                          color: Colors.black54,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        "\$${milestone.amount}",
+                        style: const TextStyle(fontSize: 13),
                       ),
-                      Text("19/11/2025",
-                          style:
-                          TextStyle(color: Colors.black87, fontSize: 13)),
+                      const SizedBox(width: 12),
+                      const Text(
+                        "Due: ",
+                        style: TextStyle(fontSize: 13),
+                      ),
+                      Text(
+                        milestone.dueDate,
+                        style: const TextStyle(fontSize: 13),
+                      ),
                     ],
                   ),
+
+                  /// ✅ INITIATE BUTTON (ONLY WHEN is_escrow == 0)
+                  if (!milestone.isEscrow) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 28,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          debugPrint(
+                            "Initiate milestone ${milestone.id}",
+                          );
+                          // TODO: call initiate milestone API
+                        },
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          backgroundColor: AppColors.primary,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        child: const Text(
+                          "Initiate",
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
+
+            const SizedBox(width: 8),
+
+            /// RIGHT ARROW
             const Icon(
               Icons.arrow_forward_ios,
               size: 16,
-              color: Color(0xFF3FB85F),
+              color: AppColors.primary,
             ),
           ],
         ),
       ),
     );
   }
+
 
   void _showInvoiceMenu(BuildContext context, Offset position) async {
     final selected = await showMenu<String>(

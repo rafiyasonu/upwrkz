@@ -1,33 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
-/// ---------------- DUMMY MODELS & HELPERS ----------------
-/// (ONLY to make file compile – replace with real ones)
+import '../../../Utils/auth_user.dart';
+import '../../../features/contract/data/models/worklog_model.dart';
 
-class ContractModel {}
+class WorklogsContent extends StatefulWidget {
+  final String contractId;
 
-class AuthUser {
-  Future<Map<String, dynamic>> callApi({
-    required String method,
-    required String api,
-    required Map<String, dynamic> data,
-    required bool requireAuth,
-  }) async {
-    await Future.delayed(const Duration(seconds: 1));
-    return {"status": 1};
-  }
+  const WorklogsContent({Key? key, required this.contractId}) : super(key: key);
+
+  @override
+  State<WorklogsContent> createState() => _WorklogsContentState();
 }
-
-final AuthUser _authUser = AuthUser();
-
-/// --------------------------------------------------------
-
-class WorklogsContent extends StatelessWidget {
-  WorklogsContent({Key? key}) : super(key: key);
-
+class _WorklogsContentState extends State<WorklogsContent> {
   final TextEditingController reasonController = TextEditingController();
 
-  // ---------------- COMMON DIALOG ----------------
+  final AuthUser _auth = AuthUser();
+
+  bool isLoading = true;
+  List<WorkLog> allLogs = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchWorkLogs();
+  }
+
+  Future<void> _fetchWorkLogs() async {
+    final response = await _auth.callApi(
+      method: "GET",
+      api: "/workroom/worklog",
+      extraQuery: {
+        "contract_id": widget.contractId,
+        "page": 1,
+      },
+    );
+
+    debugPrint("WORKLOG RESPONSE: $response");
+
+    if (response != null && response['status'] == 1) {
+      final list = response['response']?['data']?['list'] ?? [];
+
+      setState(() {
+        allLogs = List<WorkLog>.from(
+          list.map((e) => WorkLog.fromJson(e)),
+        );
+        isLoading = false;
+      });
+    } else {
+      setState(() => isLoading = false);
+    }
+  }
 
   void _showSuccess(BuildContext context, String message) {
     showDialog(
@@ -44,6 +67,14 @@ class WorklogsContent extends StatelessWidget {
       ),
     );
   }
+  List<WorkLog> get pendingLogs =>
+      allLogs.where((e) => e.isPending).toList();
+
+  List<WorkLog> get approvedLogs =>
+      allLogs.where((e) => e.isApproved).toList();
+
+  List<WorkLog> get rejectedLogs =>
+      allLogs.where((e) => e.isRejected).toList();
 
   // ---------------- CONFIRM ACCEPT ----------------
 
@@ -65,7 +96,7 @@ class WorklogsContent extends StatelessWidget {
             ),
             onPressed: () async {
               Navigator.pop(context);
-              await AcceptContracts(context: context, contractId: 1, projectId: 1);
+
             },
             child: const Text("Approve" , style: TextStyle(color: Colors.white),
             )
@@ -130,11 +161,6 @@ class WorklogsContent extends StatelessWidget {
                     onPressed: () async {
                       if (reasonController.text.trim().isEmpty) return;
                       Navigator.pop(context);
-                      await RejectContracts(
-                        context: context,
-                        contractId: 1,
-                        projectId: 1,
-                      );
                     },
                     child: const Text("Submit", style: TextStyle(color: Colors.white)),
                   ),
@@ -147,52 +173,6 @@ class WorklogsContent extends StatelessWidget {
     );
   }
 
-  // ---------------- API METHODS ----------------
-
-  Future<List<ContractModel>> AcceptContracts({
-    required BuildContext context,
-    required int contractId,
-    required int projectId,
-  }) async {
-    final response = await _authUser.callApi(
-      method: "CUSTOM_POST",
-      api: "/project/accepted_contracts",
-      data: {
-        "contract_id": contractId.toString(),
-        "project_id": projectId.toString(),
-      },
-      requireAuth: true,
-    );
-
-    if (response["status"] == 1) {
-      _showSuccess(context, "Work log approved successfully!");
-    }
-
-    return [];
-  }
-
-  Future<List<ContractModel>> RejectContracts({
-    required BuildContext context,
-    required int contractId,
-    required int projectId,
-  }) async {
-    final response = await _authUser.callApi(
-      method: "CUSTOM_POST",
-      api: "/project/reject_contracts",
-      data: {
-        "contract_id": contractId.toString(),
-        "project_id": projectId.toString(),
-        "reason": reasonController.text,
-      },
-      requireAuth: true,
-    );
-
-    if (response["status"] == 1) {
-      _showSuccess(context, "Work log rejected successfully!");
-    }
-
-    return [];
-  }
 
   // ---------------- BUILD ----------------
 
@@ -207,12 +187,14 @@ class WorklogsContent extends StatelessWidget {
             _worklogsInnerTabs(),
             const SizedBox(height: 10),
             Expanded(
-              child: TabBarView(
+              child: isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : TabBarView(
                 children: [
-                  _allContent(context),
-                  const Center(child: Text("No Pending Work Logs")),
-                  const Center(child: Text("No Invoices Generated")),
-                  const Center(child: Text("No Rejected Work Logs")),
+                  _workLogList(context, allLogs),
+                  _workLogList(context, pendingLogs),
+                  _workLogList(context, approvedLogs),
+                  _workLogList(context, rejectedLogs),
                 ],
               ),
             ),
@@ -223,6 +205,38 @@ class WorklogsContent extends StatelessWidget {
   }
 
   // ---------------- TABS ----------------
+  Widget _workLogList(BuildContext context, List<WorkLog> logs) {
+    if (logs.isEmpty) {
+      return const Center(child: Text("No Work Logs"));
+    }
+
+    return ListView.builder(
+      itemCount: logs.length,
+      itemBuilder: (context, index) {
+        final log = logs[index];
+
+        return _workLogCard(
+          context: context,
+          date: log.regDate,
+          status: _statusText(log.status),
+          duration: log.formattedDuration,
+          startDate: log.startTime,
+          endDate: log.endTime,
+          canApprove: log.isPending,
+        );
+      },
+    );
+  }
+  String _statusText(String status) {
+    switch (status) {
+      case "1":
+        return "Approved";
+      case "2":
+        return "Rejected";
+      default:
+        return "Pending";
+    }
+  }
 
   Widget _worklogsInnerTabs() {
     return Container(
@@ -255,6 +269,7 @@ class WorklogsContent extends StatelessWidget {
         duration: "5hr 5min",
         startDate: "Jan 21, 2026",
         endDate: "Jan 21, 2026",
+        canApprove: false, // ✅ FIX
       ),
     );
   }
@@ -268,6 +283,7 @@ class WorklogsContent extends StatelessWidget {
     required String duration,
     required String startDate,
     required String endDate,
+    required bool canApprove,
   }) {
     return Container(
       padding: const EdgeInsets.all(15),
@@ -304,17 +320,11 @@ class WorklogsContent extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Row(
+          if (canApprove) Row(
             children: [
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => _openRejectSheet(context),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(color: Colors.red),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30)),
-                  ),
                   child: const Text("Reject"),
                 ),
               ),
@@ -322,17 +332,11 @@ class WorklogsContent extends StatelessWidget {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => _confirmAccept(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30)),
-                  ),
-                  child: const Text("Approve",
-                      style: TextStyle(color: Colors.white)),
+                  child: const Text("Approve"),
                 ),
               ),
             ],
-          ),
+          )
         ],
       ),
     );

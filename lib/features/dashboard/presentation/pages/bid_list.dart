@@ -16,7 +16,7 @@ import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import 'activity_feed_screen.dart';
 import 'employer_dashboard.dart';
 import 'freelancer_dashboard.dart';
-import 'milestone_contract.dart';
+import '../../../contract/presentation/pages/contract_screen.dart';
 
 class BidList extends StatefulWidget {
   const BidList({Key? key}) : super(key: key);

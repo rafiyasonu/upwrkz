@@ -5,13 +5,14 @@ import 'package:upwrkz/core/widgets/cards/contract_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../dashboard/presentation/pages/milestone_contract.dart';
+import '../../../contract/presentation/pages/contract_screen.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/all_contract_model.dart';
 import '../../services/all_contract_services.dart';
 
 class AllContract extends StatefulWidget {
-  const AllContract({Key? key}) : super(key: key);
+  final String? contractId;
+  const AllContract({Key? key, this.contractId}) : super(key: key);
 
   @override
   State<AllContract> createState() => _AllContractState();
@@ -112,7 +113,7 @@ class _AllContractState extends State<AllContract> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => MilestoneContract(
-                                    isHourly: c.isHourly,
+                                    isHourly: c.isHourly, contractId: c.contractId,
                                   ),
                                 ),
                               );

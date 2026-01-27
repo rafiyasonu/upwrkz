@@ -14,11 +14,12 @@ import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import 'activity_feed_screen.dart';
 import 'employer_dashboard.dart';
-import 'milestone_contract.dart';
+import '../../../contract/presentation/pages/contract_screen.dart';
 
 class ContractList extends StatefulWidget {
   final bool isHourly;
-  const ContractList({Key? key, required this.isHourly,}) : super(key: key);
+  final String contractId;
+  const ContractList({Key? key, required this.isHourly, required this.contractId,}) : super(key: key);
 
   @override
   State<ContractList> createState() => _ActivityFeedListState();
@@ -138,7 +139,7 @@ class _ActivityFeedListState extends State<ContractList> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => MilestoneContract(
-                                isHourly: isHourly,
+                                isHourly: isHourly, contractId: widget.contractId,
                               ),
                             ),
                           );

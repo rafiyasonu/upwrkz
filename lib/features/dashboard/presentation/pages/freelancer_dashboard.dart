@@ -21,10 +21,11 @@ import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../project_screens_freelancer/presentation/pages/my_contracts.dart';
 import '../../../project_screens_freelancer/presentation/pages/my_offers.dart';
 import '../../../project_screens_freelancer/presentation/pages/my_proposals.dart';
-import 'milestone_contract.dart';
+import '../../../contract/presentation/pages/contract_screen.dart';
 
 class FreelancerDashboard extends StatefulWidget {
-  const FreelancerDashboard({Key? key}) : super(key: key);
+  final String? contractId;
+  const FreelancerDashboard({Key? key, this.contractId}) : super(key: key);
 
   @override
   State<FreelancerDashboard> createState() => _FreelancerDashboardState();
@@ -275,7 +276,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const MyContracts(),
+                                  builder: (_) => MyContracts(contractId: widget.contractId,),
                                 ),
                               );
                             },
@@ -320,7 +321,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) =>
-                                    const MilestoneContract(),
+                                    MilestoneContract(contractId: widget.contractId.toString(),),
                                   ),
                                 );
                               },

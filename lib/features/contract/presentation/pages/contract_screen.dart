@@ -13,9 +13,10 @@ import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class MilestoneContract extends StatefulWidget {
+  final String contractId;
   const MilestoneContract({
     Key? key,
-    this.isHourly,
+    this.isHourly, required this.contractId,
   }) : super(key: key);
 
   final bool? isHourly;
@@ -65,6 +66,8 @@ class _MilestoneContractState extends State<MilestoneContract>
   @override
   void initState() {
     super.initState();
+    print("🔥🔥🔥 THIS IS MY MilestoneContract FILE 🔥🔥🔥");
+    print("🔥 contractId = ${widget.contractId}");
     _loadMemberType();
     selectedDate = DateTime.now(); // Set default date to today
   }
@@ -551,7 +554,7 @@ class _MilestoneContractState extends State<MilestoneContract>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Looking for an Experienced Web Developer to Build a Modern Responsive Website",
+                            title,
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w600,
@@ -689,9 +692,9 @@ class _MilestoneContractState extends State<MilestoneContract>
     if (isHourly) {
       switch (tabIndex) {
         case 0:
-          return OverviewTab();
+          return OverviewTab(contractId: widget.contractId,);
         case 1:
-          return WorklogsContent();
+          return WorklogsContent(contractId: widget.contractId);
         case 2:
           return const MessagesTab();
         case 3:
@@ -704,7 +707,7 @@ class _MilestoneContractState extends State<MilestoneContract>
     } else {
       switch (tabIndex) {
         case 0:
-          return MilestonesTab();
+          return MilestonesTab(contractId: widget.contractId);
         case 1:
           return const MessagesTab();
         case 2:

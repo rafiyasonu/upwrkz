@@ -1,0 +1,265 @@
+class WorkroomOverviewResponse {
+  final int status;
+  final ContractOverviewData? data;
+
+  WorkroomOverviewResponse({
+    required this.status,
+    this.data,
+  });
+
+  factory WorkroomOverviewResponse.fromJson(Map<String, dynamic> json) {
+    return WorkroomOverviewResponse(
+      status: json['status'] ?? 0,
+      data: json['response']?['data'] != null
+          ? ContractOverviewData.fromJson(json['response']['data'])
+          : null,
+    );
+  }
+}
+
+class ContractOverviewData {
+  final ContractDetails? contractDetails;
+  final int isOwner;
+  final List<dynamic> reviews;
+  final int pendingContract;
+
+  ContractOverviewData({
+    this.contractDetails,
+    required this.isOwner,
+    required this.reviews,
+    required this.pendingContract,
+  });
+
+  factory ContractOverviewData.fromJson(Map<String, dynamic> json) {
+    return ContractOverviewData(
+      contractDetails: json['contractDetails'] != null
+          ? ContractDetails.fromJson(json['contractDetails'])
+          : null,
+      isOwner: json['is_owner'] ?? 0,
+      reviews: json['reviews'] ?? [],
+      pendingContract: json['pending_contract'] ?? 0,
+    );
+  }
+}
+
+class ContractDetails {
+  final String projectId;
+  final String projectUrl;
+  final String projectTitle;
+
+  final String contractId;
+  final String contractTitle;
+  final String contractAmount;
+  final bool isHourly;
+  final String contractStatus;
+  final String offerBy;
+  final String contractDate;
+  final String ownerId;
+  final String contractorId;
+  final String contractDetails;
+  final String bidId;
+
+  final dynamic contractAttachment;
+
+  final String maxHourLimit;
+  final String allowManualHour;
+  final String isContractEnded;
+  final dynamic contractEndDate;
+  final String isPause;
+
+  final Owner owner;
+  final Contractor contractor;
+
+  final String totalBill;
+  final dynamic inEscrow;
+  final dynamic milestonePaid;
+  final dynamic notStarted;
+  final String balanceRemain;
+
+  final String totalHour;
+  final String totalApproved;
+  final String totalPending;
+  final String yetToBill;
+  final List<ContractMilestone> milestones;
+
+  ContractDetails({
+    required this.projectId,
+    required this.projectUrl,
+    required this.projectTitle,
+    required this.contractId,
+    required this.contractTitle,
+    required this.contractAmount,
+    required this.isHourly,
+    required this.contractStatus,
+    required this.offerBy,
+    required this.contractDate,
+    required this.ownerId,
+    required this.contractorId,
+    required this.contractDetails,
+    required this.bidId,
+    required this.contractAttachment,
+    required this.maxHourLimit,
+    required this.allowManualHour,
+    required this.isContractEnded,
+    required this.contractEndDate,
+    required this.isPause,
+    required this.owner,
+    required this.contractor,
+    required this.totalBill,
+    required this.inEscrow,
+    required this.milestonePaid,
+    required this.notStarted,
+    required this.balanceRemain,
+    required this.totalHour,
+    required this.totalApproved,
+    required this.totalPending,
+    required this.yetToBill,
+    required this.milestones,
+  });
+
+  factory ContractDetails.fromJson(Map<String, dynamic> json) {
+    return ContractDetails(
+      projectId: json['project_id']?.toString() ?? '',
+      projectUrl: json['project_url'] ?? '',
+      projectTitle: json['project_title'] ?? '',
+
+      contractId: json['contract_id']?.toString() ?? '',
+      contractTitle: json['contract_title'] ?? '',
+      contractAmount: json['contract_amount']?.toString() ?? '',
+
+      isHourly: json['is_hourly'] == "1" || json['is_hourly'] == 1,
+
+      contractStatus: json['contract_status']?.toString() ?? '',
+      offerBy: json['offer_by']?.toString() ?? '',
+      contractDate: json['contract_date'] ?? '',
+      ownerId: json['owner_id']?.toString() ?? '',
+      contractorId: json['contractor_id']?.toString() ?? '',
+      contractDetails: json['contract_details'] ?? '',
+      bidId: json['bid_id']?.toString() ?? '',
+
+      contractAttachment: json['contract_attachment'],
+
+      maxHourLimit: json['max_hour_limit']?.toString() ?? '',
+      allowManualHour: json['allow_manual_hour']?.toString() ?? '',
+      isContractEnded: json['is_contract_ended']?.toString() ?? '',
+      contractEndDate: json['contract_end_date'],
+      isPause: json['is_pause']?.toString() ?? '',
+
+      owner: Owner.fromJson(json['owner']),
+      contractor: Contractor.fromJson(json['contractor']),
+
+      totalBill: json['total_bill']?.toString() ?? '0',
+      inEscrow: json['in_escrow'],
+      milestonePaid: json['milestone_paid'],
+      notStarted: json['not_started'],
+      balanceRemain: json['balance_remain']?.toString() ?? '0',
+
+      totalHour: json['total_hour']?.toString() ?? '0',
+      totalApproved: json['total_approved']?.toString() ?? '0',
+      totalPending: json['total_pending']?.toString() ?? '0',
+      yetToBill: json['yet_to_bill']?.toString() ?? '0',
+      milestones: (json['milestone'] as List? ?? [])
+          .map((e) => ContractMilestone.fromJson(e))
+          .toList(),
+
+    );
+  }
+
+}
+class Owner {
+  final String organizationId;
+  final String memberId;
+  final String organizationName;
+  final String memberName;
+  final OwnerStatistics statistics;
+
+  Owner({
+    required this.organizationId,
+    required this.memberId,
+    required this.organizationName,
+    required this.memberName,
+    required this.statistics,
+  });
+
+  factory Owner.fromJson(Map<String, dynamic> json) {
+    return Owner(
+      organizationId: json['organization_id'] ?? '',
+      memberId: json['member_id'] ?? '',
+      organizationName: json['organization_name'] ?? '',
+      memberName: json['member_name'] ?? '',
+      statistics: OwnerStatistics.fromJson(json['statistics']),
+    );
+  }
+}
+class OwnerStatistics {
+  final String avgRating;
+  final String noOfReviews;
+  final String totalSpent;
+
+  OwnerStatistics({
+    required this.avgRating,
+    required this.noOfReviews,
+    required this.totalSpent,
+  });
+
+  factory OwnerStatistics.fromJson(Map<String, dynamic> json) {
+    return OwnerStatistics(
+      avgRating: json['avg_rating'] ?? '0',
+      noOfReviews: json['no_of_reviews'] ?? '0',
+      totalSpent: json['total_spent'] ?? '0',
+    );
+  }
+}
+class Contractor {
+  final String memberId;
+  final String memberName;
+  final String memberHeading;
+  final String avgRating;
+
+  Contractor({
+    required this.memberId,
+    required this.memberName,
+    required this.memberHeading,
+    required this.avgRating,
+  });
+
+  factory Contractor.fromJson(Map<String, dynamic> json) {
+    return Contractor(
+      memberId: json['member_id'] ?? '',
+      memberName: json['member_name'] ?? '',
+      memberHeading: json['member_heading'] ?? '',
+      avgRating: json['avg_rating'] ?? '0',
+    );
+  }
+}
+class ContractMilestone {
+  final String id;
+  final String title;
+  final String amount;
+  final String dueDate;
+  final bool isApproved;
+  final bool isEscrow;
+  final String? approvedDate;
+
+  ContractMilestone({
+    required this.id,
+    required this.title,
+    required this.amount,
+    required this.dueDate,
+    required this.isApproved,
+    required this.isEscrow,
+    this.approvedDate,
+  });
+
+  factory ContractMilestone.fromJson(Map<String, dynamic> json) {
+    return ContractMilestone(
+      id: json['contract_milestone_id']?.toString() ?? '',
+      title: json['milestone_title'] ?? '',
+      amount: json['milestone_amount']?.toString() ?? '0',
+      dueDate: json['milestone_due_date'] ?? '',
+      isApproved: json['is_approved'] == "1" || json['is_approved'] == 1,
+      isEscrow: json['is_escrow'] == "1" || json['is_escrow'] == 1,
+      approvedDate: json['approved_date'],
+    );
+  }
+}

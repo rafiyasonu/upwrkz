@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/dashboard/presentation/pages/milestone_contract.dart';
+import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart';
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
@@ -12,7 +12,8 @@ import '../../data/models/contract_model.dart';
 import '../../services/my_contracts_service.dart';
 
 class MyContracts extends StatefulWidget {
-  const MyContracts({Key? key}) : super(key: key);
+  final String? contractId;
+  const MyContracts({Key? key, this.contractId}) : super(key: key);
 
   @override
   State<MyContracts> createState() => _MyContractsState();
@@ -192,7 +193,7 @@ class _MyContractsState extends State<MyContracts> {
               context,
               MaterialPageRoute(
                 builder: (_) =>
-                    MilestoneContract(isHourly: item.isHourly),
+                    MilestoneContract(isHourly: item.isHourly, contractId: item.contractId),
               ),
             );
           },

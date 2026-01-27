@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
-import 'package:upwrkz/features/dashboard/presentation/pages/milestone_contract.dart';
+import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
@@ -14,7 +14,8 @@ import 'activity_feed_list.dart';
 import 'contract_list.dart';
 
 class EmployerDashboard extends StatefulWidget {
-  const EmployerDashboard({Key? key, this.isHourly,}) : super(key: key);
+  final String? contractId;
+  const EmployerDashboard({Key? key, this.isHourly, this.contractId,}) : super(key: key);
   final bool? isHourly;
   @override
   State<EmployerDashboard> createState() => _EmployerDashboardState();
@@ -157,7 +158,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                           context,
                           MaterialPageRoute(
                             builder: (_) => MilestoneContract(
-                              isHourly: isHourly,
+                              isHourly: isHourly, contractId: widget.contractId.toString(),
                             ),
                           ),
                         );
@@ -203,7 +204,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                             context,
                             MaterialPageRoute(
                               builder: (_) =>
-                              const MilestoneContract(),
+                              MilestoneContract(contractId: widget.contractId.toString(),),
                             ),
                           );
                         },
