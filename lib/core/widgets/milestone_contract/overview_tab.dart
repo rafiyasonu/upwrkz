@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/end_contract_screen.dart';
+import '../../../features/dashboard/presentation/pages/make_dispute.dart';
 import '../buttons/full_width_button.dart';
 
 class OverviewTab extends StatelessWidget {
@@ -188,7 +189,7 @@ class OverviewTab extends StatelessWidget {
     );
   }
   void _showInvoiceMenu(BuildContext context, Offset position) async {
-    final selected = await showMenu(
+    final selected = await showMenu<String>(
       context: context,
       position: RelativeRect.fromLTRB(
         position.dx,
@@ -196,15 +197,15 @@ class OverviewTab extends StatelessWidget {
         position.dx,
         position.dy,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       color: Colors.white,
-      items: [
-        PopupMenuItem(
-          value: "view",
+      items: const [
+        PopupMenuItem<String>(
+          value: "close",
           child: Row(
             children: [
-              const Icon(Icons.close, size: 20, color: Colors.black54),
-              const SizedBox(width: 6),
+              Icon(Icons.close, size: 20, color: Colors.black54),
+              SizedBox(width: 6),
               Text(
                 "Close Project",
                 style: TextStyle(
@@ -216,33 +217,35 @@ class OverviewTab extends StatelessWidget {
             ],
           ),
         ),
-        PopupMenuItem(
-          value: "accept",
+        PopupMenuItem<String>(
+          value: "new",
           child: Row(
             children: [
-              const Icon(Icons.add, size: 20, color: Colors.black54),
-              const SizedBox(width: 6),
+              Icon(Icons.add, size: 20, color: Colors.black54),
+              SizedBox(width: 6),
               Text(
                 "New Contract",
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.black54,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
                 ),
               ),
             ],
           ),
         ),
-        PopupMenuItem(
-          value: "reject",
+        PopupMenuItem<String>(
+          value: "dispute",
           child: Row(
             children: [
-              const Icon(Icons.error_outline, size: 20, color: Colors.black54),
-              const SizedBox(width: 6),
+              Icon(Icons.error_outline, size: 20, color: Colors.black54),
+              SizedBox(width: 6),
               Text(
                 "Make Dispute",
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.black54,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
                 ),
               ),
             ],
@@ -253,12 +256,23 @@ class OverviewTab extends StatelessWidget {
 
     if (selected == null) return;
 
-    if (selected == "view") {
-      print("View Invoice");
-    } else if (selected == "accept") {
-      print("Accept Invoice");
-    } else if (selected == "reject") {
-      print("Reject Invoice");
+    switch (selected) {
+      case "close":
+        debugPrint("Close Project");
+        break;
+
+      case "new":
+        debugPrint("New Contract");
+        break;
+
+      case "dispute":
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const MakeDispute(),
+          ),
+        );
+        break;
     }
   }
 }
