@@ -1,14 +1,8 @@
 
-
 import 'package:flutter/material.dart';
 
 class MakeDispute extends StatefulWidget {
-  const MakeDispute({
-    Key? key,
-    this.isHourly,
-  }) : super(key: key);
-
-  final bool? isHourly;
+  const MakeDispute({super.key});
 
   @override
   State<MakeDispute> createState() => _MakeDisputeState();
