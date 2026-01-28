@@ -5,9 +5,11 @@ import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:media_store_plus/media_store_platform_interface.dart';
+import 'package:media_store_plus/media_store_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/chatboat/chat_bubble.dart';
@@ -45,38 +47,42 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _pusherInitialized = false;
 
   List<ChatMessage> messages = [];
+
   Future<void> _downloadFile(String url, String fileName) async {
     try {
-      // Android storage permission
-      if (Platform.isAndroid) {
-        final status = await Permission.storage.request();
-        if (!status.isGranted) return;
-      }
 
-      final dir = await getApplicationDocumentsDirectory();
-      final savePath = "${dir.path}/$fileName";
-
-      await Dio().download(
+      // 2️⃣ Download bytes
+      final response = await Dio().get<List<int>>(
         url,
-        savePath,
-        onReceiveProgress: (received, total) {
-          if (total != -1) {
-            debugPrint(
-                "Downloading: ${(received / total * 100).toStringAsFixed(0)}%");
-          }
-        },
+        options: Options(responseType: ResponseType.bytes),
       );
+
+      // 3️⃣ Write to temp file
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/$fileName');
+      await file.writeAsBytes(response.data!);
+
+      // 4️⃣ Save to Downloads
+      await MediaStorePlatform.instance.saveFile(
+        tempFilePath: file.path,
+        fileName: fileName,
+        dirType: DirType.download,
+        dirName: DirName.download,
+        relativePath: "Upwrkz", // subfolder inside Downloads
+      );
+
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Downloaded: $fileName")),
+        const SnackBar(content: Text("Saved to Downloads")),
       );
     } catch (e) {
-      debugPrint("Download error: $e");
+      debugPrint("❌ Download error: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Download failed")),
       );
     }
   }
+
   // ---------------- FETCH MESSAGES ---------------- //
   Future<void> loadMessages() async {
     final uri = Uri.parse(
@@ -171,6 +177,33 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  Future<void> _openFile(String url) async {
+    final uri = Uri.parse(url);
+
+    try {
+      // First try normal launch
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.platformDefault,
+      );
+
+      if (!launched) {
+        // Fallback to external browser
+        await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        );
+      }
+    } catch (e) {
+      debugPrint("❌ URL open failed: $e");
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Unable to open file"),
+        ),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -325,7 +358,8 @@ class _ChatScreenState extends State<ChatScreen> {
               itemBuilder: (_, i) =>
                   ChatBubble(
                     message: messages[i],
-                    onDownload: _downloadFile,),
+                    onDownload: _openFile,
+                  )
             ),
           ),
           ChatInputField(

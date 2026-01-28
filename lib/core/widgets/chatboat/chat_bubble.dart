@@ -3,7 +3,7 @@ import '../../../features/chatboat/data/models/chat_message_model.dart';
 
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;
-  final Function(String url, String fileName) onDownload;
+  final Future<void> Function(String url) onDownload;
 
   const ChatBubble({
     super.key,
@@ -40,84 +40,56 @@ class ChatBubble extends StatelessWidget {
           crossAxisAlignment:
           isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: [
-            /// IMAGE
+
+            /// 🖼 IMAGE — TAP TO OPEN IN BROWSER
             if (message.attachmentUrl != null && message.isImage) ...[
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      message.attachmentUrl!,
-                      width: 180,
-                      fit: BoxFit.cover,
-                    ),
+              GestureDetector(
+                onTap: () {
+                  debugPrint("📂 Opening image: ${message.attachmentUrl}");
+                  onDownload(message.attachmentUrl!);
+                },
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    message.attachmentUrl!,
+                    width: 180,
+                    fit: BoxFit.cover,
                   ),
-
-                  /// DOWNLOAD ICON
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: GestureDetector(
-                      onTap: () => onDownload(
-                        message.attachmentUrl!,
-                        message.fileName ??
-                            message.attachmentUrl!.split('/').last,
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.6),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.download,
-                          size: 18,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: 6),
             ],
 
-            /// FILE
+            /// 📄 FILE — TAP TO OPEN IN BROWSER
             if (message.attachmentUrl != null && message.isFile) ...[
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.insert_drive_file, size: 20),
-                  const SizedBox(width: 6),
-
-                  SizedBox(
-                    width: 120,
-                    child: Text(
-                      message.fileName ?? "Attachment",
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+              GestureDetector(
+                onTap: () {
+                  debugPrint("📂 Opening file: ${message.attachmentUrl}");
+                  onDownload(message.attachmentUrl!);
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.insert_drive_file, size: 20),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 160,
+                      child: Text(
+                        message.fileName ?? "Attachment",
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
                     ),
-                  ),
-
-                  const SizedBox(width: 6),
-                  GestureDetector(
-                    onTap: () => onDownload(
-                      message.attachmentUrl!,
-                      message.fileName ??
-                          message.attachmentUrl!.split('/').last,
-                    ),
-                    child: const Icon(
-                      Icons.download,
-                      size: 18,
-                      color: Colors.green,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 6),
             ],
 
-            /// TEXT
+            /// 💬 TEXT MESSAGE
             if (message.message.isNotEmpty)
               Text(
                 message.message,
@@ -126,10 +98,13 @@ class ChatBubble extends StatelessWidget {
 
             const SizedBox(height: 4),
 
-            /// TIME
+            /// ⏰ TIME
             Text(
               _formatTime(message.timestamp),
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.grey.shade600,
+              ),
             ),
           ],
         ),

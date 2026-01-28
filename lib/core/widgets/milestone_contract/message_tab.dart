@@ -1,11 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../Utils/auth_user.dart';
 import '../../../features/chatboat/data/models/chat_message_model.dart';
@@ -41,38 +40,34 @@ class _MessagesTabState extends State<MessagesTab> {
 
   String? get myUserId => userSession.memberId;
 
-  Future<void> _downloadFile(String url, String fileName) async {
+  Future<void> _openFile(String url) async {
+    final uri = Uri.parse(url);
+
     try {
-      // Android storage permission
-      if (Platform.isAndroid) {
-        final status = await Permission.storage.request();
-        if (!status.isGranted) return;
+      // First try normal launch
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.platformDefault,
+      );
+
+      if (!launched) {
+        // Fallback to external browser
+        await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        );
       }
-
-      final dir = await getApplicationDocumentsDirectory();
-      final savePath = "${dir.path}/$fileName";
-
-      await Dio().download(
-        url,
-        savePath,
-        onReceiveProgress: (received, total) {
-          if (total != -1) {
-            debugPrint(
-                "Downloading: ${(received / total * 100).toStringAsFixed(0)}%");
-          }
-        },
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Downloaded: $fileName")),
-      );
     } catch (e) {
-      debugPrint("Download error: $e");
+      debugPrint("❌ URL open failed: $e");
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Download failed")),
+        const SnackBar(
+          content: Text("Unable to open file"),
+        ),
       );
     }
   }
+
 
   @override
   void initState() {
@@ -210,8 +205,6 @@ class _MessagesTabState extends State<MessagesTab> {
     if (_loading || chatResponse == null) {
       return const Center(child: CircularProgressIndicator());
     }
-
-    final activeChat = chatResponse!.data.activeChat;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -310,66 +303,6 @@ class _MessagesTabState extends State<MessagesTab> {
     );
   }
 
-  // Widget _messageTabs() {
-  //   return DefaultTabController(
-  //     length: 2,
-  //     child: Column(
-  //       children: [
-  //         Container(
-  //           padding: const EdgeInsets.all(6),
-  //           decoration: BoxDecoration(
-  //             color: Colors.white,
-  //             borderRadius: BorderRadius.circular(10),
-  //             boxShadow: [
-  //               BoxShadow(
-  //                 color: Colors.black.withOpacity(0.05),
-  //                 blurRadius: 6,
-  //                 offset: const Offset(0, 2),
-  //               ),
-  //             ],
-  //           ),
-  //           child: TabBar(
-  //             dividerColor: Colors.transparent,
-  //             labelPadding: EdgeInsets.zero,
-  //             indicator: BoxDecoration(
-  //               color: AppColors.primary,
-  //               borderRadius: BorderRadius.circular(10),
-  //             ),
-  //             labelColor: Colors.white,
-  //             unselectedLabelColor: Colors.black87,
-  //             tabs: const [
-  //               Tab(
-  //                 child: SizedBox(
-  //                   height: 40,
-  //                   child: Center(child: Text("Messages")),
-  //                 ),
-  //               ),
-  //               Tab(
-  //                 child: SizedBox(
-  //                   height: 40,
-  //                   child: Center(child: Text("Attachments")),
-  //                 ),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //
-  //         const SizedBox(height: 10),
-  //
-  //         /// ✅ Bounded by parent SizedBox
-  //         Expanded(
-  //           child: TabBarView(
-  //             children: [
-  //               _messagesView(),
-  //               _attachmentstabContent(),
-  //             ],
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
   Widget _messagesView() {
     final activeChat = chatResponse!.data.activeChat;
     return Column(
@@ -430,9 +363,9 @@ class _MessagesTabState extends State<MessagesTab> {
             ),
             itemCount: messages.length,
             itemBuilder: (_, i) {
-              return ChatBubble(
+              return      ChatBubble(
                 message: messages[i],
-                onDownload: _downloadFile,
+                onDownload: _openFile,
               );
             },
           ),
@@ -448,134 +381,20 @@ class _MessagesTabState extends State<MessagesTab> {
           child: ChatInputField(
             controller: _controller,
             onSend: sendMessage,
-            onAttach: () {},
+            onAttach: pickAndUploadAttachment,
           ),
         ),
       ],
     );
   }
+  Future<void> pickAndUploadAttachment() async {
+    final result = await FilePicker.platform.pickFiles();
+    if (result == null) return;
 
-  Widget _attachmentstabContent() {
-    final attachments = messages
-        .where((m) => m.attachmentUrl != null)
-        .toList();
+    final file = File(result.files.single.path!);
 
-    if (attachments.isEmpty) {
-      return const Center(child: Text("No attachments"));
-    }
-
-    return Padding(
-      padding: const EdgeInsets.all(12),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: attachments.map((m) {
-          return _fileItem(
-            fileName: m.attachmentUrl!.split('/').last,
-            icon: Icons.insert_drive_file,
-            fileUrl: m.attachmentUrl!,
-          );
-        }).toList(),
-      ),
-    );
-
-  }
-
-  Widget _fileItem({
-    required String fileName,
-    required IconData icon,
-    required String fileUrl,
-  }) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: 95,
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xfff5f5f5),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 40, color: Colors.grey.shade600),
-              const SizedBox(height: 6),
-              Text(
-                fileName,
-                style: const TextStyle(fontSize: 12),
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 6),
-
-              /// ⬇ DOWNLOAD BUTTON
-              GestureDetector(
-                onTap: () => _downloadFile(fileUrl, fileName),
-                child: const Icon(
-                  Icons.download,
-                  size: 20,
-                  color: Colors.blue,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-
-  Widget _imageItem({required String fileName, required String imagePath}) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: 85,
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xfff5f5f5),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: Image.asset(
-                  imagePath,
-                  width: 40,
-                  height: 50,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                fileName,
-                style: const TextStyle(fontSize: 12),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-
-        /// Delete (X)
-        Positioned(
-          top: -6,
-          right: -6,
-          child: GestureDetector(
-            onTap: () {},
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.6),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.close, size: 12, color: Colors.white),
-            ),
-          ),
-        ),
-      ],
-    );
+    // TODO: upload via your attachment API
+    // then call sendMessage with attachment json
   }
 
   void _scrollToBottom() {
