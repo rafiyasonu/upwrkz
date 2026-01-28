@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/end_contract_screen.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/make_dispute.dart';
 import '../../../Utils/auth_user.dart';
-import '../../../features/contract/data/models/contract_details_overview.dart';
+import '../../../features/contract/data/models/overview_model.dart';
 import '../buttons/full_width_button.dart';
 
 // 👇 IMPORT YOUR MODELS FILE
