@@ -20,19 +20,41 @@ class AllContract extends StatefulWidget {
 
 class _AllContractState extends State<AllContract> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  int page = 1;
+  bool isFetchingMore = false;
+  bool hasMore = true;
 
   int tabIndex = 0;
   bool isLoading = true;
   List<AllContractModel> contracts = [];
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _loadContracts();
+    _loadContracts(reset: true);
+
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200 &&
+          !isFetchingMore &&
+          hasMore) {
+        _loadContracts();
+      }
+    });
   }
 
-  Future<void> _loadContracts() async {
-    setState(() => isLoading = true);
+
+  Future<void> _loadContracts({bool reset = false}) async {
+    if (isFetchingMore) return;
+
+    if (reset) {
+      page = 1;
+      hasMore = true;
+      contracts.clear();
+    }
+
+    setState(() => isFetchingMore = true);
 
     final show = tabIndex == 0
         ? "all"
@@ -40,10 +62,22 @@ class _AllContractState extends State<AllContract> {
         ? "pending"
         : "completed";
 
-    contracts = await AllContractService.fetchContracts(show);
+    final newContracts =
+    await AllContractService.fetchContracts(show, page: page);
 
-    setState(() => isLoading = false);
+    if (newContracts.length < 10) {
+      hasMore = false; // no more pages
+    }
+
+    contracts.addAll(newContracts);
+    page++;
+
+    setState(() {
+      isFetchingMore = false;
+      isLoading = false;
+    });
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +100,7 @@ class _AllContractState extends State<AllContract> {
 
           Expanded(
             child: SingleChildScrollView(
+              controller: _scrollController,
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,7 +110,6 @@ class _AllContractState extends State<AllContract> {
                   const SizedBox(height: 15),
                   _buildTabs(),
                   const SizedBox(height: 20),
-
                   if (isLoading)
                     const Center(child: CircularProgressIndicator())
                   else if (contracts.isEmpty)
@@ -87,43 +121,50 @@ class _AllContractState extends State<AllContract> {
                     )
                   else
                     Column(
-                      children: contracts.map((c) {
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: ContractCard(
-                            title: c.title,
-                            budget: c.isHourly ? "\$${c.amount}/hr" : "\$${c.amount}",
-                            date: "${c.date.day}-${c.date.month}-${c.date.year}",
-
-                            /// Approval badge
-                            approvalStatus: c.contractStatus,
-                            approvalBg: _approvalBg(c.contractStatus),
-                            approvalText: _approvalColor(c.contractStatus),
-
-                            /// Progress badge
-                            progressStatus: c.progressStatus,
-                            progressBg: c.progressStatus == "Completed"
-                                ? const Color(0xFFBDE9F8)
-                                : const Color(0xFFD7EECE),
-                            progressText: c.progressStatus == "Completed"
-                                ? const Color(0xFF02A9E5)
-                                : const Color(0xFF64BE43),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => MilestoneContract(
-                                    isHourly: c.isHourly, contractId: c.contractId,
+                      children: [
+                        ...contracts.map((c) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: ContractCard(
+                              title: c.title,
+                              budget: c.isHourly
+                                  ? "\$${c.amount}/hr"
+                                  : "\$${c.amount}",
+                              date: "${c.date.day}-${c.date.month}-${c.date.year}",
+                              approvalStatus: c.contractStatus,
+                              approvalBg: _approvalBg(c.contractStatus),
+                              approvalText: _approvalColor(c.contractStatus),
+                              progressStatus: c.progressStatus,
+                              progressBg: c.progressStatus == "Completed"
+                                  ? const Color(0xFFBDE9F8)
+                                  : const Color(0xFFD7EECE),
+                              progressText: c.progressStatus == "Completed"
+                                  ? const Color(0xFF02A9E5)
+                                  : const Color(0xFF64BE43),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => MilestoneContract(
+                                      isHourly: c.isHourly,
+                                      contractId: c.contractId,
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
+                                );
+                              },
+                            ),
+                          );
+                        }),
+
+                        /// 🔥 Pagination loader at bottom
+                        if (isFetchingMore)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: CircularProgressIndicator(),
                           ),
-
-
-                        );
-                      }).toList(),
+                      ],
                     ),
+
 
                   const SizedBox(height: 30),
                 ],

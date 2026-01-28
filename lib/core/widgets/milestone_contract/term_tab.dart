@@ -1,38 +1,84 @@
 import 'package:flutter/material.dart';
 
-class TermsTab extends StatelessWidget {
-  const TermsTab({super.key});
+import '../../../Utils/auth_user.dart';
+import '../../../features/contract/data/models/term_model.dart';
+
+class TermsTab extends StatefulWidget {
+  final String contractId;
+  const TermsTab({super.key, required this.contractId});
+
+  @override
+  State<TermsTab> createState() => _TermsTabState();
+}
+
+class _TermsTabState extends State<TermsTab> {
+  final AuthUser _authUser = AuthUser();
+
+  TermResponse? termResponse;
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchTerms();
+  }
+
+  Future<void> _fetchTerms() async {
+    final res = await _authUser.callApi(
+      method: "GET",
+      api: "/workroom/term",
+      data: {
+        "contract_id": widget.contractId,
+      },
+    );
+
+    if (res != null && res['status'] == 1) {
+      termResponse = TermResponse.fromJson(res);
+    }
+
+    setState(() => loading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (termResponse == null) {
+      return const Center(child: Text("Failed to load contract terms"));
+    }
+
+    final details = termResponse!.data!.contractDetails;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+
         Container(
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
+            boxShadow: const [
               BoxShadow(
                 color: Colors.black12,
                 blurRadius: 6,
-                offset: const Offset(0, 3),
+                offset: Offset(0, 3),
               ),
             ],
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// PROFILE IMAGE
               const Padding(
                 padding: EdgeInsets.fromLTRB(15, 15, 0, 0),
                 child: CircleAvatar(
                   radius: 22.5,
-                  backgroundImage: AssetImage("assets/images/profileimg.png"),
+                  backgroundImage:
+                  AssetImage("assets/images/profileimg.png"),
                 ),
               ),
-
               const SizedBox(width: 12),
 
               /// MAIN CONTENT
@@ -40,56 +86,41 @@ class TermsTab extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    /// NAME + FLAG + STATUS BADGE
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 15, 10, 0),
+                      padding:
+                      const EdgeInsets.fromLTRB(0, 15, 10, 0),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment:
+                        MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              const Text(
-                                "Rafiya Parween",
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black87,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Image.asset(
-                                "assets/images/flag.png",
-                                width: 20,
-                                height: 20,
-                              ),
-                            ],
-                          ),
-
-                          /// MENU BUTTON
-                          GestureDetector(
-                            onTapDown: (TapDownDetails details) {
-                              _showInvoiceMenu(context, details.globalPosition);
-                            },
-                            child: const Icon(
-                              Icons.more_vert,
-                              color: Colors.black54,
+                          Text(
+                            details.contractor.memberName,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
                             ),
+                          ),
+                          GestureDetector(
+                            onTapDown: (details) {
+                              _showInvoiceMenu(
+                                  context, details.globalPosition);
+                            },
+                            child: const Icon(Icons.more_vert),
                           ),
                         ],
                       ),
                     ),
-
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
+                      padding:
+                      const EdgeInsets.fromLTRB(0, 0, 10, 0),
                       child: Text(
-                        "Mobile App Developer",
+                        details.contractor.heading,
                         style: const TextStyle(
                           color: Colors.black54,
                           fontSize: 14,
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 15),
                   ],
                 ),
@@ -97,104 +128,72 @@ class TermsTab extends StatelessWidget {
             ],
           ),
         ),
+
+        /// CONTRACT INFO
         Container(
-          width: double.infinity,
           padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+          decoration: _cardDecoration(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// Header Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    "Contract Info",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                  const Text(
-                    "Contract ID: 143",
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                  ),
-                ],
+              _row("Project", details.projectTitle),
+              _row("Contract", details.contractTitle),
+              _row("Type", details.isHourly ? "Hourly" : "Fixed"),
+              _row("Amount", "₹ ${details.contractAmount}"),
+              _row("Contract Date", details.contractDate),
+              _row("Max Hours", details.maxHourLimit),
+              _row(
+                "Manual Hours",
+                details.allowManualHour ? "Allowed" : "Not Allowed",
               ),
 
               const SizedBox(height: 12),
-              Container(height: 1, color: Colors.grey.shade300),
-
-              const SizedBox(height: 12),
-
-              /// Your Feedback
-              const Text(
-                "Your feedback",
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                "Excellent work! The freelancer delivered the project on time",
-                style: TextStyle(fontSize: 14),
-              ),
-
-              const SizedBox(height: 16),
-
-              /// Freelancer Feedback
-              const Text(
-                "Freelancer feedback",
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                "Excellent work! The freelancer delivered the project on time",
-                style: TextStyle(fontSize: 14),
-              ),
-
-              const SizedBox(height: 16),
-
-              /// Contract Date
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    "Contract Date: ",
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                  ),
-                  Expanded(
-                    child: Text(
-                      "2025-11-07 12:52:00",
-                      style: TextStyle(fontSize: 14),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 16),
-
-              /// Description
               const Text(
                 "Description",
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                style: TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 4),
-              const Text(
-                "Excellent work! The freelancer delivered the project on time",
-                style: TextStyle(fontSize: 14),
-              ),
+              Text(details.description),
             ],
           ),
         ),
       ],
     );
   }
+  Widget _row(String title, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 130,
+            child: Text(
+              "$title:",
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Expanded(child: Text(value)),
+        ],
+      ),
+    );
+  }
+
+  BoxDecoration _cardDecoration() {
+    return BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      boxShadow: const [
+        BoxShadow(
+          color: Colors.black12,
+          blurRadius: 6,
+          offset: Offset(0, 3),
+        ),
+      ],
+    );
+  }
+}
+
   void _showInvoiceMenu(BuildContext context, Offset position) async {
     final selected = await showMenu(
       context: context,
@@ -214,7 +213,7 @@ class TermsTab extends StatelessWidget {
               const Icon(Icons.close, size: 20, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
-                "Close Project",
+                "View Offer",
                 style: TextStyle(
                   color: Colors.black54,
                   fontWeight: FontWeight.w500,
@@ -231,7 +230,7 @@ class TermsTab extends StatelessWidget {
               const Icon(Icons.add, size: 20, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
-                "New Contract",
+                "View Original Proposal",
                 style: const TextStyle(
                   color: Colors.black54,
                   fontWeight: FontWeight.w600,
@@ -247,7 +246,7 @@ class TermsTab extends StatelessWidget {
               const Icon(Icons.error_outline, size: 20, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
-                "Make Dispute",
+                "View original job posting",
                 style: const TextStyle(
                   color: Colors.black54,
                   fontWeight: FontWeight.w600,
@@ -269,4 +268,4 @@ class TermsTab extends StatelessWidget {
       print("Reject Invoice");
     }
   }
-}
+

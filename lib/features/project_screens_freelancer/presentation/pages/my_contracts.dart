@@ -20,6 +20,14 @@ class MyContracts extends StatefulWidget {
 }
 
 class _MyContractsState extends State<MyContracts> {
+  int page = 1;
+  bool isFetchingMore = false;
+  bool hasMore = true;
+
+  final ScrollController _scrollController = ScrollController();
+
+  List<ContractModel> contracts = [];
+
   int tabIndex = 0;
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -27,45 +35,59 @@ class _MyContractsState extends State<MyContracts> {
 
   bool isLoading = true;
 
-  List<ContractModel> allContracts = [];
-  List<ContractModel> inProgressContracts = [];
-  List<ContractModel> completedContracts = [];
-
   @override
   void initState() {
     super.initState();
-    _loadContracts("all");
+    _loadContracts(reset: true);
+
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200 &&
+          !isFetchingMore &&
+          hasMore) {
+        _loadContracts();
+      }
+    });
   }
+
 
   /// ---------------- LOAD CONTRACTS ----------------
-  Future<void> _loadContracts(String show) async {
-    setState(() => isLoading = true);
+  Future<void> _loadContracts({bool reset = false}) async {
+    if (isFetchingMore) return;
 
-    try {
-      if (show == "all") {
-        final pending = await _service.fetchContracts(show: "pending");
-        final completed = await _service.fetchContracts(show: "completed");
-
-        final merged = [...pending, ...completed]
-          ..sort(
-            (a, b) => DateTime.parse(b.contractDate)
-                .compareTo(DateTime.parse(a.contractDate)),
-          );
-
-        allContracts = merged;
-      } else if (show == "pending") {
-        inProgressContracts =
-            await _service.fetchContracts(show: "pending");
-      } else {
-        completedContracts =
-            await _service.fetchContracts(show: "completed");
-      }
-    } catch (e) {
-      debugPrint("❌ Contract Load Error: $e");
+    if (reset) {
+      page = 1;
+      hasMore = true;
+      contracts.clear();
+      setState(() => isLoading = true);
     }
 
-    setState(() => isLoading = false);
+    setState(() => isFetchingMore = true);
+
+    final show = tabIndex == 0
+        ? "all"
+        : tabIndex == 1
+        ? "pending"
+        : "completed";
+
+    final newContracts = await _service.fetchContracts(
+      show: show,
+      page: page,
+    );
+
+    if (newContracts.length < 10) {
+      hasMore = false;
+    }
+
+    contracts.addAll(newContracts);
+    page++;
+
+    setState(() {
+      isFetchingMore = false;
+      isLoading = false;
+    });
   }
+
 
   /// ---------------- UI ----------------
   @override
@@ -90,6 +112,7 @@ class _MyContractsState extends State<MyContracts> {
           ),
           Expanded(
             child: SingleChildScrollView(
+              controller: _scrollController,
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,10 +160,9 @@ class _MyContractsState extends State<MyContracts> {
       child: GestureDetector(
         onTap: () {
           setState(() => tabIndex = index);
-          if (index == 0) _loadContracts("all");
-          if (index == 1) _loadContracts("pending");
-          if (index == 2) _loadContracts("completed");
+          _loadContracts(reset: true);
         },
+
         child: Center(
           child: Text(
             title,
@@ -167,13 +189,7 @@ class _MyContractsState extends State<MyContracts> {
       );
     }
 
-    final list = tabIndex == 0
-        ? allContracts
-        : tabIndex == 1
-            ? inProgressContracts
-            : completedContracts;
-
-    if (list.isEmpty) {
+    if (contracts.isEmpty) {
       return const Padding(
         padding: EdgeInsets.only(top: 30),
         child: Center(
@@ -184,35 +200,46 @@ class _MyContractsState extends State<MyContracts> {
     }
 
     return Column(
-      children: list.map((item) {
-        final isCompleted = item.isEnded;
+      children: [
+        ...contracts.map((item) {
+          final isCompleted = item.isEnded;
 
-        return GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    MilestoneContract(isHourly: item.isHourly, contractId: item.contractId),
-              ),
-            );
-          },
-          child: OfferCard(
-            title: item.projectTitle,
-            budget: item.isHourly
-                ? "\$${item.contractAmount}/hr"
-                : "\$${item.contractAmount}",
-            date: DateFormatter.formatDateTime(item.contractDate),
-            status: isCompleted ? "Completed" : "In Progress",
-            statusBg: isCompleted
-                ? const Color(0xFFBDE9F8)
-                : const Color(0xFFD7EECE),
-            statusColor: isCompleted
-                ? const Color(0xFF02A9E5)
-                : const Color(0xFF64BE43),
+          return GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => MilestoneContract(
+                    isHourly: item.isHourly,
+                    contractId: item.contractId,
+                  ),
+                ),
+              );
+            },
+            child: OfferCard(
+              title: item.projectTitle,
+              budget: item.isHourly
+                  ? "\$${item.contractAmount}/hr"
+                  : "\$${item.contractAmount}",
+              date: DateFormatter.formatDateTime(item.contractDate),
+              status: isCompleted ? "Completed" : "In Progress",
+              statusBg: isCompleted
+                  ? const Color(0xFFBDE9F8)
+                  : const Color(0xFFD7EECE),
+              statusColor: isCompleted
+                  ? const Color(0xFF02A9E5)
+                  : const Color(0xFF64BE43),
+            ),
+          );
+        }),
+
+        /// 🔥 Pagination loader (BOTTOM)
+        if (isFetchingMore)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: CircularProgressIndicator(),
           ),
-        );
-      }).toList(),
+      ],
     );
   }
 

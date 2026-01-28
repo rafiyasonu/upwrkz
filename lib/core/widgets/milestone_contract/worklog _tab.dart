@@ -52,21 +52,6 @@ class _WorklogsContentState extends State<WorklogsContent> {
     }
   }
 
-  void _showSuccess(BuildContext context, String message) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("OK"),
-          ),
-        ],
-      ),
-    );
-  }
   List<WorkLog> get pendingLogs =>
       allLogs.where((e) => e.isPending).toList();
 
@@ -217,25 +202,19 @@ class _WorklogsContentState extends State<WorklogsContent> {
 
         return _workLogCard(
           context: context,
+          title: log.title,
+          details: log.details,
           date: log.regDate,
-          status: _statusText(log.status),
+          status: log.status,
           duration: log.formattedDuration,
           startDate: log.startTime,
           endDate: log.endTime,
+          rejectReason: log.rejectReason,
           canApprove: log.isPending,
         );
+
       },
     );
-  }
-  String _statusText(String status) {
-    switch (status) {
-      case "1":
-        return "Approved";
-      case "2":
-        return "Rejected";
-      default:
-        return "Pending";
-    }
   }
 
   Widget _worklogsInnerTabs() {
@@ -258,33 +237,21 @@ class _WorklogsContentState extends State<WorklogsContent> {
     );
   }
 
-  // ---------------- ALL TAB ----------------
-
-  Widget _allContent(BuildContext context) {
-    return SingleChildScrollView(
-      child: _workLogCard(
-        context: context,
-        date: "Jan 21, 2026 • 05:45 AM",
-        status: "Pending",
-        duration: "5hr 5min",
-        startDate: "Jan 21, 2026",
-        endDate: "Jan 21, 2026",
-        canApprove: false, // ✅ FIX
-      ),
-    );
-  }
-
   // ---------------- CARD ----------------
 
   Widget _workLogCard({
     required BuildContext context,
+    required String title,
+    required String details,
     required String date,
     required String status,
     required String duration,
     required String startDate,
     required String endDate,
+    required String rejectReason,
     required bool canApprove,
   }) {
+
     return Container(
       padding: const EdgeInsets.all(15),
       margin: const EdgeInsets.all(8),
@@ -297,8 +264,14 @@ class _WorklogsContentState extends State<WorklogsContent> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(date, style: const TextStyle(fontWeight: FontWeight.w600)),
-              _statusChip(status),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(date, style: const TextStyle(fontWeight: FontWeight.w500)),
             ],
           ),
           const SizedBox(height: 16),
@@ -317,9 +290,64 @@ class _WorklogsContentState extends State<WorklogsContent> {
                 ],
               ),
               _info("End", endDate),
+
             ],
+
           ),
+          if (details.isNotEmpty) ...[
+            const SizedBox(height: 6),
+
+            // 🔹 Log Details
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                details,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey.shade700,
+                ),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+          if (status == "2") ...[
+            const SizedBox(height: 12),
+
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.red.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(8),
+                border: Border(
+                  left: BorderSide(
+                    color: Colors.red,
+                    width: 4,
+                  ),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "Submission got rejected",
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "Reason: ${rejectReason.isNotEmpty ? rejectReason : "Not specified"}",
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
           const SizedBox(height: 16),
+
           if (canApprove) Row(
             children: [
               Expanded(
@@ -338,21 +366,6 @@ class _WorklogsContentState extends State<WorklogsContent> {
             ],
           )
         ],
-      ),
-    );
-  }
-
-  Widget _statusChip(String status) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.orange.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.orange),
-      ),
-      child: const Text(
-        "Pending",
-        style: TextStyle(color: Colors.orange, fontSize: 12),
       ),
     );
   }

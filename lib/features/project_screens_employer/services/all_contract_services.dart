@@ -3,15 +3,18 @@ import '../../project_screens_freelancer/data/models/contract_model.dart';
 import '../data/models/all_contract_model.dart';
 
 class AllContractService {
-  static Future<List<AllContractModel>> fetchContracts(String show) async {
+  static Future<List<AllContractModel>> fetchContracts(
+      String show, {
+        int page = 1,
+      }) async {
     final auth = AuthUser();
 
     final res = await auth.callApi(
       method: "GET",
       api: "/project/contract_client",
       data: {
-        "page": "1",
-        "show": show, // all | pending | completed
+        "page": page.toString(), // ✅ dynamic page
+        "show": show,            // all | pending | completed
       },
     );
 
@@ -21,3 +24,4 @@ class AllContractService {
     return list.map((e) => AllContractModel.fromJson(e)).toList();
   }
 }
+
