@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/widgets/milestone_contract/invoice_tab.dart';
-import '../../../../Utils/auth_user.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/milestone_contract/message_tab.dart';
@@ -12,7 +11,6 @@ import '../../../../core/widgets/milestone_contract/term_tab.dart';
 import '../../../../core/widgets/milestone_contract/worklog _tab.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
-import '../../data/models/overview_model.dart';
 
 class MilestoneContract extends StatefulWidget {
   final String contractId;
@@ -29,9 +27,6 @@ class MilestoneContract extends StatefulWidget {
 
 class _MilestoneContractState extends State<MilestoneContract>
     with SingleTickerProviderStateMixin {
-  ContractDetails? contract;
-  bool isOverviewLoading = true;
-
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
   int tabIndex = 0;
@@ -74,7 +69,6 @@ class _MilestoneContractState extends State<MilestoneContract>
     print("🔥🔥🔥 THIS IS MY MilestoneContract FILE 🔥🔥🔥");
     print("🔥 contractId = ${widget.contractId}");
     _loadMemberType();
-    _fetchOverview();
     selectedDate = DateTime.now(); // Set default date to today
   }
 
@@ -84,28 +78,6 @@ class _MilestoneContractState extends State<MilestoneContract>
     setState(() {
       memberType = prefs.getString('member_type') ?? '';
     });
-  }
-  Future<void> _fetchOverview() async {
-    final auth = AuthUser();
-
-    final response = await auth.callApi(
-      method: "GET",
-      api: "/workroom/overview",
-      extraQuery: {
-        "contract_id": widget.contractId,
-      },
-    );
-
-    if (response != null && response['status'] == 1) {
-      final parsed = WorkroomOverviewResponse.fromJson(response);
-
-      setState(() {
-        contract = parsed.data?.contractDetails;
-        isOverviewLoading = false;
-      });
-    } else {
-      setState(() => isOverviewLoading = false);
-    }
   }
 
   @override
@@ -581,17 +553,14 @@ class _MilestoneContractState extends State<MilestoneContract>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (isOverviewLoading)
-                            const SizedBox(height: 20)
-                          else
-                            Text(
-                              contract?.contractTitle ?? "Contract",
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w600,
-                                height: 1.3,
-                              ),
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              height: 1.3,
                             ),
+                          ),
                           const SizedBox(height: 15),
                           _buildTabs(),
                           const SizedBox(height: 10),
@@ -718,7 +687,6 @@ class _MilestoneContractState extends State<MilestoneContract>
     );
   }
 
-// First, update the _getTabContent() method to properly display InvoiceTab:
   Widget _getTabContent() {
     if (isHourly) {
       switch (tabIndex) {
@@ -727,9 +695,9 @@ class _MilestoneContractState extends State<MilestoneContract>
         case 1:
           return WorklogsContent(contractId: widget.contractId);
         case 2:
-          return MessagesTab(contractId: widget.contractId);
+          return const MessagesTab(contractId: '',);
         case 3:
-          return TermsTab(contractId: widget.contractId);
+          return const TermsTab(contractId: '',);
         case 4:
           return InvoiceTab(isHourly: isHourly);
         default:
@@ -740,9 +708,9 @@ class _MilestoneContractState extends State<MilestoneContract>
         case 0:
           return MilestonesTab(contractId: widget.contractId);
         case 1:
-          return MessagesTab(contractId: widget.contractId);
+          return const MessagesTab(contractId: '',);
         case 2:
-          return TermsTab(contractId: widget.contractId);
+          return const TermsTab(contractId: '',);
         default:
           return const SizedBox();
       }

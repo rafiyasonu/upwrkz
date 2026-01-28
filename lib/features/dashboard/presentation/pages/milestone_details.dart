@@ -2,17 +2,162 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/widgets/buttons/full_width_button.dart';
 
-/// ---------------- MODEL ----------------
+/// ---------------- MODELS ----------------
+class Attachment {
+  final String name;
+  final String file;
+  final String fileUrl;
+
+  Attachment({required this.name, required this.file, required this.fileUrl});
+
+  factory Attachment.fromJson(Map<String, dynamic> json) {
+    return Attachment(
+      name: json['name']?.toString() ?? '',
+      file: json['file']?.toString() ?? '',
+      fileUrl: json['file_url']?.toString() ?? '',
+    );
+  }
+}
+
+class ContractMilestoneDetails {
+  final String projectId;
+  final String projectUrl;
+  final String contractId;
+  final String contractTitle;
+  final String ownerId;
+  final String contractorId;
+  final String contractMilestoneId;
+  final String milestoneTitle;
+  final String isApproved;
+  final String milestoneDueDate;
+  final String? approvedDate;
+  final String isEscrow;
+  final List<Submission> submissions;
+  final bool isOwner;
+
+  ContractMilestoneDetails({
+    required this.projectId,
+    required this.projectUrl,
+    required this.contractId,
+    required this.contractTitle,
+    required this.ownerId,
+    required this.contractorId,
+    required this.contractMilestoneId,
+    required this.milestoneTitle,
+    required this.isApproved,
+    required this.milestoneDueDate,
+    this.approvedDate,
+    required this.isEscrow,
+    required this.submissions,
+    required this.isOwner,
+  });
+
+  factory ContractMilestoneDetails.fromJson(Map<String, dynamic> json) {
+    final details = json['contractMilestoneDetails'];
+    final submissions =
+        (details['submission'] as List?)
+            ?.map((item) => Submission.fromJson(item))
+            .toList() ??
+        [];
+
+    return ContractMilestoneDetails(
+      projectId: details['project_id']?.toString() ?? '',
+      projectUrl: details['project_url']?.toString() ?? '',
+      contractId: details['contract_id']?.toString() ?? '',
+      contractTitle: details['contract_title']?.toString() ?? '',
+      ownerId: details['owner_id']?.toString() ?? '',
+      contractorId: details['contractor_id']?.toString() ?? '',
+      contractMilestoneId: details['contract_milestone_id']?.toString() ?? '',
+      milestoneTitle: details['milestone_title']?.toString() ?? '',
+      isApproved: details['is_approved']?.toString() ?? '0',
+      milestoneDueDate: details['milestone_due_date']?.toString() ?? '',
+      approvedDate: details['approved_date']?.toString(),
+      isEscrow: details['is_escrow']?.toString() ?? '0',
+      submissions: submissions,
+      isOwner: (json['is_owner'] ?? 0) == 1,
+    );
+  }
+
+  // Helper getters
+  bool get isApprovedBool => isApproved == '1';
+  bool get isRejectedBool => isApproved == '2';
+  bool get isPendingBool => isApproved == '0';
+  bool get canShowButtons => isPendingBool || isRejectedBool;
+  bool get isEscrowBool => isEscrow == '1';
+}
+
+class Submission {
+  final String submissionId;
+  final String contractMilestoneId;
+  final String submissionDescription;
+  final List<Attachment>? submissionAttachments;
+  final String submissionDate;
+  final String isApproved;
+  final String updateDate;
+  final String? changeReason;
+
+  Submission({
+    required this.submissionId,
+    required this.contractMilestoneId,
+    required this.submissionDescription,
+    this.submissionAttachments,
+    required this.submissionDate,
+    required this.isApproved,
+    required this.updateDate,
+    this.changeReason,
+  });
+
+  factory Submission.fromJson(Map<String, dynamic> json) {
+    List<Attachment>? attachments;
+
+    if (json['submission_attachment'] != null) {
+      if (json['submission_attachment'] is List) {
+        final attachmentList = json['submission_attachment'] as List;
+        if (attachmentList.isNotEmpty) {
+          attachments = attachmentList
+              .where((item) => item is Map<String, dynamic>)
+              .map((item) => Attachment.fromJson(item))
+              .toList();
+        }
+      }
+    }
+
+    return Submission(
+      submissionId: json['submission_id']?.toString() ?? '',
+      contractMilestoneId: json['contract_milestone_id']?.toString() ?? '',
+      submissionDescription: json['submission_description']?.toString() ?? '',
+      submissionAttachments: attachments,
+      submissionDate: json['submission_date']?.toString() ?? '',
+      isApproved: json['is_approved']?.toString() ?? '0',
+      updateDate: json['update_date']?.toString() ?? '',
+      changeReason: json['change_reason']?.toString(),
+    );
+  }
+
+  // Helper getters
+  bool get isRejected => isApproved == '2';
+  bool get isApprovedStatus => isApproved == '1';
+  bool get isPending => isApproved == '0';
+  bool get canShowButtons => isPending || isRejected;
+
+  bool get hasAttachments =>
+      submissionAttachments != null && submissionAttachments!.isNotEmpty;
+}
+
 class SubmissionLog {
   final String message;
   final String time;
   final bool showActions;
   final bool isRejected;
   final String? rejectReason;
+  final String submissionId;
+  final List<Attachment>? attachments;
 
   SubmissionLog({
     required this.message,
@@ -20,22 +165,20 @@ class SubmissionLog {
     this.showActions = false,
     this.isRejected = false,
     this.rejectReason,
+    required this.submissionId,
+    this.attachments,
   });
-}
-
-// Define ContractModel if not defined elsewhere
-class ContractModel {
-  // Add properties as needed
-  const ContractModel();
 }
 
 /// ---------------- SCREEN ----------------
 class MilestoneDetailsScreen extends StatefulWidget {
-  const MilestoneDetailsScreen({Key? key}) : super(key: key);
+  final int contract_milestone_id;
+
+  const MilestoneDetailsScreen({Key? key, required this.contract_milestone_id})
+    : super(key: key);
 
   @override
-  State<MilestoneDetailsScreen> createState() =>
-      _MilestoneDetailsScreenState();
+  State<MilestoneDetailsScreen> createState() => _MilestoneDetailsScreenState();
 }
 
 class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
@@ -45,24 +188,11 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
   final TextEditingController reason = TextEditingController();
   final TextEditingController workDescription = TextEditingController();
 
-  // Data lists
-  final List<SubmissionLog> submissions = [
-    SubmissionLog(
-      message: "Initial work submitted",
-      time: "2026-01-24 10:26:37",
-    ),
-    SubmissionLog(
-      message: "Updated design changes",
-      time: "2026-01-24 10:26:26",
-      showActions: true,
-    ),
-    SubmissionLog(
-      message: "Submission rejected",
-      time: "2026-01-24 09:10:11",
-      isRejected: true,
-      rejectReason: "Auto cancelled",
-    ),
-  ];
+  // Data
+  ContractMilestoneDetails? milestoneDetails;
+  bool isLoading = true;
+  List<SubmissionLog> submissionLogs = [];
+  String? memberType;
 
   List<String> workFiles = [];
   List<Map<String, dynamic>> uploadedFiles = [];
@@ -73,73 +203,166 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
   // Auth instance
   final AuthUser _authUser = AuthUser();
 
+  @override
+  void initState() {
+    super.initState();
+    _loadMemberType();
+    _loadMilestoneDetails();
+  }
+
+  Future<void> _loadMemberType() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      memberType = prefs.getString('member_type');
+    });
+  }
+
   // ---------------- API FUNCTIONS ----------------
 
-  Future<List<ContractModel>> AcceptContracts({
-    required int contractId,
-    required int projectId,
-  }) async {
-    final response = await _authUser.callApi(
-      method: "CUSTOM_POST",
-      api: "/project/accepted_contracts",
-      data: {
-        "contract_id": contractId.toString(),
-        "project_id": projectId.toString(),
-      },
-      requireAuth: true
-    );
+  Future<void> _loadMilestoneDetails() async {
+    setState(() {
+      isLoading = true;
+    });
 
-    if (response["status"] == 1) {
-      // Handle successful acceptance
-      _showSuccess("Contract accepted successfully!");
+    try {
+      final response = await _authUser.callApi(
+        method: "GET",
+        api: "/workroom/view_request",
+        data: {"milestone_id": widget.contract_milestone_id.toString()},
+        requireAuth: true,
+      );
+      if (response["status"] == 1) {
+        final data = response["response"]["data"];
+
+        milestoneDetails = ContractMilestoneDetails.fromJson(data);
+
+        submissionLogs = _convertSubmissionsToLogs(
+          milestoneDetails!.submissions,
+        );
+      } else {
+        _showError("Failed to load milestone details: ${response['message']}");
+      }
+    } catch (e) {
+      _showError("Error loading data: $e");
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
     }
-
-    return [];
   }
 
-  Future<List<ContractModel>> RejectContracts({
-    required int contractId,
-    required int projectId,
-  }) async {
-    final response = await _authUser.callApi(
-      method: "CUSTOM_POST",
-      api: "/project/reject_contracts",
-      data: {
-        "contract_id": contractId.toString(),
-        "project_id": projectId.toString(),
-        "reason": reason.text,
-      },
-      requireAuth: true
-    );
+  List<SubmissionLog> _convertSubmissionsToLogs(List<Submission> submissions) {
+    final logs = <SubmissionLog>[];
 
-    if (response["status"] == 1) {
-      _showSuccess("Contract rejected successfully!");
+    submissions.sort((a, b) => b.submissionDate.compareTo(a.submissionDate));
+
+    for (var submission in submissions) {
+      final isRejected = submission.isRejected;
+      final isApproved = submission.isApprovedStatus;
+
+      final isNewest = submission == submissions.first;
+
+      final showActions =
+          memberType == 'C' &&
+          isNewest &&
+          submission.canShowButtons &&
+          milestoneDetails!.canShowButtons;
+
+      logs.add(
+        SubmissionLog(
+          message: submission.submissionDescription,
+          time: submission.submissionDate,
+          isRejected: isRejected,
+          rejectReason: submission.changeReason,
+          showActions: showActions,
+          submissionId: submission.submissionId,
+          attachments: submission.submissionAttachments,
+        ),
+      );
     }
 
-    return [];
+    return logs;
   }
 
-  Future<List<ContractModel>> SubmitWork({
-    required int contractId,
-    required int projectId,
-  }) async {
-    final response = await _authUser.callApi(
-      method: "CUSTOM_POST",
-      api: "/project/submit_work",
-      data: {
-        "contract_id": contractId.toString(),
-        "project_id": projectId.toString(),
-        "work_description": workDescription.text,
-        "work_files": workFiles,
-      },
-      requireAuth: true
-    );
+  Future<void> acceptSubmission(String submissionId) async {
+    try {
+      final response = await _authUser.callApi(
+        method: "CUSTOM_POST",
+        api: "/workroom/workaction",
+        data: {
+          "sid": submissionId,
+          "mid": widget.contract_milestone_id,
+          "action_type": 'accept',
+        },
+        requireAuth: true,
+      );
 
-    if (response["status"] == 1) {
-      _showSuccess("Work submitted successfully!");
+      if (response["status"] == 1) {
+        _showSuccess("Submission accepted successfully!");
+        _loadMilestoneDetails();
+      } else {
+        _showError("Failed to accept submission: ${response['message']}");
+      }
+    } catch (e) {
+      _showError("Error accepting submission: $e");
+    }
+  }
+
+  Future<void> rejectSubmission(String submissionId, String reason) async {
+    try {
+      final response = await _authUser.callApi(
+        method: "CUSTOM_POST",
+        api: "/workroom/workaction",
+        data: {
+          "sid": submissionId,
+          "mid": widget.contract_milestone_id,
+          "reason": reason,
+          "action_type": "deny",
+        },
+        requireAuth: true,
+      );
+      if (response["status"] == 1) {
+        _showSuccess("Submission rejected successfully!");
+        _loadMilestoneDetails();
+      } else {
+        _showError("Failed to reject submission: ${response['message']}");
+      }
+    } catch (e) {
+      _showError("Error rejecting submission: $e");
+    }
+  }
+
+  Future<void> submitWork() async {
+    if (_descController.text.isEmpty) {
+      _showError("Please enter work description");
+      return;
     }
 
-    return [];
+    try {
+      final response = await _authUser.callApi(
+        method: "CUSTOM_POST",
+        api: "/workroom/submitwork",
+        data: {
+          "mid": widget.contract_milestone_id,
+          "details": _descController.text,
+          "projectfile": json.encode(uploadedFiles),
+        },
+        requireAuth: true,
+      );
+      if (response["status"] == 1) {
+        _showSuccess("Work submitted successfully!");
+        _descController.clear();
+        setState(() {
+          uploadedFiles.clear();
+        });
+        _loadMilestoneDetails();
+        Navigator.pop(context);
+      } else {
+        _showError("Failed to submit work: ${response['message']}");
+      }
+    } catch (e) {
+      _showError("Error submitting work: $e");
+    }
   }
 
   Future<bool> _uploadAttachment(File file) async {
@@ -148,28 +371,27 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         method: "CUSTOM_POST",
         api: "/upload_attachment",
         requireAuth: true,
-        data: {
-          "from": "bid",
-          "fileinput": file,
-        },
+        data: {"from": "bid", "fileinput": file},
       );
-
-      if (response is Map<String, dynamic> && response["status"] == 1) {
+      if (response["status"] == 1) {
         final uploadResponse = response["response"]?["upload_response"];
 
         if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
-          // Create new file object with is_new flag
           final uploadedFileData = {
             "file_name": uploadResponse["file_name"]?.toString() ?? "",
-            "original_name": uploadResponse["original_name"]?.toString() ?? file.path.split('/').last,
-            "is_new": "1", // Mark as newly uploaded
+            "original_name":
+                uploadResponse["original_name"]?.toString() ??
+                file.path.split('/').last,
+            "is_new": "1",
           };
 
           setState(() {
             uploadedFiles.add(uploadedFileData);
           });
 
-          _showSuccess("File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}");
+          _showSuccess(
+            "File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}",
+          );
           return true;
         } else {
           _showError("Invalid upload response format");
@@ -185,42 +407,59 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
     }
   }
 
-  // ---------------- AUTO UPLOAD WHEN FILES ARE SELECTED ----------------
-  Future<void> _autoUploadSelectedFiles(List<File> files) async {
-    if (files.isEmpty) return;
+  Future<void> _selectFiles() async {
+    final result = await FilePicker.platform.pickFiles(
+      allowMultiple: true,
+      type: FileType.custom,
+      allowedExtensions: [
+        'jpg',
+        'jpeg',
+        'png',
+        'pdf',
+        'doc',
+        'docx',
+        'xls',
+        'xlsx',
+      ],
+    );
 
-    setState(() {
-      isUploading = true;
-    });
+    if (result != null && result.files.isNotEmpty) {
+      setState(() {
+        isUploading = true;
+      });
 
-    int successCount = 0;
-    for (var file in files) {
-      final success = await _uploadAttachment(file);
-      if (success) successCount++;
-    }
+      int successCount = 0;
+      for (var platformFile in result.files) {
+        if (platformFile.path != null) {
+          final file = File(platformFile.path!);
+          final success = await _uploadAttachment(file);
+          if (success) successCount++;
+        }
+      }
 
-    setState(() {
-      isUploading = false;
-    });
+      setState(() {
+        isUploading = false;
+      });
 
-    if (successCount > 0) {
-      _showSuccess("$successCount file(s) uploaded successfully!");
+      if (successCount > 0) {
+        _showSuccess("$successCount file(s) uploaded successfully!");
+      }
     }
   }
 
-  // ---------------- DELETE UPLOADED FILE ----------------
   void _deleteUploadedFile(int index) {
     if (index >= 0 && index < uploadedFiles.length) {
       final file = uploadedFiles[index];
       final isExistingFile = file["is_new"] == "0";
 
       if (isExistingFile) {
-        // For existing files, show confirmation dialog
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
             title: const Text("Remove File?"),
-            content: Text("Are you sure you want to remove ${file["original_name"]} from this proposal?"),
+            content: Text(
+              "Are you sure you want to remove ${file["original_name"]} from this proposal?",
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
@@ -234,18 +473,37 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                   Navigator.pop(context);
                   _showSuccess("File removed from proposal");
                 },
-                child: const Text("Remove", style: TextStyle(color: Colors.red)),
+                child: const Text(
+                  "Remove",
+                  style: TextStyle(color: Colors.red),
+                ),
               ),
             ],
           ),
         );
       } else {
-        // For new files, just remove
         setState(() {
           uploadedFiles.removeAt(index);
         });
         _showSuccess("File removed");
       }
+    }
+  }
+
+  // Function to open file in browser
+  Future<void> _openFileInBrowser(String url) async {
+    if (await canLaunchUrl(Uri.parse(url))) {
+      try {
+        await launchUrl(
+          Uri.parse(url),
+          mode: LaunchMode.externalApplication,
+          webOnlyWindowName: '_blank',
+        );
+      } catch (e) {
+        _showError('Could not open the file. Please try again.');
+      }
+    } else {
+      _showError('Could not open the file. Invalid URL.');
     }
   }
 
@@ -256,6 +514,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         SnackBar(
           content: Text(message),
           backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
         ),
       );
     }
@@ -267,13 +526,61 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         SnackBar(
           content: Text(message),
           backgroundColor: Colors.green,
+          duration: const Duration(seconds: 3),
         ),
       );
     }
   }
 
+  String _formatDate(String dateString) {
+    try {
+      final date = DateTime.parse(dateString);
+      return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    } catch (e) {
+      return dateString;
+    }
+  }
+
+  String _formatDateTime(String dateTimeString) {
+    try {
+      final date = DateTime.parse(dateTimeString);
+      return '${_formatDate(dateTimeString)} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+    } catch (e) {
+      return dateTimeString;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (isLoading || memberType == null) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (milestoneDetails == null) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        appBar: AppBar(
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          backgroundColor: AppColors.backgroundColor,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.green),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            "Back to Contract",
+            style: TextStyle(color: Colors.green, fontSize: 16),
+          ),
+        ),
+        body: const Center(child: Text("Failed to load milestone details")),
+      );
+    }
+
+    final canSubmitWork = memberType == 'F' && milestoneDetails!.canShowButtons && milestoneDetails!.isEscrowBool;
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
@@ -289,44 +596,46 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           style: TextStyle(color: Colors.green, fontSize: 16),
         ),
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Great work",
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
+            Text(
+              milestoneDetails!.milestoneTitle,
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 15),
             _detailsCard(),
             const SizedBox(height: 20),
             _submissionCard(),
-            const SizedBox(height: 16),
-            _userProfileCard(),
+            if (memberType == 'C') ...[
+              const SizedBox(height: 16),
+              _userProfileCard(),
+            ],
             const SizedBox(height: 120),
           ],
         ),
       ),
-
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(16),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
-            ),
-          ),
-          onPressed: _openSubmitSheet,
-          child: const Text(
-            "Submit Work",
-            style: TextStyle(fontSize: 16, color: Colors.white),
-          ),
-        ),
-      ),
+      bottomNavigationBar: canSubmitWork
+          ? Padding(
+              padding: const EdgeInsets.all(16),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                onPressed: _openSubmitSheet,
+                child: const Text(
+                  "Submit Work",
+                  style: TextStyle(fontSize: 16, color: Colors.white),
+                ),
+              ),
+            )
+          : null,
     );
   }
 
@@ -335,13 +644,40 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
     return _card(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
-          Text("Details",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          Divider(height: 25),
-          Text("Title: OK I am interested"),
-          SizedBox(height: 6),
-          Text("Due Date: 2026-01-23"),
+        children: [
+          const Text(
+            "Details",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          const Divider(height: 25),
+          Text("Contract: ${milestoneDetails!.contractTitle}"),
+          const SizedBox(height: 6),
+          Text("Milestone: ${milestoneDetails!.milestoneTitle}"),
+          const SizedBox(height: 6),
+          Text("Due Date: ${_formatDate(milestoneDetails!.milestoneDueDate)}"),
+          if (milestoneDetails!.approvedDate != null &&
+              milestoneDetails!.approvedDate!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              "Approved Date: ${_formatDateTime(milestoneDetails!.approvedDate!)}",
+            ),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            "Status: ${milestoneDetails!.isApprovedBool
+                ? 'Approved'
+                : milestoneDetails!.isRejectedBool
+                ? 'Rejected'
+                : 'Pending'}",
+            style: TextStyle(
+              color: milestoneDetails!.isApprovedBool
+                  ? Colors.green
+                  : milestoneDetails!.isRejectedBool
+                  ? Colors.red
+                  : Colors.orange,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -349,16 +685,41 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
 
   /// ---------------- SUBMISSION LIST ----------------
   Widget _submissionCard() {
+    if (submissionLogs.isEmpty) {
+      return _card(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Submission",
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            const Divider(height: 25),
+            const Text("No submissions yet"),
+            if (memberType == 'F' && milestoneDetails!.canShowButtons) ...[
+              const SizedBox(height: 16),
+              const Text(
+                "You can submit your work using the 'Submit Work' button below",
+                style: TextStyle(color: Colors.grey, fontSize: 14),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
     return _card(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Submission",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          const Text(
+            "Submission",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
           const Divider(height: 25),
-          for (int i = 0; i < submissions.length; i++) ...[
-            _submittedItem(submissions[i]),
-            if (i != submissions.length - 1) const Divider(),
+          for (int i = 0; i < submissionLogs.length; i++) ...[
+            _submittedItem(submissionLogs[i]),
+            if (i != submissionLogs.length - 1) const Divider(),
           ],
         ],
       ),
@@ -367,23 +728,50 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
 
   /// ---------------- SINGLE LOG ITEM ----------------
   Widget _submittedItem(SubmissionLog log) {
+    final formattedTime = _formatDateTime(log.time);
+
     if (log.isRejected) {
-      return Row(
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.close, color: Colors.red, size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text("Submission got rejected",
-                    style: TextStyle(
-                        color: Colors.red, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text("Reason: ${log.rejectReason}"),
-              ],
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.close, color: Colors.red, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Submission got rejected",
+                      style: TextStyle(
+                        color: Colors.red,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (log.rejectReason != null &&
+                        log.rejectReason!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text("Reason: ${log.rejectReason}"),
+                    ],
+                    const SizedBox(height: 4),
+                    Text(
+                      formattedTime,
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(log.message),
+                    // Show attachments if available
+                    if (log.attachments != null &&
+                        log.attachments!.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      _buildAttachmentsList(log.attachments!),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       );
@@ -393,55 +781,100 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          children: const [
-            Icon(Icons.arrow_forward, color: Colors.green, size: 18),
-            SizedBox(width: 6),
-            Text("Work Submitted",
-                style: TextStyle(fontWeight: FontWeight.w600)),
+          children: [
+            Icon(
+              log.showActions ? Icons.hourglass_empty : Icons.check_circle,
+              color: log.showActions ? Colors.orange : Colors.green,
+              size: 18,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              log.showActions ? "Pending Review" : "Work Submitted",
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ],
         ),
         const SizedBox(height: 4),
-        Text(log.time, style: const TextStyle(color: Colors.grey)),
-        const SizedBox(height: 6),
+        Text(formattedTime, style: const TextStyle(color: Colors.grey)),
+        const SizedBox(height: 8),
         Text(log.message),
-        if (log.showActions) ...[
-          const SizedBox(height: 14),
-          _actionButtons(),
+        // Show attachments if available
+        if (log.attachments != null && log.attachments!.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _buildAttachmentsList(log.attachments!),
+        ],
+        // Show action buttons for clients when milestone can show buttons (0 or 2)
+        if (log.showActions &&
+            memberType == 'C' &&
+            milestoneDetails!.canShowButtons) ...[
+          const SizedBox(height: 16),
+          _actionButtons(log),
         ],
       ],
     );
   }
 
-  /// ---------------- USER PROFILE CARD ----------------
-  Widget _userProfileCard() {
-    return _card(
-      Row(
-        children: const [
-          CircleAvatar(
-            radius: 22,
-            backgroundImage:
-                NetworkImage("https://i.pravatar.cc/150?img=3"),
-          ),
-          SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text("Ashish Surname",
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              Text("Sr. Mobile App Developer",
-                  style: TextStyle(color: Colors.grey)),
-            ],
-          ),
-          Spacer(),
-          Icon(Icons.star, color: Colors.orange),
-          Text("4.0"),
-        ],
-      ),
+  /// ---------------- ATTACHMENTS LIST ----------------
+  Widget _buildAttachmentsList(List<Attachment> attachments) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Attachments:",
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
+        ...attachments.map((attachment) {
+          return Card(
+            elevation: 0.25,
+            color: AppColors.backgroundColor,
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              leading: Icon(
+                _getFileIcon(attachment.name),
+                color: AppColors.primary,
+              ),
+              title: Text(
+                attachment.name,
+                style: const TextStyle(fontSize: 14),
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () => _openFileInBrowser(attachment.fileUrl),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 4,
+              ),
+              dense: true,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          );
+        }).toList(),
+      ],
     );
   }
 
+  // Helper function to get file icon based on extension
+  IconData _getFileIcon(String fileName) {
+    final ext = fileName.toLowerCase().split('.').last;
+
+    if (ext == 'pdf') {
+      return Icons.picture_as_pdf;
+    } else if (['jpg', 'jpeg', 'png', 'gif', 'bmp'].contains(ext)) {
+      return Icons.image;
+    } else if (['doc', 'docx'].contains(ext)) {
+      return Icons.description;
+    } else if (['xls', 'xlsx'].contains(ext)) {
+      return Icons.table_chart;
+    } else {
+      return Icons.insert_drive_file;
+    }
+  }
+
   /// ---------------- ACTION BUTTONS ----------------
-  Widget _actionButtons() {
+  Widget _actionButtons(SubmissionLog log) {
     return Row(
       children: [
         Expanded(
@@ -456,7 +889,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
               padding: const EdgeInsets.symmetric(vertical: 10),
             ),
             onPressed: () {
-              _openRejectReasonSheet();
+              _openRejectReasonSheet(log.submissionId);
             },
           ),
         ),
@@ -473,7 +906,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
               ),
               padding: const EdgeInsets.symmetric(vertical: 10),
             ),
-            onPressed: _confirmAccept,
+            onPressed: () => _confirmAccept(log.submissionId),
           ),
         ),
       ],
@@ -481,7 +914,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
   }
 
   /// ---------------- ACCEPT CONFIRM ----------------
-  void _confirmAccept() {
+  void _confirmAccept(String submissionId) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -495,9 +928,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              _showSuccess("Submission accepted!");
-              // You can call AcceptContracts API here if needed
-              // AcceptContracts(contractId: 1, projectId: 1);
+              acceptSubmission(submissionId);
             },
             child: const Text("Yes, Accept"),
           ),
@@ -507,7 +938,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
   }
 
   /// ---------------- REJECT BOTTOM SHEET ----------------
-  void _openRejectReasonSheet() {
+  void _openRejectReasonSheet(String submissionId) {
     _rejectReasonController.clear();
     showModalBottomSheet(
       context: context,
@@ -525,7 +956,10 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text("Enter Reject Reason", style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                "Enter Reject Reason",
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 10),
               TextField(
                 controller: _rejectReasonController,
@@ -538,16 +972,17 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-            FullWidthButton(
-              title: "Submit Reason",
-              onTap: (){
-                debugPrint(
-                  "❌ Submission Rejected API called with reason: ${_rejectReasonController.text}"
-                );
-                _showSuccess("Rejection reason submitted!");
-                Navigator.pop(context);
-              }
-            ),
+              FullWidthButton(
+                title: "Submit Reason",
+                onTap: () {
+                  if (_rejectReasonController.text.isEmpty) {
+                    _showError("Please enter reject reason");
+                    return;
+                  }
+                  rejectSubmission(submissionId, _rejectReasonController.text);
+                  Navigator.pop(context);
+                },
+              ),
               const SizedBox(height: 20),
             ],
           ),
@@ -578,21 +1013,23 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text("Cancel")),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text("Cancel"),
+                  ),
                   ElevatedButton(
-                    onPressed: () {
-                      debugPrint(
-                          "📤 Submit work API called with description: ${_descController.text}");
-                      _showSuccess("Work submitted!");
-                      Navigator.pop(context);
-                    },
-                    child: const Text("Send"),
+                    onPressed: submitWork,
+                    child: const Text(
+                      "Submit",
+                      style: TextStyle(color: AppColors.primary),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              const Text("Description"),
+              const Text(
+                "Description",
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 6),
               TextField(
                 controller: _descController,
@@ -605,25 +1042,103 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Container(
-                height: 100,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.green),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Center(
-                  child: Text(
-                    "Drag & Drop file here\nor click to select",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ),
-              ),
+              // File upload section
+              _buildFileUploadSection(),
+              // Uploaded files list
+              if (uploadedFiles.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                _buildUploadedFilesList(),
+              ],
               const SizedBox(height: 20),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildFileUploadSection() {
+    return GestureDetector(
+      onTap: isUploading ? null : _selectFiles,
+      child: Container(
+        height: 100,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.green),
+          borderRadius: BorderRadius.circular(8),
+          color: isUploading ? Colors.grey[100] : null,
+        ),
+        child: isUploading
+            ? const Center(child: CircularProgressIndicator())
+            : const Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.cloud_upload, color: Colors.green, size: 32),
+                    SizedBox(height: 8),
+                    Text(
+                      "Drag & Drop file here\nor click to select",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildUploadedFilesList() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Uploaded Files:",
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
+        ...uploadedFiles.asMap().entries.map((entry) {
+          final index = entry.key;
+          final file = entry.value;
+          return ListTile(
+            leading: const Icon(Icons.attach_file),
+            title: Text(file["original_name"]),
+            trailing: IconButton(
+              icon: const Icon(Icons.delete, color: Colors.red),
+              onPressed: () => _deleteUploadedFile(index),
+            ),
+            dense: true,
+          );
+        }).toList(),
+      ],
+    );
+  }
+
+  /// ---------------- USER PROFILE CARD ----------------
+  Widget _userProfileCard() {
+    return _card(
+      Row(
+        children: [
+          const CircleAvatar(
+            radius: 22,
+            backgroundImage: NetworkImage("https://i.pravatar.cc/150?img=3"),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Contractor ID: ${milestoneDetails!.contractorId}",
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const Text("Contractor", style: TextStyle(color: Colors.grey)),
+              ],
+            ),
+          ),
+          const Icon(Icons.star, color: Colors.orange),
+          const Text("4.0"),
+        ],
       ),
     );
   }
@@ -636,9 +1151,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 6),
-        ],
+        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
       ),
       child: child,
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/make_dispute.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/milestone_details.dart';
@@ -22,16 +23,24 @@ class _MilestonesTabState extends State<MilestonesTab> {
 
   ContractDetails? contract; // ✅ CORRECT TYPE
   bool isLoading = true;
-
+  bool isInitiating = false; // Track initiating state
+  String? memberType;
+  
   @override
   void initState() {
     super.initState();
+     _loadMemberType();
     _fetchOverview();
   }
 
-  Future<void> _fetchOverview() async {
-    print("contractid: ${widget.contractId}");
+    Future<void> _loadMemberType() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      memberType = prefs.getString('member_type');
+    });
+  }
 
+  Future<void> _fetchOverview() async {
     final response = await _auth.callApi(
       method: "GET",
       api: "/workroom/overview",
@@ -39,8 +48,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
         "contract_id": widget.contractId, // ✅ FIXED
       },
     );
-
-    debugPrint("OVERVIEW RESPONSE: $response");
 
     if (response != null && response['status'] == 1) {
       final parsed = WorkroomOverviewResponse.fromJson(response);
@@ -53,6 +60,105 @@ class _MilestonesTabState extends State<MilestonesTab> {
       setState(() => isLoading = false);
     }
   }
+
+  // API to initiate milestone
+  Future<void> _initiateMilestone(String milestoneId) async {
+    setState(() {
+      isInitiating = true;
+    });
+
+    try {
+      final response = await _auth.callApi(
+        method: "CUSTOM_POST",
+        api: "/workroom/workstart",
+        data: {
+          "mid": milestoneId,
+        },
+        requireAuth: true,
+      );
+
+      setState(() {
+        isInitiating = false;
+      });
+
+      if (response != null && response['status'] == 1) {
+        // Show success message
+        _showSuccessDialog("Milestone initiated successfully!");
+        
+        // Refresh the data
+        await _fetchOverview();
+      } else {
+        _showErrorDialog("Failed to initiate milestone: ${response?['message'] ?? 'Unknown error'}");
+      }
+    } catch (e) {
+      setState(() {
+        isInitiating = false;
+      });
+      _showErrorDialog("Error: ${e.toString()}");
+    }
+  }
+
+  // Show confirmation modal
+  void _showInitiateConfirmation(BuildContext context, String milestoneId, String milestoneTitle) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Confirm Initiate"),
+        content: Text("Are you sure you want to initiate the milestone:\n\"$milestoneTitle\"?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel", style: TextStyle(color: Colors.black)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context); // Close dialog
+              _initiateMilestone(milestoneId);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+            ),
+            child: const Text("Yes, Initiate" ,style: TextStyle(color: Colors.white),),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Show success dialog
+  void _showSuccessDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Success", style: TextStyle(color: Colors.green)),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Show error dialog
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Error", style: TextStyle(color: Colors.red)),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _activityRow(String title, String value) => Padding(
     padding: const EdgeInsets.only(bottom: 6),
     child: Row(
@@ -63,6 +169,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
       ],
     ),
   );
+
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
@@ -248,6 +355,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
       ],
     );
   }
+
   Widget buildMilestonesSection(BuildContext context) {
     if (contract == null || contract!.milestones.isEmpty) {
       return const Padding(
@@ -284,9 +392,8 @@ class _MilestonesTabState extends State<MilestonesTab> {
             ),
           ),
           const Divider(),
-          SizedBox(height: 8),
+         
           ListView.builder(
-            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: contract!.milestones.length,
@@ -314,7 +421,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => MilestoneDetailsScreen(),
+            builder: (_) => MilestoneDetailsScreen(contract_milestone_id: int.parse(milestone.id)),
           ),
         );
       },
@@ -364,36 +471,65 @@ class _MilestonesTabState extends State<MilestonesTab> {
                     ],
                   ),
 
-                  /// ✅ INITIATE BUTTON (ONLY WHEN is_escrow == 0)
+                  /// ✅ SHOW INITIATE BUTTON ONLY WHEN is_escrow == 0 AND memberType == 'C'
                   if (!milestone.isEscrow) ...[
                     const SizedBox(height: 8),
-                    SizedBox(
-                      height: 28,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          debugPrint(
-                            "Initiate milestone ${milestone.id}",
-                          );
-                          // TODO: call initiate milestone API
-                        },
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          backgroundColor: AppColors.primary,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
-                          ),
+                    if (memberType == 'C') ...[
+                      isInitiating
+                          ? SizedBox(
+                              height: 28,
+                              child: Center(
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : SizedBox(
+                              height: 28,
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  _showInitiateConfirmation(context, milestone.id, milestone.title);
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  backgroundColor: AppColors.primary,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                ),
+                                child: const Text(
+                                  "Initiate",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ] else ...[
+                      // Show "Not Started" text for non-C member types
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[200],
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: const Text(
-                          "Initiate",
+                          "Not Started",
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ],
               ),
@@ -412,7 +548,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
       ),
     );
   }
-
 
   void _showInvoiceMenu(BuildContext context, Offset position) async {
     final selected = await showMenu<String>(
@@ -501,5 +636,4 @@ class _MilestonesTabState extends State<MilestonesTab> {
         break;
     }
   }
-
 }
