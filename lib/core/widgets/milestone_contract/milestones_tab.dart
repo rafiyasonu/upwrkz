@@ -284,8 +284,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
             ),
           ),
           const Divider(),
-
+          SizedBox(height: 8),
           ListView.builder(
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: contract!.milestones.length,
