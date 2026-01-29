@@ -245,19 +245,87 @@ class _OverviewTabState extends State<OverviewTab> {
     final selected = await showMenu<String>(
       context: context,
       position: RelativeRect.fromLTRB(
-          position.dx, position.dy, position.dx, position.dy),
+        position.dx,
+        position.dy,
+        position.dx,
+        position.dy,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      color: Colors.white,
       items: const [
-        PopupMenuItem(value: "close", child: Text("Close Project")),
-        PopupMenuItem(value: "new", child: Text("New Contract")),
-        PopupMenuItem(value: "dispute", child: Text("Make Dispute")),
+        PopupMenuItem<String>(
+          value: "new",
+          child: Row(
+            children: [
+              Icon(Icons.add_business, size: 20, color: Colors.black54),
+              SizedBox(width: 6),
+              Text(
+                "New Contract",
+                style: TextStyle(
+                  color: Colors.black54,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: "add",
+          child: Row(
+            children: [
+              Icon(Icons.add, size: 20, color: Colors.black54),
+              SizedBox(width: 6),
+              Text(
+                "Add Fund",
+                style: TextStyle(
+                  color: Colors.black54,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: "pause",
+          child: Row(
+            children: [
+              Icon(Icons.pause, size: 20, color: Colors.black54),
+              SizedBox(width: 6),
+              Text(
+                "Pause Contract",
+                style: TextStyle(
+                  color: Colors.black54,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
 
-    if (selected == "dispute") {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const MakeDispute()),
-      );
+    if (selected == null) return;
+
+    switch (selected) {
+      case "close":
+        debugPrint("Close Project");
+        break;
+
+      case "new":
+        debugPrint("New Contract");
+        break;
+
+      case "dispute":
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const MakeDispute(),
+          ),
+        );
+        break;
     }
   }
 }
