@@ -11,13 +11,12 @@ import '../../../../core/widgets/milestone_contract/term_tab.dart';
 import '../../../../core/widgets/milestone_contract/worklog _tab.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
+import 'add_hour_page.dart'; // Import the new page
 
 class MilestoneContract extends StatefulWidget {
   final String contractId;
-  const MilestoneContract({
-    Key? key,
-    this.isHourly, required this.contractId,
-  }) : super(key: key);
+  const MilestoneContract({Key? key, this.isHourly, required this.contractId})
+    : super(key: key);
 
   final bool? isHourly;
 
@@ -34,42 +33,21 @@ class _MilestoneContractState extends State<MilestoneContract>
   int messageTabIndex = 0;
   int worklogsTabIndex = 0;
   bool get isHourly => widget.isHourly ?? false;
-
-  // Member type variable
   String memberType = '';
-
-  // Form variables for Add Hour
-  DateTime? selectedDate;
-  String title = '';
-  String description = '';
-  List<String> attachments = [];
-
+  int _worklogsRefreshCounter = 0;
   // Define tabs based on contract type
   List<String> get tabs {
     if (isHourly) {
-      return [
-        "Overview",
-        "Work Logs",
-        "Messages & Files",
-        "Terms",
-        "Invoice",
-      ];
+      return ["Overview", "Work Logs", "Messages & Files", "Terms", "Invoice"];
     } else {
-      return [
-        "Milestone",
-        "Messages & Files",
-        "Terms",
-      ];
+      return ["Milestone", "Messages & Files", "Terms"];
     }
   }
 
   @override
   void initState() {
     super.initState();
-    print("🔥🔥🔥 THIS IS MY MilestoneContract FILE 🔥🔥🔥");
-    print("🔥 contractId = ${widget.contractId}");
     _loadMemberType();
-    selectedDate = DateTime.now(); // Set default date to today
   }
 
   // Load member type from shared preferences
@@ -105,420 +83,32 @@ class _MilestoneContractState extends State<MilestoneContract>
     }
   }
 
-  // Show Add Hour bottom sheet
-  void _showAddHourBottomSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _buildAddHourBottomSheet(),
-    );
-  }
-
-  // Build Add Hour bottom sheet component (Updated to match image)
-  Widget _buildAddHourBottomSheet() {
-    final dateStr = selectedDate != null
-        ? "${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}"
-        : "Select Date";
-
-    return SingleChildScrollView(
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  "Add Manual Hour",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black87,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, color: Colors.black54),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Start Date Section
-            const Text(
-              "Start Date:",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: () async {
-                final DateTime? picked = await showDatePicker(
-                  context: context,
-                  initialDate: selectedDate ?? DateTime.now(),
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime(2030),
-                );
-                if (picked != null && picked != selectedDate) {
-                  setState(() {
-                    selectedDate = picked;
-                  });
-                }
-              },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: Text(
-                  dateStr,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey.shade800,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Title Section
-            const Text(
-              "Title",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: TextField(
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: "Enter work title...",
-                  hintStyle: TextStyle(
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey.shade800,
-                ),
-                onChanged: (value) {
-                  setState(() {
-                    title = value;
-                  });
-                },
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // End Date Section
-            const Text(
-              "End Date:",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: () async {
-                final DateTime? picked = await showDatePicker(
-                  context: context,
-                  initialDate: selectedDate ?? DateTime.now(),
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime(2030),
-                );
-                if (picked != null && picked != selectedDate) {
-                  setState(() {
-                    selectedDate = picked;
-                  });
-                }
-              },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: Text(
-                  dateStr,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey.shade800,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Description Section
-            const Text(
-              "Description",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: TextField(
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: "Describe your work...",
-                  hintStyle: TextStyle(
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey.shade800,
-                ),
-                maxLines: 3,
-                onChanged: (value) {
-                  setState(() {
-                    description = value;
-                  });
-                },
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Duration Section
-            const Text(
-              "Duration:",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Text(
-                "0 hr 0 min",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey.shade800,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Attachments Section
-            const Text(
-              "Attachments",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: () {
-                // Handle file selection
-                print("Select file tapped");
-              },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 30),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: Colors.grey.shade300,
-                    width: 2,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.cloud_upload,
-                      size: 50,
-                      color: Colors.grey.shade400,
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      "Drag and Drop file here",
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.black54,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    const Text(
-                      "Or",
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.black54,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    const Text(
-                      "Click to select file",
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.blue,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Show selected files
-            if (attachments.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Column(
-                children: attachments.map((file) => Container(
-                  margin: const EdgeInsets.only(bottom: 5),
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.insert_drive_file, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          file,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close, size: 16),
-                        onPressed: () {
-                          setState(() {
-                            attachments.remove(file);
-                          });
-                        },
-                      ),
-                    ],
-                  ),
-                )).toList(),
-              ),
-            ],
-
-            const SizedBox(height: 30),
-
-            // Submit Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  // Validate and submit
-                  if (title.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter a title'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-
-                  if (selectedDate == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please select a date'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-
-                  // Handle add hour submission
-                  final hourData = {
-                    'date': dateStr,
-                    'title': title,
-                    'description': description,
-                    'attachments': attachments,
-                    'duration': '0 hr 0 min', // This should be calculated based on time inputs
-                  };
-
-                  print("Manual hour data: $hourData");
-
-                  Navigator.pop(context);
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Manual hours added successfully!'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: const Text(
-                  "Add Hours",
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-          ],
-        ),
+  Future<void> _navigateToAddHourPage() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddHourPage(contractId: widget.contractId),
       ),
     );
+
+    // Check if hours were added successfully
+    if (result == true) {
+      // Increment refresh counter to trigger WorklogsContent refresh
+      setState(() {
+        _worklogsRefreshCounter++;
+      });
+
+      // Show success message
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Manual hours added successfully!"),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -554,7 +144,7 @@ class _MilestoneContractState extends State<MilestoneContract>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            title,
+                            'Contract Details', // You might want to update this with actual title
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w600,
@@ -574,12 +164,39 @@ class _MilestoneContractState extends State<MilestoneContract>
                 // BOTTOM BUTTONS - Only show on Work Logs tab
                 if (isHourly && tabIndex == 1)
                   memberType == 'F'
-                      ? _buildBottomButtons()
+                      ? _buildFreelancerBottomButton() // Changed this line
                       : _buildBottomButtons(),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // Build bottom button for Freelancer (Add Hour button)
+  Widget _buildFreelancerBottomButton() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Colors.grey.shade300, width: 1)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SizedBox(
+        width: double.infinity, // Make it full width
+        child: _bottomButton(
+          text: "Add Hour",
+          icon: Icons.add_circle_outline,
+          onPressed: _navigateToAddHourPage, // Changed to navigate to new page
+          isFullWidth: true, // Pass this parameter
+        ),
       ),
     );
   }
@@ -590,9 +207,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(color: Colors.grey.shade300, width: 1),
-        ),
+        border: Border(top: BorderSide(color: Colors.grey.shade300, width: 1)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -605,7 +220,7 @@ class _MilestoneContractState extends State<MilestoneContract>
         children: [
           Expanded(
             child: _bottomButton(
-              text: "+ Add Fund",
+              text: "Add Fund",
               icon: Icons.add_circle_outline,
               onPressed: () {
                 print("Add Fund pressed");
@@ -616,7 +231,7 @@ class _MilestoneContractState extends State<MilestoneContract>
           const SizedBox(width: 10),
           Expanded(
             child: _bottomButton(
-              text: "+ New Contract",
+              text: "New Contract",
               icon: Icons.assignment_outlined,
               onPressed: () {
                 print("New Contract pressed");
@@ -633,6 +248,7 @@ class _MilestoneContractState extends State<MilestoneContract>
     required String text,
     required IconData icon,
     required VoidCallback onPressed,
+    bool isFullWidth = false, // Add this parameter
   }) {
     return ElevatedButton(
       onPressed: onPressed,
@@ -640,22 +256,19 @@ class _MilestoneContractState extends State<MilestoneContract>
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         elevation: 0,
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: isFullWidth
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.center,
         children: [
           Icon(icon, size: 18),
           const SizedBox(width: 6),
           Text(
             text,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -691,13 +304,16 @@ class _MilestoneContractState extends State<MilestoneContract>
     if (isHourly) {
       switch (tabIndex) {
         case 0:
-          return OverviewTab(contractId: widget.contractId,);
+          return OverviewTab(contractId: widget.contractId, isHourly: isHourly,);
         case 1:
-          return WorklogsContent(contractId: widget.contractId);
+          return WorklogsContent(
+            contractId: widget.contractId,
+            key: ValueKey<int>(_worklogsRefreshCounter), // Add this key
+          );
         case 2:
-          return const MessagesTab(contractId: '',);
+          return MessagesTab(contractId: widget.contractId);
         case 3:
-          return const TermsTab(contractId: '',);
+          return TermsTab(contractId: widget.contractId);
         case 4:
           return InvoiceTab(isHourly: isHourly);
         default:
@@ -708,9 +324,9 @@ class _MilestoneContractState extends State<MilestoneContract>
         case 0:
           return MilestonesTab(contractId: widget.contractId);
         case 1:
-          return const MessagesTab(contractId: '',);
+          return MessagesTab(contractId: widget.contractId);
         case 2:
-          return const TermsTab(contractId: '',);
+          return TermsTab(contractId: widget.contractId);
         default:
           return const SizedBox();
       }
@@ -741,6 +357,4 @@ class _MilestoneContractState extends State<MilestoneContract>
   Widget _verticalDivider() {
     return Container(width: 1, height: 25, color: Colors.black12);
   }
-
-
 }
