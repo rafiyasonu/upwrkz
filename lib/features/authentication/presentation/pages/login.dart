@@ -60,6 +60,10 @@ class _LoginState extends State<Login> {
         "password": passwordController.text.trim(),
       },
     );
+    if (response != null) {
+      debugPrint("🔐 FULL LOGIN RESPONSE ↓↓↓");
+      debugPrint(const JsonEncoder.withIndent('  ').convert(response));
+    }
 
     if (response != null && response["status"] == 1) {
       final data = response["response"]["data"];

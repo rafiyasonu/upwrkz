@@ -315,7 +315,7 @@ class _MilestoneContractState extends State<MilestoneContract>
         case 3:
           return TermsTab(contractId: widget.contractId);
         case 4:
-          return InvoiceTab(isHourly: isHourly);
+          return InvoiceTab(isHourly: isHourly, contractId: widget.contractId);
         default:
           return const SizedBox();
       }
