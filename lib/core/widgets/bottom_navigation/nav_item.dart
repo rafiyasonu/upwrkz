@@ -7,6 +7,7 @@ import 'package:upwrkz/features/freelancer_list/presentation/pages/freelancer_li
 import 'package:upwrkz/features/job_list/presentation/pages/job_list.dart';
 import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_one.dart';
 import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
+import 'package:upwrkz/features/project_screens_freelancer/presentation/pages/my_proposals.dart';
 import '../bottom_sheets/show_profile_sheet.dart';
 import 'bottom_navigation bar.dart';
 
@@ -43,12 +44,25 @@ Future<List<BottomNavItem>> buildNavItems() async {
       BottomNavItem(
         label: "Chats",
         icon: Icons.chat_bubble_outline,
-        screen: ChatListScreen(),
+        onTap: (context) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ChatListScreen(),
+            ),
+          );
+        },
       ),
+
       BottomNavItem(
-        label: "Home",
-        icon: Icons.home_outlined,
-        onTap: (context) {},
+        label: "Proposals",
+        icon: Icons.code,
+        onTap: (context) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => MyProposals()),
+          );
+        },
       ),
       BottomNavItem(
         label: "Jobs",
@@ -71,8 +85,16 @@ Future<List<BottomNavItem>> buildNavItems() async {
       BottomNavItem(
         label: "Chats",
         icon: Icons.chat_bubble_outline,
-        screen: ChatListScreen(),
+        onTap: (context) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ChatListScreen(),
+            ),
+          );
+        },
       ),
+
       BottomNavItem(
         label: "Add Post",
         icon: Icons.add,

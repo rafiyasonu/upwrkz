@@ -1,18 +1,24 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
 import '../data/models/conversation_model.dart';
+import '../data/models/conversation_page_model.dart';
 
 class ConversationService {
-  static const String baseUrl =
+  static const String conversationUrl =
       "https://upwrkz.com/app/user/conversation_group";
 
-  static Future<List<Conversation>> fetchConversations(String myUserId) async {
-    final uri = Uri.parse(baseUrl).replace(
+  // ================= FETCH CONVERSATIONS =================
+  static Future<ConversationPage> fetchConversations(
+      String myUserId, {
+        required int page,
+      }) async {
+    final uri = Uri.parse(conversationUrl).replace(
       queryParameters: {
         "originatesoft_lang": "en",
         "member_id": myUserId,
-        "chatroom_id": "",
-        "name": "",
+        "page": page.toString(),
       },
     );
 
@@ -23,12 +29,9 @@ class ConversationService {
     }
 
     final jsonData = jsonDecode(response.body);
+    final responseData = jsonData["response"];
 
-    final List list =
-        jsonData["response"]["all_conversation"] ?? [];
-
-    return list
-        .map((item) => Conversation.fromJson(item, myUserId))
-        .toList();
+    return ConversationPage.fromJson(responseData, myUserId);
   }
+
 }

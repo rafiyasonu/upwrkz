@@ -6,10 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
-import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/chatboat/chat_list_item.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
+import '../../active_chat_tracker.dart';
 import '../../data/models/conversation_model.dart';
 import '../../services/conversation_service.dart';
 import 'chat_screen.dart';
@@ -21,21 +20,42 @@ class ChatListScreen extends StatefulWidget {
   State<ChatListScreen> createState() => _ChatListScreenState();
 }
 
-class _ChatListScreenState extends State<ChatListScreen> {
-  String? myUserId;
-  List<Conversation> conversations = [];
-  bool loading = true;
+class _ChatListScreenState extends State<ChatListScreen>
+    with WidgetsBindingObserver {
 
   final PusherChannelsFlutter _pusher = PusherChannelsFlutter.getInstance();
-
   bool _pusherInitialized = false;
-  int selectedIndex = 0; // Profile tab active by default
-  final navItems = buildNavItems();
+  bool _isConnected = false;
+
+  final Set<String> _subscribedChannels = {};
+
+  String? myUserId;
+
+  bool loading = true;
+  bool _isSearching = false;
+  bool _isLoadingMore = false;
+
+  int _currentPage = 1;
+  int _totalPage = 1;
+
+  final ScrollController _scrollController = ScrollController();
+
+  List<Conversation> conversations = [];
+  List<Conversation> filteredConversations = [];
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     _init();
+
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 100) {
+        loadConversations(loadMore: true);
+      }
+    });
   }
 
   Future<void> _init() async {
@@ -47,121 +67,309 @@ class _ChatListScreenState extends State<ChatListScreen> {
   Future<void> _loadUserId() async {
     final prefs = await SharedPreferences.getInstance();
     myUserId = prefs.getString("member_id");
+    print(myUserId);
   }
 
-  Future<void> loadConversations() async {
-    if (myUserId == null) return;
+  // ================= API =================
 
-    final list = await ConversationService.fetchConversations(myUserId!);
+  Future<void> loadConversations({bool loadMore = false}) async {
+    if (myUserId == null) return;
+    if (_isLoadingMore) return;
+    if (loadMore && _currentPage > _totalPage) return;
+
+    if (loadMore) {
+      _isLoadingMore = true;
+    } else {
+      loading = true;
+      _currentPage = 1;
+    }
+
+    final pageData = await ConversationService.fetchConversations(
+      myUserId!,
+      page: _currentPage,
+    );
 
     setState(() {
-      conversations = list;
+      _totalPage = pageData.totalPage;
+
+      if (loadMore) {
+        conversations.addAll(pageData.conversations);
+      } else {
+        conversations = pageData.conversations;
+      }
+
+      if (!_isSearching) {
+        filteredConversations = List.from(conversations);
+      }
+
+      _currentPage++;
       loading = false;
+      _isLoadingMore = false;
     });
   }
 
-  // 🔥 PUSHER FOR CHAT LIST
+  // ================= PUSHER =================
+
   Future<void> _initPusher() async {
     if (_pusherInitialized) return;
 
-    await _pusher.init(apiKey: "12e85646f71c57acb78a", cluster: "ap2");
+    await _pusher.init(
+      apiKey: "12e85646f71c57acb78a",
+      cluster: "ap2",
+      onConnectionStateChange: (current, previous) {
+        print("🟢 Pusher: $previous → $current");
+        _isConnected = current == 'CONNECTED';
+      },
+      onError: (message, code, exception) {
+        print("❌ Pusher error: $message");
+      },
+    );
 
     await _pusher.connect();
     _pusherInitialized = true;
 
-    for (final convo in conversations) {
-      _pusher.subscribe(
-        channelName: convo.chatroomId,
-        onEvent: (event) {
-          if (event.data == null) return;
-
-          final data = jsonDecode(event.data!);
-
-          // ❌ Ignore my own messages
-          if (data["senderid"].toString() == myUserId) return;
-
-          _handleIncomingMessage(data);
-        },
-      );
-    }
+    _subscribeToGlobalChannel();
   }
 
-  void _handleIncomingMessage(Map<String, dynamic> data) {
-    final roomId = data["roomid"];
-    final text = data["message"] ?? "";
-    final time = data["created_datetime"];
+  void _subscribeToGlobalChannel() {
+    const channelName = 'message_sendby_global';
 
-    final index = conversations.indexWhere((c) => c.chatroomId == roomId);
+    if (_subscribedChannels.contains(channelName)) return;
+    _subscribedChannels.add(channelName);
+
+    _pusher.subscribe(
+      channelName: channelName,
+      onEvent: (event) {
+        if (event.data == null) return;
+
+        final data = jsonDecode(event.data!);
+        print("📩 Pusher Event: $data");
+
+        if (data.containsKey('unread_message')) {
+          _handleUnreadCounterEvent(data);
+        }
+
+      },
+    );
+  }
+
+  // ================= HANDLERS =================
+
+  /// 🔴 UNREAD COUNTER EVENT
+  void _handleUnreadCounterEvent(Map<String, dynamic> data) {
+    final String eventUserId = data['user_id'].toString();
+
+    final String channelId =
+    (data['channel_id'] ?? data['room_id'] ?? '').toString();
+
+    final int unread =
+        int.tryParse(data['unread_message']?.toString() ?? '0') ?? 0;
+
+    debugPrint("🔔 Unread Event → user:$eventUserId channel:$channelId unread:$unread");
+
+    // ❌ Not for current user
+    if (eventUserId != myUserId) return;
+
+    // ❌ Invalid channel
+    if (channelId.isEmpty) return;
+
+    // ❌ Chat already open → DO NOT COUNT UNREAD
+    if (ActiveChatTracker.activeChatroomId == channelId) {
+      debugPrint("🟢 Chat open → ignoring unread");
+      return;
+    }
+
+    final index =
+    conversations.indexWhere((c) => c.chatroomId == channelId);
 
     if (index == -1) return;
 
     setState(() {
       final convo = conversations[index];
 
-      convo.lastMessage = text;
-      convo.lastMessageTime = time;
-      convo.unreadCount += 1;
-      convo.hasUnread = true;
+      convo.unreadCount = unread;
+      convo.hasUnread = unread > 0;
 
+      // ⬆️ Move updated chat to top
       conversations.removeAt(index);
-      conversations.insert(0, convo); // move to top
+      conversations.insert(0, convo);
+
+      if (!_isSearching) {
+        filteredConversations = List.from(conversations);
+      }
     });
   }
 
-  @override
-  void dispose() {
-    for (final convo in conversations) {
-      _pusher.unsubscribe(channelName: convo.chatroomId);
+
+  void _onSearchChanged(String query) {
+    final text = query.trim().toLowerCase();
+
+    if (text.isEmpty) {
+      setState(() {
+        _isSearching = false;
+        filteredConversations = List.from(conversations);
+      });
+      return;
     }
-    _pusher.disconnect();
-    super.dispose();
+
+    setState(() {
+      _isSearching = true;
+      filteredConversations = conversations
+          .where((c) =>
+          c.otherUserName.toLowerCase().contains(text))
+          .toList();
+    });
   }
+
+  // ================= UI =================
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        title: const Text("Messages", style: TextStyle(color: Colors.white)),
+      body: Column(
+        children: [
+          _buildHeader(),
+          Expanded(child: _buildChatList()),
+        ],
       ),
-
-      body: loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView.builder(
-              itemCount: conversations.length,
-              itemBuilder: (context, index) {
-                final c = conversations[index];
-
-                return ChatListItem(
-                  name: c.otherUserName,
-                  profileUrl: c.otherUserLogo,
-                  lastMessage: c.lastMessage,
-                  time: DateFormatter.formatDateTime(c.lastMessageTime),
-                  unreadCount: c.unreadCount,
-                  hasUnread: c.hasUnread,
-                  onTap: () async {
-                    setState(() {
-                      c.unreadCount = 0;
-                      c.hasUnread = false;
-                    });
-
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ChatScreen(
-                          name: c.otherUserName,
-                          profileUrl: c.otherUserLogo,
-                          chatroomId: c.chatroomId,
-                          myUserId: myUserId!,
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
     );
   }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _ensurePusherConnected();
+    }
+  }
+
+  Future<void> _ensurePusherConnected() async {
+    if (!_pusherInitialized) {
+      await _initPusher();
+      return;
+    }
+
+    if (_isConnected) {
+      print("✅ Pusher already connected");
+      return;
+    }
+
+    print("🔄 Reconnecting pusher...");
+    await _pusher.connect();
+  }
+
+  Widget _buildHeader() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(15, 45, 15, 22),
+      color: const Color(0xFF71BF54),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Messages",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const NotificationScreen()),
+                  );
+                },
+                child: const Icon(Icons.notifications,
+                    size: 20, color: Colors.white),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            decoration: InputDecoration(
+              hintText: "Search message....",
+              filled: true,
+              fillColor: Colors.white,
+              prefixIcon:
+              const Icon(Icons.search, color: Colors.green),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(30),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            onChanged: _onSearchChanged,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChatList() {
+    if (loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return ListView.builder(
+      controller: _scrollController,
+      itemCount: filteredConversations.length +
+          (!_isSearching && _currentPage <= _totalPage ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (!_isSearching &&
+            index == filteredConversations.length) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        final c = filteredConversations[index];
+
+        return ChatListItem(
+          name: c.otherUserName,
+          projectName: c.projectName,
+          profileUrl: c.otherUserLogo,
+          lastMessage: c.lastMessage,
+          time: DateFormatter.formatDateTime(c.lastMessageTime),
+          unreadCount: c.unreadCount,
+          hasUnread: c.hasUnread,
+          hasAttachment: c.hasAttachment,
+          isImageAttachment: c.isImageAttachment,
+          onTap: () async {
+
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChatScreen(
+                  name: c.otherUserName,
+                  profileUrl: c.otherUserLogo,
+                  chatroomId: c.chatroomId,
+                  myUserId: myUserId!,
+                  projectName: c.projectName,
+                ),
+              ),
+            );
+
+// 🔥 REFRESH LIST AFTER RETURN
+            await loadConversations();
+
+
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+
+    _pusher.unsubscribe(channelName: 'message_sendby_global');
+    _scrollController.dispose();
+    super.dispose();
+  }
+
 }

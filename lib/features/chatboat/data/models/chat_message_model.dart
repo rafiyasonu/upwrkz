@@ -10,6 +10,7 @@ class ChatMessage {
   final bool isFile;
   final bool isRead;
   final bool isUploading;
+  bool isSending;   // 👈 ADD
 
   ChatMessage({
     required this.id,
@@ -23,6 +24,7 @@ class ChatMessage {
     this.isFile = false,
     this.isRead = false,
     this.isUploading = false,
+    this.isSending = false,
   });
 
   factory ChatMessage.fromApi(

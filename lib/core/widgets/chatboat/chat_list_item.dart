@@ -3,23 +3,29 @@ import 'package:upwrkz/core/constants/colors.dart';
 
 class ChatListItem extends StatelessWidget {
   final String name;
+  final String profileUrl;
   final String lastMessage;
   final String time;
-  final String profileUrl;
-  final VoidCallback onTap;
   final int unreadCount;
   final bool hasUnread;
+  final String projectName;
+  final bool hasAttachment;
+  final bool isImageAttachment;
+  final VoidCallback onTap;
 
   const ChatListItem({
-    super.key,
+    Key? key,
     required this.name,
+    required this.profileUrl,
     required this.lastMessage,
     required this.time,
-    required this.profileUrl,
-    required this.onTap,
     required this.unreadCount,
     required this.hasUnread,
-  });
+    required this.projectName,
+    required this.hasAttachment,
+    required this.isImageAttachment,
+    required this.onTap,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -39,13 +45,15 @@ class ChatListItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  /// Name + unread count
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        name,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          name,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       if (unreadCount > 0)
@@ -62,14 +70,27 @@ class ChatListItem extends StatelessWidget {
                         ),
                     ],
                   ),
+
+                  /// Project name + time
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        lastMessage,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      if (projectName.isNotEmpty)
+                        Expanded(
+                          child: Padding(
+                            padding:
+                            const EdgeInsets.only(top: 1, bottom: 4),
+                            child: Text(
+                              projectName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ),
+                        ),
                       Text(
                         time,
                         style: TextStyle(
@@ -77,6 +98,35 @@ class ChatListItem extends StatelessWidget {
                           color: Colors.grey.shade600,
                         ),
                       ),
+                    ],
+                  ),
+
+                  /// Last message / attachment
+                  Row(
+                    children: [
+                      if (hasAttachment) ...[
+                        Icon(
+                          isImageAttachment
+                              ? Icons.image
+                              : Icons.attach_file,
+                          size: 14,
+                          color: Colors.grey.shade600,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          isImageAttachment ? "Image" : "Attachment",
+                          style: TextStyle(
+                            color: Colors.grey.shade700,
+                          ),
+                        ),
+                      ] else
+                        Expanded(
+                          child: Text(
+                            lastMessage,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                     ],
                   ),
                 ],
