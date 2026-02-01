@@ -39,6 +39,9 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
 
   List<JobModel> jobs = [];
   final ScrollController _scrollController = ScrollController();
+  
+  // Track expanded job cards for tags
+  final Map<String, bool> _expandedCards = {};
 
   @override
   void initState() {
@@ -332,7 +335,18 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                   separatorBuilder: (_, __) => const SizedBox(height: 0),
                   itemBuilder: (context, index) {
                     if (index < jobs.length) {
-                      return JobCard(job: jobs[index]);
+                      final job = jobs[index];
+                      final isExpanded = _expandedCards[job.id] ?? false;
+                      
+                      return JobCard(
+                        job: job,
+                        isExpanded: isExpanded,
+                        onExpandToggle: () {
+                          setState(() {
+                            _expandedCards[job.id] = !isExpanded;
+                          });
+                        },
+                      );
                     } else {
                       return const Padding(
                         padding: EdgeInsets.symmetric(vertical: 16),

@@ -4,8 +4,112 @@ import '../../../features/job_list/presentation/pages/project_details.dart';
 
 class JobCard extends StatelessWidget {
   final JobModel job;
+  final bool isExpanded;
+  final VoidCallback onExpandToggle;
 
-  const JobCard({super.key, required this.job});
+  const JobCard({
+    super.key, 
+    required this.job, 
+    required this.isExpanded, 
+    required this.onExpandToggle
+  });
+
+  Widget _buildTags(List<String> skills) {
+    if (skills.isEmpty) return const SizedBox.shrink();
+    
+    // Show only first 3 skills when not expanded
+    final displaySkills = isExpanded ? skills : skills.take(3).toList();
+    final hasMoreSkills = skills.length > 3;
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            // Display skills (max 3 when collapsed)
+            for (var skill in displaySkills)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: Colors.green),
+                ),
+                child: Text(
+                  skill,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ),
+            
+            // "+X more" button when not expanded and has more skills
+            if (!isExpanded && hasMoreSkills)
+              GestureDetector(
+                onTap: onExpandToggle,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: Colors.green),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '+${skills.length - 3}',
+                        style: const TextStyle(fontSize: 13, color: Colors.green),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(
+                        Icons.keyboard_arrow_down,
+                        size: 16,
+                        color: Colors.green,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+        
+        // "Show Less" button when expanded and has more skills
+        if (isExpanded && hasMoreSkills)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: GestureDetector(
+              onTap: onExpandToggle,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.grey.shade400),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Show Less',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.keyboard_arrow_up,
+                      size: 16,
+                      color: Colors.grey.shade700,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +118,11 @@ class JobCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => JobDetails(job: job, projectId: '', isHourly: false,), 
+            builder: (_) => JobDetails(
+              job: job, 
+              projectId: '', 
+              isHourly: false,
+            ), 
           ),
         );
       },
@@ -25,6 +133,13 @@ class JobCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,32 +196,10 @@ class JobCard extends StatelessWidget {
               style: const TextStyle(fontSize: 14),
             ),
 
-
             const SizedBox(height: 14),
 
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: job.skills
-                  .map(
-                    (skill) => Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 6),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Colors.green),
-                  ),
-                      child: Text(
-                        skill,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13),
-                      ),
-
-                    ),
-              )
-                  .toList(),
-            ),
+            // Skills/Tags section with limit functionality
+            _buildTags(job.skills),
 
             const SizedBox(height: 10),
             const Divider(),
@@ -240,7 +333,6 @@ class JobCard extends StatelessWidget {
                 ),
               ],
             ),
-
           ],
         ),
       ),

@@ -21,7 +21,6 @@ class FreelancerFilterBottomsheet extends StatefulWidget {
       _FreelancerFilterBottomsheetState();
 }
 
-
 class _FreelancerFilterBottomsheetState
     extends State<FreelancerFilterBottomsheet> {
 
@@ -151,6 +150,25 @@ class _FilterContentState extends State<_FilterContent> {
     super.dispose();
   }
 
+  void _resetFiltersAndClose() {
+    // Return reset filter values and close the bottomsheet
+    Navigator.pop(context, {
+      "skills": [], // Empty skills list
+      "country": null, // No country selected
+      "max_rate": widget.filters.maxHourlyRate, // Reset to max rate
+    });
+  }
+
+  void _resetFiltersWithoutClosing() {
+    // Only reset UI state without closing (for the title reset button)
+    setState(() {
+      selectedSkillKeys.clear();
+      selectedCountry = null;
+      countryController.clear();
+      maxRate = widget.filters.maxHourlyRate.toDouble();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -158,10 +176,33 @@ class _FilterContentState extends State<_FilterContent> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 🔹 Title
-          const Text(
-            "Filter Freelancers",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          // 🔹 Title Row with Reset Button
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Filter Freelancers",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              TextButton(
+                onPressed: _resetFiltersWithoutClosing,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  foregroundColor: Colors.red,
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.refresh, size: 16),
+                    SizedBox(width: 4),
+                    Text(
+                      "Reset",
+                      style: TextStyle(fontSize: 14),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
 
           const SizedBox(height: 2),
@@ -217,29 +258,84 @@ class _FilterContentState extends State<_FilterContent> {
             onChanged: (v) => setState(() => maxRate = v),
           ),
 
+          // Rate value display
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "\$0",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+              Text(
+                "\$${maxRate.round()}",
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+              Text(
+                "\$${widget.filters.maxHourlyRate}",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+
           const Spacer(),
 
-          // 🔹 Apply Button
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+          // 🔹 Apply & Reset Buttons Row
+          Row(
+            children: [
+              // Reset All Button
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      side: const BorderSide(color: Colors.red),
+                    ),
+                    onPressed: _resetFiltersAndClose,
+                    child: const Text(
+                      "Reset All",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
               ),
-              onPressed: () {
-                Navigator.pop(context, {
-                  "skills": selectedSkillKeys,
-                  "country": countryNameToCode[selectedCountry],
-                  "max_rate": maxRate.round(),
-                });
-              },
-              child: const Text(
-                "Apply Filters",
-                style: TextStyle(fontWeight: FontWeight.bold),
+              const SizedBox(width: 10),
+              // Apply Button
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context, {
+                        "skills": selectedSkillKeys,
+                        "country": selectedCountry != null 
+                            ? countryNameToCode[selectedCountry]
+                            : null,
+                        "max_rate": maxRate.round(),
+                      });
+                    },
+                    child: const Text(
+                      "Apply Filters",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ],
       ),
