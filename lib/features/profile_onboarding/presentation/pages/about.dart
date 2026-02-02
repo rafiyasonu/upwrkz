@@ -18,6 +18,9 @@ class About extends StatefulWidget {
 }
 
 class _AboutState extends State<About> {
+  bool get isFormValid =>
+      designationController.text.trim().isNotEmpty &&
+          aboutController.text.trim().isNotEmpty;
   final TextEditingController designationController = TextEditingController();
   final TextEditingController aboutController = TextEditingController();
   final AuthUser authUser = AuthUser();
@@ -77,6 +80,18 @@ class _AboutState extends State<About> {
     setState(() => isLoading = false);
   }
 
+  @override
+  void initState() {
+    super.initState();
+
+    designationController.addListener(() {
+      setState(() {});
+    });
+
+    aboutController.addListener(() {
+      setState(() {});
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -193,12 +208,19 @@ class _AboutState extends State<About> {
 
               FullWidthButton(
                 title: isLoading ? "Saving..." : "Next",
-                onTap: isLoading
-                    ? null
+                onTap: (!isFormValid || isLoading)
+                    ? () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Please fill all fields to continue"),
+                    ),
+                  );
+                }
                     : () {
                   _saveBasicInfo();
                 },
               ),
+
             ],
           ),
         ),

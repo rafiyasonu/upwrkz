@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 class OnboardingTextField extends StatelessWidget {
@@ -7,6 +8,7 @@ class OnboardingTextField extends StatelessWidget {
   final IconData? suffixIcon;
   final bool obscureText;
   final TextInputType keyboardType;
+  final List<TextInputFormatter>? inputFormatters; // ✅ ADD THIS
 
   const OnboardingTextField({
     super.key,
@@ -15,6 +17,7 @@ class OnboardingTextField extends StatelessWidget {
     this.suffixIcon,
     this.obscureText = false,
     this.keyboardType = TextInputType.text,
+    this.inputFormatters, // ✅ ADD THIS
   });
 
   @override
@@ -23,24 +26,19 @@ class OnboardingTextField extends StatelessWidget {
       controller: controller,
       obscureText: obscureText,
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters, // ✅ PASS IT HERE
       cursorColor: Colors.grey,
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.white,
-
-
-
-        // Label
         labelText: label,
         floatingLabelBehavior: FloatingLabelBehavior.never,
         labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-
-        // Optional suffix icon
-        suffixIcon:
-        suffixIcon != null ? Icon(suffixIcon, color: Colors.grey, size: 19) : null,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-
-        // Borders
+        suffixIcon: suffixIcon != null
+            ? Icon(suffixIcon, color: Colors.grey, size: 19)
+            : null,
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         focusedBorder: OutlineInputBorder(
           borderSide: const BorderSide(color: Colors.black12, width: 1),
           borderRadius: BorderRadius.circular(30),

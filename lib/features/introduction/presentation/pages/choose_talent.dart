@@ -121,7 +121,9 @@ class ChooseTalent extends StatelessWidget {
                   NextButton(
                     text: "Get Started",
 
-                    onTap: () {
+                    onTap: () async {
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.setBool('onboarding_done', true);
                       Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(

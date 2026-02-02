@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
-import 'package:http/http.dart' as http;
 
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../Utils/auth_user.dart';
@@ -19,6 +18,11 @@ class Skills extends StatefulWidget {
 }
 
 class _SkillsState extends State<Skills> {
+  bool isSkillExpanded = false;
+  static const int maxCollapsedSkills = 3;
+  bool isSuggestedExpanded = false;
+  static const int maxCollapsedSuggested = 6; // you can change this
+
   final TextEditingController skillController = TextEditingController();
 
   List<Skill> allSkills = [];
@@ -26,6 +30,20 @@ class _SkillsState extends State<Skills> {
 
   bool isLoading = true;
   final AuthUser authUser = AuthUser();
+
+  void skipAndNext() {
+    final updatedProfileData = {
+      ...widget.profileData,
+      "skills": [], // no skills selected
+    };
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AddExperience(profileData: updatedProfileData),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -70,13 +88,13 @@ class _SkillsState extends State<Skills> {
   }
 
   Future<void> saveSkillsAndNext() async {
+    // ✅ If no skills selected → just move forward
     if (selectedSkills.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please select at least one skill")),
-      );
+      skipAndNext();
       return;
     }
 
+    // ✅ If skills selected → save them
     final skillIds = selectedSkills.map((e) => e.id).join(',');
 
     final response = await authUser.callApi(
@@ -126,8 +144,9 @@ class _SkillsState extends State<Skills> {
             children: [
 
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  // ⬅ Back Button
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
                     child: Container(
@@ -144,12 +163,25 @@ class _SkillsState extends State<Skills> {
                           ),
                         ],
                       ),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
+                      child: const Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
                         child: Icon(Icons.arrow_back_ios, size: 18, color: Colors.black),
                       ),
                     ),
                   ),
+
+                  // // ➡ Skip Button
+                  // GestureDetector(
+                  //   onTap: skipAndNext,
+                  //   child: const Text(
+                  //     "Skip",
+                  //     style: TextStyle(
+                  //       color: AppColors.primary,
+                  //       fontSize: 14,
+                  //       fontWeight: FontWeight.w600,
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
               const SizedBox(height: 0),
@@ -263,24 +295,8 @@ class _SkillsState extends State<Skills> {
 
                     const SizedBox(height: 12),
 
-                      /// 🏷 SELECTED SKILLS
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: selectedSkills.map((skill) {
-                            return InputChip(
-                              label: Text(skill.name),
-                              onDeleted: () {
-                                setState(() {
-                                  selectedSkills.remove(skill);
-                                });
-                              },
-                            );
-                          }).toList(),
-                        ),
-                      ),
+                      _buildSelectedSkills(),
+
 
                       const SizedBox(height: 5),
 
@@ -298,30 +314,8 @@ class _SkillsState extends State<Skills> {
 
                       const SizedBox(height: 10),
 
-                      Wrap(
-                        spacing: 8,
-                        children: allSkills
-                            .where((s) =>
-                        !selectedSkills.any((e) => e.id == s.id))
-                            .map((skill) {
-                          return GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                selectedSkills.add(skill);
-                              });
-                            },
-                            child: Chip(
-                              label: Text(skill.name),
-                              backgroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
-                                side: const BorderSide(
-                                    color: AppColors.primary),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
+                      _buildSuggestedSkills(),
+
                       const SizedBox(height: 10),
                     ],
                   ),
@@ -342,4 +336,227 @@ class _SkillsState extends State<Skills> {
       ),
     );
   }
+
+  Widget _buildSelectedSkills() {
+    if (selectedSkills.isEmpty) return const SizedBox.shrink();
+
+    // Auto-collapse if skills drop below threshold
+    if (selectedSkills.length <= maxCollapsedSkills && isSkillExpanded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() {
+          isSkillExpanded = false;
+        });
+      });
+    }
+
+    final skillsToShow = isSkillExpanded
+        ? selectedSkills
+        : selectedSkills.take(maxCollapsedSkills).toList();
+
+    final remainingCount =
+    selectedSkills.length > maxCollapsedSkills
+        ? selectedSkills.length - maxCollapsedSkills
+        : 0;
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 0,
+            children: [
+              // Skill chips
+              for (var skill in skillsToShow)
+                InputChip(
+                  label: Text(skill.name),
+                  onDeleted: () {
+                    setState(() {
+                      selectedSkills.remove(skill);
+                    });
+                  },
+                ),
+
+              // +N chip (e.g. +10, +8)
+              if (!isSkillExpanded && remainingCount > 0)
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      isSkillExpanded = true;
+                    });
+                  },
+                  child: Chip(
+                    // backgroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                      side: const BorderSide(color: Colors.grey),
+                    ),
+                    label: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '+$remainingCount',
+                          style: const TextStyle(
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+
+          // Show Less
+          if (isSkillExpanded && remainingCount > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 8,bottom: 6),
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    isSkillExpanded = false;
+                  });
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Text(
+                      'Show Less',
+                      style: TextStyle(
+                        color: Colors.black87,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(width: 4),
+                    Icon(
+                      Icons.keyboard_arrow_up,
+                      size: 18,
+                      color: Colors.black54,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSuggestedSkills() {
+    final suggestedSkills = allSkills
+        .where((s) => !selectedSkills.any((e) => e.id == s.id))
+        .toList();
+
+    if (suggestedSkills.isEmpty) return const SizedBox.shrink();
+
+    // Auto-collapse if count drops
+    if (suggestedSkills.length <= maxCollapsedSuggested && isSuggestedExpanded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() {
+          isSuggestedExpanded = false;
+        });
+      });
+    }
+
+    final skillsToShow = isSuggestedExpanded
+        ? suggestedSkills
+        : suggestedSkills.take(maxCollapsedSuggested).toList();
+
+    final remainingCount =
+    suggestedSkills.length > maxCollapsedSuggested
+        ? suggestedSkills.length - maxCollapsedSuggested
+        : 0;
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 0,
+            children: [
+              // Suggested skill chips
+              for (var skill in skillsToShow)
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      selectedSkills.add(skill);
+                    });
+                  },
+                  child: Chip(
+                    label: Text(skill.name),
+                    backgroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      side: const BorderSide(color: AppColors.primary),
+                    ),
+                  ),
+                ),
+
+              // +N chip (e.g. +8, +10)
+              if (!isSuggestedExpanded && remainingCount > 0)
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      isSuggestedExpanded = true;
+                    });
+                  },
+                  child: Chip(
+                    backgroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      side: const BorderSide(color: AppColors.primary),
+                    ),
+                    label: Text(
+                      '+$remainingCount',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+
+          // Show Less
+          if (isSuggestedExpanded && remainingCount > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    isSuggestedExpanded = false;
+                  });
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Text(
+                      'Show Less',
+                      style: TextStyle(
+                        color: Colors.black87,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(width: 4),
+                    Icon(
+                      Icons.keyboard_arrow_up,
+                      size: 18,
+                      color: Colors.black54,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
 }

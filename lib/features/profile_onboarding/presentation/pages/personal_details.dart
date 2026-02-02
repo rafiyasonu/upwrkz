@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
@@ -286,7 +287,14 @@ class _PersonalDetailsState extends State<PersonalDetails> {
               ),
             ),
             const SizedBox(height: 8),
-            OnboardingTextField(controller: amountController, label: "Amount"),
+            OnboardingTextField(
+              controller: amountController,
+              label: "Amount",
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+              ],
+            ),
 
             const SizedBox(height: 15),
             const Text(

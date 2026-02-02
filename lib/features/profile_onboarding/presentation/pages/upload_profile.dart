@@ -22,6 +22,8 @@ class UploadProfile extends StatefulWidget {
 }
 
 class _UploadProfileState extends State<UploadProfile> {
+  bool get isProfileUploaded =>
+      uploadedLogoUrl != null && uploadedLogoUrl!.isNotEmpty;
   final TextEditingController addressController = TextEditingController();
   final TextEditingController pincodeController = TextEditingController();
   final TextEditingController dobController = TextEditingController();
@@ -357,7 +359,8 @@ class _UploadProfileState extends State<UploadProfile> {
 
             FullWidthButton(
               title: "Next",
-              onTap: () {
+              onTap: isProfileUploaded
+                  ? () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -369,8 +372,16 @@ class _UploadProfileState extends State<UploadProfile> {
                     ),
                   ),
                 );
+              }
+                  : () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Please upload a profile photo to continue"),
+                  ),
+                );
               },
             ),
+
           ],
         ),
       ),

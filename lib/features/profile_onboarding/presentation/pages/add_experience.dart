@@ -183,13 +183,23 @@ class _AddExperienceState extends State<AddExperience>{
     if (companynameController.text.trim().isEmpty) return false;
     if (selectedCountryController.text.trim().isEmpty) return false;
     if (locationController.text.trim().isEmpty) return false;
-    if (startMonth == "Month" || startYear == "Year") return false;
 
+    // Role required
+    if (selectedRole == null || selectedRole!.isEmpty) return false;
+
+    // Start date required
+    if (startMonth == null || startMonth == "Month") return false;
+    if (startYear == null || startYear == "Year") return false;
+
+    // End date required only if NOT currently working
     if (!currentlyWorking) {
-      if (endMonth == "Month" || endYear == "Year") return false;
+      if (endMonth == null || endMonth == "Month") return false;
+      if (endYear == null || endYear == "Year") return false;
     }
+
     return true;
   }
+
   void _prefillExperience(Map<String, dynamic> exp) {
     jobtitleController.text = exp['title'] ?? '';
     companynameController.text = exp['company'] ?? '';
@@ -220,7 +230,6 @@ class _AddExperienceState extends State<AddExperience>{
     exp = widget.experienceData;
     isEdit = exp != null;
 
-    // ✅ Defaults ONLY for add mode
     startMonth = "Month";
     startYear = "Year";
     endMonth = "Month";
@@ -232,13 +241,13 @@ class _AddExperienceState extends State<AddExperience>{
 
     loadCountries();
 
-    countryFocusNode.addListener(() {
-      if (!countryFocusNode.hasFocus) {
-        _countryOverlayEntry?.remove();
-        _countryOverlayEntry = null;
-      }
-    });
+    // 🔥 LISTENERS FOR LIVE VALIDATION
+    jobtitleController.addListener(() => setState(() {}));
+    companynameController.addListener(() => setState(() {}));
+    locationController.addListener(() => setState(() {}));
+    selectedCountryController.addListener(() => setState(() {}));
   }
+
   @override
   void dispose() {
     jobtitleController.dispose();
@@ -537,24 +546,27 @@ return Scaffold(
                         hintText: "Write description here...",
                       ),
                       const SizedBox(height: 10),
+
+                      const SizedBox(height: 20),
+
+                      FullWidthButton(
+                        title: "Next",
+                        onTap: _isFormValid()
+                            ? () {
+                          _saveExperienceAndContinue();
+                        }
+                            : () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Please fill all required fields"),
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
+
                 ),
-              ),
-
-              const SizedBox(height: 20),
-
-              FullWidthButton(
-                title: "Next",
-                onTap: () {
-                  if (!_isFormValid()) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Please fill all required fields")),
-                    );
-                    return;
-                  }
-                  _saveExperienceAndContinue();
-                },
               ),
 
             ],

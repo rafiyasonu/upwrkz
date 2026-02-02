@@ -23,13 +23,17 @@ class PostJob extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
 
-                  onPressed: () {
+                  onPressed: () async {
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool('onboarding_done', true);
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
                         builder: (context) => const Login(),
+
                       ),
                           (route) => false, // removes all previous routes
+
                     );
                   },
                   child: const Text(

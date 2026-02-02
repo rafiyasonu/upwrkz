@@ -50,6 +50,14 @@ class _AddEducationState extends State<AddEducation> {
     endYear = edu['end_year']?.toString() ?? "Year";
   }
 
+  bool _isFormValid() {
+    if (schoolController.text.trim().isEmpty) return false;
+    if (startYear == null || startYear == "Year") return false;
+    if (endYear == null || endYear == "Year") return false;
+
+    return true;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -367,9 +375,19 @@ class _AddEducationState extends State<AddEducation> {
               FullWidthButton(
                 title: "Next",
                 onTap: () {
+                  if (!_isFormValid()) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Please fill School, Start Year and End Year"),
+                      ),
+                    );
+                    return;
+                  }
+
                   _saveEducationAndContinue();
                 },
               ),
+
             ],
           ),
         ),
