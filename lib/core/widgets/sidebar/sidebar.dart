@@ -41,6 +41,7 @@ class _SidebarState extends State<Sidebar> {
 
   String expandedMenu = "";
   String? memberType;
+  String? memberData;
 
   SidebarProfileModel? profile;
   bool isProfileLoading = true;
@@ -49,50 +50,98 @@ class _SidebarState extends State<Sidebar> {
   void initState() {
     super.initState();
     _initializeMemberType();
-    _loadSidebarProfile();
+    _loadProfileFromStorage();
   }
 
-  Future<void> _loadSidebarProfile() async {
+  Future<void> _loadProfileFromStorage() async {
     try {
-      final response = await _authUser.callApi(
-        method: "GET",
-        api: "/user/details",
-        requireAuth: true,
-      );
-
-      if (response != null &&
-          response["status"] == 1 &&
-          response["response"]?["data"] != null) {
-        setState(() {
-          profile =
-              SidebarProfileModel.fromJson(response["response"]["data"]);
+      final prefs = await SharedPreferences.getInstance();
+      final memberDataString = prefs.getString('member_data');
+      
+      if (memberDataString != null && memberDataString.isNotEmpty) {
+        final memberData = jsonDecode(memberDataString);
+        
+        // Your structure: {status: 1, response: {data: {...}}}
+        if (memberData["status"] == 1 && 
+            memberData["response"] != null && 
+            memberData["response"]["data"] != null) {
+          
+          final userData = memberData["response"]["data"];
+          print('Loaded user data from storage: $userData');
+          
+          setState(() {
+            profile = SidebarProfileModel(
+              name: userData['profile_name'] ?? 'No Name',
+              designation: '', // You might need to store designation separately
+              image: userData['logo'] ?? ''
+            );
+            isProfileLoading = false;
+          });
+        } else {
           isProfileLoading = false;
-        });
+        }
       } else {
         isProfileLoading = false;
       }
     } catch (e) {
-      isProfileLoading = false;
+      print('Error loading profile from storage: $e');
+      setState(() {
+        isProfileLoading = false;
+      });
     }
   }
 
   Future<void> _initializeMemberType() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      memberType = prefs.getString('member_type');
-    });
+    
+    // Get member type
+    final storedMemberType = prefs.getString('member_type');
+    print('Member Type from pref: $storedMemberType');
+    
+    // Get member data
+    final memberDataString = prefs.getString('member_data');
+    
+    if (memberDataString != null) {
+      try {
+        final memberData = jsonDecode(memberDataString);
+        print('Full Member Data from storage: $memberData');
+        
+        // Extract member_type from your structure
+        String? extractedMemberType;
+        
+        if (memberData["status"] == 1 && 
+            memberData["response"] != null && 
+            memberData["response"]["data"] != null) {
+          
+          extractedMemberType = memberData["response"]["data"]["member_type"];
+          print('Extracted member_type from data: $extractedMemberType');
+        }
+        
+        setState(() {
+          // Use the extracted member_type first, fallback to stored member_type
+          this.memberType = extractedMemberType ?? storedMemberType;
+          this.memberData = memberDataString;
+        });
+        
+      } catch (e) {
+        print('Error decoding JSON: $e');
+      }
+    } else {
+      print('member_data is null or empty in SharedPreferences');
+    }
   }
-
 
   void toggleMenu(String menu) {
     setState(() {
       expandedMenu = expandedMenu == menu ? "" : menu;
     });
   }
+  
 
   Future<void> logout(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('member_data');
+    await prefs.remove('member_type');
     userSession.isFreelancer.value = false;
     activeSidebarItem.value = "";
     Navigator.of(context).pop();
@@ -101,6 +150,8 @@ class _SidebarState extends State<Sidebar> {
       (route) => false,
     );
   }
+
+  
 
   @override
   Widget build(BuildContext context) {
@@ -135,34 +186,7 @@ class _SidebarState extends State<Sidebar> {
 
                   /// PROFILE
                   _buildProfileSection(),
-                  const SizedBox(height: 15),
-
-                  /// SEARCH
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    height: 45,
-                    decoration: BoxDecoration(
-                      color: AppColors.backgroundColor,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: const Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            decoration: InputDecoration(
-                              hintText: "Search jobs",
-                              border: InputBorder.none,
-                            ),
-                          ),
-                        ),
-                        Icon(Icons.search),
-                      ],
-                    ),
-                  ),
-
                   const SizedBox(height: 20),
-
-                  /// 👇 SCROLLABLE MENU AREA
                   Expanded(
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),

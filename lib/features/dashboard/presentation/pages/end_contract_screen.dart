@@ -7,7 +7,9 @@ import 'package:upwrkz/core/widgets/sidebar/sidebar.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 class EndContractScreen extends StatefulWidget {
-  const EndContractScreen({Key? key}) : super(key: key);
+  final String contractId;
+  
+  const EndContractScreen({Key? key, required this.contractId}) : super(key: key);
 
   @override
   State<EndContractScreen> createState() => _EndContractScreenState();
@@ -25,6 +27,55 @@ class _EndContractScreenState extends State<EndContractScreen> {
   String feedbackText = '';
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   bool isLoading = false;
+  
+  // Add these variables for freelancer data
+  Map<String, dynamic>? freelancerData;
+  bool isLoadingFreelancer = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch freelancer data when screen loads
+    _fetchContractData();
+  }
+
+  Future<void> _fetchContractData() async {
+    setState(() => isLoadingFreelancer = true);
+    
+    try {
+      final res = await AuthUser().callApi(
+        method: "GET",
+        api: "/contract/details/${widget.contractId}",
+        requireAuth: true,
+      );
+
+      if (res["status"] == 1 && res["data"] != null) {
+        setState(() {
+          freelancerData = res["data"];
+        });
+      } else {
+        // Handle error or show default data
+        _showErrorSnackbar(res["message"] ?? "Failed to load contract data");
+      }
+    } catch (e) {
+      _showErrorSnackbar("Error loading contract data: $e");
+    } finally {
+      if (mounted) {
+        setState(() => isLoadingFreelancer = false);
+      }
+    }
+  }
+
+  void _showErrorSnackbar(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
 
   // Calculate total score
   double get totalScore {
@@ -95,22 +146,23 @@ class _EndContractScreenState extends State<EndContractScreen> {
     
     try {
       final feedbackData = {
-        'skills_rating': skillsRating,
-        'quality_rating': qualityRating,
-        'availability_rating': availabilityRating,
-        'deadlines_rating': deadlinesRating,
-        'communication_rating': communicationRating,
-        'cooperation_rating': cooperationRating,
-        'feedback_text': feedbackText,
-        'total_score': totalScore.toStringAsFixed(1),
+        'c_id': widget.contractId,
+        'skills': skillsRating.toInt(),
+        'quality': qualityRating.toInt(),
+        'availability': availabilityRating.toInt(),
+        'deadlines': deadlinesRating.toInt(),
+        'communication': communicationRating.toInt(),
+        'cooperation': cooperationRating.toInt(),
+        'comment': feedbackText,
       };
-
       final res = await AuthUser().callApi(
-        method: "POST",
-        api: "/contract/feedback",
+        method: "CUSTOM_POST",
+        api: "/workroom/end_contact",
         data: feedbackData,
-        requireAuth: true
+        requireAuth: true,
       );
+
+      print('Feedback response: $res');
 
       if (!mounted) return;
 
@@ -137,6 +189,7 @@ class _EndContractScreenState extends State<EndContractScreen> {
         );
       }
     } catch (e) {
+      print('Feedback submission error: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error: $e'),
@@ -150,8 +203,117 @@ class _EndContractScreenState extends State<EndContractScreen> {
     }
   }
 
+  Widget _buildFreelancerInfoCard() {
+    if (isLoadingFreelancer) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: const Row(
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundColor: Colors.grey,
+            ),
+            SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 120,
+                    height: 20,
+                    child: LinearProgressIndicator(),
+                  ),
+                  SizedBox(height: 8),
+                  SizedBox(
+                    width: 80,
+                    height: 16,
+                    child: LinearProgressIndicator(),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final freelancerName = freelancerData?['freelancer_name'] ?? 'Freelancer';
+    final contractTitle = freelancerData?['contract_title'] ?? 'Contract';
+    final profileImage = freelancerData?['freelancer_profile_image'] ?? 'assets/images/profileimg.png';
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Profile Image
+          CircleAvatar(
+            radius: 30,
+            backgroundImage: NetworkImage(profileImage),
+            onBackgroundImageError: (exception, stackTrace) {
+              // Fallback to asset image if network image fails
+            },
+            child: Image.asset(
+              "assets/images/profileimg.png",
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(width: 16),
+          
+          // Freelancer Details
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  freelancerName,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  contractTitle,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final freelancerName = freelancerData?['freelancer_name'] ?? 'the freelancer';
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.backgroundColor,
@@ -182,7 +344,7 @@ class _EndContractScreenState extends State<EndContractScreen> {
                   const Text(
                     "Leave Feedback",
                     style: TextStyle(
-                      fontSize: 28,
+                      fontSize: 22,
                       fontWeight: FontWeight.w700,
                       color: Colors.black87,
                     ),
@@ -190,83 +352,13 @@ class _EndContractScreenState extends State<EndContractScreen> {
                   const SizedBox(height: 20),
                   
                   // Freelancer Info Card
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        // Profile Image
-                        const CircleAvatar(
-                          radius: 30,
-                          backgroundImage: AssetImage("assets/images/profileimg.png"),
-                        ),
-                        const SizedBox(width: 16),
-                        
-                        // Freelancer Details
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                "Darlene Robertson",
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black87,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                "Contract Title",
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _buildFreelancerInfoCard(),
                   
                   const SizedBox(height: 25),
-                  
-                  // Public Feedback Section
-                  const Text(
-                    "Public Feedback",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
                   Text(
-                    "This feedback will be shared publicly on their profile after they have left feedback to you",
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 25),
-                  
-                  // Give Feedback Section
-                  const Text(
-                    "Give feedback to Darlene",
-                    style: TextStyle(
-                      fontSize: 20,
+                    "Give feedback to $freelancerName",
+                    style: const TextStyle(
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: Colors.black87,
                     ),
@@ -350,13 +442,23 @@ class _EndContractScreenState extends State<EndContractScreen> {
                                   color: Colors.black87,
                                 ),
                               ),
-                              Text(
-                                totalScore.toStringAsFixed(1),
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.amber,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    totalScore.toStringAsFixed(1),
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.amber,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.star,
+                                    color: Colors.amber,
+                                    size: 20,
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -393,7 +495,7 @@ class _EndContractScreenState extends State<EndContractScreen> {
                     child: TextField(
                       maxLines: 5,
                       decoration: InputDecoration(
-                        hintText: "Tell us about your experience working with Darlene...",
+                        hintText: "Tell us about your experience working with $freelancerName...",
                         hintStyle: TextStyle(color: Colors.grey.shade500),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),

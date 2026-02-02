@@ -400,7 +400,7 @@ class _OverviewTabState extends State<OverviewTab> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const EndContractScreen(),
+                        builder: (_) => EndContractScreen(contractId: widget.contractId,),
                       ),
                     );
                   },

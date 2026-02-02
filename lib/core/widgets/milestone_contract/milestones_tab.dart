@@ -346,7 +346,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const EndContractScreen(),
+                              builder: (_) => EndContractScreen(contractId: widget.contractId),
                             ),
                           );
                         },

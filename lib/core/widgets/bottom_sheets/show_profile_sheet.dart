@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
@@ -24,33 +25,48 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
   @override
   void initState() {
     super.initState();
-    _loadProfile();
+    _loadProfileFromStorage();
   }
 
-  Future<void> _loadProfile() async {
+  Future<void> _loadProfileFromStorage() async {
     try {
-      final response = await _authUser.callApi(
-        method: "GET",
-        api: "/user/details",
-        requireAuth: true,
-      );
-
-      if (response != null &&
-          response["status"] == 1 &&
-          response["response"]?["data"] != null) {
-
-        profile = SidebarProfileModel.fromJson(response["response"]["data"]);
-
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('profile_image', profile!.image);
-
-        setState(() => isLoading = false);
-      }
- else {
+      final prefs = await SharedPreferences.getInstance();
+      final memberDataString = prefs.getString('member_data');
+      
+      if (memberDataString != null && memberDataString.isNotEmpty) {
+        final memberData = jsonDecode(memberDataString);
+        
+        // Your structure: {status: 1, response: {data: {...}}}
+        if (memberData["status"] == 1 && 
+            memberData["response"] != null && 
+            memberData["response"]["data"] != null) {
+          
+          final userData = memberData["response"]["data"];
+          print('Loaded user data from storage in profile sheet: $userData');
+          
+          // Create profile from stored data
+          profile = SidebarProfileModel(
+            name: userData['profile_name'] ?? 'No Name',
+            designation: '', // You might need to store designation separately
+            image: userData['logo'] ?? ''
+          );
+          
+          // Extract member_type
+          final extractedMemberType = userData['member_type'];
+          memberType = extractedMemberType;
+          
+          setState(() => isLoading = false);
+        } else {
+          isLoading = false;
+        }
+      } else {
         isLoading = false;
       }
-    } catch (_) {
-      isLoading = false;
+    } catch (e) {
+      print('Error loading profile from storage in profile sheet: $e');
+      setState(() {
+        isLoading = false;
+      });
     }
   }
 
@@ -112,7 +128,9 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
             iconColor: Colors.deepOrange,
             onTap: () async {
               final prefs = await SharedPreferences.getInstance();
-              await prefs.clear();
+              await prefs.remove('member_data');
+              await prefs.remove('member_type');
+              await prefs.remove('profile_image');
 
               userSession.isFreelancer.value = false;
 
@@ -127,6 +145,7 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
       ),
     );
   }
+  
   Widget _menuItem({
     required IconData icon,
     required String title,
@@ -145,6 +164,7 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
       onTap: onTap,
     );
   }
+  
   /// PROFILE UI
   Widget _buildProfileRow() {
     return Row(
@@ -205,6 +225,29 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
           ],
         ),
       ],
+    );
+  }
+}
+
+// SidebarProfileModel class (same as before)
+class SidebarProfileModel {
+  final String name;
+  final String designation;
+  final String image;
+
+  SidebarProfileModel({
+    required this.name,
+    required this.designation,
+    required this.image,
+  });
+
+  factory SidebarProfileModel.fromJson(Map<String, dynamic> json) {
+    final memberInfo = json['memberInfo'];
+
+    return SidebarProfileModel(
+      name: memberInfo['member_name'] ?? '',
+      designation: memberInfo['member_heading'] ?? '',
+      image: memberInfo['logo'] ?? '',
     );
   }
 }
