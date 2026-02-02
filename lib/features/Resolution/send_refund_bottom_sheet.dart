@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 class SendRefundBottomSheet extends StatefulWidget {
   final String disputeAmount;
-  final Function(double)? onConfirm;
-  final bool isPartialRefundAvailable;
+  final Function()? onConfirm;
+  final String milestoneId;
+  final String? contractId;
 
   const SendRefundBottomSheet({
     Key? key,
     required this.disputeAmount,
     this.onConfirm,
-    this.isPartialRefundAvailable = false,
+    required this.milestoneId,
+    this.contractId,
   }) : super(key: key);
 
   @override
@@ -18,13 +21,59 @@ class SendRefundBottomSheet extends StatefulWidget {
 }
 
 class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
-  String _selectedOption = 'whole_amount';
-  double _customAmount = 0.0;
+  bool _isLoading = false;
+  String _errorMessage = '';
+
+  Future<void> _sendRefund() async {
+    if (_isLoading) return;
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = '';
+    });
+
+    try {
+      final response = await AuthUser().callApi(
+        method: "CUSTOM_POST",
+        api: "/workroom/accept_dispute_request",
+        requireAuth: true,
+        data: {
+          'milestone_id': widget.milestoneId,
+          'contract_id': widget.contractId,
+        },
+      );
+      if (response is Map<String, dynamic> && response["status"] == 1) {
+        if (widget.onConfirm != null) {
+          widget.onConfirm!();
+        }
+        Navigator.pop(context);
+        
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Refund of ${widget.disputeAmount} sent successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        setState(() {
+          _errorMessage = response["message"] ?? 'Failed to process refund';
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      print("Error sending refund: $e");
+      setState(() {
+        _errorMessage = 'Network error. Please try again.';
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
-    final maxHeight = screenHeight * 0.85;
+    final maxHeight = screenHeight * 0.7; // Reduced height since no amount selection
 
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -63,6 +112,59 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
               
               const SizedBox(height: 16),
               
+              // Error message
+              if (_errorMessage.isNotEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.red.withOpacity(0.3)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline, color: Colors.red, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _errorMessage,
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              
+              // Warning Section
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.warning_amber, color: Colors.orange, size: 24),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'You are about to send a refund of ${widget.disputeAmount}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              
+              const SizedBox(height: 20),
+              
               // Important Information Section
               const Text(
                 'Important Information',
@@ -77,9 +179,11 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _buildInfoItem('Refund amount: ${widget.disputeAmount} (full amount)'),
+                  const SizedBox(height: 8),
                   _buildInfoItem('Refunds will be processed within 5-7 business days'),
                   const SizedBox(height: 8),
-                  _buildInfoItem('The refund amount will be deducted from your account balance'),
+                  _buildInfoItem('The amount will be deducted from your account balance'),
                   const SizedBox(height: 8),
                   _buildInfoItem('Once initiated, refunds cannot be cancelled'),
                   const SizedBox(height: 8),
@@ -87,7 +191,37 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                 ],
               ),
               
-             
+              const SizedBox(height: 24),
+              
+              // Dispute Amount Summary
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Total Refund Amount:',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black,
+                      ),
+                    ),
+                    Text(
+                      widget.disputeAmount,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               
               const SizedBox(height: 24),
               
@@ -96,7 +230,7 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: _isLoading ? null : () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         side: BorderSide(color: Colors.grey.shade400),
@@ -117,16 +251,7 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () {
-                        final amount = _selectedOption == 'whole_amount'
-                          ? _parseAmount(widget.disputeAmount)
-                          : _customAmount;
-                        
-                        if (widget.onConfirm != null && amount > 0) {
-                          widget.onConfirm!(amount);
-                        }
-                        Navigator.pop(context);
-                      },
+                      onPressed: _isLoading ? null : _sendRefund,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -134,14 +259,23 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Send Refund',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Confirm Refund',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -177,67 +311,5 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
         ),
       ],
     );
-  }
-
-  Widget _buildRadioOption({
-    required String value,
-    required String title,
-    required String subtitle,
-    required bool isSelected,
-    required ValueChanged<String?> onChanged,
-  }) {
-    return GestureDetector(
-      onTap: () => onChanged(value),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withOpacity(0.1) : Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : Colors.grey.shade300,
-          ),
-        ),
-        child: Row(
-          children: [
-            Radio<String>(
-              value: value,
-              groupValue: _selectedOption,
-              onChanged: onChanged,
-              activeColor: AppColors.primary,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: isSelected ? AppColors.primary : Colors.black,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  double _parseAmount(String amount) {
-    // Remove currency symbol and any non-numeric characters except decimal point
-    final numericString = amount.replaceAll(RegExp(r'[^\d.]'), '');
-    return double.tryParse(numericString) ?? 0.0;
   }
 }

@@ -415,7 +415,7 @@ class _DisputeListState extends State<DisputeList> {
       child: InkWell(
         onTap: () {
           Navigator.push(context, MaterialPageRoute(
-            builder: (context) => DisputeDetailsScreen(disputeId: dispute['id']),
+            builder: (context) => DisputeDetailsScreen(disputeId: dispute['id'], contractId: '', isApproved: false,),
           ));
         },
         borderRadius: BorderRadius.circular(12),

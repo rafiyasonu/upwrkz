@@ -1,12 +1,18 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 class AdditionalInfoBottomSheet extends StatefulWidget {
-  final Function(String, List<String>)? onSubmit;
+  final String milestoneId;
+  final String contractId;
 
   const AdditionalInfoBottomSheet({
     Key? key,
-    this.onSubmit,
+    required this.milestoneId,
+    required this.contractId,
   }) : super(key: key);
 
   @override
@@ -15,7 +21,11 @@ class AdditionalInfoBottomSheet extends StatefulWidget {
 
 class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
   final TextEditingController _textController = TextEditingController();
-  final List<String> _attachments = [];
+  List<Map<String, dynamic>> uploadedFiles = [];
+  bool isUploading = false;
+  bool _isLoading = false;
+  bool _isSubmitting = false;
+  String _errorMessage = '';
   int _characterCount = 0;
   final int _maxCharacters = 2000;
 
@@ -38,28 +48,210 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
     });
   }
 
-  void _addAttachment() async {
-    // This is a placeholder for actual image picker logic
-    // In a real app, you would use image_picker package here
-    if (_attachments.length < 5) {
+  // ---------------- ATTACHMENT UPLOAD FUNCTION ----------------
+  Future<bool> _uploadAttachment(File file) async {
+    try {
+      final response = await AuthUser().callApi(
+        method: "CUSTOM_POST",
+        api: "/upload_attachment",
+        requireAuth: true,
+        data: {
+          "from": "bid",
+          "fileinput": file,
+        },
+      );
+
+      if (response is Map<String, dynamic> && response["status"] == 1) {
+        final uploadResponse = response["response"]?["upload_response"];
+        
+        if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
+          setState(() {
+            uploadedFiles.add(uploadResponse);
+          });
+          
+          _showSuccess("File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}");
+          return true;
+        } else {
+          _showError("Invalid upload response format");
+          return false;
+        }
+      } else {
+        _showError("Upload failed: ${response?["message"] ?? "Unknown error"}");
+        return false;
+      }
+    } catch (e) {
+      _showError("Upload error: $e");
+      return false;
+    }
+  }
+
+  // ---------------- AUTO UPLOAD WHEN FILES ARE SELECTED ----------------
+  Future<void> _autoUploadSelectedFiles(List<File> files) async {
+    if (files.isEmpty) return;
+    
+    setState(() {
+      isUploading = true;
+    });
+    
+    int successCount = 0;
+    for (var file in files) {
+      final success = await _uploadAttachment(file);
+      if (success) successCount++;
+    }
+    
+    setState(() {
+      isUploading = false;
+    });
+    
+    if (successCount > 0) {
+      _showSuccess("$successCount file(s) uploaded successfully!");
+    }
+  }
+
+  // ---------------- DELETE UPLOADED FILE ----------------
+  void _deleteUploadedFile(int index) {
+    if (index >= 0 && index < uploadedFiles.length) {
+      final file = uploadedFiles[index];
+      final isExistingFile = file["is_new"] == "0";
+      
+      if (isExistingFile) {
+        // For existing files, show confirmation dialog
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text("Remove File?"),
+            content: Text("Are you sure you want to remove ${file["original_name"]} from this proposal?"),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Cancel"),
+              ),
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    uploadedFiles.removeAt(index);
+                  });
+                  Navigator.pop(context);
+                  _showSuccess("File removed from proposal");
+                },
+                child: const Text("Remove", style: TextStyle(color: Colors.red)),
+              ),
+            ],
+          ),
+        );
+      } else {
+        // For new files, just remove
+        setState(() {
+          uploadedFiles.removeAt(index);
+        });
+        _showSuccess("File removed");
+      }
+    }
+  }
+
+  // ---------------- FILE PICKER ----------------
+  Future<void> _pickFiles() async {
+    final result = await FilePicker.platform.pickFiles(
+      allowMultiple: true,
+      type: FileType.any,
+    );
+    if (result != null) {
+      final files = result.paths.map((e) => File(e!)).toList();
+      await _autoUploadSelectedFiles(files);
+    }
+  }
+
+  // ---------------- CHECK IF SUBMIT IS ENABLED ----------------
+  bool _isSubmitEnabled() {
+    final description = _textController.text.trim();
+    return description.isNotEmpty && 
+           description.length >= 10 && 
+           !isUploading && 
+           !_isSubmitting;
+  }
+
+  // ---------------- SEND ADDITIONAL INFORMATION ----------------
+  Future<void> _sendAdditionalInformation() async {
+    if (!_isSubmitEnabled()) return;
+    
+    final description = _textController.text.trim();
+    
+    if (description.isEmpty) {
+      _showError("Please enter additional information");
+      return;
+    }
+
+    if (description.length < 10) {
+      _showError("Please provide more detailed information (minimum 10 characters)");
+      return;
+    }
+
+    if (isUploading) {
+      _showError("Please wait for file uploads to complete");
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = '';
+    });
+
+    try {
+
+      final response = await AuthUser().callApi(
+        method: "CUSTOM_POST",
+        api: "/workroom/negotiation_send_request",
+        requireAuth: true,
+        data: {
+          'milestone_id': widget.milestoneId,
+          'contract_id': widget.contractId,
+          'details': description,
+          'projectfile': json.encode(uploadedFiles),
+          'is_additional': '1',
+        },
+      );
+      
+      print('API Response: $response');
+      
+      if (response is Map<String, dynamic> && response["status"] == 1) {
+        _showSuccess("Additional information submitted successfully!");
+        await Future.delayed(const Duration(milliseconds: 500));
+        Navigator.pop(context, true); // Return true to indicate success
+      } else {
+        setState(() {
+          _errorMessage = response["message"] ?? 'Failed to submit additional information';
+          _isSubmitting = false;
+        });
+      }
+    } catch (e) {
+      print("Error submitting additional information: $e");
       setState(() {
-        _attachments.add('attachment_${_attachments.length + 1}');
+        _errorMessage = 'Network error. Please try again.';
+        _isSubmitting = false;
       });
     }
   }
 
-  void _removeAttachment(int index) {
-    setState(() {
-      _attachments.removeAt(index);
-    });
+  void _showError(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
-  void _submit() {
-    final text = _textController.text.trim();
-    if (widget.onSubmit != null) {
-      widget.onSubmit!(text, _attachments);
+  void _showSuccess(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.green,
+        ),
+      );
     }
-    Navigator.pop(context);
   }
 
   @override
@@ -104,6 +296,31 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
               
               const SizedBox(height: 12),
               
+              // Error message
+              if (_errorMessage.isNotEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.red.withOpacity(0.3)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline, color: Colors.red, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _errorMessage,
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              
               // Description
               Text(
                 'Provide any additional information, evidence, or clarifications that support your case. This information will be reviewed and added to the case file.',
@@ -113,99 +330,150 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   height: 1.5,
                 ),
               ),
+              
               const SizedBox(height: 20),
               
-              // Text Field
-              TextField(
-                controller: _textController,
-                maxLines: 4,
-                maxLength: _maxCharacters,
-                decoration: InputDecoration(
-                  hintText: 'Type your additional information here...',
-                  hintStyle: TextStyle(color: Colors.grey.shade500),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.grey.shade300),
+              // Text Field with character count
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    controller: _textController,
+                    maxLines: 6,
+                    maxLength: _maxCharacters,
+                    decoration: InputDecoration(
+                      hintText: 'Type your additional information here...',
+                      hintStyle: TextStyle(color: Colors.grey.shade500),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.grey.shade300),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: AppColors.primary),
+                      ),
+                      contentPadding: const EdgeInsets.all(16),
+                    ),
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppColors.primary),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${_characterCount}/$_maxCharacters characters',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: _characterCount > _maxCharacters ? Colors.red : Colors.grey.shade600,
+                      ),
+                    ),
                   ),
-                  contentPadding: const EdgeInsets.all(16),
-                ),
+                ],
               ),
+              
               const SizedBox(height: 20),
               
               // Attachments Section
-              const Text(
-                'Attachments',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Attachments',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                  ),
+                  Text(
+                    '${uploadedFiles.length}/5 files',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
               ),
+              
               const SizedBox(height: 8),
               
-              // Attachments Grid
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 8,
-                  childAspectRatio: 1,
-                ),
-                itemCount: _attachments.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == _attachments.length && _attachments.length < 5) {
-                    // Add button
-                    return GestureDetector(
-                      onTap: _addAttachment,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.grey.shade300,
-                          ),
-                        ),
-                        child: const Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.add, size: 28, color: Colors.grey),
-                            SizedBox(height: 6),
-                            Text(
-                              'Attach Image',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ],
+              // Upload button and loading indicator
+              if (isUploading)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
                         ),
                       ),
-                    );
-                  } else if (index < _attachments.length) {
-                    // Image thumbnail
+                      const SizedBox(width: 8),
+                      Text(
+                        'Uploading files...',
+                        style: TextStyle(
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              
+              // Attachments Grid
+              if (uploadedFiles.isNotEmpty)
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 8,
+                    childAspectRatio: 1,
+                  ),
+                  itemCount: uploadedFiles.length,
+                  itemBuilder: (context, index) {
+                    final file = uploadedFiles[index];
+                    final fileName = file["original_name"] ?? "file_$index";
+                    final fileType = file["file_type"] ?? "";
+                    
                     return Stack(
                       children: [
                         Container(
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade200,
+                            color: Colors.grey.shade100,
                             borderRadius: BorderRadius.circular(12),
-                            image: const DecorationImage(
-                              image: AssetImage('assets/placeholder_image.png'),
-                              fit: BoxFit.cover,
-                            ),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                _getFileIcon(fileType),
+                                size: 32,
+                                color: Colors.grey.shade600,
+                              ),
+                              const SizedBox(height: 6),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                child: Text(
+                                  _truncateFileName(fileName),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.grey.shade700,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  maxLines: 2,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         Positioned(
                           top: 4,
                           right: 4,
                           child: GestureDetector(
-                            onTap: () => _removeAttachment(index),
+                            onTap: () => _deleteUploadedFile(index),
                             child: Container(
                               padding: const EdgeInsets.all(4),
                               decoration: const BoxDecoration(
@@ -222,10 +490,49 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                         ),
                       ],
                     );
-                  }
-                  return const SizedBox.shrink();
-                },
-              ),
+                  },
+                ),
+              
+              // Add Attachment Button
+              if (uploadedFiles.length < 5)
+                GestureDetector(
+                  onTap: isUploading || _isSubmitting ? null : _pickFiles,
+                  child: Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isUploading || _isSubmitting 
+                          ? Colors.grey.shade200 
+                          : Colors.grey.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.grey.shade300,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.attach_file, 
+                          size: 20, 
+                          color: isUploading || _isSubmitting 
+                              ? Colors.grey.shade400 
+                              : Colors.grey.shade600
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Add Attachment (${uploadedFiles.length}/5)',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: isUploading || _isSubmitting 
+                                ? Colors.grey.shade400 
+                                : Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               
               const SizedBox(height: 24),
               
@@ -234,7 +541,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: _isSubmitting ? null : () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         side: BorderSide(color: Colors.grey.shade400),
@@ -255,22 +562,35 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: _submit,
+                      onPressed: _isSubmitEnabled() && !_isSubmitting 
+                          ? _sendAdditionalInformation 
+                          : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: _isSubmitEnabled() && !_isSubmitting 
+                            ? AppColors.primary 
+                            : AppColors.primary.withOpacity(0.5),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Submit',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
+                      child: _isSubmitting
+                          ? SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Submit',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -283,5 +603,35 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
         ),
       ),
     );
+  }
+
+  IconData _getFileIcon(String fileType) {
+    if (fileType.contains('image')) {
+      return Icons.image;
+    } else if (fileType.contains('pdf')) {
+      return Icons.picture_as_pdf;
+    } else if (fileType.contains('word') || fileType.contains('doc')) {
+      return Icons.description;
+    } else if (fileType.contains('excel') || fileType.contains('sheet')) {
+      return Icons.table_chart;
+    } else if (fileType.contains('video')) {
+      return Icons.video_file;
+    } else if (fileType.contains('audio')) {
+      return Icons.audio_file;
+    } else if (fileType.contains('zip') || fileType.contains('rar')) {
+      return Icons.folder_zip;
+    } else {
+      return Icons.insert_drive_file;
+    }
+  }
+
+  String _truncateFileName(String fileName) {
+    if (fileName.length <= 15) return fileName;
+    final extension = fileName.split('.').last;
+    final nameWithoutExtension = fileName.substring(0, fileName.lastIndexOf('.'));
+    final truncatedName = nameWithoutExtension.length > 12 
+        ? '${nameWithoutExtension.substring(0, 12)}...'
+        : nameWithoutExtension;
+    return '$truncatedName.$extension';
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/features/Resolution/dispute_details.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/make_dispute.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/milestone_details.dart';
 
@@ -12,7 +13,7 @@ import '../buttons/full_width_button.dart';
 class MilestonesTab extends StatefulWidget {
   final String contractId;
 
-  const MilestonesTab({super.key, required this.contractId,});
+  const MilestonesTab({super.key, required this.contractId});
 
   @override
   State<MilestonesTab> createState() => _MilestonesTabState();
@@ -25,15 +26,15 @@ class _MilestonesTabState extends State<MilestonesTab> {
   bool isLoading = true;
   bool isInitiating = false; // Track initiating state
   String? memberType;
-  
+
   @override
   void initState() {
     super.initState();
-     _loadMemberType();
+    _loadMemberType();
     _fetchOverview();
   }
 
-    Future<void> _loadMemberType() async {
+  Future<void> _loadMemberType() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
       memberType = prefs.getString('member_type');
@@ -71,9 +72,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
       final response = await _auth.callApi(
         method: "CUSTOM_POST",
         api: "/workroom/workstart",
-        data: {
-          "mid": milestoneId,
-        },
+        data: {"mid": milestoneId},
         requireAuth: true,
       );
 
@@ -84,11 +83,13 @@ class _MilestonesTabState extends State<MilestonesTab> {
       if (response != null && response['status'] == 1) {
         // Show success message
         _showSuccessDialog("Milestone initiated successfully!");
-        
+
         // Refresh the data
         await _fetchOverview();
       } else {
-        _showErrorDialog("Failed to initiate milestone: ${response?['message'] ?? 'Unknown error'}");
+        _showErrorDialog(
+          "Failed to initiate milestone: ${response?['message'] ?? 'Unknown error'}",
+        );
       }
     } catch (e) {
       setState(() {
@@ -99,12 +100,18 @@ class _MilestonesTabState extends State<MilestonesTab> {
   }
 
   // Show confirmation modal
-  void _showInitiateConfirmation(BuildContext context, String milestoneId, String milestoneTitle) {
+  void _showInitiateConfirmation(
+    BuildContext context,
+    String milestoneId,
+    String milestoneTitle,
+  ) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("Confirm Initiate"),
-        content: Text("Are you sure you want to initiate the milestone:\n\"$milestoneTitle\"?"),
+        content: Text(
+          "Are you sure you want to initiate the milestone:\n\"$milestoneTitle\"?",
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -115,10 +122,11 @@ class _MilestonesTabState extends State<MilestonesTab> {
               Navigator.pop(context); // Close dialog
               _initiateMilestone(milestoneId);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+            child: const Text(
+              "Yes, Initiate",
+              style: TextStyle(color: Colors.white),
             ),
-            child: const Text("Yes, Initiate" ,style: TextStyle(color: Colors.white),),
           ),
         ],
       ),
@@ -283,11 +291,13 @@ class _MilestonesTabState extends State<MilestonesTab> {
             children: [
               _activityRow("Budget", "\$${contract!.contractAmount}"),
               _activityRow("In Escrow", "\$${contract!.inEscrow ?? 0}"),
-              _activityRow("Milestones Paid", "\$${contract!.milestonePaid ?? 0}"),
+              _activityRow(
+                "Milestones Paid",
+                "\$${contract!.milestonePaid ?? 0}",
+              ),
               _activityRow("Not Started", "\$${contract!.notStarted ?? 0}"),
               _activityRow("Remaining", "\$${contract!.balanceRemain}"),
               _activityRow("Total Spent", "\$${contract!.totalBill}"),
-
             ],
           ),
         ),
@@ -374,11 +384,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 6,
-            offset: Offset(0, 3),
-          ),
+          BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
         ],
       ),
       child: Column(
@@ -386,13 +392,10 @@ class _MilestonesTabState extends State<MilestonesTab> {
         children: [
           const Text(
             "Milestones",
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const Divider(),
-         
+
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -400,10 +403,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
             itemBuilder: (context, index) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: _milestoneCard(
-                  context,
-                  contract!.milestones[index],
-                ),
+                child: _milestoneCard(context, contract!.milestones[index]),
               );
             },
           ),
@@ -412,16 +412,21 @@ class _MilestonesTabState extends State<MilestonesTab> {
     );
   }
 
-  Widget _milestoneCard(
-      BuildContext context,
-      ContractMilestone milestone,
-      ) {
+  Widget _milestoneCard(BuildContext context, ContractMilestone milestone) {
+    // Check if this milestone is disputed
+    bool isDisputed = contract!.disputedMilestone.any(
+      (disputed) => disputed.contractMilestoneId == milestone.id,
+    );
+
     return GestureDetector(
       onTap: () {
+        debugPrint("👉 Milestone tapped: ${milestone.id}");
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => MilestoneDetailsScreen(contract_milestone_id: int.parse(milestone.id)),
+            builder: (_) => MilestoneDetailsScreen(
+              contract_milestone_id: int.parse(milestone.id),
+            ),
           ),
         );
       },
@@ -436,7 +441,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// LEFT CONTENT
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,22 +452,18 @@ class _MilestonesTabState extends State<MilestonesTab> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+
                   const SizedBox(height: 4),
+
                   Row(
                     children: [
-                      const Text(
-                        "Budget: ",
-                        style: TextStyle(fontSize: 13),
-                      ),
+                      const Text("Budget: ", style: TextStyle(fontSize: 13)),
                       Text(
                         "\$${milestone.amount}",
                         style: const TextStyle(fontSize: 13),
                       ),
                       const SizedBox(width: 12),
-                      const Text(
-                        "Due: ",
-                        style: TextStyle(fontSize: 13),
-                      ),
+                      const Text("Due: ", style: TextStyle(fontSize: 13)),
                       Text(
                         milestone.dueDate,
                         style: const TextStyle(fontSize: 13),
@@ -471,12 +471,115 @@ class _MilestonesTabState extends State<MilestonesTab> {
                     ],
                   ),
 
-                  /// ✅ SHOW INITIATE BUTTON ONLY WHEN is_escrow == 0 AND memberType == 'C'
+                  // Make Dispute Button - Condition 1
+                  if (milestone.isEscrow &&
+                      !milestone.isApproved &&
+                      memberType == 'C' &&
+                      !isDisputed) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 32,
+                      child: OutlinedButton(
+                        onPressed: () {
+                          debugPrint(
+                            "🚨 Make Dispute clicked for milestone ${milestone.id}",
+                          );
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => MakeDispute(
+                                milestoneId: milestone.id,
+                                contractId: widget.contractId,
+                              ),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.red),
+                          backgroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                        ),
+                        child: const Text(
+                          "Make Dispute",
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  // View Dispute Button - Condition 2
+                  if (isDisputed) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 32,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          // Check if milestone is disputed and get dispute ID
+                          for (var disputed in contract!.disputedMilestone) {
+                            if (disputed.contractMilestoneId == milestone.id) {
+                              debugPrint(
+                                "👁️ View Dispute clicked for milestone ${milestone.id}, Dispute ID: ${disputed.projectContractDisputeId}",
+                              );
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => DisputeDetailsScreen(
+                                    disputeId:
+                                        disputed.contractMilestoneId,
+                                        contractId:widget.contractId ,
+                                        isApproved :milestone.isApproved
+                                  ),
+                                ),
+                              );
+                              return;
+                            }
+                          }
+
+                          // If no dispute found, show error
+                          debugPrint(
+                            "⚠️ No dispute found for milestone ${milestone.id}",
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                "No dispute details found for this milestone",
+                              ),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                        ),
+                        child: const Text(
+                          "View Dispute",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  // Initiate Button for non-escrow milestones
                   if (!milestone.isEscrow) ...[
                     const SizedBox(height: 8),
                     if (memberType == 'C') ...[
                       isInitiating
-                          ? SizedBox(
+                          ? const SizedBox(
                               height: 28,
                               child: Center(
                                 child: SizedBox(
@@ -493,10 +596,19 @@ class _MilestonesTabState extends State<MilestonesTab> {
                               height: 28,
                               child: ElevatedButton(
                                 onPressed: () {
-                                  _showInitiateConfirmation(context, milestone.id, milestone.title);
+                                  debugPrint(
+                                    "▶️ Initiate pressed for milestone ${milestone.id}",
+                                  );
+                                  _showInitiateConfirmation(
+                                    context,
+                                    milestone.id,
+                                    milestone.title,
+                                  );
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
                                   backgroundColor: AppColors.primary,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
@@ -514,9 +626,11 @@ class _MilestonesTabState extends State<MilestonesTab> {
                               ),
                             ),
                     ] else ...[
-                      // Show "Not Started" text for non-C member types
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(6),
@@ -595,23 +709,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
             ],
           ),
         ),
-        PopupMenuItem<String>(
-          value: "dispute",
-          child: Row(
-            children: [
-              Icon(Icons.error_outline, size: 20, color: Colors.black54),
-              SizedBox(width: 6),
-              Text(
-                "Make Dispute",
-                style: TextStyle(
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 16,
-                ),
-              ),
-            ],
-          ),
-        ),
       ],
     );
 
@@ -624,15 +721,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
 
       case "new":
         debugPrint("New Contract");
-        break;
-
-      case "dispute":
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const MakeDispute(),
-          ),
-        );
         break;
     }
   }

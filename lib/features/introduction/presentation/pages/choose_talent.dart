@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
-import 'package:upwrkz/features/introduction/presentation/pages/evaluate_bids.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/buttons/next_button.dart';
@@ -18,7 +18,6 @@ class ChooseTalent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               /// Skip Button
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -142,19 +141,18 @@ class ChooseTalent extends StatelessWidget {
                   const Spacer(),
                   NextButton(
                     text: "Get Started",
-                    onTap: () {
-                      Navigator.push(
+                    onTap: () async {
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.setBool('onboarding_done', true);
+
+                      Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const Login(),
-                        ),
+                        MaterialPageRoute(builder: (context) => const Login()),
                       );
                     },
-                  )
+                  ),
                 ],
               ),
-
-
             ],
           ),
         ),

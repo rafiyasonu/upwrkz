@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/introduction/presentation/pages/choose_talent.dart';
 import '../../../../core/widgets/buttons/next_button.dart';
@@ -13,11 +14,10 @@ class EvaluateBids extends StatelessWidget {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+          padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               /// Skip Button
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -58,8 +58,10 @@ class EvaluateBids extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () {
-                        Navigator.push(
+                      onPressed: () async {
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.setBool('onboarding_done', true);
+                        Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
                             builder: (context) => const Login(),
@@ -149,11 +151,9 @@ class EvaluateBids extends StatelessWidget {
                         ),
                       );
                     },
-                  )
+                  ),
                 ],
               ),
-
-
             ],
           ),
         ),

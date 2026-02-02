@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
@@ -5,21 +6,18 @@ import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 class MakeDispute extends StatefulWidget {
- 
+  final String contractId;
+  final String milestoneId;
+
   const MakeDispute({
-    super.key,
-  });
-  
-  get milestoneId => null;
-  
-  get projectId => null;
-  
-  get otherPartyId => null;
+    Key? key,
+    required this.contractId,
+    required this.milestoneId,
+  }) : super(key: key);
 
   @override
   State<MakeDispute> createState() => _MakeDisputeState();
 }
-
 class _MakeDisputeState extends State<MakeDispute> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _descriptionController = TextEditingController();
@@ -153,11 +151,6 @@ class _MakeDisputeState extends State<MakeDispute> {
     }
   }
 
-  void _removeAttachment(int index) {
-    setState(() {
-      _attachments.removeAt(index);
-    });
-  }
 
   void _showSuccess(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -182,34 +175,20 @@ class _MakeDisputeState extends State<MakeDispute> {
       setState(() {
         isSubmitting = true;
       });
-
-      // Prepare attachments data for API
-      List<String> attachmentNames = [];
-      for (var file in uploadedFiles) {
-        if (file["file_name"] != null && file["file_name"].toString().isNotEmpty) {
-          attachmentNames.add(file["file_name"].toString());
-        }
-      }
-
-      // Prepare the dispute data
-      final Map<String, dynamic> disputeData = {
-        "milestone_id": widget.milestoneId,
-        "project_id": widget.projectId,
-        "other_party_id": widget.otherPartyId,
-        "dispute_reason": _descriptionController.text,
-        "attachments": attachmentNames,
-      };
-
-      print("Submitting dispute data: $disputeData");
-
-      // Call API to submit dispute
+     print('ssss m:${widget.contractId}');
+     print('ssss m:${widget.milestoneId}');
       final response = await AuthUser().callApi(
-        method: "POST",
-        api: "/submit_dispute", // Update with your actual dispute API endpoint
+        method: "CUSTOM_POST",
+        api: "/workroom/dispute_request",
         requireAuth: true,
-        data: disputeData,
+        data: {
+          "contract_id": widget.contractId,
+          "milestone_id": widget.milestoneId,
+          "details": _descriptionController.text.trim(),
+          "projectfile": jsonEncode(uploadedFiles),
+        },
       );
-
+      print('ssss m:${response}');
       if (response is Map<String, dynamic>) {
         if (response["status"] == 1) {
           // Success

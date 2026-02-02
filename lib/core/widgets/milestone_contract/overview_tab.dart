@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/end_contract_screen.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/make_dispute.dart';
+import 'package:upwrkz/features/freelancer_list/presentation/pages/hire_freelancer.dart';
 import '../../../Utils/auth_user.dart';
 import '../../../features/contract/data/models/overview_model.dart';
 import '../buttons/full_width_button.dart';
 
 class OverviewTab extends StatefulWidget {
   final String contractId;
-  final bool isHourly; // Add this parameter to know contract type
+  final bool isHourly;
 
   const OverviewTab({
     super.key,
     required this.contractId,
-    required this.isHourly, // Add this
+    required this.isHourly,
   });
 
   @override
@@ -510,28 +511,27 @@ class _OverviewTabState extends State<OverviewTab> {
         );
       }
 
-      // Only show Make Dispute for NON-hourly contracts (milestone projects)
-      if (!widget.isHourly) {
-        menuItems.add(
-          const PopupMenuItem<String>(
-            value: "make_dispute",
-            child: Row(
-              children: [
-                Icon(Icons.warning, size: 20, color: Colors.orange),
-                SizedBox(width: 6),
-                Text(
-                  "Make Dispute",
-                  style: TextStyle(
-                    color: Colors.orange,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      }
+      // if (!widget.isHourly) {
+      //   menuItems.add(
+      //     const PopupMenuItem<String>(
+      //       value: "make_dispute",
+      //       child: Row(
+      //         children: [
+      //           Icon(Icons.warning, size: 20, color: Colors.orange),
+      //           SizedBox(width: 6),
+      //           Text(
+      //             "Make Dispute",
+      //             style: TextStyle(
+      //               color: Colors.orange,
+      //               fontWeight: FontWeight.w500,
+      //               fontSize: 16,
+      //             ),
+      //           ),
+      //         ],
+      //       ),
+      //     ),
+      //   );
+      // }
     }
 
     // Don't show menu if no items (memberType is not 'C')
@@ -573,9 +573,9 @@ class _OverviewTabState extends State<OverviewTab> {
         }
         break;
 
-      case "make_dispute":
-        _navigateToMakeDispute();
-        break;
+      // case "make_dispute":
+      //   _navigateToMakeDispute();
+      //   break;
     }
   }
 
@@ -594,19 +594,15 @@ class _OverviewTabState extends State<OverviewTab> {
   void _navigateToNewContract() {
     debugPrint("Navigate to New Contract screen");
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("New Contract functionality - Implement this"),
-        duration: Duration(seconds: 2),
-      ),
-    );
-  }
-
-  void _navigateToMakeDispute() {
-    debugPrint("Navigate to Make Dispute screen");
-    Navigator.push(
+     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const MakeDispute()),
-    );
-  }
+      MaterialPageRoute(builder: (_) =>  HireFreelancer(
+        projectId: contract!.projectId, // Use projectId from contract
+        projectTitle: contract!.projectTitle, // Use projectTitle from contract
+        bidId: '', // Empty since this is a new contract
+        memberId: contract!.contractor.memberId, // Use contractor memberId
+      ),
+      ),
+      );
+   }
 }

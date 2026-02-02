@@ -11,7 +11,7 @@ import '../../../../core/widgets/milestone_contract/term_tab.dart';
 import '../../../../core/widgets/milestone_contract/worklog _tab.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
-import 'add_hour_page.dart'; // Import the new page
+import 'add_hour_page.dart';
 
 class MilestoneContract extends StatefulWidget {
   final String contractId;

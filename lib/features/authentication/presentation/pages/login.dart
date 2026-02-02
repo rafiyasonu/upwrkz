@@ -6,7 +6,6 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
 import '../../../../Utils/auth_user.dart';
 
-
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
@@ -25,9 +24,7 @@ class _LoginState extends State<Login> {
   final TextEditingController passwordController = TextEditingController();
 
   bool isButtonEnabled = false;
-
   bool isLoading = false;
-
   bool isPasswordVisible = false;
 
   @override
@@ -40,8 +37,7 @@ class _LoginState extends State<Login> {
   void _validateForm() {
     setState(() {
       isButtonEnabled =
-          emailController.text.isNotEmpty &&
-              passwordController.text.isNotEmpty;
+          emailController.text.isNotEmpty && passwordController.text.isNotEmpty;
     });
   }
 
@@ -67,7 +63,6 @@ class _LoginState extends State<Login> {
 
     if (response != null && response["status"] == 1) {
       final data = response["response"]["data"];
-
       final memberType = data["member_type"];
 
       userSession.setUser(
@@ -76,7 +71,7 @@ class _LoginState extends State<Login> {
         name: data["member_name"],
         countryCode: data["country_code"],
         authToken: data["member_token"],
-        userType: data["member_type"]
+        userType: data["member_type"],
       );
 
       debugPrint(
@@ -104,8 +99,6 @@ class _LoginState extends State<Login> {
     setState(() => isLoading = false);
   }
 
-
-
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -114,7 +107,6 @@ class _LoginState extends State<Login> {
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -126,47 +118,7 @@ class _LoginState extends State<Login> {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 60),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pop(context); // ← Go back
-                        },
-                        child: Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                              6,
-                              0,
-                              0,
-                              0,
-                            ),
-                            child: Icon(
-                              Icons.arrow_back_ios,
-                              size: 18, // optional: reduce size so it fits nicely
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const SizedBox(height: 30),
                 const Text(
                   "Log In",
                   style: TextStyle(
@@ -176,12 +128,19 @@ class _LoginState extends State<Login> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  "Enter your email and password to securely access and manage your account.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textColor, fontSize: 14, fontWeight: FontWeight.w500,),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: const Text(
+                    "Enter your email and password to securely access and manage your account.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.textColor,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 40), // Increased from 30 to 40 for better spacing
 
                 // Email Field
                 MyTextField(
@@ -190,7 +149,6 @@ class _LoginState extends State<Login> {
                   prefixIcon: Icons.email,
                   keyboardType: TextInputType.emailAddress,
                 ),
-
 
                 const SizedBox(height: 15),
 
@@ -227,7 +185,7 @@ class _LoginState extends State<Login> {
                       style: TextStyle(
                         color: AppColors.textColor,
                         fontWeight: FontWeight.w500,
-                        fontSize: 13
+                        fontSize: 13,
                       ),
                     ),
                   ),
@@ -244,7 +202,6 @@ class _LoginState extends State<Login> {
                   },
                 ),
 
-
                 const SizedBox(height: 15),
 
                 Row(
@@ -252,7 +209,10 @@ class _LoginState extends State<Login> {
                   children: [
                     const Text(
                       "Do not have an account? ",
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500,),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     GestureDetector(
                       onTap: () {
@@ -271,10 +231,10 @@ class _LoginState extends State<Login> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 30), // Increased from 20 to 30
                 Divider(
                   thickness: 1,
-                  color: Colors.black12, // you can use AppColors.subtitleColor.withOpacity(0.3)
+                  color: Colors.black12,
                 ),
                 const SizedBox(height: 15),
                 const Text(
@@ -297,6 +257,9 @@ class _LoginState extends State<Login> {
                     _socialButton('assets/images/google.png'),
                   ],
                 ),
+                
+                // Add some bottom padding for better scrolling
+                const SizedBox(height: 30),
               ],
             ),
           ),

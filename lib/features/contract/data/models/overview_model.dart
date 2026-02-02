@@ -46,7 +46,6 @@ class ContractDetails {
   final String projectId;
   final String projectUrl;
   final String projectTitle;
-
   final String contractId;
   final String contractTitle;
   final String contractAmount;
@@ -58,29 +57,25 @@ class ContractDetails {
   final String contractorId;
   final String contractDetails;
   final String bidId;
-
   final dynamic contractAttachment;
-
   final String maxHourLimit;
   final String allowManualHour;
   final String isContractEnded;
   final dynamic contractEndDate;
   final String isPause;
-
   final Owner owner;
   final Contractor contractor;
-
   final String totalBill;
   final dynamic inEscrow;
   final dynamic milestonePaid;
   final dynamic notStarted;
   final String balanceRemain;
-
   final String totalHour;
   final String totalApproved;
   final String totalPending;
   final String yetToBill;
   final List<ContractMilestone> milestones;
+  final List<DisputedMilestone> disputedMilestone;
 
   ContractDetails({
     required this.projectId,
@@ -115,6 +110,7 @@ class ContractDetails {
     required this.totalPending,
     required this.yetToBill,
     required this.milestones,
+    required this.disputedMilestone,
   });
 
   factory ContractDetails.fromJson(Map<String, dynamic> json) {
@@ -122,13 +118,10 @@ class ContractDetails {
       projectId: json['project_id']?.toString() ?? '',
       projectUrl: json['project_url'] ?? '',
       projectTitle: json['project_title'] ?? '',
-
       contractId: json['contract_id']?.toString() ?? '',
       contractTitle: json['contract_title'] ?? '',
       contractAmount: json['contract_amount']?.toString() ?? '',
-
       isHourly: json['is_hourly'] == "1" || json['is_hourly'] == 1,
-
       contractStatus: json['contract_status']?.toString() ?? '',
       offerBy: json['offer_by']?.toString() ?? '',
       contractDate: json['contract_date'] ?? '',
@@ -136,24 +129,19 @@ class ContractDetails {
       contractorId: json['contractor_id']?.toString() ?? '',
       contractDetails: json['contract_details'] ?? '',
       bidId: json['bid_id']?.toString() ?? '',
-
       contractAttachment: json['contract_attachment'],
-
       maxHourLimit: json['max_hour_limit']?.toString() ?? '',
       allowManualHour: json['allow_manual_hour']?.toString() ?? '',
       isContractEnded: json['is_contract_ended']?.toString() ?? '',
       contractEndDate: json['contract_end_date'],
       isPause: json['is_pause']?.toString() ?? '',
-
       owner: Owner.fromJson(json['owner']),
       contractor: Contractor.fromJson(json['contractor']),
-
       totalBill: json['total_bill']?.toString() ?? '0',
       inEscrow: json['in_escrow'],
       milestonePaid: json['milestone_paid'],
       notStarted: json['not_started'],
       balanceRemain: json['balance_remain']?.toString() ?? '0',
-
       totalHour: json['total_hour']?.toString() ?? '0',
       totalApproved: json['total_approved']?.toString() ?? '0',
       totalPending: json['total_pending']?.toString() ?? '0',
@@ -161,11 +149,13 @@ class ContractDetails {
       milestones: (json['milestone'] as List? ?? [])
           .map((e) => ContractMilestone.fromJson(e))
           .toList(),
-
+      disputedMilestone: (json['disputed_milestone'] as List? ?? [])
+          .map((e) => DisputedMilestone.fromJson(e))
+          .toList(),
     );
   }
-
 }
+
 class Owner {
   final String organizationId;
   final String memberId;
@@ -191,6 +181,7 @@ class Owner {
     );
   }
 }
+
 class OwnerStatistics {
   final String avgRating;
   final String noOfReviews;
@@ -210,6 +201,7 @@ class OwnerStatistics {
     );
   }
 }
+
 class Contractor {
   final String memberId;
   final String memberName;
@@ -232,6 +224,7 @@ class Contractor {
     );
   }
 }
+
 class ContractMilestone {
   final String id;
   final String title;
@@ -260,6 +253,56 @@ class ContractMilestone {
       isApproved: json['is_approved'] == "1" || json['is_approved'] == 1,
       isEscrow: json['is_escrow'] == "1" || json['is_escrow'] == 1,
       approvedDate: json['approved_date'],
+    );
+  }
+}
+
+class DisputedMilestone {
+  final String contractMilestoneId;
+  final String milestoneTitle;
+  final String milestoneAmount;
+  final String milestoneDueDate;
+  final bool isApproved;
+  final bool isEscrow;
+  final String? approvedDate;
+  final String projectContractDisputeId;
+  final String disputeStatus;
+  final String disputeDate;
+  final String commissionAmount;
+  final String ownerAmount;
+  final String contractorAmount;
+
+  DisputedMilestone({
+    required this.contractMilestoneId,
+    required this.milestoneTitle,
+    required this.milestoneAmount,
+    required this.milestoneDueDate,
+    required this.isApproved,
+    required this.isEscrow,
+    this.approvedDate,
+    required this.projectContractDisputeId,
+    required this.disputeStatus,
+    required this.disputeDate,
+    required this.commissionAmount,
+    required this.ownerAmount,
+    required this.contractorAmount,
+  });
+
+  factory DisputedMilestone.fromJson(Map<String, dynamic> json) {
+    return DisputedMilestone(
+      contractMilestoneId: json['contract_milestone_id']?.toString() ?? '',
+      milestoneTitle: json['milestone_title'] ?? '',
+      milestoneAmount: json['milestone_amount']?.toString() ?? '0',
+      milestoneDueDate: json['milestone_due_date'] ?? '',
+      isApproved: json['is_approved'] == "1" || json['is_approved'] == 1,
+      isEscrow: json['is_escrow'] == "1" || json['is_escrow'] == 1,
+      approvedDate: json['approved_date'],
+      projectContractDisputeId: json['project_contract_dispute_id']?.toString() ?? '',
+      disputeStatus: json['dispute_status']?.toString() ?? '',
+      disputeDate: json['dispute_date'] ?? '',
+      commissionAmount: json['commission_amount']?.toString() ?? '0',
+      ownerAmount: json['owner_amount']?.toString() ?? '0',
+      contractorAmount: json['contractor_amount']?.toString() ?? '0',
     );
   }
 }

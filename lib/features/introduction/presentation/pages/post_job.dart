@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/introduction/presentation/pages/evaluate_bids.dart';
 
@@ -17,17 +18,16 @@ class PostJob extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               /// Skip Button
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () {
-                    Navigator.push(
+                  onPressed: () async {
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool('onboarding_done', true);
+                    Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const Login(),
-                      ),
+                      MaterialPageRoute(builder: (context) => const Login()),
                     );
                   },
                   child: const Text(
@@ -45,10 +45,7 @@ class PostJob extends StatelessWidget {
 
               /// Illustration
               Center(
-                child: Image.asset(
-                  "assets/images/postjob.png",
-                  height: 220,
-                ),
+                child: Image.asset("assets/images/postjob.png", height: 220),
               ),
 
               const SizedBox(height: 40),
@@ -79,7 +76,7 @@ class PostJob extends StatelessWidget {
               /// Description
               const Text(
                 "Create a job post and start receiving bids almost instantly. "
-                    "Browse through the pool of freelancer ideal for your role.",
+                "Browse through the pool of freelancer ideal for your role.",
                 style: TextStyle(
                   fontSize: 15,
                   color: Colors.black87,
@@ -103,7 +100,7 @@ class PostJob extends StatelessWidget {
                   ),
                   const Spacer(),
                   NextButton(
-                    text: "Nexts",
+                    text: "Next",
                     onTap: () {
                       Navigator.push(
                         context,
@@ -112,11 +109,9 @@ class PostJob extends StatelessWidget {
                         ),
                       );
                     },
-                  )
+                  ),
                 ],
               ),
-
-
             ],
           ),
         ),

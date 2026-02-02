@@ -28,7 +28,7 @@ class HireFreelancer extends StatefulWidget {
 }
 
 class _HireFreelancerState extends State<HireFreelancer> {
-  bool depositFull = true; // true = full deposit, false = milestone deposit
+  bool depositFull = true;
   final TextEditingController totalAmountController = TextEditingController();
   final TextEditingController dueDateController = TextEditingController();
   final TextEditingController hourlyRateController = TextEditingController();
@@ -58,6 +58,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
     super.initState();
     // Set default contract title
     contractTitleController.text = widget.projectTitle;
+    
   }
 
   Future<void> _pickDate(int milestoneIndex) async {
@@ -209,6 +210,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
       return;
     }
      print('seleceted freelnacer in hire :${ widget.memberId}');
+     print('seleceted freelnacer in hire :${ widget.projectId}');
     // Prepare data for API
     final Map<String, dynamic> hireData = {
       "pid": widget.projectId,

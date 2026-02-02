@@ -55,6 +55,8 @@ class _SplashScreenState extends State<SplashScreen>
     /// onboarding flag
     final onboardingDone = prefs.getBool('onboarding_done') ?? false;
 
+   
+
     /// member data
     final memberDataString = prefs.getString('member_data');
 
@@ -220,4 +222,5 @@ class GridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant GridPainter oldDelegate) => true;
+  
 }
