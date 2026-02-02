@@ -850,7 +850,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
       margin: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: isFromMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-        children: <Widget>[
+        children: [
           // Message Bubble
           Container(
             constraints: BoxConstraints(
@@ -941,67 +941,41 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
             ),
           ),
 
-          // User info (below message) - Only show for other party's messages
-          if (!isFromMe)
-            Padding(
-              padding: EdgeInsets.only(
-                top: 4,
-                left: isFromMe ? 0 : 8,
-                right: isFromMe ? 8 : 0,
-              ),
-              child: Row(
-                mainAxisAlignment: isFromMe ? MainAxisAlignment.end : MainAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 12,
-                    backgroundColor: isFromMe 
-                        ? AppColors.primary.withOpacity(0.3)
-                        : (isDarkMode ? Colors.grey.shade700 : Colors.grey.shade300),
-                    child: Text(
-                      userInitials,
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: isFromMe ? Colors.white : (isDarkMode ? Colors.grey.shade300 : Colors.white),
-                        fontWeight: FontWeight.bold,
-                      ),
+          // User info (below message)
+          Padding(
+            padding: EdgeInsets.only(
+              top: 4,
+              left: isFromMe ? 0 : 8,
+              right: isFromMe ? 8 : 0,
+            ),
+            child: Row(
+              mainAxisAlignment: isFromMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 12,
+                  backgroundColor: isFromMe 
+                      ? AppColors.primary.withOpacity(0.3)
+                      : (isDarkMode ? Colors.grey.shade700 : Colors.grey.shade300),
+                  child: Text(
+                    userInitials,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: isFromMe ? Colors.white : (isDarkMode ? Colors.grey.shade300 : Colors.white),
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(width: 6),
+                ),
+                const SizedBox(width: 6),
+                if (!isFromMe) // Show other user's name
                   Text(
                     userName,
                     style: TextStyle(
                       fontSize: 12,
-                      color: isFromMe ? AppColors.primary : (isDarkMode ? Colors.grey.shade400 : Colors.grey.shade600),
+                      color: isDarkMode ? Colors.grey.shade400 : Colors.grey.shade600,
                       fontWeight: FontWeight.w500,
                     ),
-                  ),
-                ],
-              ),
-            ),
-          // For my messages, show "Me" label
-          else if (isFromMe)
-            Padding(
-              padding: EdgeInsets.only(
-                top: 4,
-                left: isFromMe ? 0 : 8,
-                right: isFromMe ? 8 : 0,
-              ),
-              child: Row(
-                mainAxisAlignment: isFromMe ? MainAxisAlignment.end : MainAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 12,
-                    backgroundColor: AppColors.primary.withOpacity(0.3),
-                    child: Text(
-                      _getUserInitials(userName),
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
+                  )
+                else if (isFromMe) // Show "Me" for current user
                   Text(
                     'Me',
                     style: TextStyle(
@@ -1010,9 +984,9 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
+          ),
         ],
       ),
     );
