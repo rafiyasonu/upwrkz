@@ -516,9 +516,8 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               child: ListView(
-                reverse: true, // Show newest messages at bottom
+                reverse: false,
                 children: [
-                  // Submission messages (reverse order for better UX)
                   ...localMessages.reversed.map((submission) {
                     final submittedById = submission['submitted_by']?.toString() ?? '';
                     final userInfo = _getUserInfo(submittedById);
@@ -542,8 +541,6 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                     );
                   }).toList(),
                   
-                  // System Message (at the bottom)
-                  _buildSystemMessage(isDarkMode),
                 ],
               ),
             ),
