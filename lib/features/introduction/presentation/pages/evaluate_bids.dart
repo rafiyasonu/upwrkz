@@ -58,14 +58,14 @@ class EvaluateBids extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () async {
-                        final prefs = await SharedPreferences.getInstance();
-                        await prefs.setBool('onboarding_done', true);
-                        Navigator.pushReplacement(
+
+                      onPressed: () {
+                        Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(
                             builder: (context) => const Login(),
                           ),
+                              (route) => false,
                         );
                       },
                       child: const Text(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import '../../../features/job_list/data/models/job_model.dart';
 import '../../../features/job_list/presentation/pages/project_details.dart';
 
@@ -8,19 +9,19 @@ class JobCard extends StatelessWidget {
   final VoidCallback onExpandToggle;
 
   const JobCard({
-    super.key, 
-    required this.job, 
-    required this.isExpanded, 
+    super.key,
+    required this.job,
+    required this.isExpanded,
     required this.onExpandToggle
   });
 
   Widget _buildTags(List<String> skills) {
     if (skills.isEmpty) return const SizedBox.shrink();
-    
+
     // Show only first 3 skills when not expanded
     final displaySkills = isExpanded ? skills : skills.take(3).toList();
     final hasMoreSkills = skills.length > 3;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -43,7 +44,7 @@ class JobCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 13),
                 ),
               ),
-            
+
             // "+X more" button when not expanded and has more skills
             if (!isExpanded && hasMoreSkills)
               GestureDetector(
@@ -73,7 +74,7 @@ class JobCard extends StatelessWidget {
               ),
           ],
         ),
-        
+
         // "Show Less" button when expanded and has more skills
         if (isExpanded && hasMoreSkills)
           Padding(
@@ -119,10 +120,10 @@ class JobCard extends StatelessWidget {
           context,
           MaterialPageRoute(
             builder: (_) => JobDetails(
-              job: job, 
-              projectId: '', 
+              job: job,
+              projectId: '',
               isHourly: false,
-            ), 
+            ),
           ),
         );
       },
@@ -189,11 +190,50 @@ class JobCard extends StatelessWidget {
 
             const SizedBox(height: 10),
 
-            Text(
-              job.description,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final textStyle = const TextStyle(fontSize: 14);
+
+                final textPainter = TextPainter(
+                  text: TextSpan(text: job.description, style: textStyle),
+                  maxLines: 2,
+                  textDirection: TextDirection.ltr,
+                )..layout(maxWidth: constraints.maxWidth);
+
+                final isOverflowing = textPainter.didExceedMaxLines;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Fixed-height 2-line text block
+                    Text(
+                      job.description,
+                      style: textStyle,
+                      maxLines: 2,
+                      overflow:
+                      isOverflowing ? TextOverflow.ellipsis : TextOverflow.visible,
+                    ),
+
+                    // Always push "Read more" BELOW text block
+                    if (isOverflowing) ...[
+                      const SizedBox(height: 4),
+                      GestureDetector(
+                        onTap: () {
+                          _showDescriptionDialog(context, job.description);
+                        },
+                        child: const Text(
+                          "Read more",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
 
             const SizedBox(height: 14),
@@ -201,132 +241,59 @@ class JobCard extends StatelessWidget {
             // Skills/Tags section with limit functionality
             _buildTags(job.skills),
 
-            const SizedBox(height: 10),
-            const Divider(),
             const SizedBox(height: 8),
+            const Divider(),
+            const SizedBox(height: 6),
 
+        Column(
+          children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Payment verified
-                Flexible(
-                  flex: 3,
-                  child: Row(
+                /// LEFT COLUMN
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        job.isPaymentVerified
-                            ? Icons.verified
-                            : Icons.info_outline,
-                        color: Colors.green,
-                        size: 20,
+                      infoItem(
+                        icon: Icons.verified,
+                        text: "Payment verified",
+                        iconColor: Colors.green,
                       ),
-                      const SizedBox(width: 5),
-                      const Flexible(
-                        child: Text(
-                          "Payment verified",
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 14),
-                        ),
+                      const SizedBox(height: 10),
+                      infoItem(
+                        icon: Icons.assignment_outlined,
+                        text: "Proposals: ${job.proposals}",
+                      ),
+                      const SizedBox(height: 10),
+                      infoItem(
+                        icon: Icons.money,
+                        text: job.budget,
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(width: 10),
+                const SizedBox(width: 15),
 
-                // Proposals
-                Flexible(
-                  flex: 2,
-                  child: Text(
-                    "Proposals: ${job.proposals}",
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-
-                const SizedBox(width: 10),
-
-                // Location
-                Flexible(
-                  flex: 3,
-                  child: Row(
+                /// RIGHT COLUMN
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.location_on_outlined,
-                        size: 18,
-                        color: Colors.grey,
+                      infoItem(
+                        icon: Icons.calendar_today,
+                        text: job.projectType, // One time project
                       ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          job.location,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14),
-                        ),
+                      const SizedBox(height: 10),
+                      infoItem(
+                        icon: Icons.location_on_outlined,
+                        text: job.location,
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            Row(
-              children: [
-                // Project type
-                Flexible(
-                  flex: 3,
-                  child: Row(
-                    children: [
-                      const Icon(Icons.calendar_today,
-                          size: 18, color: Colors.grey),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          job.projectType,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(width: 10),
-
-                // Price
-                Flexible(
-                  flex: 2,
-                  child: Text(
-                    job.budget,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-
-                const SizedBox(width: 10),
-
-                // Posted ago
-                Flexible(
-                  flex: 3,
-                  child: Row(
-                    children: [
-                      const Icon(Icons.access_time_outlined, size: 18),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          job.postedAgo,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14),
-                        ),
+                      const SizedBox(height: 10),
+                      infoItem(
+                        icon: Icons.access_time_outlined,
+                        text: job.postedAgo,
                       ),
                     ],
                   ),
@@ -335,7 +302,89 @@ class JobCard extends StatelessWidget {
             ),
           ],
         ),
+        ],
+        ),
       ),
     );
   }
+  Widget infoItem({
+    required IconData icon,
+    required String text,
+    Color iconColor = Colors.grey,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: iconColor),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(fontSize: 14),
+            softWrap: true,
+          ),
+        ),
+      ],
+    );
+  }
+  void _showDescriptionDialog(BuildContext context, String description) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          backgroundColor: Colors.white,
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: const EdgeInsetsGeometry.fromSTEB(18, 15, 12, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header with close button
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          "Job Description",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close, color: AppColors.primary,),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 1),
+
+                  // Scrollable description
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxHeight: 300, // 👈 keeps popup small
+                    ),
+                    child: SingleChildScrollView(
+                      child: Text(
+                        description,
+                        style: const TextStyle(fontSize: 14, height: 1.4),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
 }

@@ -55,27 +55,6 @@ class ChooseTalent extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const Login(),
-                          ),
-                        );
-                      },
-                      child: const Text(
-                        "Skip",
-                        style: TextStyle(
-                          color: Colors.black87,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
 
@@ -141,13 +120,14 @@ class ChooseTalent extends StatelessWidget {
                   const Spacer(),
                   NextButton(
                     text: "Get Started",
-                    onTap: () async {
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool('onboarding_done', true);
 
-                      Navigator.pushReplacement(
+                    onTap: () {
+                      Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(builder: (context) => const Login()),
+                        MaterialPageRoute(
+                          builder: (context) => const Login(),
+                        ),
+                            (route) => false,
                       );
                     },
                   ),

@@ -265,23 +265,16 @@ class _FilterContentState extends State<_FilterContent> {
               Text(
                 "\$0",
                 style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
+                  fontSize: 13,
+                  color: Colors.black54,
                 ),
               ),
-              Text(
-                "\$${maxRate.round()}",
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                ),
-              ),
+
               Text(
                 "\$${widget.filters.maxHourlyRate}",
                 style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
+                  fontSize: 13,
+                  color: Colors.black54,
                 ),
               ),
             ],
@@ -292,24 +285,6 @@ class _FilterContentState extends State<_FilterContent> {
           // 🔹 Apply & Reset Buttons Row
           Row(
             children: [
-              // Reset All Button
-              Expanded(
-                child: SizedBox(
-                  height: 48,
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.red,
-                      side: const BorderSide(color: Colors.red),
-                    ),
-                    onPressed: _resetFiltersAndClose,
-                    child: const Text(
-                      "Reset All",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
               // Apply Button
               Expanded(
                 child: SizedBox(

@@ -191,7 +191,7 @@ class _SignupState extends State<Signup> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _backButton(),
-
+                const SizedBox(height: 10),
                 const Center(
                   child: Text(
                     "Sign Up",

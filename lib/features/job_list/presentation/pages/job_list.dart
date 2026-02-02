@@ -152,7 +152,7 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                   GestureDetector(
                     child: const Icon(
                       Icons.notifications,
-                      size: 28,
+                      size: 26,
                       color: AppColors.primary,
                     ),
                   ),
@@ -172,7 +172,7 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                           borderRadius: BorderRadius.circular(30),
                           border: Border.all(color: AppColors.primary.withOpacity(0.2)),
                         ),
-                        height: 42,
+                        height: 44,
                         child: Row(
                           children: [
                             const Icon(Icons.search, color: Colors.black54, size: 20),
@@ -188,7 +188,7 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                                   hintStyle: TextStyle(
                                     fontSize: 14,
                                     color: Colors.black54,
-                                    height: 1.9,
+                                    height: 2.1,
                                   ),
                                 ),
                                 onChanged: (value) {
@@ -278,7 +278,7 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                         offset: const Offset(0, 46),
                         color: Colors.white,
                         child: Container(
-                          height: 42,
+                          height: 44,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           decoration: BoxDecoration(
                             color: Colors.white,
@@ -326,7 +326,11 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
               // ---------------- JOB LIST ----------------
               Expanded(
                 child: isLoading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation(AppColors.primary),
+                  ),
+                )
                     : jobs.isEmpty
                     ? const Center(child: Text("No jobs found"))
                     : ListView.separated(
@@ -337,7 +341,7 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                     if (index < jobs.length) {
                       final job = jobs[index];
                       final isExpanded = _expandedCards[job.id] ?? false;
-                      
+
                       return JobCard(
                         job: job,
                         isExpanded: isExpanded,
@@ -350,11 +354,16 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                     } else {
                       return const Padding(
                         padding: EdgeInsets.symmetric(vertical: 16),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            valueColor:
+                            AlwaysStoppedAnimation(AppColors.primary),
+                          ),
+                        ),
                       );
                     }
                   },
-                )
+                ),
               ),
             ],
           ),

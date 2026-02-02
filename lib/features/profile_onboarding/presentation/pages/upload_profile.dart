@@ -31,15 +31,6 @@ class _UploadProfileState extends State<UploadProfile> {
   String? uploadedLogoUrl;
   bool isUploading = false;
 
-  String? selectedHours;
-  List<String> availableHours = [
-    "10 hrs/week",
-    "20 hrs/week",
-    "30 hrs/week",
-    "40 hrs/week",
-    "More than 40 hrs"
-  ];
-
   final ImagePicker picker = ImagePicker();
 
   Future<File?> pickImage(ImageSource source) async {

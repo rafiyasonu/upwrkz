@@ -230,6 +230,7 @@ class _ChatListScreenState extends State<ChatListScreen>
       body: Column(
         children: [
           _buildHeader(),
+          SizedBox(height: 8),
           Expanded(child: _buildChatList()),
         ],
       ),
@@ -294,8 +295,16 @@ class _ChatListScreenState extends State<ChatListScreen>
               hintText: "Search message....",
               filled: true,
               fillColor: Colors.white,
-              prefixIcon:
-              const Icon(Icons.search, color: Colors.green),
+              isDense: true, // 👈 makes it compact
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 14, // 👈 decrease this (8–10 works well)
+                horizontal: 18,
+              ),
+              prefixIcon: const Icon(
+                Icons.search,
+                color: AppColors.primary,
+                size: 22, // 👈 slightly smaller icon
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(30),
                 borderSide: BorderSide.none,
@@ -303,6 +312,7 @@ class _ChatListScreenState extends State<ChatListScreen>
             ),
             onChanged: _onSearchChanged,
           ),
+
         ],
       ),
     );
@@ -315,13 +325,14 @@ class _ChatListScreenState extends State<ChatListScreen>
 
     return ListView.builder(
       controller: _scrollController,
+      padding: EdgeInsets.zero,
       itemCount: filteredConversations.length +
           (!_isSearching && _currentPage <= _totalPage ? 1 : 0),
       itemBuilder: (context, index) {
         if (!_isSearching &&
             index == filteredConversations.length) {
           return const Padding(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.all(15),
             child: Center(child: CircularProgressIndicator()),
           );
         }
