@@ -100,14 +100,20 @@ class _UploadProfileState extends State<UploadProfile> {
         response["response"]["data"]["attachment"]["logo"];
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Profile photo saved")),
+          const SnackBar(content: Text("Profile photo uploaded",
+              style: const TextStyle(color: Colors.white)),
+            backgroundColor: AppColors.primary,
+          ),
         );
       } else {
         throw "Upload failed";
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Error saving photo")),
+        const SnackBar(content: Text("Error uploading photo",
+            style: const TextStyle(color: Colors.white)),
+          backgroundColor: Colors.red,
+        ),
       );
     }
 
@@ -229,7 +235,7 @@ class _UploadProfileState extends State<UploadProfile> {
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: const BoxDecoration(
-                      color: Colors.white,
+                      color: Colors.blueGrey,
                       shape: BoxShape.circle,
                     ),
                     child: const Text(
@@ -237,13 +243,14 @@ class _UploadProfileState extends State<UploadProfile> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
+                        color: Colors.white
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-
+            const SizedBox(height: 10),
             // Section Title
             Center(
               child: const Text(

@@ -1,5 +1,6 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/otp_screen.dart';
 
 import '../../../../core/constants/colors.dart';
@@ -41,6 +42,10 @@ class _SignupState extends State<Signup> {
   bool isLoading = false;
 
   bool isPasswordVisible = false;
+
+  String? nameError;
+  String? emailError;
+  String? passwordError;
 
 
   @override
@@ -111,15 +116,62 @@ class _SignupState extends State<Signup> {
     return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
   }
 
+// ✅ Max 3 words, each min 2 letters
+  bool _isValidFullName(String name) {
+    final trimmed = name.trim();
+    return RegExp(
+      r'^[A-Za-z]{2,}(?:\s[A-Za-z]{2,}){0,2}$',
+    ).hasMatch(trimmed);
+  }
+
+// ✅ Uppercase + number + special char
+  bool _isValidPassword(String password) {
+    return RegExp(
+      r'^[A-Za-z\d]{6,}$',
+    ).hasMatch(password);
+  }
+
   void _validateForm() {
     setState(() {
+      // FULL NAME
+      if (nameController.text.isEmpty) {
+        nameError = "Full name is required";
+      }
+      else if (!_isValidFullName(nameController.text)) {
+        nameError =
+        "Enter a valid name";
+      }
+      else {
+        nameError = null;
+      }
+
+      // EMAIL
+      if (emailController.text.isEmpty) {
+        emailError = "Email is required";
+      } else if (!_isValidEmail(emailController.text)) {
+        emailError = "Enter a valid email address";
+      } else {
+        emailError = null;
+      }
+
+      // PASSWORD
+      if (passwordController.text.isEmpty) {
+        passwordError = "Password is required";
+      } else if (!_isValidPassword(passwordController.text)) {
+        passwordError =
+        "Min 6 characters, use only letters and numbers.";
+      } else {
+        passwordError = null;
+      }
+
       isButtonEnabled =
-          nameController.text.isNotEmpty &&
-              emailController.text.isNotEmpty &&
-              _isValidEmail(emailController.text) &&
-              passwordController.text.length >= 6 &&
+          nameError == null &&
+              emailError == null &&
+              passwordError == null &&
               selectedCountry != null &&
-              (isFreelancer ? usernameController.text.trim().isNotEmpty : true);
+              (isFreelancer
+                  ? usernameController.text.trim().isNotEmpty
+                  : true);
     });
   }
 
@@ -173,7 +225,9 @@ class _SignupState extends State<Signup> {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMessage)),
+        SnackBar(content: Text(errorMessage, style: const TextStyle(color: Colors.white)),
+          backgroundColor: Colors.red,
+      )
       );
     }
 
@@ -224,6 +278,13 @@ class _SignupState extends State<Signup> {
                   controller: nameController,
                   label: "Full Name",
                   prefixIcon: Icons.person,
+                  keyboardType: TextInputType.name,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r"[a-zA-Z\s]")),
+                  ],
+                  isError: nameError != null,
+                  errorText: nameError,
+                  onChanged: (_) => _validateForm(),
                 ),
 
                 const SizedBox(height: 15),
@@ -233,6 +294,9 @@ class _SignupState extends State<Signup> {
                   label: "Email Address",
                   prefixIcon: Icons.email,
                   keyboardType: TextInputType.emailAddress,
+                  isError: emailError != null,
+                  errorText: emailError,
+                  onChanged: (_) => _validateForm(),
                 ),
 
                 const SizedBox(height: 15),
@@ -254,11 +318,11 @@ class _SignupState extends State<Signup> {
                       ? Icons.visibility_outlined
                       : Icons.visibility_off_outlined,
                   onSuffixTap: () {
-                    setState(() {
-                      isPasswordVisible = !isPasswordVisible;
-                    });
+                    setState(() => isPasswordVisible = !isPasswordVisible);
                   },
-
+                  isError: passwordError != null,
+                  errorText: passwordError,
+                  onChanged: (_) => _validateForm(),
                 ),
 
                 const SizedBox(height: 15),

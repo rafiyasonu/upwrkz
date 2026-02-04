@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:upwrkz/core/constants/colors.dart';
 
 class OnboardingTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -8,7 +7,12 @@ class OnboardingTextField extends StatelessWidget {
   final IconData? suffixIcon;
   final bool obscureText;
   final TextInputType keyboardType;
-  final List<TextInputFormatter>? inputFormatters; // ✅ ADD THIS
+  final List<TextInputFormatter>? inputFormatters;
+
+  // 🔴 NEW
+  final bool isError;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
 
   const OnboardingTextField({
     super.key,
@@ -17,40 +21,72 @@ class OnboardingTextField extends StatelessWidget {
     this.suffixIcon,
     this.obscureText = false,
     this.keyboardType = TextInputType.text,
-    this.inputFormatters, // ✅ ADD THIS
+    this.inputFormatters,
+
+    // 🔴 NEW
+    this.isError = false,
+    this.errorText,
+    this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      inputFormatters: inputFormatters, // ✅ PASS IT HERE
-      cursorColor: Colors.grey,
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: Colors.white,
-        labelText: label,
-        floatingLabelBehavior: FloatingLabelBehavior.never,
-        labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-        suffixIcon: suffixIcon != null
-            ? Icon(suffixIcon, color: Colors.grey, size: 19)
-            : null,
-        contentPadding:
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.black12, width: 1),
-          borderRadius: BorderRadius.circular(30),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: controller,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+          cursorColor: Colors.grey,
+          onChanged: onChanged,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white,
+            labelText: label,
+            floatingLabelBehavior: FloatingLabelBehavior.never,
+            labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+            suffixIcon: suffixIcon != null
+                ? Icon(suffixIcon, color: Colors.grey, size: 19)
+                : null,
+            contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+
+            // 🔴 ERROR BORDER
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: BorderSide(
+                color: isError ? Colors.red : Colors.black12,
+                width: 1,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: BorderSide(
+                color: isError ? Colors.red : Colors.black12,
+                width: 1,
+              ),
+            ),
+          ),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.black12, width: 1),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
-        ),
-      ),
+
+        // 🔴 ERROR TEXT BELOW FIELD
+        if (isError && errorText != null) ...[
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: Text(
+              errorText!,
+              style: const TextStyle(
+                color: Colors.red,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

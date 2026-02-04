@@ -27,6 +27,17 @@ class _LoginState extends State<Login> {
   bool isLoading = false;
   bool isPasswordVisible = false;
 
+  String? emailError;
+  String? passwordError;
+
+  bool _isValidEmail(String email) {
+    return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
+  }
+
+  bool _isValidPassword(String password) {
+    return RegExp(r'^[A-Za-z\d]{6,}$').hasMatch(password);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -36,8 +47,28 @@ class _LoginState extends State<Login> {
 
   void _validateForm() {
     setState(() {
+      // EMAIL
+      if (emailController.text.isEmpty) {
+        emailError = "Email is required";
+      } else if (!_isValidEmail(emailController.text)) {
+        emailError = "Enter a valid email address";
+      } else {
+        emailError = null;
+      }
+
+      // PASSWORD
+      if (passwordController.text.isEmpty) {
+        passwordError = "Password is required";
+      } else if (!_isValidPassword(passwordController.text)) {
+        passwordError =
+        "Min 6 characters, use only letters and numbers.";
+      } else {
+        passwordError = null;
+      }
+
       isButtonEnabled =
-          emailController.text.isNotEmpty && passwordController.text.isNotEmpty;
+          emailError == null &&
+              passwordError == null;
     });
   }
 
@@ -142,17 +173,19 @@ class _LoginState extends State<Login> {
                 ),
                 const SizedBox(height: 40), // Increased from 30 to 40 for better spacing
 
-                // Email Field
                 MyTextField(
                   controller: emailController,
                   label: "Email Address",
                   prefixIcon: Icons.email,
                   keyboardType: TextInputType.emailAddress,
+                  isError: emailError != null,
+                  errorText: emailError,
+                  onChanged: (_) => _validateForm(),
                 ),
+
 
                 const SizedBox(height: 15),
 
-                // Password Field
                 MyTextField(
                   controller: passwordController,
                   label: "Your Password",
@@ -166,6 +199,9 @@ class _LoginState extends State<Login> {
                       isPasswordVisible = !isPasswordVisible;
                     });
                   },
+                  isError: passwordError != null,
+                  errorText: passwordError,
+                  onChanged: (_) => _validateForm(),
                 ),
 
                 // Forget Password

@@ -1,3 +1,4 @@
+
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/skills.dart';
@@ -19,21 +20,38 @@ class About extends StatefulWidget {
 
 class _AboutState extends State<About> {
   bool get isFormValid =>
-      designationController.text.trim().isNotEmpty &&
-          aboutController.text.trim().isNotEmpty;
+      designationError == null && aboutError == null;
+
   final TextEditingController designationController = TextEditingController();
   final TextEditingController aboutController = TextEditingController();
   final AuthUser authUser = AuthUser();
   bool isLoading = false;
 
+  String? designationError;
+  String? aboutError;
+
+  void _validateForm() {
+    setState(() {
+      // DESIGNATION
+      if (designationController.text.trim().isEmpty) {
+        designationError = "Designation is required";
+      } else {
+        designationError = null;
+      }
+
+      // ABOUT
+      if (aboutController.text.trim().isEmpty) {
+        aboutError = "About field is required";
+      } else {
+        aboutError = null;
+      }
+    });
+  }
+
   Future<void> _saveBasicInfo() async {
-    if (designationController.text.trim().isEmpty ||
-        aboutController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please fill all fields")),
-      );
-      return;
-    }
+    _validateForm();
+
+    if (!isFormValid) return;
 
     setState(() => isLoading = true);
 
@@ -46,18 +64,13 @@ class _AboutState extends State<About> {
       method: "POST",
       api: "/user/save_profile",
       data: body,
-      extraQuery: {
-        "for": "basic",
-      },
+      extraQuery: {"for": "basic"},
     );
-
-    debugPrint("📥 BASIC INFO RESPONSE => $response");
 
     if (response != null &&
         response["status"] == 1 &&
         response["response"]?["data"]?["status"] == 1) {
 
-      /// Merge data for next steps
       final updatedProfileData = {
         ...widget.profileData,
         "heading": body["heading"],
@@ -68,7 +81,6 @@ class _AboutState extends State<About> {
         context,
         MaterialPageRoute(
           builder: (_) => Skills(profileData: updatedProfileData),
-          settings: const RouteSettings(name: '/skills'),
         ),
       );
     } else {
@@ -84,13 +96,8 @@ class _AboutState extends State<About> {
   void initState() {
     super.initState();
 
-    designationController.addListener(() {
-      setState(() {});
-    });
-
-    aboutController.addListener(() {
-      setState(() {});
-    });
+    designationController.addListener(_validateForm);
+    aboutController.addListener(_validateForm);
   }
 
   @override
@@ -143,25 +150,47 @@ class _AboutState extends State<About> {
                       shape: BoxShape.circle,
                     ),
                     child: const Text(
-                      "1",
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      "2",
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text("/", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 0, 0),
+                    child: const Text(
+                      "/",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                    child: const Text("4", style: TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(width: 8),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(
+                        color: Colors.blueGrey,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Text(
+                        "4",
+                        style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
-
-              const SizedBox(height: 5),
+              const SizedBox(height: 10),
               const Center(
                 child: Text(
                   "Add about yourself",
@@ -175,50 +204,61 @@ class _AboutState extends State<About> {
               OnboardingTextField(
                 controller: designationController,
                 label: "Your Designation",
+                isError: designationError != null,
+                errorText: designationError,
+                onChanged: (_) => _validateForm(),
               ),
               const SizedBox(height: 15),
 
               // About Yourself Textarea
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: aboutError != null ? Colors.red : Colors.black12,
+                        width: 1,
+                      ),
+                    ),
+                    child: TextField(
+                      controller: aboutController,
+                      maxLines: 4,
+                      onChanged: (_) => _validateForm(),
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        hintText: "Write about yourself",
+                        hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
+                      ),
+                    ),
+                  ),
 
-            // 👇 Added Border Here
-            border: Border.all(
-              color: Colors.black12,
-              width: 1,
-            ),
-          ),
-          child: TextField(
-            controller: aboutController,
-            maxLines: 4,
-            decoration: const InputDecoration(
-              border: InputBorder.none,
-              hintText: "Write about yourself",
-              hintStyle: TextStyle(
-                color: Colors.grey, // change color here
-                fontSize: 14
+                  if (aboutError != null) ...[
+                    const SizedBox(height: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 12),
+                      child: Text(
+                        aboutError!,
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 30),
+
+              const SizedBox(height: 30),
 
               FullWidthButton(
                 title: isLoading ? "Saving..." : "Next",
                 onTap: (!isFormValid || isLoading)
-                    ? () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Please fill all fields to continue"),
-                    ),
-                  );
-                }
-                    : () {
-                  _saveBasicInfo();
-                },
+                    ? null
+                    : _saveBasicInfo,
               ),
 
             ],

@@ -43,6 +43,14 @@ class _AddExperienceState extends State<AddExperience>{
   bool isEdit = false;
   Map<String, dynamic>? exp;
 
+  String? jobTitleError;
+  String? companyError;
+  String? countryError;
+  String? cityError;
+  String? roleError;
+  String? startDateError;
+  String? endDateError;
+
   String _monthToNumber(String month) {
     const map = {
       "Jan": "01",
@@ -223,6 +231,47 @@ class _AddExperienceState extends State<AddExperience>{
     }
   }
 
+  void _validateForm() {
+    setState(() {
+      jobTitleError =
+      jobtitleController.text.trim().isEmpty ? "Job title is required" : null;
+
+      companyError =
+      companynameController.text.trim().isEmpty ? "Company name is required" : null;
+
+      countryError =
+      selectedCountryController.text.trim().isEmpty ? "Country is required" : null;
+
+      cityError =
+      locationController.text.trim().isEmpty ? "City is required" : null;
+
+      roleError =
+      (selectedRole == null || selectedRole!.isEmpty) ? "Role is required" : null;
+
+      startDateError =
+      (startMonth == null || startMonth == "Month" || startYear == null || startYear == "Year")
+          ? "Start date is required"
+          : null;
+
+      endDateError = (!currentlyWorking &&
+          (endMonth == null ||
+              endMonth == "Month" ||
+              endYear == null ||
+              endYear == "Year"))
+          ? "End date is required"
+          : null;
+    });
+  }
+
+  bool get isFormValid =>
+      jobTitleError == null &&
+          companyError == null &&
+          countryError == null &&
+          cityError == null &&
+          roleError == null &&
+          startDateError == null &&
+          endDateError == null;
+
   @override
   void initState() {
     super.initState();
@@ -242,10 +291,11 @@ class _AddExperienceState extends State<AddExperience>{
     loadCountries();
 
     // 🔥 LISTENERS FOR LIVE VALIDATION
-    jobtitleController.addListener(() => setState(() {}));
-    companynameController.addListener(() => setState(() {}));
-    locationController.addListener(() => setState(() {}));
-    selectedCountryController.addListener(() => setState(() {}));
+    jobtitleController.addListener(_validateForm);
+    companynameController.addListener(_validateForm);
+    locationController.addListener(_validateForm);
+    selectedCountryController.addListener(_validateForm);
+
   }
 
   @override
@@ -363,7 +413,7 @@ return Scaffold(
                               shape: BoxShape.circle,
                             ),
                             child: const Text(
-                              "1",
+                              "4",
                               style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -388,20 +438,22 @@ return Scaffold(
                             child: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: const BoxDecoration(
-                                color: Colors.white,
+                                color: Colors.blueGrey,
                                 shape: BoxShape.circle,
                               ),
                               child: const Text(
                                 "4",
                                 style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white
                                 ),
                               ),
                             ),
                           ),
                         ],
                       ),
+                      const SizedBox(height: 10),
                       // Section Title
                       Center(
                         child: const Text(
@@ -418,30 +470,67 @@ return Scaffold(
                       OnboardingTextField(
                         controller: jobtitleController,
                         label: "Job title",
+                        isError: jobTitleError != null,
+                        errorText: jobTitleError,
                       ),
                       const SizedBox(height: 15),
 
                       OnboardingTextField(
                         controller: companynameController,
                         label: "Company name",
+                        isError: companyError != null,
+                        errorText: companyError,
                       ),
+
                       const SizedBox(height: 15),
-                      countryDropdown(),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          countryDropdown(),
+                          if (countryError != null) ...[
+                            const SizedBox(height: 6),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 12),
+                              child: Text(
+                                countryError!,
+                                style: const TextStyle(color: Colors.red, fontSize: 12),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+
                       const SizedBox(height: 15),
                       OnboardingTextField(
                         controller: locationController,
                         label: "City",
+                        isError: cityError != null,
+                        errorText: cityError,
                       ),
                       const SizedBox(height: 15),
-                      OnboardingDropdownField(
-                        value: selectedRole,
-                        hintText: "Role",
-                        items: role,
-                        onChanged: (value) {
-                          setState(() {
-                            selectedRole = value!;
-                          });
-                        },
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          OnboardingDropdownField(
+                            value: selectedRole,
+                            hintText: "Role",
+                            items: role,
+                            onChanged: (value) {
+                              setState(() => selectedRole = value);
+                              _validateForm();
+                            },
+                          ),
+                          if (roleError != null) ...[
+                            const SizedBox(height: 6),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 12),
+                              child: Text(
+                                roleError!,
+                                style: const TextStyle(color: Colors.red, fontSize: 12),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                       const SizedBox(height: 15),
 
@@ -474,6 +563,16 @@ return Scaffold(
                           ),
                         ],
                       ),
+                      if (startDateError != null) ...[
+                        const SizedBox(height: 6),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 12),
+                          child: Text(
+                            startDateError!,
+                            style: const TextStyle(color: Colors.red, fontSize: 12),
+                          ),
+                        ),
+                      ],
 
                       if (!currentlyWorking) ...[
                         const SizedBox(height: 15),
@@ -512,6 +611,17 @@ return Scaffold(
                             ),
                           ],
                         ),
+                        if (!currentlyWorking && endDateError != null) ...[
+                          const SizedBox(height: 6),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 12),
+                            child: Text(
+                              endDateError!,
+                              style: const TextStyle(color: Colors.red, fontSize: 12),
+                            ),
+                          ),
+                        ],
+
                       ],
                       const SizedBox(height: 0),
 
@@ -551,17 +661,13 @@ return Scaffold(
 
                       FullWidthButton(
                         title: "Next",
-                        onTap: _isFormValid()
-                            ? () {
+                        onTap: () {
+                          _validateForm();
+                          if (!isFormValid) return;
+
                           _saveExperienceAndContinue();
-                        }
-                            : () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Please fill all required fields"),
-                            ),
-                          );
                         },
+
                       ),
                     ],
                   ),

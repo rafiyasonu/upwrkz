@@ -138,7 +138,7 @@ class _SkillsState extends State<Skills> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
           child: isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(child: CircularProgressIndicator(color: AppColors.primary,))
               : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -201,24 +201,47 @@ class _SkillsState extends State<Skills> {
                               shape: BoxShape.circle,
                             ),
                             child: const Text(
-                              "1",
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                              "3",
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Text("/", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
+                          Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 0, 0),
+                            child: const Text(
+                              "/",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                            child: const Text("4", style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
+                          const SizedBox(width: 8),
+                          Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: const BoxDecoration(
+                                color: Colors.blueGrey,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Text(
+                                "4",
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 10),
                       const Center(
                         child: Text(
                           "Add your skills",
@@ -229,71 +252,76 @@ class _SkillsState extends State<Skills> {
                       const SizedBox(height: 20),
 
                       /// 🔍 TYPEAHEAD SKILLS
-                    TypeAheadField<Skill>(
-                      suggestionsCallback: (pattern) {
-                        return allSkills
-                            .where((skill) =>
-                        skill.name.toLowerCase().contains(pattern.toLowerCase()) &&
-                            !selectedSkills.any((s) => s.id == skill.id))
-                            .toList();
-                      },
+                      TypeAheadField<Skill>(
+                        controller: skillController, // ✅ IMPORTANT
+                        suggestionsCallback: (pattern) {
+                          return allSkills
+                              .where((skill) =>
+                          skill.name.toLowerCase().contains(pattern.toLowerCase()) &&
+                              !selectedSkills.any((s) => s.id == skill.id))
+                              .toList();
+                        },
 
-                      builder: (context, controller, focusNode) {
-                        return TextField(
-                          controller: controller,
-                          focusNode: focusNode,
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: Colors.white,
-                            labelText: "Add skills",
-                            floatingLabelBehavior: FloatingLabelBehavior.never,
-                            labelStyle: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14,
+                        builder: (context, controller, focusNode) {
+                          return TextField(
+                            controller: controller, // this is now skillController
+                            focusNode: focusNode,
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: Colors.white,
+                              labelText: "Add skills",
+                              floatingLabelBehavior: FloatingLabelBehavior.never,
+                              labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: const BorderSide(color: Colors.black12, width: 1),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: const BorderSide(color: Colors.black12, width: 1),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: const BorderSide(color: Colors.black12, width: 1),
+                              ),
+                              contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30),
-                              borderSide: const BorderSide(color: Colors.black12, width: 1),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30),
-                              borderSide: const BorderSide(color: Colors.black12, width: 1),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30),
-                              borderSide: const BorderSide(color: Colors.black12, width: 1),
-                            ),
-                            contentPadding:
-                            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          ),
-                        );
-                      },
+                          );
+                        },
 
-                      itemBuilder: (context, skill) {
-                        return Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(skill.name),
-                        );
-                      },
+                        itemBuilder: (context, skill) {
+                          return Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text(skill.name),
+                          );
+                        },
 
-                      onSelected: (skill) {
-                        setState(() {
-                          selectedSkills.add(skill);
-                        });
-                        skillController.clear();
-                      },
+                        onSelected: (skill) {
+                          setState(() {
+                            selectedSkills.add(skill);
+                          });
 
-                      decorationBuilder: (context, child) {
-                        return Material(
-                          elevation: 4,
-                          borderRadius: BorderRadius.circular(12),
-                          color: Colors.white,
-                          child: child,
-                        );
-                      },
-                    ),
+                          // ✅ CLEAR SEARCH FIELD AFTER SELECTION
+                          skillController.clear();
+                        },
 
-                    const SizedBox(height: 12),
+                        decorationBuilder: (context, child) {
+                          return Material(
+                            elevation: 4,
+                            borderRadius: BorderRadius.circular(12),
+                            color: Colors.white,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxHeight: 185, // 👈 adjust height here
+                                ),
+                            child: child,
+                              )
+                          );
+                        },
+                      ),
+
+                      const SizedBox(height: 12),
 
                       _buildSelectedSkills(),
 

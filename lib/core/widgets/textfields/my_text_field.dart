@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
+import 'package:flutter/services.dart';
 
 class MyTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -10,6 +10,11 @@ class MyTextField extends StatelessWidget {
   final TextInputType keyboardType;
   final Function(String)? onChanged;
   final VoidCallback? onSuffixTap;
+  final List<TextInputFormatter>? inputFormatters;
+
+  // 🔴 Error support
+  final String? errorText;
+  final bool isError;
 
   const MyTextField({
     super.key,
@@ -21,53 +26,65 @@ class MyTextField extends StatelessWidget {
     this.keyboardType = TextInputType.text,
     this.onChanged,
     this.onSuffixTap,
+    this.inputFormatters,
+    this.errorText,
+    this.isError = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      cursorColor: Colors.grey,
-
-      // 🔥 FIX: call the callback here!
-      onChanged: onChanged,
-
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: Colors.white,
-
-        labelText: label,
-        floatingLabelBehavior: FloatingLabelBehavior.never,
-        labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-
-        prefixIcon: Icon(prefixIcon, color: Colors.grey, size: 18),
-
-        suffixIcon: suffixIcon != null
-            ? GestureDetector(
-          onTap: onSuffixTap,
-          child: Icon(
-            suffixIcon,
-            color: Colors.grey,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: controller,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          cursorColor: Colors.grey,
+          onChanged: onChanged,
+          inputFormatters: inputFormatters,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white,
+            labelText: label,
+            floatingLabelBehavior: FloatingLabelBehavior.never,
+            labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+            prefixIcon: Icon(prefixIcon, color: Colors.grey, size: 18),
+            suffixIcon: suffixIcon != null
+                ? GestureDetector(
+              onTap: onSuffixTap,
+              child: Icon(suffixIcon, color: Colors.grey),
+            )
+                : null,
+            contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: BorderSide(
+                color: isError ? Colors.red : Colors.black12,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: BorderSide(
+                color: isError ? Colors.red : Colors.black12,
+              ),
+            ),
           ),
-        )
-            : null,
+        ),
 
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-
-        focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.black12, width: 1),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.black12, width: 1),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
-        ),
-      ),
+        // 🔴 Error text
+        if (isError && errorText != null) ...[
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: Text(
+              errorText!,
+              style: const TextStyle(color: Colors.red, fontSize: 12),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
