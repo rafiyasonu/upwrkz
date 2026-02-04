@@ -531,7 +531,7 @@ class _AddFundState extends State<AddFund> {
                         child: Row(
                           children: [
                             const Text(
-                              "€",
+                              "\$",
                               style: TextStyle(fontSize: 18),
                             ),
                             const SizedBox(width: 8),
