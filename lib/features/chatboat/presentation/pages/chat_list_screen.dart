@@ -26,6 +26,7 @@ class _ChatListScreenState extends State<ChatListScreen>
   final PusherChannelsFlutter _pusher = PusherChannelsFlutter.getInstance();
   bool _pusherInitialized = false;
   bool _isConnected = false;
+  bool _unreadInitialized = false;
 
   final Set<String> _subscribedChannels = {};
 
@@ -92,10 +93,21 @@ class _ChatListScreenState extends State<ChatListScreen>
     setState(() {
       _totalPage = pageData.totalPage;
 
-      if (loadMore) {
-        conversations.addAll(pageData.conversations);
-      } else {
+      if (!_unreadInitialized) {
+        // ✅ FIRST LOAD ONLY → trust backend unread
         conversations = pageData.conversations;
+        _unreadInitialized = true;
+      } else {
+        // ❌ Ignore backend unread afterwards
+        for (final convo in pageData.conversations) {
+          final index = conversations.indexWhere(
+                (c) => c.chatroomId == convo.chatroomId,
+          );
+
+          if (index == -1) {
+            conversations.add(convo);
+          }
+        }
       }
 
       if (!_isSearching) {
@@ -158,14 +170,8 @@ class _ChatListScreenState extends State<ChatListScreen>
   /// 🔴 UNREAD COUNTER EVENT
   void _handleUnreadCounterEvent(Map<String, dynamic> data) {
     final String eventUserId = data['user_id'].toString();
-
     final String channelId =
     (data['channel_id'] ?? data['room_id'] ?? '').toString();
-
-    final int unread =
-        int.tryParse(data['unread_message']?.toString() ?? '0') ?? 0;
-
-    debugPrint("🔔 Unread Event → user:$eventUserId channel:$channelId unread:$unread");
 
     // ❌ Not for current user
     if (eventUserId != myUserId) return;
@@ -173,7 +179,7 @@ class _ChatListScreenState extends State<ChatListScreen>
     // ❌ Invalid channel
     if (channelId.isEmpty) return;
 
-    // ❌ Chat already open → DO NOT COUNT UNREAD
+    // ❌ Chat already open
     if (ActiveChatTracker.activeChatroomId == channelId) {
       debugPrint("🟢 Chat open → ignoring unread");
       return;
@@ -187,10 +193,11 @@ class _ChatListScreenState extends State<ChatListScreen>
     setState(() {
       final convo = conversations[index];
 
-      convo.unreadCount = unread;
-      convo.hasUnread = unread > 0;
+      // ✅ ONLY increment by 1 (pusher = incremental)
+      convo.unreadCount += 1;
+      convo.hasUnread = true;
 
-      // ⬆️ Move updated chat to top
+      // move chat to top
       conversations.removeAt(index);
       conversations.insert(0, convo);
 
@@ -230,16 +237,32 @@ class _ChatListScreenState extends State<ChatListScreen>
       body: Column(
         children: [
           _buildHeader(),
-          SizedBox(height: 8),
+          SizedBox(height: 5),
           Expanded(child: _buildChatList()),
+          SizedBox(height: 5),
         ],
       ),
     );
   }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _ensurePusherConnected();
+    if (state == AppLifecycleState.resumed &&
+        ActiveChatTracker.activeChatroomId != null) {
+      final index = conversations.indexWhere(
+            (c) => c.chatroomId == ActiveChatTracker.activeChatroomId,
+      );
+
+      if (index != -1) {
+        setState(() {
+          conversations[index].unreadCount = 0;
+          conversations[index].hasUnread = false;
+
+          if (!_isSearching) {
+            filteredConversations = List.from(conversations);
+          }
+        });
+      }
     }
   }
 
@@ -320,9 +343,40 @@ class _ChatListScreenState extends State<ChatListScreen>
 
   Widget _buildChatList() {
     if (loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary,));
     }
-
+    // 🌱 EMPTY STATE
+    if (filteredConversations.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            Icon(
+              Icons.chat_bubble_outline,
+              size: 80,
+              color: Colors.grey,
+            ),
+            SizedBox(height: 16),
+            Text(
+              "No messages yet",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: Colors.black54,
+              ),
+            ),
+            SizedBox(height: 6),
+            Text(
+              "Start a conversation and it will appear here",
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.black45,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return ListView.builder(
       controller: _scrollController,
       padding: EdgeInsets.zero,
@@ -333,7 +387,7 @@ class _ChatListScreenState extends State<ChatListScreen>
             index == filteredConversations.length) {
           return const Padding(
             padding: EdgeInsets.all(15),
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: CircularProgressIndicator(color: AppColors.primary,)),
           );
         }
 
@@ -364,8 +418,21 @@ class _ChatListScreenState extends State<ChatListScreen>
               ),
             );
 
-// 🔥 REFRESH LIST AFTER RETURN
-            await loadConversations();
+
+            final index = conversations.indexWhere(
+                  (item) => item.chatroomId == c.chatroomId,
+            );
+
+            if (index != -1) {
+              setState(() {
+                conversations[index].unreadCount = 0;
+                conversations[index].hasUnread = false;
+
+                if (!_isSearching) {
+                  filteredConversations = List.from(conversations);
+                }
+              });
+            }
 
 
           },

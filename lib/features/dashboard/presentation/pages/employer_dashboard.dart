@@ -100,7 +100,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
           Expanded(
             child: isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                 : SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Column(

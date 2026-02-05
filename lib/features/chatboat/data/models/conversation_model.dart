@@ -32,7 +32,6 @@ class Conversation {
       ) {
     final List users = json['users'] ?? [];
 
-    /// ✅ Find other user
     Map<String, dynamic> otherUser = {};
     for (final user in users) {
       if (user['member_id']?.toString() != myUserId) {
@@ -48,6 +47,12 @@ class Conversation {
     final lastMsg = json['last_message'] ?? {};
     final attachment = lastMsg['attachment'];
 
+    /// ✅ PARSE ONCE
+    final int unread = int.tryParse(
+      json['unread_message']?.toString() ?? '0',
+    ) ??
+        0;
+
     return Conversation(
       chatroomId: json['chatroom_id']?.toString() ?? '',
       otherUserName: otherUser['name']?.toString() ?? 'Unknown',
@@ -56,16 +61,12 @@ class Conversation {
       lastMessageTime: lastMsg['sending_date']?.toString() ?? '',
       projectName: json['project_name']?.toString() ?? '',
 
-      /// ✅ attachment handling
       hasAttachment: attachment != null,
       isImageAttachment: attachment?['is_image'] == true,
 
-      unreadCount: int.tryParse(
-        json['unread_message']?.toString() ?? '0',
-      ) ??
-          0,
-      hasUnread:
-      (int.tryParse(json['unread_message']?.toString() ?? '0') ?? 0) > 0,
+      unreadCount: unread,
+      hasUnread: unread > 0,
     );
   }
+
 }

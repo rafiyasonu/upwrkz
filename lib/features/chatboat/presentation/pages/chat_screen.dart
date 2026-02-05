@@ -36,6 +36,9 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
+
+  bool _pusherSubscribed = false;
+  bool _isLoadingMessages = true;
   final _auth = AuthUser();
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -45,52 +48,126 @@ class _ChatScreenState extends State<ChatScreen> {
   PusherChannel? _channel;
   List<ChatMessage> messages = [];
 
+  Future<void> readMessages() async {
+    try {
+      final response = await _auth.callApi(
+        method: "GET",
+        api: "/user/read_message",
+        extraQuery: {
+          "chatroom": widget.chatroomId,
+        },
+        requireAuth: true,
+      );
+
+      if (response != null && response['status'] == 1) {
+        debugPrint("✅ Messages marked as read");
+      }
+    } catch (e) {
+      debugPrint("❌ Read message API error: $e");
+    }
+  }
+
+  Future<void> justReadMessage({
+    required String receiverId,
+    required String messageId,
+  }) async {
+    try {
+      final response = await _auth.callApi(
+        method: "GET",
+        api: "/user/just_read",
+        extraQuery: {
+          "chatroom": widget.chatroomId,
+          "receiver_id": receiverId,
+          "message_id": messageId,
+        },
+        requireAuth: true,
+      );
+
+      if (response != null && response['status'] == 1) {
+        debugPrint("✅ Message $messageId marked as read");
+      }
+    } catch (e) {
+      debugPrint("❌ just_read API error: $e");
+    }
+  }
+
   // ---------------- FETCH MESSAGES ---------------- //
   Future<void> loadMessages() async {
-    final response = await _auth.callApi(
-      method: "GET",
-      api: "/user/message_list",
-      extraQuery: {
-        "chatroom": widget.chatroomId,
-        "page": "1",
-      },
-      requireAuth: true,
-    );
+    debugPrint("📥 loadMessages() called");
 
-    if (response == null || response['status'] != 1) return;
+    setState(() {
+      _isLoadingMessages = true;
+    });
 
-    final List list = response["response"]?["data"]?["all_mesages"] ?? [];
+    try {
+      final response = await _auth.callApi(
+        method: "GET",
+        api: "/user/message_list",
+        extraQuery: {
+          "chatroom": widget.chatroomId,
+          "page": "1",
+        },
+        requireAuth: true,
+      );
 
-    messages = list
-        .map((e) => ChatMessage.fromApi(e, widget.myUserId))
-        .toList()
-        .reversed
-        .toList();
+      debugPrint("📦 message_list API response: $response");
 
-    setState(() {});
+      if (response != null && response['status'] == 1) {
+        final List list =
+            response["response"]?["data"]?["all_mesages"] ?? [];
+
+        debugPrint("📊 Messages received from API: ${list.length}");
+
+        messages = list
+            .map((e) => ChatMessage.fromApi(e, widget.myUserId))
+            .toList()
+            .reversed
+            .toList();
+
+        debugPrint("✅ Messages added to UI: ${messages.length}");
+      } else {
+        debugPrint("⚠️ message_list API returned invalid status");
+      }
+    } catch (e) {
+      debugPrint("❌ loadMessages error: $e");
+    }
+
+    setState(() {
+      _isLoadingMessages = false;
+    });
+
+    debugPrint("⬇️ Scrolling to bottom");
     _scrollToBottom(instant: true);
   }
 
   // ---------------- PUSHER ---------------- //
   Future<void> initPusherAndSubscribe() async {
+    if (_pusherSubscribed) {
+      debugPrint("⚠️ Pusher already subscribed, skipping");
+      return;
+    }
+
+    _pusherSubscribed = true;
+
     try {
       _channel = await _pusher.subscribe(
         channelName: widget.chatroomId,
         onEvent: (event) {
+          debugPrint("🧠 Active chat: ${ActiveChatTracker.activeChatroomId}");
+          debugPrint("💬 Incoming room: ${widget.chatroomId}");
+
           if (event.data == null) return;
 
           final data = jsonDecode(event.data!);
-          print('pusher resp :${data}');
+
           // 🚫 Ignore wrong room
           if (data["roomid"].toString() != widget.chatroomId) return;
 
           final senderId = data["senderid"].toString();
 
-          // ✅ IMPORTANT RULE:
-          // If message is from current user → IGNORE (handled by optimistic update)
+          // 🚫 Ignore my own messages (optimistic update already handled)
           if (senderId == widget.myUserId) return;
-          print('sender id :${senderId}');
-          print('user id :${widget.myUserId}');
+
           final message = ChatMessage(
             id: data["message_id"].toString(),
             senderId: senderId,
@@ -106,10 +183,20 @@ class _ChatScreenState extends State<ChatScreen> {
 
           setState(() => messages.add(message));
           _scrollToBottom();
+
+// delay read to ensure backend sync
+          Future.delayed(const Duration(milliseconds: 300), () {
+            if (ActiveChatTracker.activeChatroomId == widget.chatroomId) {
+              justReadMessage(
+                receiverId: senderId,
+                messageId: message.id,
+              );
+            }
+          });
         },
       );
     } catch (e) {
-      print('Pusher initialization error: $e');
+      debugPrint('❌ Pusher subscribe error: $e');
     }
   }
 
@@ -328,46 +415,108 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  Future<void> deleteMessage(ChatMessage message) async {
+    try {
+      final response = await _auth.callApi(
+        method: "POST",
+        api: "/user/delete_msg",
+        data: {
+          "chatroom": widget.chatroomId,
+          "message_id": message.id,
+        },
+        requireAuth: true,
+      );
+
+      if (response != null &&
+          response['status'] == 1 &&
+          response['response']?['status'] == 1) {
+
+        setState(() {
+          final index = messages.indexWhere((m) => m.id == message.id);
+          if (index != -1) {
+            final deletedText =
+                response['response']?['msg_txt'] ??
+                    response['response']?['message'] ??
+                    '';
+
+            messages[index] = messages[index].copyWith(
+              message: deletedText, // ✅ backend text
+              isDeleted: true,
+              attachmentUrl: null,
+              isImage: false,
+              isFile: false,
+            );
+          }
+        });
+
+      } else {
+        _showErrorSnackbar('Failed to delete message');
+      }
+    } catch (e) {
+      _showErrorSnackbar('Delete error: $e');
+    }
+  }
+
   @override
   void initState() {
     super.initState();
 
-    // Set active chatroom
+    // MUST be first
     ActiveChatTracker.activeChatroomId = widget.chatroomId;
 
-    // Load messages
-    loadMessages();
-
-    // Initialize Pusher
-    initPusherAndSubscribe();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initChat();
+    });
   }
+
+  Future<void> _initChat() async {
+    // 1️⃣ Mark messages as read FIRST
+    await readMessages();
+
+    // 2️⃣ Load message list
+    await loadMessages();
+
+    // 3️⃣ Initialize Pusher
+    await initPusherAndSubscribe();
+  }
+
 
   @override
   void dispose() {
-    // Clear active chatroom
     ActiveChatTracker.activeChatroomId = null;
 
-    // Unsubscribe from Pusher
     try {
       _pusher.unsubscribe(channelName: widget.chatroomId);
+      _pusherSubscribed = false;
     } catch (e) {
-      print('Error unsubscribing from Pusher: $e');
+      debugPrint('❌ Error unsubscribing Pusher: $e');
     }
 
-    // Dispose controllers
     _scrollController.dispose();
     _controller.dispose();
 
     super.dispose();
   }
 
+
   // ---------------- UI ---------------- //
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (MediaQuery.of(context).viewInsets.bottom > 0) {
+        _scrollToBottom();
+      }
+    });
+
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: AppColors.backgroundColor,
+
       appBar: AppBar(
         backgroundColor: AppColors.primary,
+        iconTheme: const IconThemeData(
+          color: Colors.white, // 👈 back arrow color
+        ),
         title: Row(
           children: [
             if (widget.profileUrl.isNotEmpty)
@@ -394,6 +543,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
+                      color: Colors.white,
                     ),
                   ),
                   if (widget.projectName.isNotEmpty)
@@ -412,43 +562,53 @@ class _ChatScreenState extends State<ChatScreen> {
           ],
         ),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: messages.isEmpty
-                ? const Center(
-              child: Text(
-                'No messages yet.\nStart the conversation!',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
-              ),
-            )
-                : ListView.builder(
-              controller: _scrollController,
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 16,
-              ),
-              itemCount: messages.length,
-              itemBuilder: (_, index) {
-                final message = messages[index];
-                return ChatBubble(
-                  message: message,
-                  onDownload: _openFile,
-                );
-              },
-            ),
+
+      // ✅ CHAT LIST
+      body: SafeArea(
+        child: _isLoadingMessages
+            ? const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        )
+            : ListView.builder(
+          controller: _scrollController,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 8,
           ),
-          ChatInputField(
+          itemCount: messages.length,
+          itemBuilder: (_, index) {
+            final message = messages[index];
+            return ChatBubble(
+              message: message,
+              onDownload: _openFile,
+              onDelete: deleteMessage,
+            );
+
+          },
+        ),
+      ),
+
+      // ✅ INPUT FIELD (THIS IS THE KEY)
+      bottomNavigationBar: AnimatedPadding(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: SafeArea(
+          top: false,
+          child: ChatInputField(
             controller: _controller,
             onSend: sendMessage,
             onAttach: pickAndUploadAttachment,
           ),
-        ],
+        ),
       ),
+
     );
   }
+
 
   Future<void> _openFile(String url) async {
     try {

@@ -132,7 +132,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
           Expanded(
             child: isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                 : SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 15,
