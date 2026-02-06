@@ -18,6 +18,9 @@ class ChatMessage {
   // 🗑️ DELETE SUPPORT
   final bool isDeleted;
 
+  // 🔁 REPLY SUPPORT
+  final ChatMessage? parentMessage;
+
   ChatMessage({
     required this.id,
     required this.senderId,
@@ -32,6 +35,7 @@ class ChatMessage {
     this.isUploading = false,
     this.isSending = false,
     this.isDeleted = false,
+    this.parentMessage,
   });
 
   /// 🔁 Factory from API
@@ -63,11 +67,29 @@ class ChatMessage {
     final bool deleted =
         json["is_deleted"] == 1 || json["is_deleted"] == "1";
 
+    // 🔁 PARSE PARENT MESSAGE (from backend "parent")
+    ChatMessage? parent;
+    if (json["parent"] != null) {
+      final p = json["parent"];
+      parent = ChatMessage(
+        id: p["message_id"].toString(),
+        senderId: p["sender_id"].toString(),
+        message: p["message"] ?? "",
+        timestamp: DateTime.parse(
+          p["sending_date"].replaceFirst(" ", "T"),
+        ),
+        isMe: p["sender_id"].toString() == myUserId,
+        attachmentUrl: p["attachment"],
+      );
+    }
+
     return ChatMessage(
       id: json["message_id"].toString(),
       senderId: json["sender_id"].toString(),
-      message: json["message"] ?? "", // ✅ backend text ALWAYS
-      timestamp: DateTime.parse(json["sending_date"]),
+      message: json["message"] ?? "",
+      timestamp: DateTime.parse(
+        json["sending_date"].replaceFirst(" ", "T"),
+      ),
       isMe: json["sender_id"].toString() == myUserId,
       attachmentUrl: deleted ? null : attachmentUrl,
       fileName: deleted ? null : fileName,
@@ -75,11 +97,11 @@ class ChatMessage {
       isFile: deleted ? false : isFile,
       isRead: json["is_read"] == 1 || json["is_read"] == "1",
       isDeleted: deleted,
+      parentMessage: parent,
     );
-
   }
 
-  /// 🔄 copyWith for UI updates (delete / status changes)
+  /// 🔄 copyWith for UI updates
   ChatMessage copyWith({
     String? message,
     bool? isDeleted,
@@ -90,6 +112,7 @@ class ChatMessage {
     bool? isRead,
     bool? isUploading,
     bool? isSending,
+    ChatMessage? parentMessage,
   }) {
     return ChatMessage(
       id: id,
@@ -97,14 +120,15 @@ class ChatMessage {
       message: message ?? this.message,
       timestamp: timestamp,
       isMe: isMe,
-      attachmentUrl: attachmentUrl,
-      fileName: fileName,
+      attachmentUrl: attachmentUrl ?? this.attachmentUrl,
+      fileName: fileName ?? this.fileName,
       isImage: isImage ?? this.isImage,
       isFile: isFile ?? this.isFile,
       isRead: isRead ?? this.isRead,
       isUploading: isUploading ?? this.isUploading,
       isSending: isSending ?? this.isSending,
       isDeleted: isDeleted ?? this.isDeleted,
+      parentMessage: parentMessage ?? this.parentMessage,
     );
   }
 

@@ -36,7 +36,7 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-
+  ChatMessage? _replyingTo;
   bool _pusherSubscribed = false;
   bool _isLoadingMessages = true;
   final _auth = AuthUser();
@@ -47,6 +47,18 @@ class _ChatScreenState extends State<ChatScreen> {
 
   PusherChannel? _channel;
   List<ChatMessage> messages = [];
+
+  void _startReply(ChatMessage message) {
+    setState(() {
+      _replyingTo = message;
+    });
+  }
+
+  void _cancelReply() {
+    setState(() {
+      _replyingTo = null;
+    });
+  }
 
   Future<void> readMessages() async {
     try {
@@ -216,6 +228,9 @@ class _ChatScreenState extends State<ChatScreen> {
           timestamp: DateTime.now(),
           isMe: true,
           isSending: true,
+
+          // 🔥 THIS IS THE KEY
+          parentMessage: _replyingTo,
         ),
       );
     });
@@ -228,7 +243,7 @@ class _ChatScreenState extends State<ChatScreen> {
       method: "CUSTOM_POST",
       api: "/user/sendmessage",
       data: {
-        "parent_id": "0",
+        "parent_id": _replyingTo?.id ?? "0",
         "channel_id": widget.chatroomId,
         "message": text,
         "attachment": "",
@@ -250,11 +265,14 @@ class _ChatScreenState extends State<ChatScreen> {
             message: text,
             timestamp: DateTime.tryParse(
               data?['created_datetime'] ?? '',
-            ) ??
-                DateTime.now(),
+            ) ?? DateTime.now(),
             isMe: true,
+
+            // 🔥 KEEP THE REPLY CONTEXT
+            parentMessage: _replyingTo,
           );
         }
+        _cancelReply();
       });
     }
     // 4️⃣ Failed → remove temp message
@@ -583,6 +601,7 @@ class _ChatScreenState extends State<ChatScreen> {
               message: message,
               onDownload: _openFile,
               onDelete: deleteMessage,
+              onReply: _startReply,
             );
 
           },
@@ -598,13 +617,68 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         child: SafeArea(
           top: false,
-          child: ChatInputField(
-            controller: _controller,
-            onSend: sendMessage,
-            onAttach: pickAndUploadAttachment,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 🔁 REPLY PREVIEW BAR
+              if (_replyingTo != null)
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border(
+                      left: BorderSide(
+                        color: AppColors.primary,
+                        width: 4,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _replyingTo!.isMe ? "You" : widget.name,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _replyingTo!.message.isNotEmpty
+                                  ? _replyingTo!.message
+                                  : "Attachment",
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: _cancelReply,
+                      ),
+                    ],
+                  ),
+                ),
+
+              // 💬 INPUT FIELD
+              ChatInputField(
+                controller: _controller,
+                onSend: sendMessage,
+                onAttach: pickAndUploadAttachment,
+              ),
+            ],
           ),
         ),
       ),
+
 
     );
   }
