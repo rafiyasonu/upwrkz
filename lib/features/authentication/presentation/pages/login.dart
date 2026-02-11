@@ -6,6 +6,9 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
 import '../../../../Utils/auth_user.dart';
 
+import 'dart:io';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
+
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
@@ -36,6 +39,38 @@ class _LoginState extends State<Login> {
 
   bool _isValidPassword(String password) {
     return RegExp(r'^[A-Za-z\d]{6,}$').hasMatch(password);
+  }
+
+  Future<void> _registerDeviceWithOneSignal() async {
+    // 🔔 Ask permission AFTER login
+    final granted = await OneSignal.Notifications.requestPermission(true);
+    debugPrint("🔔 Notification permission granted: $granted");
+
+    if (!granted) return;
+
+    // 🆔 Get Player ID
+    final pushSub = OneSignal.User.pushSubscription;
+    final playerId = pushSub.id;
+
+    debugPrint("🆔 OneSignal Player ID: $playerId");
+
+    if (playerId == null || playerId.isEmpty) return;
+
+    try {
+      final response = await AuthUser().callApi(
+        method: "POST",
+        api: "/user/add_device",
+        requireAuth: true,
+        data: {
+          "device_type": Platform.isIOS ? "ios" : "android",
+          "device_token": playerId,
+        },
+      );
+
+      debugPrint("📱 Add device response: $response");
+    } catch (e) {
+      debugPrint("❌ Add device failed: $e");
+    }
   }
 
   @override
@@ -116,6 +151,8 @@ class _LoginState extends State<Login> {
       await prefs.setString("member_data", jsonEncode(response));
       await prefs.setBool('onboarding_done', true);
 
+      // ✅ Register device AFTER login & session setup
+      await _registerDeviceWithOneSignal();
       // ✅ STEP 4: Navigate
       Navigator.pushReplacement(
         context,

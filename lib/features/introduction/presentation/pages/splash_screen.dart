@@ -1,10 +1,14 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/bottom_navigation/base_nav_screen.dart';
 import 'package:upwrkz/features/introduction/presentation/pages/post_job.dart';
+
+import '../../../../Utils/auth_user.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -28,18 +32,12 @@ class _SplashScreenState extends State<SplashScreen>
       duration: const Duration(milliseconds: 2000),
     );
 
-    _opacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.25, 1.0, curve: Curves.easeOutCubic),
-      ),
+    _opacity = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
     );
 
-    _translateY = Tween<double>(begin: 10.0, end: 0.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.25, 1.0, curve: Curves.easeOutCubic),
-      ),
+    _translateY = Tween<double>(begin: 10, end: 0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
     );
 
     _controller.forward();
@@ -51,45 +49,20 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
 
     final prefs = await SharedPreferences.getInstance();
-
-    /// onboarding flag
     final onboardingDone = prefs.getBool('onboarding_done') ?? false;
+    final memberData = prefs.getString('member_data');
 
-   
-
-    /// member data
-    final memberDataString = prefs.getString('member_data');
-
-    String? memberId;
-
-    if (memberDataString != null) {
-      try {
-        final Map<String, dynamic> memberJson =
-            jsonDecode(memberDataString);
-        memberId =
-            memberJson['response']?['data']?['member_id'];
-      } catch (_) {
-        memberId = null;
-      }
-    }
-
-    /// ---- NAVIGATION LOGIC ----
     if (!onboardingDone) {
-      // First time user → onboarding
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const PostJob()),
       );
-    } else if (memberId != null && memberId.isNotEmpty) {
-      // Logged-in user → dashboard
+    } else if (memberData != null) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => const BaseNavScreen(initialIndex: 0),
-        ),
+        MaterialPageRoute(builder: (_) => const BaseNavScreen(initialIndex: 0)),
       );
     } else {
-      // Onboarding done but not logged in
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const Login()),
@@ -106,37 +79,14 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          const AnimatedBackground(),
-
-          Center(
-            child: FadeTransition(
-              opacity: _opacity,
-              child: Transform.translate(
-                offset: Offset(0, _translateY.value),
-                child: Image.asset(
-                  'assets/images/Upwrkz Logo.gif',
-                  width: 300,
-                  gaplessPlayback: true,
-                ),
-              ),
-            ),
+      body: Center(
+        child: FadeTransition(
+          opacity: _opacity,
+          child: Transform.translate(
+            offset: Offset(0, _translateY.value),
+            child: Image.asset('assets/images/Upwrkz Logo.gif', width: 280),
           ),
-
-          Positioned(
-            bottom: -80,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Image.asset(
-                'assets/images/splas_text.gif',
-                width: 200,
-                gaplessPlayback: true,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -222,5 +172,5 @@ class GridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant GridPainter oldDelegate) => true;
-  
+
 }

@@ -36,6 +36,7 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
+  String? _receiverId;
   ChatMessage? _replyingTo;
   bool _pusherSubscribed = false;
   bool _isLoadingMessages = true;
@@ -47,6 +48,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   PusherChannel? _channel;
   List<ChatMessage> messages = [];
+  final List<String> _activeMemberIds = [];
 
   void _startReply(ChatMessage message) {
     setState(() {
@@ -102,6 +104,22 @@ class _ChatScreenState extends State<ChatScreen> {
       debugPrint("❌ just_read API error: $e");
     }
   }
+  String _decidePushTarget() {
+    if (_receiverId == null) return "1";
+
+    debugPrint("👤 My ID: ${widget.myUserId}");
+    debugPrint("👤 Receiver ID: $_receiverId");
+    debugPrint("👥 Active Members: $_activeMemberIds");
+
+    String pushtarget = "1";
+
+    if (_activeMemberIds.contains(_receiverId)) {
+      pushtarget = ""; // 🔥 Receiver is inside chat
+    }
+
+    debugPrint("🚀 Final pushtarget: '$pushtarget'");
+    return pushtarget;
+  }
 
   // ---------------- FETCH MESSAGES ---------------- //
   Future<void> loadMessages() async {
@@ -130,13 +148,29 @@ class _ChatScreenState extends State<ChatScreen> {
 
         debugPrint("📊 Messages received from API: ${list.length}");
 
-        messages = list
+        final loadedMessages = list
             .map((e) => ChatMessage.fromApi(e, widget.myUserId))
             .toList()
             .reversed
             .toList();
 
+        // 🔥 DETECT RECEIVER ID
+        String? detectedReceiver;
+
+        for (var msg in loadedMessages) {
+          if (msg.senderId != widget.myUserId) {
+            detectedReceiver = msg.senderId;
+            break;
+          }
+        }
+
+        setState(() {
+          messages = loadedMessages;
+          _receiverId = detectedReceiver;
+        });
+
         debugPrint("✅ Messages added to UI: ${messages.length}");
+        debugPrint("🎯 Receiver ID detected: $_receiverId");
       } else {
         debugPrint("⚠️ message_list API returned invalid status");
       }
@@ -163,21 +197,53 @@ class _ChatScreenState extends State<ChatScreen> {
 
     try {
       _channel = await _pusher.subscribe(
-        channelName: widget.chatroomId,
-        onEvent: (event) {
-          debugPrint("🧠 Active chat: ${ActiveChatTracker.activeChatroomId}");
-          debugPrint("💬 Incoming room: ${widget.chatroomId}");
+        channelName: "presence-${widget.chatroomId}",
 
+        onSubscriptionSucceeded: (data) {
+          debugPrint("✅ Subscription succeeded");
+
+          // Clear old list
+          _activeMemberIds.clear();
+
+          // Get members list
+          final members = data?.members ?? [];
+
+          for (var member in members) {
+            _activeMemberIds.add(member.userId.toString());
+          }
+
+          debugPrint("👥 Active members: $_activeMemberIds");
+        },
+
+        onMemberAdded: (member) {
+          final id = member.userId.toString();
+
+          if (!_activeMemberIds.contains(id)) {
+            _activeMemberIds.add(id);
+          }
+
+          debugPrint("➕ Member joined: $id");
+          debugPrint("👥 Active members: $_activeMemberIds");
+        },
+
+        onMemberRemoved: (member) {
+          final id = member.userId.toString();
+
+          _activeMemberIds.remove(id);
+
+          debugPrint("➖ Member left: $id");
+          debugPrint("👥 Active members: $_activeMemberIds");
+        },
+
+        onEvent: (event) {
           if (event.data == null) return;
 
           final data = jsonDecode(event.data!);
 
-          // 🚫 Ignore wrong room
           if (data["roomid"].toString() != widget.chatroomId) return;
 
           final senderId = data["senderid"].toString();
 
-          // 🚫 Ignore my own messages (optimistic update already handled)
           if (senderId == widget.myUserId) return;
 
           final message = ChatMessage(
@@ -195,16 +261,6 @@ class _ChatScreenState extends State<ChatScreen> {
 
           setState(() => messages.add(message));
           _scrollToBottom();
-
-// delay read to ensure backend sync
-          Future.delayed(const Duration(milliseconds: 300), () {
-            if (ActiveChatTracker.activeChatroomId == widget.chatroomId) {
-              justReadMessage(
-                receiverId: senderId,
-                messageId: message.id,
-              );
-            }
-          });
         },
       );
     } catch (e) {
@@ -238,20 +294,39 @@ class _ChatScreenState extends State<ChatScreen> {
     _scrollToBottom();
     _controller.clear();
 
+
+// 🔍 DEBUG PRESENCE STATE
+    debugPrint("=================================");
+    debugPrint("📡 Presence Members: $_activeMemberIds");
+    debugPrint("📡 Members Count: ${_activeMemberIds.length}");
+    debugPrint("📡 My ID: ${widget.myUserId}");
+    debugPrint("📡 Chatroom: ${widget.chatroomId}");
+
+    final pushtarget = _decidePushTarget();
+
+    debugPrint("🚀 Final pushtarget value: '$pushtarget'");
+    debugPrint("=================================");
+
+    final requestBody = {
+      "parent_id": _replyingTo?.id ?? "0",
+      "channel_id": widget.chatroomId,
+      "message": text,
+      "attachment": "",
+      "pushtarget": pushtarget,
+    };
+
+    debugPrint("📤 SEND MESSAGE REQUEST: ${jsonEncode(requestBody)}");
+
     // 2️⃣ API call
     final response = await _auth.callApi(
       method: "CUSTOM_POST",
       api: "/user/sendmessage",
-      data: {
-        "parent_id": _replyingTo?.id ?? "0",
-        "channel_id": widget.chatroomId,
-        "message": text,
-        "attachment": "",
-      },
+      data: requestBody,
       requireAuth: true,
     );
 
-    print('send  resp :${response}');
+    debugPrint("📥 SEND MESSAGE RESPONSE: ${jsonEncode(response)}");
+
     if (response != null && response['status'] == 1) {
       final data = response['response']?['data'];
 
@@ -351,6 +426,11 @@ class _ChatScreenState extends State<ChatScreen> {
       Map<String, dynamic> attachment,
       String tempId,
       ) async {
+    // 🔥 Decide pushtarget based on presence
+    final pushtarget = _decidePushTarget();
+
+    debugPrint("🚀 Sending pushtarget: $pushtarget");
+
     final response = await _auth.callApi(
       method: "CUSTOM_POST",
       api: "/user/sendmessage",
@@ -359,6 +439,7 @@ class _ChatScreenState extends State<ChatScreen> {
         "channel_id": widget.chatroomId,
         "message": "",
         "attachment": jsonEncode(attachment),
+        "pushtarget": pushtarget,
       },
       requireAuth: true,
     );
@@ -504,17 +585,22 @@ class _ChatScreenState extends State<ChatScreen> {
     ActiveChatTracker.activeChatroomId = null;
 
     try {
-      _pusher.unsubscribe(channelName: widget.chatroomId);
+      _pusher.unsubscribe(
+        channelName: "presence-${widget.chatroomId}",
+      );
       _pusherSubscribed = false;
     } catch (e) {
       debugPrint('❌ Error unsubscribing Pusher: $e');
     }
+
+    _activeMemberIds.clear(); // 🔥 also clear list
 
     _scrollController.dispose();
     _controller.dispose();
 
     super.dispose();
   }
+
 
 
   // ---------------- UI ---------------- //

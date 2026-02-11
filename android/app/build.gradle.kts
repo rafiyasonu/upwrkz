@@ -28,7 +28,22 @@ android {
 
     buildTypes {
         release {
+            // ⚠️ Change to release keystore later
             signingConfig = signingConfigs.getByName("debug")
+
+            // ✅ REQUIRED FOR R8 + RELEASE
+            isMinifyEnabled = true
+            isShrinkResources = true
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+
+        debug {
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
@@ -37,7 +52,10 @@ flutter {
     source = "../.."
 }
 
-/* 🔥 THIS WAS MISSING */
 dependencies {
+    // Splash Screen
     implementation("androidx.core:core-splashscreen:1.0.1")
+
+    // ✅ FIX for uCrop / image_picker R8 crash
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }

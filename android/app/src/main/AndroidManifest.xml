@@ -7,6 +7,8 @@
     <!-- Camera -->
     <uses-permission android:name="android.permission.CAMERA"/>
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
     <!-- Gallery (Android 12 and below) -->
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
@@ -21,6 +23,11 @@
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true"
         android:enableOnBackInvokedCallback="true">
+
+        <!-- OneSignal App ID -->
+        <meta-data
+            android:name="com.onesignal.AppId"
+            android:value="4d540e2e-9f48-42f9-91ed-c4c7f8cbc889"/>
 
         <!-- MAIN ACTIVITY -->
         <activity
