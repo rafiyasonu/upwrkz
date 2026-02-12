@@ -427,7 +427,12 @@ class _ChatScreenState extends State<ChatScreen> {
       String tempId,
       ) async {
     // 🔥 Decide pushtarget based on presence
-    final pushtarget = _decidePushTarget();
+    String pushtarget = "1";
+
+// If both users are inside chat (2 members in presence channel)
+    if (_activeMemberIds.length >= 2) {
+      pushtarget = ""; // Don't send push
+    }
 
     debugPrint("🚀 Sending pushtarget: $pushtarget");
 

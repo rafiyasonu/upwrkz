@@ -5,6 +5,7 @@ import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'Utils/auth_user.dart';
 import 'core/session/session.dart';
 import 'core/theme/theme.dart';
+import 'features/chatboat/services/pusher_service.dart';
 import 'features/introduction/presentation/pages/splash_screen.dart';
 import 'features/chatboat/presentation/pages/chat_screen.dart';
 import 'core/api_config.dart';
@@ -16,6 +17,17 @@ GlobalKey<NavigatorState>();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  /// ================= P U S H E R =================
+  final pusherService = PusherService();
+
+  await pusherService.init(
+    apiKey: "YOUR_PUSHER_KEY",
+    cluster: "YOUR_PUSHER_CLUSTER",
+  );
+
+  await pusherService.connect();
+
+  /// ================= O N E S I G N A L =================
   OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
   OneSignal.initialize("4d540e2e-9f48-42f9-91ed-c4c7f8cbc889");
 
