@@ -1,19 +1,19 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
-import '../../../../Utils/auth_user.dart';
-
-import 'dart:io';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 
+import 'package:upwrkz/core/constants/colors.dart';
+import '../../../../Utils/auth_user.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
 import '../../../bottom_navigation/base_nav_screen.dart';
 import 'forgot_password.dart';
+import 'signup.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -33,6 +33,10 @@ class _LoginState extends State<Login> {
   String? emailError;
   String? passwordError;
 
+  late PusherChannelsFlutter _pusher;
+
+  // ================= VALIDATION =================
+
   bool _isValidEmail(String email) {
     return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
   }
@@ -41,36 +45,26 @@ class _LoginState extends State<Login> {
     return RegExp(r'^[A-Za-z\d]{6,}$').hasMatch(password);
   }
 
-  Future<void> _registerDeviceWithOneSignal() async {
-    // 🔔 Ask permission AFTER login
-    final granted = await OneSignal.Notifications.requestPermission(true);
-    debugPrint("🔔 Notification permission granted: $granted");
+  void _validateForm() {
+    setState(() {
+      if (emailController.text.isEmpty) {
+        emailError = "Email is required";
+      } else if (!_isValidEmail(emailController.text)) {
+        emailError = "Enter a valid email";
+      } else {
+        emailError = null;
+      }
 
-    if (!granted) return;
+      if (passwordController.text.isEmpty) {
+        passwordError = "Password is required";
+      } else if (!_isValidPassword(passwordController.text)) {
+        passwordError = "Minimum 6 letters or numbers";
+      } else {
+        passwordError = null;
+      }
 
-    // 🆔 Get Player ID
-    final pushSub = OneSignal.User.pushSubscription;
-    final playerId = pushSub.id;
-
-    debugPrint("🆔 OneSignal Player ID: $playerId");
-
-    if (playerId == null || playerId.isEmpty) return;
-
-    try {
-      final response = await AuthUser().callApi(
-        method: "POST",
-        api: "/user/add_device",
-        requireAuth: true,
-        data: {
-          "device_type": Platform.isIOS ? "ios" : "android",
-          "device_token": playerId,
-        },
-      );
-
-      debugPrint("📱 Add device response: $response");
-    } catch (e) {
-      debugPrint("❌ Add device failed: $e");
-    }
+      isButtonEnabled = emailError == null && passwordError == null;
+    });
   }
 
   @override
@@ -80,32 +74,94 @@ class _LoginState extends State<Login> {
     passwordController.addListener(_validateForm);
   }
 
-  void _validateForm() {
-    setState(() {
-      // EMAIL
-      if (emailController.text.isEmpty) {
-        emailError = "Email is required";
-      } else if (!_isValidEmail(emailController.text)) {
-        emailError = "Enter a valid email address";
-      } else {
-        emailError = null;
-      }
+  // ================= ONE SIGNAL =================
 
-      // PASSWORD
-      if (passwordController.text.isEmpty) {
-        passwordError = "Password is required";
-      } else if (!_isValidPassword(passwordController.text)) {
-        passwordError =
-        "Min 6 characters, use only letters and numbers.";
-      } else {
-        passwordError = null;
-      }
+  Future<void> _registerDeviceWithOneSignal() async {
+    final granted = await OneSignal.Notifications.requestPermission(true);
+    if (!granted) return;
 
-      isButtonEnabled =
-          emailError == null &&
-              passwordError == null;
-    });
+    final pushSub = OneSignal.User.pushSubscription;
+    final playerId = pushSub.id;
+
+    if (playerId == null || playerId.isEmpty) return;
+
+    await AuthUser().callApi(
+      method: "POST",
+      api: "/user/add_device",
+      requireAuth: true,
+      data: {
+        "device_type": Platform.isIOS ? "ios" : "android",
+        "device_token": playerId,
+      },
+    );
   }
+
+  // ================= PUSHER REALTIME =================
+
+  Future<void> _initPusher() async {
+    try {
+      final memberId = userSession.memberId;
+
+      if (memberId == null || memberId.isEmpty) {
+        debugPrint("❌ Member ID missing");
+        return;
+      }
+
+      _pusher = PusherChannelsFlutter.getInstance();
+
+      await _pusher.init(
+        apiKey: "YOUR_PUSHER_KEY",
+        cluster: "YOUR_PUSHER_CLUSTER",
+        onConnectionStateChange: (current, previous) {
+          debugPrint("🔄 Pusher State: $current");
+        },
+        onError: (message, code, e) {
+          debugPrint("❌ Pusher Error: $message");
+        },
+
+        // 🔐 REAL AUTHORIZER
+        onAuthorizer: (channelName, socketId, options) async {
+          debugPrint("🔐 Authorizing: $channelName");
+          debugPrint("🔐 Socket: $socketId");
+
+          final tokenJson = {
+            "member_id": memberId,
+          };
+
+          final tokenData =
+          base64Encode(utf8.encode(jsonEncode(tokenJson)));
+
+          final response = await AuthUser().callApi(
+            method: "POST",
+            api: "/pusher/auth",
+            requireAuth: true,
+            data: {
+              "channel_name": channelName,
+              "socket_id": socketId,
+              "tokendata": tokenData,
+            },
+          );
+
+          return response;
+        },
+      );
+
+      await _pusher.connect();
+
+      await _pusher.subscribe(
+        channelName: "private-channel_room_$memberId",
+        onEvent: (event) {
+          debugPrint("📩 REALTIME EVENT: ${event.data}");
+        },
+      );
+
+      debugPrint("✅ Pusher Connected & Subscribed");
+    } catch (e) {
+      debugPrint("❌ Pusher Init Error: $e");
+    }
+  }
+
+  // ================= LOGIN =================
 
   void _login() async {
     setState(() => isLoading = true);
@@ -122,38 +178,32 @@ class _LoginState extends State<Login> {
         "password": passwordController.text.trim(),
       },
     );
-    if (response != null) {
-      debugPrint("🔐 FULL LOGIN RESPONSE ↓↓↓");
-      debugPrint(const JsonEncoder.withIndent('  ').convert(response));
-    }
 
     if (response != null && response["status"] == 1) {
       final data = response["response"]["data"];
       final memberType = data["member_type"];
+      final memberId = data["member_id"].toString();
 
       userSession.setUser(
         isFreelancer: memberType == 'F',
-        memberId: data["member_id"].toString(),
-        name: data["member_name"],
-        countryCode: data["country_code"],
+        memberId: memberId,
+        name: data["profile_name"],
+        countryCode: "",
         authToken: data["member_token"],
-        userType: data["member_type"],
+        userType: memberType,
       );
 
-      debugPrint(
-        "✅ LOGIN SESSION SET => ID=${data["member_id"]}, TYPE=$memberType",
-      );
-
-      // ✅ STEP 3: Persist to SharedPreferences
-      final memberId = data["member_id"].toString();
-      await prefs.setString("member_type", memberType);
       await prefs.setString("member_id", memberId);
+      await prefs.setString("member_type", memberType);
       await prefs.setString("member_data", jsonEncode(response));
       await prefs.setBool('onboarding_done', true);
 
-      // ✅ Register device AFTER login & session setup
+      // 🔔 Register device
       await _registerDeviceWithOneSignal();
-      // ✅ STEP 4: Navigate
+
+      // 🚀 INIT REALTIME PUSHER
+      await _initPusher();
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -169,12 +219,11 @@ class _LoginState extends State<Login> {
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, style: const TextStyle(color: Colors.white)),
-        backgroundColor: Colors.red,
-      ),
+      SnackBar(content: Text(message)),
     );
   }
+
+  // ================= UI =================
 
   @override
   Widget build(BuildContext context) {
@@ -182,182 +231,44 @@ class _LoginState extends State<Login> {
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(15, 10, 15, 0),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                const SizedBox(height: 30),
-                const Text(
-                  "Log In",
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: const Text(
-                    "Enter your email and password to securely access and manage your account.",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.textColor,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 40), // Increased from 30 to 40 for better spacing
-
-                MyTextField(
-                  controller: emailController,
-                  label: "Email Address",
-                  prefixIcon: Icons.email,
-                  keyboardType: TextInputType.emailAddress,
-                  isError: emailError != null,
-                  errorText: emailError,
-                  onChanged: (_) => _validateForm(),
-                ),
-
-
-                const SizedBox(height: 15),
-
-                MyTextField(
-                  controller: passwordController,
-                  label: "Your Password",
-                  prefixIcon: Icons.lock,
-                  obscureText: !isPasswordVisible,
-                  suffixIcon: isPasswordVisible
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  onSuffixTap: () {
-                    setState(() {
-                      isPasswordVisible = !isPasswordVisible;
-                    });
-                  },
-                  isError: passwordError != null,
-                  errorText: passwordError,
-                  onChanged: (_) => _validateForm(),
-                ),
-
-                // Forget Password
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const ForgotPassword(),
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      "Forgot Password",
-                      style: TextStyle(
-                        color: AppColors.textColor,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // Login Button
-                DynamicButton(
-                  text: isLoading ? "Please wait..." : "Login",
-                  isEnabled: !isLoading && isButtonEnabled,
-                  onPressed: () {
-                    _login();
-                  },
-                ),
-
-                const SizedBox(height: 15),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      "Do not have an account? ",
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const Signup()),
-                        );
-                      },
-                      child: const Text(
-                        "Sign up now",
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 30), // Increased from 20 to 30
-                Divider(
-                  thickness: 1,
-                  color: Colors.black12,
-                ),
-                const SizedBox(height: 15),
-                const Text(
-                  "Or continue with",
-                  style: TextStyle(
-                    color: AppColors.subtitleColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-
-                const SizedBox(height: 15),
-
-                // Social Buttons
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _socialButton('assets/images/facebook.png'),
-                    const SizedBox(width: 15),
-                    _socialButton('assets/images/google.png'),
-                  ],
-                ),
-                
-                // Add some bottom padding for better scrolling
-                const SizedBox(height: 30),
-              ],
-            ),
+          padding: const EdgeInsets.all(15),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              MyTextField(
+                controller: emailController,
+                label: "Email",
+                prefixIcon: Icons.email,
+                isError: emailError != null,
+                errorText: emailError,
+              ),
+              const SizedBox(height: 15),
+              MyTextField(
+                controller: passwordController,
+                label: "Password",
+                prefixIcon: Icons.lock,
+                obscureText: !isPasswordVisible,
+                suffixIcon: isPasswordVisible
+                    ? Icons.visibility
+                    : Icons.visibility_off,
+                onSuffixTap: () {
+                  setState(() {
+                    isPasswordVisible = !isPasswordVisible;
+                  });
+                },
+                isError: passwordError != null,
+                errorText: passwordError,
+              ),
+              const SizedBox(height: 20),
+              DynamicButton(
+                text: isLoading ? "Please wait..." : "Login",
+                isEnabled: !isLoading && isButtonEnabled,
+                onPressed: _login,
+              ),
+            ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _socialButton(String asset) {
-    return Container(
-      height: 40,
-      width: 40,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Image.asset(asset),
     );
   }
 }
