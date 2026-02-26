@@ -34,6 +34,8 @@ class _LoginState extends State<Login> {
   String? passwordError;
 
   late PusherChannelsFlutter _pusher;
+  Map<String, dynamic>? _loginResponseData;
+  Map<String, dynamic>? _userData; // Store extracted user data
 
   // ================= VALIDATION =================
 
@@ -74,26 +76,52 @@ class _LoginState extends State<Login> {
     passwordController.addListener(_validateForm);
   }
 
+  @override
+  void dispose() {
+    _disconnectPusher();
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _disconnectPusher() async {
+    try {
+      await _pusher.disconnect();
+    } catch (e) {
+      debugPrint("❌ Pusher disconnect error: $e");
+    }
+  }
+
   // ================= ONE SIGNAL =================
 
   Future<void> _registerDeviceWithOneSignal() async {
-    final granted = await OneSignal.Notifications.requestPermission(true);
-    if (!granted) return;
+    try {
+      final granted = await OneSignal.Notifications.requestPermission(true);
+      debugPrint("🔔 Notification permission granted: $granted");
 
-    final pushSub = OneSignal.User.pushSubscription;
-    final playerId = pushSub.id;
+      if (!granted) return;
 
-    if (playerId == null || playerId.isEmpty) return;
+      final pushSub = OneSignal.User.pushSubscription;
+      final playerId = pushSub.id;
 
-    await AuthUser().callApi(
-      method: "POST",
-      api: "/user/add_device",
-      requireAuth: true,
-      data: {
-        "device_type": Platform.isIOS ? "ios" : "android",
-        "device_token": playerId,
-      },
-    );
+      debugPrint("🆔 OneSignal Player ID: $playerId");
+
+      if (playerId == null || playerId.isEmpty) return;
+
+      final response = await AuthUser().callApi(
+        method: "POST",
+        api: "/user/add_device",
+        requireAuth: true,
+        data: {
+          "device_type": Platform.isIOS ? "ios" : "android",
+          "device_token": playerId,
+        },
+      );
+
+      debugPrint("📱 Add device response: $response");
+    } catch (e) {
+      debugPrint("❌ Add device failed: $e");
+    }
   }
 
   // ================= PUSHER REALTIME =================
@@ -110,30 +138,44 @@ class _LoginState extends State<Login> {
       _pusher = PusherChannelsFlutter.getInstance();
 
       await _pusher.init(
-        apiKey: "YOUR_PUSHER_KEY",
-        cluster: "YOUR_PUSHER_CLUSTER",
+        apiKey: "12e85646f71c57acb78a",
+        cluster: "ap2",
         onConnectionStateChange: (current, previous) {
           debugPrint("🔄 Pusher State: $current");
         },
         onError: (message, code, e) {
           debugPrint("❌ Pusher Error: $message");
         },
-
-        // 🔐 REAL AUTHORIZER
         onAuthorizer: (channelName, socketId, options) async {
           debugPrint("🔐 Authorizing: $channelName");
           debugPrint("🔐 Socket: $socketId");
 
-          final tokenJson = {
-            "member_id": memberId,
+          // Get user data from stored response
+          final responseData = _loginResponseData?["response"] ?? {};
+          final data = responseData["data"] ?? {};
+
+          // Create user_info object from the response data
+          final userInfo = {
+            "originatesoft_lang": "en",
+            "user_id": memberId,
+            "name": data["profile_name"] ?? data["member_name"] ?? "",
+            "email": emailController.text.trim(),
+            "gender": data["gender"] ?? "",
+            "logo": data["logo"] ?? ""
           };
 
-          final tokenData =
-          base64Encode(utf8.encode(jsonEncode(tokenJson)));
+          final tokenJson = {
+            "member_id": memberId,
+            "user_info": userInfo
+          };
+
+          debugPrint("🔐 Token JSON: ${jsonEncode(tokenJson)}");
+
+          final tokenData = base64Encode(utf8.encode(jsonEncode(tokenJson)));
 
           final response = await AuthUser().callApi(
             method: "POST",
-            api: "/pusher/auth",
+            api: "/user/pusher/auth",
             requireAuth: true,
             data: {
               "channel_name": channelName,
@@ -142,16 +184,32 @@ class _LoginState extends State<Login> {
             },
           );
 
+          debugPrint("📥 Pusher Auth Response: $response");
           return response;
         },
       );
 
       await _pusher.connect();
+      debugPrint("🔄 Waiting for connection...");
+      await Future.delayed(const Duration(seconds: 1));
 
       await _pusher.subscribe(
         channelName: "private-channel_room_$memberId",
         onEvent: (event) {
           debugPrint("📩 REALTIME EVENT: ${event.data}");
+          try {
+            Map<String, dynamic> data;
+            if (event.data is String) {
+              data = jsonDecode(event.data);
+            } else if (event.data is Map) {
+              data = Map<String, dynamic>.from(event.data);
+            } else {
+              data = {'data': event.data.toString()};
+            }
+            _handlePusherEvent(data);
+          } catch (e) {
+            debugPrint("❌ Error parsing event data: $e");
+          }
         },
       );
 
@@ -161,65 +219,164 @@ class _LoginState extends State<Login> {
     }
   }
 
+  void _handlePusherEvent(Map<String, dynamic> data) {
+    debugPrint("🔄 Processing event: $data");
+
+    // Skip internal Pusher events
+    if (data.containsKey('event') && data['event'].toString().startsWith('pusher:')) {
+      return;
+    }
+
+    if (data.containsKey('type')) {
+      switch (data['type']) {
+        case 'new_message':
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('New message: ${data['message'] ?? ''}'),
+                backgroundColor: Colors.blue,
+                duration: const Duration(seconds: 3),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+          break;
+        case 'notification':
+          debugPrint("📢 Notification received: ${data['message']}");
+          break;
+        default:
+          debugPrint("📨 Other event type: ${data['type']}");
+          break;
+      }
+    }
+  }
+
   // ================= LOGIN =================
 
   void _login() async {
-    setState(() => isLoading = true);
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove("member_data");
-
-    final response = await AuthUser().callApi(
-      method: "POST",
-      api: "/login",
-      requireAuth: false,
-      data: {
-        "email": emailController.text.trim(),
-        "password": passwordController.text.trim(),
-      },
-    );
-
-    if (response != null && response["status"] == 1) {
-      final data = response["response"]["data"];
-      final memberType = data["member_type"];
-      final memberId = data["member_id"].toString();
-
-      userSession.setUser(
-        isFreelancer: memberType == 'F',
-        memberId: memberId,
-        name: data["profile_name"],
-        countryCode: "",
-        authToken: data["member_token"],
-        userType: memberType,
-      );
-
-      await prefs.setString("member_id", memberId);
-      await prefs.setString("member_type", memberType);
-      await prefs.setString("member_data", jsonEncode(response));
-      await prefs.setBool('onboarding_done', true);
-
-      // 🔔 Register device
-      await _registerDeviceWithOneSignal();
-
-      // 🚀 INIT REALTIME PUSHER
-      await _initPusher();
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const BaseNavScreen(initialIndex: 0),
-        ),
-      );
-    } else {
-      _showError("Invalid email or password");
+    if (!isButtonEnabled) {
+      _showError("Please fix the errors before continuing");
+      return;
     }
 
-    setState(() => isLoading = false);
+    setState(() => isLoading = true);
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove("member_data");
+
+      final response = await AuthUser().callApi(
+        method: "POST",
+        api: "/login",
+        requireAuth: false,
+        data: {
+          "email": emailController.text.trim(),
+          "password": passwordController.text.trim(),
+        },
+      );
+
+      if (response != null) {
+        debugPrint("🔐 FULL LOGIN RESPONSE ↓↓↓");
+        debugPrint(const JsonEncoder.withIndent('  ').convert(response));
+        _loginResponseData = Map<String, dynamic>.from(response);
+      }
+
+      if (response != null && response["status"] == 1) {
+        final responseData = response["response"] ?? {};
+        final data = responseData["data"] ?? {};
+
+        _userData = data; // Store for later use
+
+        final memberType = data["member_type"] ?? "";
+        final memberId = data["member_id"].toString();
+
+        userSession.setUser(
+          isFreelancer: memberType == 'F',
+          memberId: memberId,
+          name: data["profile_name"] ?? data["member_name"] ?? "",
+          countryCode: data["country_code"] ?? "",
+          authToken: data["member_token"] ?? "",
+          userType: memberType,
+        );
+
+        debugPrint("✅ LOGIN SESSION SET => ID=$memberId, TYPE=$memberType");
+
+        await prefs.setString("member_id", memberId);
+        await prefs.setString("member_type", memberType);
+        await prefs.setString("profile_name", data["profile_name"] ?? "");
+        await prefs.setString("logo", data["logo"] ?? "");
+        await prefs.setString("member_data", jsonEncode(response));
+        await prefs.setBool('onboarding_done', true);
+
+        await _registerDeviceWithOneSignal();
+        await _initPusher();
+
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const BaseNavScreen(initialIndex: 0),
+            ),
+          );
+        }
+      } else {
+        _showError(response?["message"] ?? "Invalid email or password");
+        setState(() => isLoading = false);
+      }
+    } catch (e) {
+      setState(() => isLoading = false);
+      _showError("An error occurred. Please try again.");
+      debugPrint("❌ Login error: $e");
+    }
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  void _navigateToForgotPassword() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ForgotPassword()),
+    );
+  }
+
+  void _navigateToSignUp() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const Signup()),
+    );
+  }
+
+  Widget _socialButton(String asset) {
+    return Container(
+      height: 40,
+      width: 40,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Image.asset(asset, fit: BoxFit.contain),
     );
   }
 
@@ -231,41 +388,144 @@ class _LoginState extends State<Login> {
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              MyTextField(
-                controller: emailController,
-                label: "Email",
-                prefixIcon: Icons.email,
-                isError: emailError != null,
-                errorText: emailError,
-              ),
-              const SizedBox(height: 15),
-              MyTextField(
-                controller: passwordController,
-                label: "Password",
-                prefixIcon: Icons.lock,
-                obscureText: !isPasswordVisible,
-                suffixIcon: isPasswordVisible
-                    ? Icons.visibility
-                    : Icons.visibility_off,
-                onSuffixTap: () {
-                  setState(() {
-                    isPasswordVisible = !isPasswordVisible;
-                  });
-                },
-                isError: passwordError != null,
-                errorText: passwordError,
-              ),
-              const SizedBox(height: 20),
-              DynamicButton(
-                text: isLoading ? "Please wait..." : "Login",
-                isEnabled: !isLoading && isButtonEnabled,
-                onPressed: _login,
-              ),
-            ],
+          padding: const EdgeInsetsDirectional.fromSTEB(15, 10, 15, 0),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(height: 30),
+                const Text(
+                  "Log In",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: const Text(
+                    "Enter your email and password to securely access and manage your account.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.textColor,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 40),
+
+                MyTextField(
+                  controller: emailController,
+                  label: "Email Address",
+                  prefixIcon: Icons.email,
+                  keyboardType: TextInputType.emailAddress,
+                  isError: emailError != null,
+                  errorText: emailError,
+                  onChanged: (_) => _validateForm(),
+                ),
+
+                const SizedBox(height: 15),
+
+                MyTextField(
+                  controller: passwordController,
+                  label: "Your Password",
+                  prefixIcon: Icons.lock,
+                  obscureText: !isPasswordVisible,
+                  suffixIcon: isPasswordVisible
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  onSuffixTap: () {
+                    setState(() {
+                      isPasswordVisible = !isPasswordVisible;
+                    });
+                  },
+                  isError: passwordError != null,
+                  errorText: passwordError,
+                  onChanged: (_) => _validateForm(),
+                ),
+
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _navigateToForgotPassword,
+                    child: const Text(
+                      "Forgot Password",
+                      style: TextStyle(
+                        color: AppColors.textColor,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                DynamicButton(
+                  text: isLoading ? "Please wait..." : "Login",
+                  isEnabled: !isLoading && isButtonEnabled,
+                  onPressed: _login,
+                ),
+
+                const SizedBox(height: 15),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      "Do not have an account? ",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: _navigateToSignUp,
+                      child: const Text(
+                        "Sign up now",
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 30),
+
+                Divider(
+                  thickness: 1,
+                  color: Colors.black12,
+                ),
+
+                const SizedBox(height: 15),
+
+                const Text(
+                  "Or continue with",
+                  style: TextStyle(
+                    color: AppColors.subtitleColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _socialButton('assets/images/facebook.png'),
+                    const SizedBox(width: 15),
+                    _socialButton('assets/images/google.png'),
+                  ],
+                ),
+
+                const SizedBox(height: 30),
+              ],
+            ),
           ),
         ),
       ),
