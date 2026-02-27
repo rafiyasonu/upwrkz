@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/services/pusher_service.dart'; // ✅ Import global pusher service
 import '../../../../core/widgets/chatboat/chat_list_item.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../active_chat_tracker.dart';
@@ -23,12 +23,7 @@ class ChatListScreen extends StatefulWidget {
 class _ChatListScreenState extends State<ChatListScreen>
     with WidgetsBindingObserver {
 
-  final PusherChannelsFlutter _pusher = PusherChannelsFlutter.getInstance();
-  bool _pusherInitialized = false;
-  bool _isConnected = false;
-  bool _unreadInitialized = false;
-
-  final Set<String> _subscribedChannels = {};
+  final PusherService _pusherService = PusherService(); // ✅ Use global service
 
   String? myUserId;
 
@@ -62,13 +57,29 @@ class _ChatListScreenState extends State<ChatListScreen>
   Future<void> _init() async {
     await _loadUserId();
     await loadConversations();
-    await _initPusher();
+    await _subscribeToPusher();
   }
 
   Future<void> _loadUserId() async {
     final prefs = await SharedPreferences.getInstance();
     myUserId = prefs.getString("member_id");
-    print(myUserId);
+    print("My User ID: $myUserId");
+  }
+
+  // ================= PUSHER SUBSCRIPTION =================
+
+  Future<void> _subscribeToPusher() async {
+    // ✅ Use global pusher service to subscribe
+    await _pusherService.subscribe(
+      channelName: 'message_sendby_global',
+      onEvent: (data) {
+        print("📩 Pusher Event via Service: $data");
+
+        if (data.containsKey('unread_message')) {
+          _handleUnreadCounterEvent(data);
+        }
+      },
+    );
   }
 
   // ================= API =================
@@ -89,16 +100,19 @@ class _ChatListScreenState extends State<ChatListScreen>
       myUserId!,
       page: _currentPage,
     );
-
+    print("===== BACKEND CONVERSATIONS =====");
+    for (var c in pageData.conversations) {
+      print("Room: ${c.chatroomId}  Unread: ${c.unreadCount}");
+    }
+    if (!mounted) return;
     setState(() {
       _totalPage = pageData.totalPage;
 
-      if (!_unreadInitialized) {
-        // ✅ FIRST LOAD ONLY → trust backend unread
+      if (!loadMore) {
+        // First page → replace everything (backend is source of truth)
         conversations = pageData.conversations;
-        _unreadInitialized = true;
       } else {
-        // ❌ Ignore backend unread afterwards
+        // Pagination → only append new ones
         for (final convo in pageData.conversations) {
           final index = conversations.indexWhere(
                 (c) => c.chatroomId == convo.chatroomId,
@@ -120,93 +134,28 @@ class _ChatListScreenState extends State<ChatListScreen>
     });
   }
 
-  // ================= PUSHER =================
-
-  Future<void> _initPusher() async {
-    if (_pusherInitialized) return;
-
-    await _pusher.init(
-      apiKey: "12e85646f71c57acb78a",
-      cluster: "ap2",
-      onConnectionStateChange: (current, previous) {
-        print("🟢 Pusher: $previous → $current");
-        _isConnected = current == 'CONNECTED';
-      },
-      onError: (message, code, exception) {
-        print("❌ Pusher error: $message");
-      },
-    );
-
-    await _pusher.connect();
-    _pusherInitialized = true;
-
-    _subscribeToGlobalChannel();
-  }
-
-  void _subscribeToGlobalChannel() {
-    const channelName = 'message_sendby_global';
-
-    if (_subscribedChannels.contains(channelName)) return;
-    _subscribedChannels.add(channelName);
-
-    _pusher.subscribe(
-      channelName: channelName,
-      onEvent: (event) {
-        if (event.data == null) return;
-
-        final data = jsonDecode(event.data!);
-        print("📩 Pusher Event: $data");
-
-        if (data.containsKey('unread_message')) {
-          _handleUnreadCounterEvent(data);
-        }
-
-      },
-    );
-  }
-
   // ================= HANDLERS =================
 
   /// 🔴 UNREAD COUNTER EVENT
-  void _handleUnreadCounterEvent(Map<String, dynamic> data) {
+  void _handleUnreadCounterEvent(Map<String, dynamic> data) async {
     final String eventUserId = data['user_id'].toString();
     final String channelId =
     (data['channel_id'] ?? data['room_id'] ?? '').toString();
 
-    // ❌ Not for current user
     if (eventUserId != myUserId) return;
-
-    // ❌ Invalid channel
     if (channelId.isEmpty) return;
 
-    // ❌ Chat already open
-    if (ActiveChatTracker.activeChatroomId == channelId) {
-      debugPrint("🟢 Chat open → ignoring unread");
+    final isChatOpen =
+        ActiveChatTracker.activeChatroomId == channelId;
+
+    if (isChatOpen) {
+      // If chat is open, ignore unread event completely
       return;
     }
 
-    final index =
-    conversations.indexWhere((c) => c.chatroomId == channelId);
-
-    if (index == -1) return;
-
-    setState(() {
-      final convo = conversations[index];
-
-      // ✅ ONLY increment by 1 (pusher = incremental)
-      convo.unreadCount += 1;
-      convo.hasUnread = true;
-
-      // move chat to top
-      conversations.removeAt(index);
-      conversations.insert(0, convo);
-
-      if (!_isSearching) {
-        filteredConversations = List.from(conversations);
-      }
-    });
+    // 🔥 Always refresh from backend (single source of truth)
+    await loadConversations();
   }
-
 
   void _onSearchChanged(String query) {
     final text = query.trim().toLowerCase();
@@ -237,9 +186,9 @@ class _ChatListScreenState extends State<ChatListScreen>
       body: Column(
         children: [
           _buildHeader(),
-          SizedBox(height: 5),
+          const SizedBox(height: 5),
           Expanded(child: _buildChatList()),
-          SizedBox(height: 5),
+          const SizedBox(height: 5),
         ],
       ),
     );
@@ -247,38 +196,12 @@ class _ChatListScreenState extends State<ChatListScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed &&
-        ActiveChatTracker.activeChatroomId != null) {
-      final index = conversations.indexWhere(
-            (c) => c.chatroomId == ActiveChatTracker.activeChatroomId,
-      );
+    super.didChangeAppLifecycleState(state);
 
-      if (index != -1) {
-        setState(() {
-          conversations[index].unreadCount = 0;
-          conversations[index].hasUnread = false;
-
-          if (!_isSearching) {
-            filteredConversations = List.from(conversations);
-          }
-        });
-      }
+    if (state == AppLifecycleState.resumed) {
+      print("🔄 App resumed → Reload conversations");
+      loadConversations();
     }
-  }
-
-  Future<void> _ensurePusherConnected() async {
-    if (!_pusherInitialized) {
-      await _initPusher();
-      return;
-    }
-
-    if (_isConnected) {
-      print("✅ Pusher already connected");
-      return;
-    }
-
-    print("🔄 Reconnecting pusher...");
-    await _pusher.connect();
   }
 
   Widget _buildHeader() {
@@ -318,15 +241,15 @@ class _ChatListScreenState extends State<ChatListScreen>
               hintText: "Search message....",
               filled: true,
               fillColor: Colors.white,
-              isDense: true, // 👈 makes it compact
+              isDense: true,
               contentPadding: const EdgeInsets.symmetric(
-                vertical: 14, // 👈 decrease this (8–10 works well)
+                vertical: 14,
                 horizontal: 18,
               ),
               prefixIcon: const Icon(
                 Icons.search,
                 color: AppColors.primary,
-                size: 22, // 👈 slightly smaller icon
+                size: 22,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(30),
@@ -335,7 +258,6 @@ class _ChatListScreenState extends State<ChatListScreen>
             ),
             onChanged: _onSearchChanged,
           ),
-
         ],
       ),
     );
@@ -345,7 +267,7 @@ class _ChatListScreenState extends State<ChatListScreen>
     if (loading) {
       return const Center(child: CircularProgressIndicator(color: AppColors.primary,));
     }
-    // 🌱 EMPTY STATE
+
     if (filteredConversations.isEmpty) {
       return Center(
         child: Column(
@@ -377,6 +299,7 @@ class _ChatListScreenState extends State<ChatListScreen>
         ),
       );
     }
+
     return ListView.builder(
       controller: _scrollController,
       padding: EdgeInsets.zero,
@@ -418,23 +341,8 @@ class _ChatListScreenState extends State<ChatListScreen>
               ),
             );
 
-
-            final index = conversations.indexWhere(
-                  (item) => item.chatroomId == c.chatroomId,
-            );
-
-            if (index != -1) {
-              setState(() {
-                conversations[index].unreadCount = 0;
-                conversations[index].hasUnread = false;
-
-                if (!_isSearching) {
-                  filteredConversations = List.from(conversations);
-                }
-              });
-            }
-
-
+            // ✅ Refresh from backend after returning
+            await loadConversations();
           },
         );
       },
@@ -445,9 +353,10 @@ class _ChatListScreenState extends State<ChatListScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
 
-    _pusher.unsubscribe(channelName: 'message_sendby_global');
+    // ✅ Unsubscribe using global service
+    _pusherService.unsubscribe('message_sendby_global');
+
     _scrollController.dispose();
     super.dispose();
   }
-
 }

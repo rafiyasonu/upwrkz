@@ -6,7 +6,6 @@ import 'package:upwrkz/features/dashboard/presentation/pages/freelancer_dashboar
 import 'package:upwrkz/features/freelancer_list/presentation/pages/freelancer_list.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/job_list.dart';
 import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_one.dart';
-import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
 import 'package:upwrkz/features/project_screens_freelancer/presentation/pages/my_proposals.dart';
 import '../bottom_sheets/show_profile_sheet.dart';
 import 'bottom_navigation bar.dart';
@@ -15,15 +14,21 @@ Future<List<BottomNavItem>> buildNavItems() async {
   final prefs = await SharedPreferences.getInstance();
 
   final memberType = prefs.getString('member_type');
+  final profileImage = prefs.getString('logo'); // ✅ FIXED
+  final userName = prefs.getString('profile_name');
 
-  /// 👇 read cached profile image
-  final profileImage = prefs.getString('profile_image');
+  String profileLabel = "Profile";
 
-  /// 👇 decide image source
+  if (userName != null && userName.trim().isNotEmpty) {
+    profileLabel = userName.trim().split(" ").first;
+  }
+
+  /// Safe image handling
   final ImageProvider profileProvider =
   (profileImage != null && profileImage.isNotEmpty)
       ? NetworkImage(profileImage)
       : const AssetImage("assets/images/profileimg.png");
+
 
   void showProfileSheet(BuildContext context) {
     showModalBottomSheet(
@@ -70,8 +75,8 @@ Future<List<BottomNavItem>> buildNavItems() async {
         screen: JobList(),
       ),
       BottomNavItem(
-        label: "Profile",
-        imageProvider: profileProvider, // ✅ dynamic
+        label: profileLabel,
+        imageProvider: profileProvider,
         onTap: (context) => showProfileSheet(context),
       ),
     ];
@@ -111,8 +116,8 @@ Future<List<BottomNavItem>> buildNavItems() async {
         screen: FreelancerList(),
       ),
       BottomNavItem(
-        label: "Profile",
-        imageProvider: profileProvider, // ✅ dynamic
+        label: profileLabel,
+        imageProvider: profileProvider,
         onTap: (context) => showProfileSheet(context),
       ),
     ];

@@ -4,14 +4,13 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
-import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/services/pusher_service.dart'; // ✅ Import global pusher service
 import '../../../../core/widgets/chatboat/chat_bubble.dart';
 import '../../../../core/widgets/chatboat/chat_input_field.dart';
-
+import '../../../../Utils/auth_user.dart';
 import '../../active_chat_tracker.dart';
 import '../../data/models/chat_message_model.dart';
 import '../../services/chat_attachment_service.dart';
@@ -37,18 +36,21 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
+
+  int _currentPage = 1;
+  bool _hasMore = true;
+  bool _isLoadingMore = false;
+
   String? _receiverId;
   ChatMessage? _replyingTo;
-  bool _pusherSubscribed = false;
   bool _isLoadingMessages = true;
   final _auth = AuthUser();
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
-  final PusherChannelsFlutter _pusher = PusherChannelsFlutter.getInstance();
+  final PusherService _pusherService = PusherService(); // ✅ Use global service
+  bool _subscribed = false;
 
-  PusherChannel? _roomChannel;
-  PusherChannel? _presenceChannel;
   List<ChatMessage> messages = [];
   final List<String> _activeMemberIds = [];
 
@@ -140,192 +142,97 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ---------------- FETCH MESSAGES ---------------- //
-  Future<void> loadMessages() async {
-    debugPrint("📥 loadMessages() called");
+  Future<void> loadMessages({bool loadMore = false}) async {
+    if (_isLoadingMore) return;
+    if (!_hasMore && loadMore) return;
 
-    setState(() {
+    if (loadMore) {
+      _isLoadingMore = true;
+    } else {
       _isLoadingMessages = true;
-    });
-
-    try {
-      final response = await _auth.callApi(
-        method: "GET",
-        api: "/user/message_list",
-        extraQuery: {
-          "chatroom": widget.chatroomId,
-          "page": "1",
-        },
-        requireAuth: true,
-      );
-
-      debugPrint("📦 message_list API response: $response");
-
-      if (response != null && response['status'] == 1) {
-        final List list =
-            response["response"]?["data"]?["all_mesages"] ?? [];
-
-        debugPrint("📊 Messages received from API: ${list.length}");
-
-        final loadedMessages = list
-            .map((e) => ChatMessage.fromApi(e, widget.myUserId))
-            .toList()
-            .reversed
-            .toList();
-
-        String? detectedReceiver;
-
-        for (var msg in loadedMessages) {
-          if (msg.senderId != widget.myUserId) {
-            detectedReceiver = msg.senderId;
-            break;
-          }
-        }
-
-        setState(() {
-          messages = loadedMessages;
-          _receiverId = detectedReceiver;
-          _otherUserId = detectedReceiver;
-        });
-
-        debugPrint("✅ Messages added to UI: ${messages.length}");
-        debugPrint("🎯 Receiver ID detected: $_receiverId");
-      } else {
-        debugPrint("⚠️ message_list API returned invalid status");
-      }
-    } catch (e) {
-      debugPrint("❌ loadMessages error: $e");
+      _currentPage = 1;
     }
 
-    setState(() {
-      _isLoadingMessages = false;
-    });
+    final response = await _auth.callApi(
+      method: "GET",
+      api: "/user/message_list",
+      extraQuery: {
+        "chatroom": widget.chatroomId,
+        "page": _currentPage.toString(),
+      },
+      requireAuth: true,
+    );
 
-    debugPrint("⬇️ Scrolling to bottom");
-    _scrollToBottom(instant: true);
+    if (response != null && response['status'] == 1) {
+      final List list =
+          response["response"]?["data"]?["all_mesages"] ?? [];
+
+      final loadedMessages = list
+          .map((e) => ChatMessage.fromApi(e, widget.myUserId))
+          .toList();
+
+      if (loadMore) {
+        setState(() {
+          messages.addAll(loadedMessages);
+          _hasMore = list.isNotEmpty;
+          _currentPage++;
+        });
+      } else {
+        setState(() {
+          messages = loadedMessages;
+          _hasMore = list.isNotEmpty;
+          _currentPage = 2;
+        });
+      }
+    }
+
+    _isLoadingMessages = false;
+    _isLoadingMore = false;
   }
 
   // ---------------- PUSHER SUBSCRIPTION ---------------- //
-  Future<void> initPusherAndSubscribe() async {
-    if (_pusherSubscribed) {
-      debugPrint("⚠️ Already subscribed, skipping");
+  Future<void> subscribeToPusher() async {
+    if (_subscribed) {
+      debugPrint("⚠️ Already subscribed to ${widget.chatroomId}");
       return;
     }
 
-    try {
-      /// 🔹 1️⃣ Subscribe to message channel (EXACT channel name from logs)
-      debugPrint("🔄 Subscribing to message channel: ${widget.chatroomId}");
+    debugPrint("📡 Initializing Pusher...");
+    await _pusherService.init();   // 🔥 THIS WAS MISSING
 
-      _roomChannel = await _pusher.subscribe(
-        channelName: widget.chatroomId, // This should be "channel_room_1"
-        onEvent: _onPusherEvent,
-        onSubscriptionSucceeded: (_) {
-          debugPrint("✅ Subscribed to message channel: ${widget.chatroomId}");
-        },
-        onSubscriptionError: (error) {
-          debugPrint('❌ Message channel error: $error');
-        },
-      );
+    debugPrint("📡 Subscribing to ${widget.chatroomId} via PusherService");
 
-      /// 🔹 2️⃣ Subscribe to PRESENCE channel for online status
-      final presenceChannelName = "presence-${widget.chatroomId}";
-      debugPrint("🔄 Subscribing to presence channel: $presenceChannelName");
+    await _pusherService.subscribe(
+      channelName: widget.chatroomId,
+      onEvent: _onPusherEvent,
+    );
 
-      _presenceChannel = await _pusher.subscribe(
-        channelName: presenceChannelName,
-        onEvent: (event) {
-          debugPrint("📡 Presence event: ${event.eventName}");
-        },
-        onSubscriptionSucceeded: (data) {
-          debugPrint("✅ Presence subscription succeeded");
-
-          _activeMemberIds.clear();
-
-          if (data?.members != null) {
-            for (var member in data!.members) {
-              final id = member.userId.toString();
-              _activeMemberIds.add(id);
-            }
-          }
-
-          debugPrint("👥 Active members: $_activeMemberIds");
-          _updateOnlineStatus();
-        },
-        onMemberAdded: (member) {
-          final id = member.userId.toString();
-          debugPrint("➕ Member joined: $id");
-
-          if (!_activeMemberIds.contains(id)) {
-            _activeMemberIds.add(id);
-          }
-
-          _updateOnlineStatus();
-        },
-        onMemberRemoved: (member) {
-          final id = member.userId.toString();
-          debugPrint("➖ Member left: $id");
-
-          _activeMemberIds.remove(id);
-          _updateOnlineStatus();
-        },
-        onSubscriptionError: (error) {
-          debugPrint("❌ Presence subscription error: $error");
-        },
-      );
-
-      _pusherSubscribed = true;
-      debugPrint("✅ All channels subscribed successfully");
-
-    } catch (e) {
-      debugPrint('❌ Channel subscribe error: $e');
-    }
+    _subscribed = true;
+    debugPrint("✅ Subscribed successfully via PusherService");
   }
 
-  // 🔥 SIMPLIFIED EVENT HANDLER
-  void _onPusherEvent(dynamic event) {
-    debugPrint("🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴");
-    debugPrint("📡 PUSHER EVENT RECEIVED!");
-    debugPrint("📡 Event channel: ${event.channel}");
-    debugPrint("📡 Event name: ${event.eventName}");
-    debugPrint("🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴");
+  void _onPusherEvent(Map<String, dynamic> data) {
+    debugPrint("📡 RAW PUSHER EVENT: ${jsonEncode(data)}");
 
-    if (event.data == null) {
-      debugPrint("⚠️ Event data is null");
-      return;
+    Map<String, dynamic> eventData = data;
+
+    // If event wrapped inside "data"
+    if (data.containsKey("data") && data["data"] is Map) {
+      eventData = Map<String, dynamic>.from(data["data"]);
     }
 
-    try {
-      final data = jsonDecode(event.data!);
-      debugPrint("📦 RAW EVENT DATA: $data");
-
-      // CASE 1: This is a MESSAGE event (has message_id)
-      if (data.containsKey("message_id")) {
-        debugPrint("✅✅✅ MESSAGE EVENT DETECTED!");
-        _addMessageToUI(data);
-      }
-      // CASE 2: This is an UNREAD COUNT event
-      else if (data.containsKey("unread_message")) {
-        debugPrint("📊 UNREAD EVENT: ${data['unread_message']} for ${data['channel_id']}");
-
-        // When we get unread event, refresh messages
-        if (data["channel_id"] == widget.chatroomId) {
-          _debouncedRefresh();
-        }
-      }
-      else {
-        debugPrint("⚠️ Unknown event type: ${data.keys}");
-      }
-
-    } catch (e, stackTrace) {
-      debugPrint('❌ Error processing Pusher event: $e');
-      debugPrint('📚 Stack trace: $stackTrace');
+    if (eventData.containsKey("message_id")) {
+      _addMessageToUI(eventData);
+    } else {
+      debugPrint("⚠️ message_id not found in event");
     }
   }
 
   // 🔥 DIRECT MESSAGE ADDING - NO API CALL NEEDED
   void _addMessageToUI(Map<String, dynamic> data) {
-    // Verify it's for our room
+
     if (data["roomid"]?.toString() != widget.chatroomId) {
-      debugPrint("⏭️ Event for different room: ${data['roomid']}");
+      debugPrint("⏭️ Event for different room, skipping");
       return;
     }
 
@@ -394,7 +301,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     // Add to UI
     setState(() {
-      messages.add(newMessage);
+      messages.insert(0, newMessage);
     });
 
     // Scroll to bottom
@@ -402,10 +309,16 @@ class _ChatScreenState extends State<ChatScreen> {
 
     // Mark as read
     if (mounted) {
+      debugPrint("📖 Marking entire chat as read");
+
+      // Mark individual message
       justReadMessage(
         receiverId: senderId,
         messageId: newMessage.id,
       );
+
+      // 🔥 IMPORTANT: Reset backend unread counter
+      readMessages();
     }
   }
 
@@ -452,7 +365,7 @@ class _ChatScreenState extends State<ChatScreen> {
           debugPrint("✅ Adding message from API refresh: ${newMessage.message}");
 
           setState(() {
-            messages.add(newMessage);
+            messages.insert(0, newMessage);
           });
 
           _scrollToBottom();
@@ -470,7 +383,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final tempId = DateTime.now().millisecondsSinceEpoch.toString();
 
     setState(() {
-      messages.add(
+      messages.insert(0,
         ChatMessage(
           id: tempId,
           senderId: widget.myUserId,
@@ -555,7 +468,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final tempId = DateTime.now().millisecondsSinceEpoch.toString();
 
     setState(() {
-      messages.add(
+      messages.insert(0,
         ChatMessage(
           id: tempId,
           senderId: widget.myUserId,
@@ -649,23 +562,12 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ---------------- SCROLL ---------------- //
-  void _scrollToBottom({bool instant = false}) {
+  void _scrollToBottom({bool force = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
 
-      final maxScroll = _scrollController.position.maxScrollExtent;
-      final currentScroll = _scrollController.position.pixels;
-
-      if (maxScroll - currentScroll <= 100) {
-        if (instant) {
-          _scrollController.jumpTo(maxScroll);
-        } else {
-          _scrollController.animateTo(
-            maxScroll,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOut,
-          );
-        }
+      if (force || _scrollController.offset <= 150) {
+        _scrollController.jumpTo(0.0);
       }
     });
   }
@@ -726,31 +628,39 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
     ActiveChatTracker.activeChatroomId = widget.chatroomId;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initChat();
+
+    _initChat(); // call directly
+
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 1000 &&
+          !_isLoadingMore &&
+          _hasMore) {
+        loadMessages(loadMore: true);
+      }
     });
   }
 
   Future<void> _initChat() async {
-    await readMessages();
-    await loadMessages();
-    await initPusherAndSubscribe();
+    await Future.wait([
+      readMessages(),
+      loadMessages(),
+    ]);
+
+    await subscribeToPusher();
   }
 
   @override
   void dispose() {
     _refreshDebounceTimer?.cancel();
+
+    // 🔥 Ensure everything marked read before leaving
+    readMessages();
+
     ActiveChatTracker.activeChatroomId = null;
 
-    try {
-      if (_roomChannel != null) {
-        _pusher.unsubscribe(channelName: widget.chatroomId);
-      }
-      if (_presenceChannel != null) {
-        _pusher.unsubscribe(channelName: "presence-${widget.chatroomId}");
-      }
-    } catch (e) {
-      debugPrint('❌ Error unsubscribing Pusher: $e');
+    if (_subscribed) {
+      _pusherService.unsubscribe(widget.chatroomId);
     }
 
     _activeMemberIds.clear();
@@ -845,26 +755,32 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
       ),
       body: SafeArea(
-        child: _isLoadingMessages
+        child: messages.isEmpty && _isLoadingMessages
             ? const Center(
           child: CircularProgressIndicator(color: AppColors.primary),
         )
-            : ListView.builder(
-          controller: _scrollController,
-          reverse: false,
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          itemCount: messages.length,
-          itemBuilder: (_, index) {
-            final message = messages[index];
-            return ChatBubble(
-              message: message,
-              onDownload: _openFile,
-              onDelete: deleteMessage,
-              onReply: _startReply,
-            );
-          },
-        ),
+            :    RepaintBoundary(
+              child: ListView.builder(
+                        controller: _scrollController,
+                        reverse: true,
+                        addAutomaticKeepAlives: false,
+                        addRepaintBoundaries: true,
+                        cacheExtent: 1000,
+                        physics: const ClampingScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        itemCount: messages.length,
+                        itemBuilder: (_, index) {
+              final message = messages[index];
+              return ChatBubble(
+                message: message,
+                key: ValueKey(message.id),
+                onDownload: _openFile,
+                onDelete: deleteMessage,
+                onReply: _startReply,
+              );
+                        },
+                      ),
+            )
       ),
       bottomNavigationBar: AnimatedPadding(
         duration: const Duration(milliseconds: 200),

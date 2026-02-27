@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 import 'Utils/auth_user.dart';
+import 'core/services/pusher_service.dart';
 import 'core/session/session.dart';
 import 'core/theme/theme.dart';
 import 'features/introduction/presentation/pages/splash_screen.dart';
@@ -15,6 +16,9 @@ GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  /// ================= P U S H E R =================
+  await PusherService().init(); // ✅ initialize once globally
 
   /// ================= O N E S I G N A L =================
   OneSignal.Debug.setLogLevel(OSLogLevel.verbose);

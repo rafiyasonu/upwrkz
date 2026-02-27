@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Brand Colors (from your app & logo)
-  static const Color primary = Color(0xFF64BE43); // Pink accent (main brand)
+  // static const Color primary = Color(0xFF64BE43);
+  static const Color primary = Color(0xFF255812); // Pink accent (main brand)
   static const Color secondary = Color(0xFFFFA91D); // Light pink tint
 
   // Backgrounds
