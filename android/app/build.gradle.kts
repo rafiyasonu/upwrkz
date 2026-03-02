@@ -21,7 +21,7 @@ android {
     defaultConfig {
         applicationId = "com.example.upwrkz"
         minSdk = flutter.minSdkVersion
-        targetSdk = 33
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }

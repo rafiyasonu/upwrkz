@@ -1,14 +1,9 @@
-import 'dart:convert';
-import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/bottom_navigation/base_nav_screen.dart';
 import 'package:upwrkz/features/introduction/presentation/pages/post_job.dart';
-
-import '../../../../Utils/auth_user.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);

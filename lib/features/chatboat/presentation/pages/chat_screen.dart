@@ -755,32 +755,32 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
       ),
       body: SafeArea(
-        child: messages.isEmpty && _isLoadingMessages
-            ? const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        )
-            :    RepaintBoundary(
-              child: ListView.builder(
-                        controller: _scrollController,
-                        reverse: true,
-                        addAutomaticKeepAlives: false,
-                        addRepaintBoundaries: true,
-                        cacheExtent: 1000,
-                        physics: const ClampingScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        itemCount: messages.length,
-                        itemBuilder: (_, index) {
-              final message = messages[index];
-              return ChatBubble(
-                message: message,
-                key: ValueKey(message.id),
-                onDownload: _openFile,
-                onDelete: deleteMessage,
-                onReply: _startReply,
-              );
-                        },
-                      ),
-            )
+          child: messages.isEmpty && _isLoadingMessages
+              ? const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          )
+              :    RepaintBoundary(
+            child: ListView.builder(
+              controller: _scrollController,
+              reverse: true,
+              addAutomaticKeepAlives: false,
+              addRepaintBoundaries: true,
+              cacheExtent: 1000,
+              physics: const ClampingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              itemCount: messages.length,
+              itemBuilder: (_, index) {
+                final message = messages[index];
+                return ChatBubble(
+                  message: message,
+                  key: ValueKey(message.id),
+                  onDownload: _openFile,
+                  onDelete: deleteMessage,
+                  onReply: _startReply,
+                );
+              },
+            ),
+          )
       ),
       bottomNavigationBar: AnimatedPadding(
         duration: const Duration(milliseconds: 200),

@@ -13,6 +13,7 @@ class ChatListItem extends StatelessWidget {
   final bool isImageAttachment;
   final VoidCallback onTap;
 
+
   const ChatListItem({
     Key? key,
     required this.name,
@@ -25,6 +26,7 @@ class ChatListItem extends StatelessWidget {
     required this.hasAttachment,
     required this.isImageAttachment,
     required this.onTap,
+
   }) : super(key: key);
 
   @override
@@ -36,9 +38,31 @@ class ChatListItem extends StatelessWidget {
         color: hasUnread ? AppColors.backgroundColor : Colors.white,
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 20,
-              backgroundImage: NetworkImage(profileUrl),
+            Stack(
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundImage: NetworkImage(profileUrl),
+                ),
+
+                // 🔵 ONLINE / OFFLINE DOT
+                // Positioned(
+                //   bottom: 0,
+                //   right: 0,
+                //   child: Container(
+                //     height: 10,
+                //     width: 10,
+                //     decoration: BoxDecoration(
+                //       color: isOnline ? Colors.green : Colors.grey,
+                //       shape: BoxShape.circle,
+                //       border: Border.all(
+                //         color: Colors.white,
+                //         width: 1.5,
+                //       ),
+                //     ),
+                //   ),
+                // ),
+              ],
             ),
             const SizedBox(width: 10),
             Expanded(
