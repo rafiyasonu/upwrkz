@@ -4,11 +4,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../Utils/auth_user.dart';
-import '../../../../core/services/presence_service.dart';
-import '../../../../core/services/pusher_service.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
@@ -34,6 +33,7 @@ class _LoginState extends State<Login> {
   String? emailError;
   String? passwordError;
 
+  late PusherChannelsFlutter _pusher;
   Map<String, dynamic>? _loginResponseData;
   Map<String, dynamic>? _userData; // Store extracted user data
 
@@ -69,27 +69,6 @@ class _LoginState extends State<Login> {
     });
   }
 
-  Future<void> _subscribeUserChannel(String memberId) async {
-    final channelName = "private-channel_room_$memberId";
-
-    try {
-      // 🔥 Unsubscribe first
-      await PusherService().unsubscribe(channelName);
-
-      await PusherService().subscribe(
-        channelName: channelName,
-        onEvent: (data) {
-          debugPrint("📩 REALTIME EVENT: $data");
-          _handlePusherEvent(data);
-        },
-      );
-
-      debugPrint("✅ Subscribed to $channelName");
-    } catch (e) {
-      debugPrint("❌ Subscribe error: $e");
-    }
-  }
-
   @override
   void initState() {
     super.initState();
@@ -99,9 +78,18 @@ class _LoginState extends State<Login> {
 
   @override
   void dispose() {
+    _disconnectPusher();
     emailController.dispose();
     passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _disconnectPusher() async {
+    try {
+      await _pusher.disconnect();
+    } catch (e) {
+      debugPrint("❌ Pusher disconnect error: $e");
+    }
   }
 
   // ================= ONE SIGNAL =================
@@ -133,6 +121,101 @@ class _LoginState extends State<Login> {
       debugPrint("📱 Add device response: $response");
     } catch (e) {
       debugPrint("❌ Add device failed: $e");
+    }
+  }
+
+  // ================= PUSHER REALTIME =================
+
+  Future<void> _initPusher() async {
+    try {
+      final memberId = userSession.memberId;
+
+      if (memberId == null || memberId.isEmpty) {
+        debugPrint("❌ Member ID missing");
+        return;
+      }
+
+      _pusher = PusherChannelsFlutter.getInstance();
+
+      await _pusher.init(
+        apiKey: "12e85646f71c57acb78a",
+        cluster: "ap2",
+        onConnectionStateChange: (current, previous) {
+          debugPrint("🔄 Pusher State: $current");
+        },
+        onError: (message, code, e) {
+          debugPrint("❌ Pusher Error: $message");
+        },
+        onAuthorizer: (channelName, socketId, options) async {
+          debugPrint("🔐 Authorizing: $channelName");
+          debugPrint("🔐 Socket: $socketId");
+
+          // Get user data from stored response
+          final responseData = _loginResponseData?["response"] ?? {};
+          final data = responseData["data"] ?? {};
+
+          // Create user_info object from the response data
+          final userInfo = {
+            "originatesoft_lang": "en",
+            "user_id": memberId,
+            "name": data["profile_name"] ?? data["member_name"] ?? "",
+            "email": emailController.text.trim(),
+            "gender": data["gender"] ?? "",
+            "logo": data["logo"] ?? ""
+          };
+
+          final tokenJson = {
+            "member_id": memberId,
+            "user_info": userInfo
+          };
+
+          debugPrint("🔐 Token JSON: ${jsonEncode(tokenJson)}");
+
+          final tokenData = base64Encode(utf8.encode(jsonEncode(tokenJson)));
+
+          final response = await AuthUser().callApi(
+            method: "POST",
+            api: "/user/pusher/auth",
+            requireAuth: true,
+            data: {
+              "channel_name": channelName,
+              "socket_id": socketId,
+              "tokendata": tokenData,
+            },
+          );
+
+          debugPrint("📥 Pusher Auth Response: $response");
+          return response;
+        },
+      );
+
+      await _pusher.connect();
+      debugPrint("🔄 Waiting for connection...");
+      await Future.delayed(const Duration(seconds: 1));
+
+      await _pusher.subscribe(
+        channelName: "private-channel_room_$memberId",
+        onEvent: (event) {
+          debugPrint("📩 REALTIME EVENT: ${event.data}");
+          try {
+            Map<String, dynamic> data;
+            if (event.data is String) {
+              data = jsonDecode(event.data);
+            } else if (event.data is Map) {
+              data = Map<String, dynamic>.from(event.data);
+            } else {
+              data = {'data': event.data.toString()};
+            }
+            _handlePusherEvent(data);
+          } catch (e) {
+            debugPrint("❌ Error parsing event data: $e");
+          }
+        },
+      );
+
+      debugPrint("✅ Pusher Connected & Subscribed");
+    } catch (e) {
+      debugPrint("❌ Pusher Init Error: $e");
     }
   }
 
@@ -168,42 +251,6 @@ class _LoginState extends State<Login> {
     }
   }
 
-  Future<void> _subscribePresenceChannel() async {
-    const channelName = "presence-online-users";
-
-    try {
-      await PusherService().unsubscribe(channelName);
-
-      await PusherService().subscribePresence(
-        channelName: channelName,
-
-        onSubscriptionSucceeded: (members) {
-          debugPrint("🟢 SUBSCRIPTION SUCCESS");
-          debugPrint("🟢 TOTAL MEMBERS: ${members.length}");
-
-          final ids = members.map((m) => m.userId).toSet();
-
-          debugPrint("🟢 ONLINE MEMBER IDS: $ids");
-
-          PresenceService().setInitialMembers(members);
-        },
-
-        onMemberAdded: (member) {
-          debugPrint("➕ MEMBER JOINED: ${member.userId}");
-          PresenceService().addMember(member);
-        },
-
-        onMemberRemoved: (member) {
-          debugPrint("➖ MEMBER LEFT: ${member.userId}");
-          PresenceService().removeMember(member);
-        },
-      );
-
-      debugPrint("✅ Presence channel subscribed");
-    } catch (e) {
-      debugPrint("❌ Presence error: $e");
-    }
-  }
   // ================= LOGIN =================
 
   void _login() async {
@@ -228,11 +275,17 @@ class _LoginState extends State<Login> {
         },
       );
 
+      if (response != null) {
+        debugPrint("🔐 FULL LOGIN RESPONSE ↓↓↓");
+        debugPrint(const JsonEncoder.withIndent('  ').convert(response));
+        _loginResponseData = Map<String, dynamic>.from(response);
+      }
+
       if (response != null && response["status"] == 1) {
         final responseData = response["response"] ?? {};
         final data = responseData["data"] ?? {};
 
-        _userData = data;
+        _userData = data; // Store for later use
 
         final memberType = data["member_type"] ?? "";
         final memberId = data["member_id"].toString();
@@ -246,6 +299,8 @@ class _LoginState extends State<Login> {
           userType: memberType,
         );
 
+        debugPrint("✅ LOGIN SESSION SET => ID=$memberId, TYPE=$memberType");
+
         await prefs.setString("member_id", memberId);
         await prefs.setString("member_type", memberType);
         await prefs.setString("profile_name", data["profile_name"] ?? "");
@@ -254,20 +309,7 @@ class _LoginState extends State<Login> {
         await prefs.setBool('onboarding_done', true);
 
         await _registerDeviceWithOneSignal();
-
-        await PusherService().waitForConnection();
-
-        // Subscribe to user channel
-        await _subscribeUserChannel(memberId);
-
-        // Subscribe to presence channel and wait for it to complete
-        await _subscribePresenceChannel();
-
-        // Give a moment for the subscription to fully initialize
-        await Future.delayed(const Duration(milliseconds: 500));
-
-        debugPrint("🟢 ONLINE USERS AFTER DELAY: ${PresenceService().onlineMembers}");
-        debugPrint("FINAL ONLINE MEMBERS SET: ${PresenceService().onlineMembers}");
+        await _initPusher();
 
         if (mounted) {
           Navigator.pushReplacement(

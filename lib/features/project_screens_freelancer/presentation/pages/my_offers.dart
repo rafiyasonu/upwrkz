@@ -210,26 +210,33 @@ class _MyOffersState extends State<MyOffers> {
                           ...offers.map((item) {
                             final statusUI = getStatusUI(item.status);
 
+                            final DateTime parsedDate =
+                                DateTime.tryParse(item.contractDate) ?? DateTime.now();
+
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 0),
+                              padding: const EdgeInsets.only(bottom: 12),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: () {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) =>
-                                          OfferDetails(offer: item),
+                                      builder: (_) => OfferDetails(offer: item),
                                     ),
                                   );
                                 },
                                 child: OfferCard(
                                   title: item.projectTitle,
-                                  budget: item.isHourly
+
+                                  /// NEW: contractAmount instead of budget
+                                  contractAmount: item.isHourly
                                       ? "\$${item.contractAmount}/hr"
                                       : "\$${item.contractAmount}",
-                                  date: DateFormatter.formatDateTime(
-                                      item.contractDate),
+
+
+                                  /// Keep your formatter (expects String)
+                                  date: DateFormatter.formatDateTime(item.contractDate),
+
                                   status: statusUI["label"],
                                   statusBg: statusUI["bg"],
                                   statusColor: statusUI["color"],

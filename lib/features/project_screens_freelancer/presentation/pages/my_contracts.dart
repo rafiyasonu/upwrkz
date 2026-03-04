@@ -3,6 +3,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart';
 
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/widgets/cards/contract_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
@@ -193,8 +194,10 @@ class _MyContractsState extends State<MyContracts> {
       return const Padding(
         padding: EdgeInsets.only(top: 30),
         child: Center(
-          child: Text("No contracts found",
-              style: TextStyle(color: Colors.grey)),
+          child: Text(
+            "No contracts found",
+            style: TextStyle(color: Colors.grey),
+          ),
         ),
       );
     }
@@ -204,36 +207,48 @@ class _MyContractsState extends State<MyContracts> {
         ...contracts.map((item) {
           final isCompleted = item.isEnded;
 
-          return GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => MilestoneContract(
-                    isHourly: item.isHourly,
-                    contractId: item.contractId,
-                  ),
-                ),
-              );
-            },
-            child: OfferCard(
+          final progressStatus =
+          isCompleted ? "Completed" : "In Progress";
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: ContractCard(
               title: item.projectTitle,
               budget: item.isHourly
                   ? "\$${item.contractAmount}/hr"
                   : "\$${item.contractAmount}",
               date: DateFormatter.formatDateTime(item.contractDate),
-              status: isCompleted ? "Completed" : "In Progress",
-              statusBg: isCompleted
+
+              /// 🔹 Approval status (keep your existing backend value)
+              approvalStatus: item.contractStatus,
+              approvalBg: _approvalBg(item.contractStatus),
+              approvalText: _approvalColor(item.contractStatus),
+
+              /// 🔹 Progress status
+              progressStatus: progressStatus,
+              progressBg: isCompleted
                   ? const Color(0xFFBDE9F8)
                   : const Color(0xFFD7EECE),
-              statusColor: isCompleted
+              progressText: isCompleted
                   ? const Color(0xFF02A9E5)
                   : const Color(0xFF64BE43),
+
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => MilestoneContract(
+                      isHourly: item.isHourly,
+                      contractId: item.contractId,
+                    ),
+                  ),
+                );
+              },
             ),
           );
         }),
 
-        /// 🔥 Pagination loader (BOTTOM)
+        /// 🔥 Pagination loader
         if (isFetchingMore)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
@@ -241,6 +256,32 @@ class _MyContractsState extends State<MyContracts> {
           ),
       ],
     );
+  }
+
+  Color _approvalBg(String status) {
+    switch (status) {
+      case "Approved":
+        return const Color(0xFFD7EECE);
+      case "Pending":
+        return const Color(0xFFFDE6BF);
+      case "Rejected":
+        return const Color(0xFFF8D7DA);
+      default:
+        return Colors.grey.shade300;
+    }
+  }
+
+  Color _approvalColor(String status) {
+    switch (status) {
+      case "Approved":
+        return const Color(0xFF64BE43);
+      case "Pending":
+        return const Color(0xFFFFA91D);
+      case "Rejected":
+        return const Color(0xFFD32F2F);
+      default:
+        return Colors.black54;
+    }
   }
 
   /// ---------------- TITLE ----------------

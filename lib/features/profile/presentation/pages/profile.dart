@@ -1,13 +1,9 @@
-import 'dart:convert';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:country_flags/country_flags.dart';
 import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
-import 'package:upwrkz/core/session/session.dart';
-import 'package:upwrkz/core/widgets/bottom_navigation/nav_item.dart';
 import '../../../sidebar_menu_screens/presentation/pages/reviews.dart';
 
 class PublicProfile extends StatefulWidget {

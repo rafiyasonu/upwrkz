@@ -18,6 +18,7 @@ class MyOffer {
   final String contractDate;
   final String contractStatus;
   final String statusText;
+  final bool isHourly;
 
   MyOffer({
     required this.contractId,
@@ -26,6 +27,7 @@ class MyOffer {
     required this.contractDate,
     required this.contractStatus,
     required this.statusText,
+    required this.isHourly,
   });
 
   factory MyOffer.fromJson(Map<String, dynamic> json) {
@@ -36,6 +38,7 @@ class MyOffer {
       contractDate: json['contract_date']?.toString() ?? '',
       contractStatus: json['contract_status']?.toString() ?? '0',
       statusText: _getStatusText(json['contract_status']?.toString() ?? '0'),
+      isHourly: json['is_hourly'] == "1",
     );
   }
 
@@ -286,8 +289,11 @@ class _AllOffersState extends State<AllOffers> {
                       Column(
                         children: [
                           ...offers.map((offer) {
+                            final DateTime parsedDate =
+                                DateTime.tryParse(offer.contractDate) ?? DateTime.now();
+
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 0),
+                              padding: const EdgeInsets.only(bottom: 12),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: () {
@@ -302,9 +308,16 @@ class _AllOffersState extends State<AllOffers> {
                                 },
                                 child: OfferCard(
                                   title: offer.projectTitle,
-                                  budget: offer.budget,
-                                  date: DateFormatter.formatDateTime(
-                                      offer.contractDate),
+
+                                  /// Budget
+                                  contractAmount: offer.isHourly
+                                      ? "\$${offer.budget}/hr"
+                                      : "\$${offer.budget}",
+
+
+                                  /// Pass original string (NOT parsedDate)
+                                  date: DateFormatter.formatDateTime(offer.contractDate),
+
                                   status: offer.statusText,
                                   statusBg: _statusBg(offer.contractStatus),
                                   statusColor: _statusColor(offer.contractStatus),

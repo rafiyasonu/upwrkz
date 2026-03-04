@@ -13,9 +13,8 @@ class BidCard extends StatelessWidget {
   final String tag2;
   final Color tag2Bg;
   final Color tag2Color;
-
-  /// 👇 ADD THIS
   final VoidCallback? onTap;
+  final VoidCallback? onSendProposal; // 👈 NEW callback for Send Proposal button
 
   const BidCard({
     super.key,
@@ -28,93 +27,94 @@ class BidCard extends StatelessWidget {
     required this.tag2,
     required this.tag2Bg,
     required this.tag2Color,
-    this.onTap, // 👈 add
+    this.onTap,
+    this.onSendProposal, // 👈 add
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap, // 👈 handle tap
-      borderRadius: BorderRadius.circular(12), // match RoundedCard radius
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
       child: RoundedCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
+        child: Padding(
+          padding: const EdgeInsets.all(0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+
+              /// Title
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              /// Status Chips Row (below title - LEFT aligned)
+              Row(
+                children: [
+                  StatusChip(
+                    label: tag2, // Pending
+                    bgColor: tag2Bg,
+                    textColor: tag2Color,
+                  ),
+                  const SizedBox(width: 8),
+                  StatusChip(
+                    label: tag1, // Fixed / Hourly
+                    bgColor: tag1Bg,
+                    textColor: tag1Color,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 10),
+
+              /// Time + Posted Row (Single Line)
+              Text(
+                "$posted",
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: Colors.black87,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              /// Send Proposal Button (Exact Match Style)
+              GestureDetector(
+                onTap: onSendProposal,// 🔥 Trigger callback
+                child: Container(
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: Colors.green.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: Colors.green),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.send, color: Colors.green, size: 18),
+                      SizedBox(width: 6),
+                      Text(
+                        "Send Proposal",
+                        style: TextStyle(
+                          color: Colors.green,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const Icon(
-                  Icons.keyboard_arrow_right,
-                  color: AppColors.primary,
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const Icon(
-                  Icons.schedule,
-                  color: Colors.black54,
-                  size: 13,
-                ),
-                const SizedBox(width: 3),
-                Text(
-                  posted,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const Text(
-                  'Date: ',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.black54,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  date,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                StatusChip(
-                  label: tag1,
-                  bgColor: tag1Bg,
-                  textColor: tag1Color,
-                ),
-                const SizedBox(width: 10),
-                StatusChip(
-                  label: tag2,
-                  bgColor: tag2Bg,
-                  textColor: tag2Color,
-                ),
-              ],
-            )
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

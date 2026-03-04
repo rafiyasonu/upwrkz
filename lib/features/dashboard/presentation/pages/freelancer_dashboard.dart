@@ -1,27 +1,26 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_list.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/bid_list.dart';
+import 'package:upwrkz/features/profile/presentation/pages/edit_profile.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
-import '../../../../core/widgets/cards/contract_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../job_list/data/models/job_model.dart';
+import '../../../job_list/presentation/pages/project_details.dart';
+import '../../../project_screens_freelancer/data/models/offer_model.dart';
 import '../../../project_screens_freelancer/presentation/pages/my_contracts.dart';
 import '../../../project_screens_freelancer/presentation/pages/my_offers.dart';
-import '../../../project_screens_freelancer/presentation/pages/my_proposals.dart';
 import '../../../contract/presentation/pages/contract_screen.dart';
+import '../../../project_screens_freelancer/presentation/pages/offer_details.dart';
+import '../../../project_screens_freelancer/services/offer_action_service.dart';
 
 class FreelancerDashboard extends StatefulWidget {
   final String? contractId;
@@ -58,6 +57,20 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   String get totalHours =>
       stats?["total_working_hour"]?.toString() ?? "0";
+
+  String get memberName =>
+      dashboardData?["member_name"]?.toString() ?? "";
+
+  String get memberHeading =>
+      dashboardData?["member_heading"]?.toString() ?? "";
+
+  String get successRate =>
+      dashboardData?["success_rate"]?.toString() ?? "0";
+
+  String get profileImage =>
+      dashboardData?["logo"]?.toString() ?? "";
+
+  final OfferActionService _offerActionService = OfferActionService();
 
   @override
   void initState() {
@@ -114,7 +127,6 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
       drawer: const Sidebar(),
       body: Column(
         children: [
-          // --- REUSABLE HEADER ---
           Container(
             padding: const EdgeInsets.only(
               top: 50,
@@ -159,16 +171,16 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Text(
-                            "Hi, John  👋",
-                            style: TextStyle(
+                            "Hi, $memberName 👋",
+                            style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 13,
                             ),
                           ),
-                          SizedBox(height: 1),
-                          Text(
+                          const SizedBox(height: 1),
+                          const Text(
                             "Good Morning",
                             style: TextStyle(
                               color: Colors.white,
@@ -267,24 +279,33 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                             height: 45,
                             width: 45,
                             child: CircularProgressIndicator(
-                              value: 0.82,
-                              strokeWidth: 8,
-                              backgroundColor: Colors.grey.shade400,
+                              value: (double.tryParse(successRate) ?? 0) / 100,
+                              strokeWidth: 6,
+                              backgroundColor: Color(0xFFC7FFB2),
                               valueColor: const AlwaysStoppedAnimation<Color>(
-                                Color(0xFF1B5E20),
+                                Color(0xFF64BE43),
                               ),
                             ),
                           ),
-                          const CircleAvatar(
-                            radius: 24,
-                            backgroundImage: AssetImage("assets/images/profileimg.png"), // change if needed
+                          CircleAvatar(
+                            radius: 22,
+                            backgroundColor: Colors.grey.shade200,
+                            backgroundImage:
+                            profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
+                            child: profileImage.isEmpty
+                                ? const Icon(
+                              Icons.person,
+                              size: 24,
+                              color: Colors.grey,
+                            )
+                                : null,
                           ),
                         ],
                       ),
 
-                      const SizedBox(width: 15),
+                      const SizedBox(width: 10),
 
-                      /// Name + Completion
+                      /// Name + Heading
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,9 +313,11 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                             Row(
                               children: [
-                                const Text(
-                                  "John’s profile",
-                                  style: TextStyle(
+                                Text(
+                                  "$memberName",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 15,
                                   ),
@@ -304,27 +327,30 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: Color(0xFFC7FFB2),
+                                    color: const Color(0xFFC7FFB2),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  child: const Text(
-                                    "82%",
-                                    style: TextStyle(
+                                  child: Text(
+                                    "$successRate%",
+                                    style: const TextStyle(
                                       color: Colors.green,
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                 ),
+                                const SizedBox(width: 4),
                               ],
                             ),
 
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 1),
 
-                            const Text(
-                              "Updated 14 days ago...",
-                              style: TextStyle(
-                                color: Colors.grey,
+                            Text(
+                              memberHeading,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.black54,
                                 fontSize: 13,
                               ),
                             ),
@@ -333,16 +359,26 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                       ),
 
                       /// Edit Button
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.edit,
-                          size: 20,
-                          color: AppColors.primary,
+                      GestureDetector(
+                        onTap: (){
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const EditProfile(),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade200,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.edit,
+                            size: 20,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
                     ],
@@ -373,9 +409,9 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                         if (offerInvites.isNotEmpty) ...[
                           _sectionTitle(
-                            "Invitation for ",
-                            "Offer",
-                            onSeeAllTap: () {
+                            "Invitation for offer",
+                            showNew: true,
+                            onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -384,29 +420,85 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               );
                             },
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
 
-                          ...offerInvites.take(3).map((o) {
-                            return OfferCard(
-                              title: o["project_title"] ?? "Project",
-                              budget: o["is_hourly"] == "1"
-                                  ? "Hourly"
-                                  : "\$${o["budget"] ?? ''}",
-                              date: o["invite_date"] ?? "",
-                              status: "Pending",
-                              statusBg: const Color(0xFFFDE6BF),
-                              statusColor: const Color(0xFFFFA91D),
-                            );
-                          }).toList(),
+                          // Horizontal slider for offers
+                          SizedBox(
+                            height: 215, // Adjust height based on your OfferCard height
+                            child: ListView.builder(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: offerInvites.length,
+                                itemBuilder: (context, index) {
+                                  final o = offerInvites[index];
+                                  final offerModel = OfferModel.fromJson(o); // ✅ CREATE MODEL
 
+                                  final String status = o["contract_status"]?.toString() ?? "0";
+
+                                  return Container(
+                                    width: 280,
+                                    margin: const EdgeInsets.only(right: 13),
+                                    child: InkWell(
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => OfferDetails(offer: offerModel),
+                                          ),
+                                        );
+                                      },
+                                      child: OfferCard(
+                                        title: o["project_title"] ?? "Project",
+                                        contractAmount: o["is_hourly"] == "1"
+                                            ? "\$${o["contract_amount"] ?? '0'}/hr"
+                                            : "\$${o["contract_amount"] ?? '0'}",
+                                        date: DateFormatter.formatDateTime(o["contract_date"]),
+                                        status: _statusText(status),
+                                        statusBg: _statusBg(status),
+                                        statusColor: _statusColor(status),
+
+                                        // ✅ ACCEPT
+                                        onAccept: () async {
+                                          final success = await _offerActionService.acceptOffer(
+                                            offerId: offerModel.offerId!,
+                                          );
+
+                                          if (success) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              const SnackBar(content: Text("Offer accepted successfully 🎉")),
+                                            );
+
+                                            fetchDashboard(); // 🔥 refresh dashboard
+                                          }
+                                        },
+
+                                        // ✅ REJECT
+                                        onReject: () async {
+                                          final success = await _offerActionService.rejectOffer(
+                                            offerId: offerModel.offerId!,
+                                          );
+
+                                          if (success) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              const SnackBar(content: Text("Offer rejected successfully")),
+                                            );
+
+                                            fetchDashboard(); // 🔥 refresh dashboard
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                }
+                            ),
+                          ),
                           const SizedBox(height: 10),
                         ],
 
                         if (bidInvites.isNotEmpty) ...[
+
                           _sectionTitle(
-                            "Invitation for ",
-                            "Bids",
-                            onSeeAllTap: () {
+                            "Invitation for bids",
+                            onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -415,49 +507,79 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               );
                             },
                           ),
+
                           const SizedBox(height: 10),
 
-                          ...bidInvites.take(3).map((b) {
-                            final bidId = b["bid_id"];
-                            final hasBid =
-                                bidId != null &&
-                                bidId.toString().isNotEmpty &&
-                                bidId.toString() != "0";
+                          SizedBox(
+                            height: 190, // 🔥 adjust based on your BidCard height
+                            child: ListView.builder(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: bidInvites.length > 3 ? 3 : bidInvites.length,
+                              itemBuilder: (context, index) {
+                                final b = bidInvites[index];
 
-                            return BidCard(
-                              title: b["project_title"] ?? "",
-                              posted:
-                              yearsAgoFromDate(b["project_posted_date"] ?? ""),
-                              date: DateFormatter.formatDateTime(
-                                b["invite_date"],
-                              ),
-                              tag1: b["is_hourly"] == "1"
-                                  ? "Hourly"
-                                  : b["is_fixed"] == "1"
-                                  ? "Fixed"
-                                  : "",
-                              tag1Bg: const Color(0xFFFDE6BF),
-                              tag1Color: const Color(0xFFFFA91D),
+                                final bidId = b["bid_id"];
+                                final hasBid =
+                                    bidId != null &&
+                                        bidId.toString().isNotEmpty &&
+                                        bidId.toString() != "0";
 
-                              // ✅ UPDATED TAG 2
-                              tag2: hasBid ? "Already Bid" : "Pending",
-                              tag2Bg: hasBid
-                                  ? const Color(0xFFD7EECE)
-                                  : const Color(0xFFFDE6BF),
-                              tag2Color: hasBid
-                                  ? const Color(0xFF64BE43)
-                                  : const Color(0xFFFFA91D),
-                            );
-                          }).toList(),
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 13),
+                                  child: SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.79, // 🔥 Card width
+                                    child: BidCard(
+                                  title: b["project_title"] ?? "",
+                                    posted: yearsAgoFromDate(b["project_posted_date"] ?? ""),
+                                    date: DateFormatter.formatDateTime(b["invite_date"]),
+                                    tag1: b["is_hourly"] == "1"
+                                        ? "Hourly"
+                                        : b["is_fixed"] == "1"
+                                        ? "Fixed"
+                                        : "",
+                                    tag1Bg: const Color(0xFFFDE6BF),
+                                    tag1Color: const Color(0xFFFFA91D),
+                                    tag2: hasBid ? "Already Bid" : "Pending",
+                                    tag2Bg: hasBid
+                                        ? const Color(0xFFD7EECE)
+                                        : const Color(0xFFFDE6BF),
+                                    tag2Color: hasBid
+                                        ? const Color(0xFF64BE43)
+                                        : const Color(0xFFFFA91D),
+
+                                    /// ✅ NAVIGATE WHEN CARD IS TAPPED
+                                    onTap: () {
+                                      final job = JobModel.fromProposal(b);
+                                      final bool isHourly = b["is_hourly"] == "1";
+
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => JobDetails(
+                                            job: job,
+                                          ),
+                                        ),
+                                      );
+                                    },
+
+                                    /// 🚀 We will implement later
+                                    onSendProposal: () {
+                                      // TODO: Send proposal logic later
+                                    },
+                                  ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
 
                           const SizedBox(height: 10),
                         ],
 
                         if (notifications.isNotEmpty) ...[
                           _sectionTitle(
-                            "Activity ",
-                            "Feed",
-                            onSeeAllTap: () {
+                            "Activity Feed",
+                            onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -492,9 +614,8 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                         if (contracts.isNotEmpty) ...[
                           _sectionTitle(
-                            "Recent ",
-                            "Contracts",
-                            onSeeAllTap: () {
+                            "Recent Contracts",
+                            onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -579,40 +700,68 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
         _statItem(
           "Total Earned",
           "\$$totalEarned",
-          "assets/images/money1.png",
+          Icons.attach_money_rounded,
+          Colors.orange,
         ),
         _statItem(
           "Total Jobs",
           totalJobs,
-          "assets/images/money2.png",
+          Icons.work,
+          Colors.green,
         ),
         _statItem(
           "Total Offers",
           stats?["total_offer"]?.toString() ?? "0",
-          "assets/images/money3.png",
+          Icons.local_offer,
+          Colors.blue,
         ),
         _statItem(
           "Working Hours",
           totalHours,
-          "assets/images/money4.png",
+          Icons.access_time,
+          Colors.redAccent,
         ),
       ],
     );
   }
 
-  Widget _statItem(String title, String value, String icon) {
+  Widget _statItem(
+      String title,
+      String value,
+      IconData icon,
+      Color bgColor,
+      ) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(blurRadius: 6, color: Colors.black.withOpacity(0.05)),
+          BoxShadow(
+            blurRadius: 6,
+            color: Colors.black.withOpacity(0.05),
+          ),
         ],
       ),
       child: Row(
         children: [
-          Image.asset(icon, width: 26, height: 26),
+          // 🔵 Circular Icon Background
+          Container(
+            height: 35,
+            width: 35,
+            decoration: BoxDecoration(
+              color: bgColor,
+              shape: BoxShape.circle,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Icon(
+                icon,
+                color: Colors.white,
+                size: 18,
+              ),
+            ),
+          ),
 
           const SizedBox(width: 10),
 
@@ -628,19 +777,18 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
-                    color: Colors.black54,
+                    color: Colors.black87,
                   ),
                 ),
-
                 const SizedBox(height: 2),
-
                 Text(
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w900,
                     fontSize: 16,
+                    color: Color(0xFF64BE43),
                   ),
                 ),
               ],
@@ -652,48 +800,84 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
   }
 
   Widget _sectionTitle(
-    String normal,
-    String bold, {
-    VoidCallback? onSeeAllTap,
-  }) {
+      String title, {
+        bool showNew = false,
+        VoidCallback? onTap,
+      }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        RichText(
-          text: TextSpan(
-            text: normal,
-            style: const TextStyle(
-              fontSize: 19,
-              color: Colors.black,
-              fontWeight: FontWeight.w700,
+
+        /// LEFT SIDE (Title + Optional New Badge)
+        Row(
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF33343A), // dark grey like image
+              ),
             ),
-            children: [
-              TextSpan(
-                text: bold,
-                style: const TextStyle(
-                  color: Colors.green,
-                  fontWeight: FontWeight.w800,
+
+            if (showNew) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 7,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF833AB4), // reddish
+                      Color(0xFFFD1D1D), // orange
+                      Color(0xFFFCB045), // orange
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  "New",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
-          ),
+          ],
         ),
 
-        if (onSeeAllTap != null)
+        /// RIGHT SIDE ARROW BUTTON
+        if (onTap != null)
           GestureDetector(
-            onTap: onSeeAllTap,
-            child: const Text(
-              "See All",
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.green,
-                fontWeight: FontWeight.w600,
+            onTap: onTap,
+            child: Container(
+              height: 22,
+              width: 38,
+              decoration: BoxDecoration(
+                color: Color(0xFF1B5E20), // dark green like screenshot
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
       ],
     );
   }
+
 }
 
 
@@ -819,4 +1003,39 @@ String yearsAgoFromDate(String dateString) {
   if (years == 1) return "Posted about 1 year ago";
 
   return "Posted about $years years ago";
+}
+String _statusText(String status) {
+  switch (status) {
+    case "1":
+      return "Approved";
+    case "2":
+      return "Rejected";
+    case "0":
+    default:
+      return "Pending";
+  }
+}
+
+Color _statusBg(String status) {
+  switch (status) {
+    case "1":
+      return const Color(0xFFD7EECE);
+    case "2":
+      return const Color(0xFFF8D7DA);
+    case "0":
+    default:
+      return const Color(0xFFFFF7E0);
+  }
+}
+
+Color _statusColor(String status) {
+  switch (status) {
+    case "1":
+      return const Color(0xFF64BE43);
+    case "2":
+      return const Color(0xFFD32F2F);
+    case "0":
+    default:
+      return const Color(0xFFFFA91D);
+  }
 }
