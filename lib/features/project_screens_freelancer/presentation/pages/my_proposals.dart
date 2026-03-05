@@ -251,12 +251,14 @@ class _MyProposalsState extends State<MyProposals>
                                   tag2Bg: isHired ? Color(0xFFD7EECE) : Color(0xFFFDE6BF),
                                   tag2Color: isHired ? Color(0xFF64BE43) : Color(0xFFFFA91D),
 
+                                  hasSubmittedProposal: true, // ✅ ADD THIS
+
                                   onTap: () {
-                                    final job = JobModel.fromProposal(item); // 🔥 SAME PATTERN
+                                    final job = JobModel.fromProposal(item);
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => JobDetails(job: job, projectId: '', isHourly: isHourly,),
+                                        builder: (_) => JobDetails(job: job),
                                       ),
                                     );
                                   },

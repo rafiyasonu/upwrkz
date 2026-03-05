@@ -75,7 +75,7 @@ class JobModel {
       id: p.projectId,
       title: p.title,
       description: "",
-      type: p.isHourly == "1" ? "Hourly" : "Fixed",
+      type: p.isHourly ? "Hourly" : "Fixed",
       level: "",
       budget: "",
       projectType: "",

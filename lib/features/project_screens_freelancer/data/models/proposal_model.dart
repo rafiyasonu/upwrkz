@@ -21,14 +21,14 @@ class ProposalModel {
 
   factory ProposalModel.fromJson(Map<String, dynamic> json) {
     return ProposalModel(
-      projectId: json['project_id'],
-      title: json['project_title'],
-      postedDate: json['project_posted_date'],
-      isHourly: json['is_hourly'] == "1",
-      budget: json['budget'],
-      bidAmount: json['bid_amount'],
-      bidDate: json['bid_date'],
-      isHired: json['is_hired'] == "1",
+      projectId: json['project_id']?.toString() ?? '',
+      title: json['project_title']?.toString() ?? '',
+      postedDate: json['project_posted_date']?.toString() ?? '',
+      isHourly: json['is_hourly']?.toString() == "1",
+      budget: json['budget']?.toString(),
+      bidAmount: json['bid_amount']?.toString() ?? '',
+      bidDate: json['bid_date']?.toString() ?? '',
+      isHired: json['is_hired']?.toString() == "1",
     );
   }
 }

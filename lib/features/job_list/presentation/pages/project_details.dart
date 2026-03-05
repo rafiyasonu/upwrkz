@@ -12,7 +12,7 @@ import '../../services/job_details_service.dart';
 class JobDetails extends StatefulWidget {
   final JobModel job;
 
-  const JobDetails({super.key, required this.job, required String projectId, required bool isHourly});
+  const JobDetails({super.key, required this.job});
 
   @override
   State<JobDetails> createState() => _JobDetailsState();

@@ -13,8 +13,9 @@ class BidCard extends StatelessWidget {
   final String tag2;
   final Color tag2Bg;
   final Color tag2Color;
+  final bool hasSubmittedProposal;
   final VoidCallback? onTap;
-  final VoidCallback? onSendProposal; // 👈 NEW callback for Send Proposal button
+  final VoidCallback? onSendProposal;
 
   const BidCard({
     super.key,
@@ -27,8 +28,9 @@ class BidCard extends StatelessWidget {
     required this.tag2,
     required this.tag2Bg,
     required this.tag2Color,
+    required this.hasSubmittedProposal,
     this.onTap,
-    this.onSendProposal, // 👈 add
+    this.onSendProposal,
   });
 
   @override
@@ -97,14 +99,16 @@ class BidCard extends StatelessWidget {
                     border: Border.all(color: Colors.green),
                   ),
                   alignment: Alignment.center,
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.send, color: Colors.green, size: 18),
-                      SizedBox(width: 6),
+                      const Icon(Icons.send, color: Colors.green, size: 18),
+                      const SizedBox(width: 6),
                       Text(
-                        "Send Proposal",
-                        style: TextStyle(
+                        hasSubmittedProposal
+                            ? "Revised Proposal"
+                            : "Send Proposal",
+                        style: const TextStyle(
                           color: Colors.green,
                           fontWeight: FontWeight.w600,
                         ),

@@ -78,7 +78,7 @@ class OfferCard extends StatelessWidget {
           Text(
             date,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               color: Colors.black87,
             ),
           ),

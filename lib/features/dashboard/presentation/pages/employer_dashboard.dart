@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
 import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart';
+import 'package:upwrkz/features/dashboard/presentation/pages/application_details.dart';
+import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_contract.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
@@ -9,6 +11,8 @@ import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../finance_screens/presentation/pages/add_fund.dart';
+import '../../../job_post/presentation/pages/job_post_step_one.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import 'activity_feed_list.dart';
 import 'contract_list.dart';
@@ -33,9 +37,13 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
   List notifications = [];
   List contracts = [];
+  List proposals = []; // Add this for proposals/applications
 
   Map<String, dynamic>? stats;
   Map<String, dynamic>? wallet;
+
+  String memberName = "";
+  String walletBalance = "0.00";
 
   @override
   void initState() {
@@ -51,7 +59,6 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       );
 
       if (!mounted) return;
-
       if (res["status"] == 1) {
         final data = res["response"];
 
@@ -62,12 +69,19 @@ class _EmployerDashboardState extends State<EmployerDashboard>
           contracts = List<Map<String, dynamic>>.from(
               data["contract_list"] ?? []);
 
+          // Add proposals from API response
+          proposals = List<Map<String, dynamic>>.from(
+              data["all_proposal"] ?? []);
+
           stats = data["stat"];
           wallet = data["member_wallet"];
 
+          memberName = data["member_name"] ?? "";
+          walletBalance = data["member_wallet"]?["balance"] ?? "0.00";
+
           isLoading = false;
         });
-      } else {
+      }else {
         setState(() => isLoading = false);
       }
     } catch (e) {
@@ -75,6 +89,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       if (mounted) setState(() => isLoading = false);
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -85,135 +100,349 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
       body: Column(
         children: [
+          // Header Section - Green background
+          Container(
+            padding: const EdgeInsets.only(
+              top: 50,
+              left: 16,
+              right: 16,
+              bottom: 25,
+            ),
+            decoration: const BoxDecoration(color: AppColors.primary),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top Row with Menu, Greeting, and Notification
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // MENU ICON
+                    GestureDetector(
+                      onTap: () {
+                        _scaffoldKey.currentState!.openDrawer();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.20),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.menu,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 15),
 
-          /// HEADER
-          AppHeader(
-            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {},
+                    // GREETING TEXT
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Hi, $memberName 👋",
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          const Text(
+                            "Good Morning",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // NOTIFICATION ICON
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const NotificationScreen(),
+                          ),
+                        );
+                      },
+                      child: Stack(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.20),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.notifications_none,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                          Positioned(
+                            right: 2,
+                            top: 0,
+                            child: Container(
+                              height: 8,
+                              width: 8,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF73CA1D),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 22),
+
+                // Search Bar
+                Container(
+                  height: 46,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.20),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.search, color: Colors.white70),
+                      SizedBox(width: 10),
+                      Text(
+                        "Search Freelancers...",
+                        style: TextStyle(color: Colors.white70, fontSize: 15),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                // Profile Card
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF2F2F2),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      // Left Side (Wallet Text + Amount)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "Wallet Balance",
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.black87,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              "\$${walletBalance}",
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Add Money Button
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AddFund(), // make sure this screen is imported
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF64BE43), // Green button
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          child: const Text(
+                            "Add Money",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
           ),
 
           Expanded(
-            child: isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
-                : SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Color(0xFFF6F4F1),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(25),
+                  topRight: Radius.circular(25),
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(25),
+                  topRight: Radius.circular(25),
+                ),
+                child: isLoading
+                    ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                    : SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
 
-                  /// STATS
-                  _statsGrid(),
+                      /// STATS
+                      _statsGrid(),
 
-                  const SizedBox(height: 20),
+                      const SizedBox(height: 18),
 
-                  /// ACTIVITY FEED
-                  if (notifications.isNotEmpty) ...[
-                    _sectionTitle(
-                      "Activity ",
-                      "Feed",
-                      onSeeAllTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ActivityFeedList(),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 10),
+                      /// POST JOB BUTTON
+                      _postJobButton(),
 
-                    ...notifications.take(3).map((n) {
-                      return ActivityCard(
-                        title: n["notification"] ?? "",
-                        senderName: n["template_data"]?["SENDER_NAME"] ?? "",
-                        date: DateFormatter.formatDateTime(n["sent_date"]),
-                        timeAgo: n["time_ago"] ?? "",
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ActivityFeedScreen(projectId: '',),
-                            ),
+                      const SizedBox(height: 25),
+
+                      /// RECENT APPLICATIONS
+                      if (proposals.isNotEmpty) _recentApplications(),
+
+                      const SizedBox(height: 25),
+
+                      /// RECENT CONTRACTS
+                      if (contracts.isNotEmpty) ...[
+                        _sectionTitle(
+                          "Recent Contracts",
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => AllContract(),
+                              ),
+                            );
+                          },
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        ...contracts.take(3).map((c) {
+                          /// APPROVAL STATUS
+                          // final bool approved =
+                          //     c["contract_status"] == "1";
+
+                          /// PROGRESS STATUS
+                          final bool completed =
+                              c["is_contract_ended"] == "1";
+
+                          return EmployerContractCard(
+                            title: c["contract_title"] ?? "",
+                            budget: "\$${c["contract_amount"]}",
+                            date: DateFormatter.formatDateTime(
+                                c["contract_date"]),
+
+                            progressStatus:
+                            completed ? "Completed" : "In Process",
+                            progressBg: completed
+                                ? const Color(0xFFBDE9F8)
+                                : const Color(0xFFD7EECE),
+                            progressText: completed
+                                ? const Color(0xFF02A9E5)
+                                : const Color(0xFF64BE43),
+
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => MilestoneContract(
+                                    isHourly: c["is_hourly"] == "1",
+                                    contractId: c["contract_id"]!.toString(),
+                                  ),
+                                ),
+                              );
+                            },
                           );
-                        },
-                      );
-                    }).toList(),
+                        }).toList(),
 
-                    const SizedBox(height: 10),
-                  ],
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start, // 👈 Align column children to left
+                          children: [
+                            const SizedBox(height: 25),
 
-                  /// RECENT CONTRACTS
-                  if (contracts.isNotEmpty) ...[
-                    _sectionTitle(
-                      "Recent ",
-                      "Contracts",
-                      onSeeAllTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => MilestoneContract(
-                              isHourly: isHourly, contractId: widget.contractId.toString(),
+                            // Big Heading
+                            RichText(
+                              textAlign: TextAlign.left, // 👈 Align text inside RichText
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: 'Made With ',
+                                    style: TextStyle(
+                                      fontSize: 36,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.grey.shade400,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                  const TextSpan(
+                                    text: '❤️',
+                                    style: TextStyle(fontSize: 30),
+                                  ),
+                                  TextSpan(
+                                    text: '\nfrom Upwrkz.',
+                                    style: TextStyle(
+                                      fontSize: 36,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.grey.shade400,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 10),
 
-                    ...contracts.take(3).map((c) {
-                      /// APPROVAL STATUS
-                      // final bool approved =
-                      //     c["contract_status"] == "1";
+                            const SizedBox(height: 8),
 
-                      /// PROGRESS STATUS
-                      final bool completed =
-                          c["is_contract_ended"] == "1";
-
-                      return EmployerContractCard(
-                        title: c["contract_title"] ?? "",
-                        budget: "\$${c["contract_amount"]}",
-                        date: DateFormatter.formatDateTime(
-                            c["contract_date"]),
-
-                        // approvalStatus:
-                        // approved ? "Approved" : "Pending",
-                        // approvalBg: approved
-                        //     ? const Color(0xFFD7EECE)
-                        //     : const Color(0xFFFFE6C7),
-                        // approvalText: approved
-                        //     ? const Color(0xFF64BE43)
-                        //     : const Color(0xFFFF9800),
-
-                        progressStatus:
-                        completed ? "Completed" : "In Process",
-                        progressBg: completed
-                            ? const Color(0xFFBDE9F8)
-                            : const Color(0xFFD7EECE),
-                        progressText: completed
-                            ? const Color(0xFF02A9E5)
-                            : const Color(0xFF64BE43),
-
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                              MilestoneContract(contractId: widget.contractId.toString(),),
+                            // App Version
+                            Text(
+                              'App Version v1.01',
+                              textAlign: TextAlign.left,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey.shade400,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          );
-                        },
-                      );
-                    }).toList(),
 
-                    const SizedBox(height: 20),
-                  ],
-                ],
+                            const SizedBox(height: 60),
+                          ],
+                        )
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -223,22 +452,28 @@ class _EmployerDashboardState extends State<EmployerDashboard>
   }
 
 
-  Widget _statItem(String title, String value, String icon) {
+  Widget _statItem(String title, String value, IconData icon, Color bgColor) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(
-            blurRadius: 6,
-            color: Colors.black.withOpacity(0.05),
-          ),
+          BoxShadow(blurRadius: 6, color: Colors.black.withOpacity(0.05)),
         ],
       ),
       child: Row(
         children: [
-          Image.asset(icon, width: 26, height: 26),
+          // 🔵 Circular Icon Background
+          Container(
+            height: 35,
+            width: 35,
+            decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Icon(icon, color: Colors.white, size: 18),
+            ),
+          ),
 
           const SizedBox(width: 10),
 
@@ -249,28 +484,28 @@ class _EmployerDashboardState extends State<EmployerDashboard>
               children: [
                 Text(
                   title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
+                    color: Colors.black87,
                   ),
                 ),
-
                 const SizedBox(height: 2),
-
                 Text(
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w900,
                     fontSize: 16,
+                    color: Color(0xFF64BE43),
                   ),
                 ),
               ],
             ),
-          )
+          ),
         ],
       ),
     );
@@ -278,41 +513,73 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
 
   Widget _sectionTitle(
-      String normal,
-      String bold, {
-        VoidCallback? onSeeAllTap,
+      String title, {
+        bool showNew = false,
+        VoidCallback? onTap,
       }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        RichText(
-          text: TextSpan(
-            text: normal,
-            style: const TextStyle(
-              fontSize: 19,
-              color: Colors.black,
-              fontWeight: FontWeight.w700,
+        /// LEFT SIDE (Title + Optional New Badge)
+        Row(
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF33343A), // dark grey like image
+              ),
             ),
-            children: [
-              TextSpan(
-                text: bold,
-                style: const TextStyle(
-                  color: Colors.green,
-                  fontWeight: FontWeight.w800,
+
+            if (showNew) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF833AB4), // reddish
+                      Color(0xFFFD1D1D), // orange
+                      Color(0xFFFCB045), // orange
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  "New",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
-          ),
+          ],
         ),
-        if (onSeeAllTap != null)
+
+        /// RIGHT SIDE ARROW BUTTON
+        if (onTap != null)
           GestureDetector(
-            onTap: onSeeAllTap,
-            child: const Text(
-              "See All",
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.green,
-                fontWeight: FontWeight.w600,
+            onTap: onTap,
+            child: Container(
+              height: 22,
+              width: 38,
+              decoration: BoxDecoration(
+                color: Color(0xFF1B5E20), // dark green like screenshot
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
@@ -379,31 +646,329 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       crossAxisCount: 2,
       crossAxisSpacing: 12,
       mainAxisSpacing: 13,
-      childAspectRatio: 2.2,
+      childAspectRatio: 2.0,
       children: [
         _statItem(
           "Open Contracts",
           stats!["open_contract"].toString(),
-          "assets/images/money2.png",
+          Icons.folder,
+          Colors.orange,
         ),
         _statItem(
           "Completed Contracts",
           stats!["complete_contract"].toString(),
-          "assets/images/money5.png",
+          Icons.done_all,
+          Colors.green,
         ),
         _statItem(
           "Total Spent",
           "\$${stats!["total_spent"]}",
-          "assets/images/money1.png",
+          Icons.attach_money,
+          Colors.blue,
         ),
         _statItem(
           "Wallet Balance",
           "\$${wallet?["balance"] ?? "0"}",
-          "assets/images/money4.png",
+          Icons.wallet,
+          Colors.redAccent,
         ),
       ],
     );
   }
+
+  Widget _postJobButton() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF64BE43),
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
+        ),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => JobPostStepOne()),
+          );
+        },
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.add, color: Colors.white, size: 20,),
+            SizedBox(width: 8),
+            Text(
+              "Post a Job",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _recentApplications() {
+    // Take only first 5 proposals or all if less than 5
+    final recentProposals = proposals.length > 5 ? proposals.sublist(0, 5) : proposals;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionTitle(
+          "Recent Applications (${proposals.length})",
+          onTap: () {
+            // TODO: Navigate to full list of applications
+          },
+        ),
+        const SizedBox(height: 12),
+
+        SizedBox(
+          height: 200, // Slightly increased height to accommodate all content
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: recentProposals.length,
+            itemBuilder: (context, index) {
+              final proposal = recentProposals[index];
+              return Padding(
+                padding: EdgeInsets.only(right: index < recentProposals.length - 1 ? 12 : 0),
+                child: _buildApplicationCard(proposal),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildApplicationCard(Map<String, dynamic> proposal) {
+    // Parse rating as double
+    double rating = 0.0;
+    try {
+      rating = double.parse(proposal["avg_review"]?.toString() ?? "0");
+    } catch (e) {
+      rating = 0.0;
+    }
+
+    // Get profile image URL
+    String profileImage = proposal["logo"] ?? "https://upwrkz.com/assets/default/images/default/thumb/default-member-logo.svg";
+
+    // Get member name
+    String memberName = proposal["member_name"] ?? "Unknown";
+
+    // Get member heading/role
+    String memberRole = proposal["member_heading"] ?? "Freelancer";
+    if (memberRole.isEmpty) memberRole = "Freelancer";
+
+    // Get project title
+    String projectTitle = proposal["project_title"] ?? "Project";
+
+    // Get bid amount/rate
+    String bidAmount = "\$${proposal["bid_amount"]}";
+    if (proposal["bid_by_project"] == "1") {
+      bidAmount = "\$${proposal["bid_amount"]} (Fixed)";
+    } else {
+      bidAmount = "\$${proposal["bid_amount"]}/hr";
+    }
+
+    // Get review count
+    String reviewCount = proposal["no_of_reviews"]?.toString() ?? "0";
+
+    // Get success rate
+    String successRate = proposal["success_rate"]?.toString() ?? "0";
+
+    return Container(
+      width: 260,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          /// TOP ROW (Avatar + Rating & Price)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: Colors.grey.shade300,
+                child: ClipOval(
+                  child: (profileImage.isNotEmpty)
+                      ? Image.network(
+                    profileImage,
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(
+                        Icons.person,
+                        size: 26,
+                        color: Colors.grey,
+                      );
+                    },
+                  )
+                      : const Icon(
+                    Icons.person,
+                    size: 26,
+                    color: Colors.grey,
+                  ),
+                ),
+              ),
+
+              const Spacer(),
+
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  /// ⭐ RATING (WITH LIGHT BG)
+                  Container(
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF5F5F6), // light orange bg
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.star,
+                          size: 14,
+                          color: Colors.orange,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          "$rating ($reviewCount)",
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 4),
+
+                  /// 💰 PRICE (NOW BELOW RATING)
+                  Text(
+                    bidAmount,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              )
+            ],
+          ),
+
+          const SizedBox(height: 4),
+
+          /// NAME
+          Text(
+            memberName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Colors.black87,
+            ),
+          ),
+
+          const SizedBox(height: 1),
+
+          /// ROLE
+          Text(
+            memberRole,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.black54,
+            ),
+          ),
+
+          /// PROJECT TITLE
+          const SizedBox(height: 4),
+          Text(
+           projectTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF64BE43),
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          /// VIEW APPLICATION BUTTON
+          Container(
+            height: 38,
+            decoration: BoxDecoration(
+              color: Colors.green.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: Colors.green),
+            ),
+            alignment: Alignment.center,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(30),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        ApplicationDetailsScreen(),
+                  ),
+                );
+              },
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.visibility_outlined,
+                    size: 18,
+                    color: Color(0xFF64BE43),
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    "View Application",
+                    style: TextStyle(
+                      color: Color(0xFF64BE43),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 
 }
 
@@ -442,7 +1007,7 @@ class EmployerContractCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: const EdgeInsets.only(bottom: 13),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -457,12 +1022,14 @@ class EmployerContractCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+
             /// TITLE
             Row(
               children: [
+                /// TITLE (Now safe)
                 Expanded(
                   child: Text(
-                    title,
+                    title, // use your dynamic title
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -471,34 +1038,39 @@ class EmployerContractCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Icon(Icons.keyboard_arrow_right,
-                    color: AppColors.primary),
-              ],
-            ),
 
-            const SizedBox(height: 4),
-
-            /// BUDGET + DATE
-            Text(
-              "Budget: $budget • $date",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Colors.black54,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            /// STATUS BADGES
-            Row(
-              children: [
-                // _statusChip(approvalStatus, approvalBg, approvalText),
-                // const SizedBox(width: 8),
+                /// STATUS CHIP
                 _statusChip(progressStatus, progressBg, progressText),
               ],
             ),
+
+            const SizedBox(height: 8),
+
+            /// BUDGET + DATE
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  date,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Colors.black54,
+                  ),
+                ),
+                Text(
+                  budget,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+
           ],
         ),
       ),
@@ -510,7 +1082,7 @@ class EmployerContractCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         label,

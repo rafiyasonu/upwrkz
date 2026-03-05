@@ -121,8 +121,6 @@ class JobCard extends StatelessWidget {
           MaterialPageRoute(
             builder: (_) => JobDetails(
               job: job,
-              projectId: '',
-              isHourly: false,
             ),
           ),
         );

@@ -24,7 +24,9 @@ class ActivityCard extends StatelessWidget {
       onTap: onTap,
       child: RoundedCard(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Avatar
             Container(
               width: 40,
               height: 40,
@@ -42,66 +44,32 @@ class ActivityCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
 
+            const SizedBox(width: 10),
+
+            // Main Content (Expanded fixes overflow)
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title + arrow
+                  // Time Row
                   Row(
                     children: [
                       Expanded(
                         child: Text(
-                          title,
+                          timeAgo,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontWeight: FontWeight.w600,
                             fontSize: 14,
-                          ),
-                        ),
-                      ),
-                      const Icon(
-                        Icons.keyboard_arrow_right,
-                        color: AppColors.primary,
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 4),
-
-                  // Message + Date
-                  Row(
-                    children: [
-                      const Icon(Icons.person_outline,
-                          size: 14, color: Colors.black54),
-                      const SizedBox(width: 6),
-
-                      Expanded(
-                        child: Text(
-                          senderName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
                             color: Colors.black54,
                           ),
                         ),
                       ),
-
-                      const SizedBox(width: 15),
-
-                      const Icon(Icons.calendar_today_outlined,
-                          size: 14, color: Colors.black54),
-                      const SizedBox(width: 6),
-
                       Text(
                         date,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 14,
                           color: Colors.black54,
                         ),
                       ),
@@ -110,24 +78,26 @@ class ActivityCard extends StatelessWidget {
 
                   const SizedBox(height: 4),
 
-                  // Time ago
-                  Row(
-                    children: [
-                      const Icon(Icons.access_time,
-                          size: 15, color: Colors.black45),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          timeAgo,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black45,
-                          ),
-                        ),
-                      ),
-                    ],
+                  // Title
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+
+                  const SizedBox(height: 6),
+                  Text(
+                    senderName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: Colors.black87,
+                    ),
                   ),
                 ],
               ),

@@ -131,11 +131,8 @@ class _ActivityFeedListState extends State<BidList> {
 
                       return BidCard(
                         title: b["project_title"] ?? "",
-                        posted:
-                        yearsAgoFromDate(b["project_posted_date"] ?? ""),
-                        date: DateFormatter.formatDateTime(
-                          b["invite_date"],
-                        ),
+                        posted: yearsAgoFromDate(b["project_posted_date"] ?? ""),
+                        date: DateFormatter.formatDateTime(b["invite_date"]),
                         tag1: b["is_hourly"] == "1"
                             ? "Hourly"
                             : b["is_fixed"] == "1"
@@ -144,7 +141,6 @@ class _ActivityFeedListState extends State<BidList> {
                         tag1Bg: const Color(0xFFFDE6BF),
                         tag1Color: const Color(0xFFFFA91D),
 
-                        // ✅ UPDATED TAG 2
                         tag2: hasBid ? "Already Bid" : "Pending",
                         tag2Bg: hasBid
                             ? const Color(0xFFD7EECE)
@@ -152,6 +148,8 @@ class _ActivityFeedListState extends State<BidList> {
                         tag2Color: hasBid
                             ? const Color(0xFF64BE43)
                             : const Color(0xFFFFA91D),
+
+                        hasSubmittedProposal: hasBid, // ✅ ADD THIS
                       );
                     }).toList(),
 
