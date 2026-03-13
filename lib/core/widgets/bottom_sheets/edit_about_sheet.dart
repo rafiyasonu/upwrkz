@@ -9,6 +9,7 @@ import '../textfields/pill_description_field.dart';
 import '../textfields/pill_text_field.dart';
 
 enum AvailabilityStatus { available, notAvailable }
+
 class EditAboutSheet extends StatefulWidget {
   final String hourlyRate;
   final String availability;
@@ -41,27 +42,40 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
   List<Map<String, String>> availabilityOptions = [];
   final AuthUser _authUser = AuthUser();
 
+  bool _isLoadingOptions = true;
+
   Future<void> _loadAvailabilityOptions() async {
-    final res = await _authUser.callApi(
-      method: "GET",
-      api: "/project/postproject_option",
-    );
+    setState(() => _isLoadingOptions = true);
 
-    if (res != null &&
-        res["status"] == 1 &&
-        res["response"]?["data"]?["all_projectDurationTime"] != null) {
+    try {
+      final res = await _authUser.callApi(
+        method: "GET",
+        api: "/project/postproject_option",
+      );
 
-      final map = res["response"]["data"]["all_projectDurationTime"] as Map;
+      if (res != null &&
+          res["status"] == 1 &&
+          res["response"]?["data"]?["all_projectDurationTime"] != null) {
 
-      availabilityOptions = map.entries.map<Map<String, String>>((e) {
-        return {
-          "key": e.key.toString(),
-          "name": e.value["name"].toString(),
-        };
-      }).toList();
+        final map = res["response"]["data"]["all_projectDurationTime"] as Map;
 
-      _prefillAvailability(); // 🔥 IMPORTANT
-      setState(() {});
+        availabilityOptions = map.entries.map<Map<String, String>>((e) {
+          return {
+            "key": e.key.toString(),
+            "name": e.value["name"].toString(),
+          };
+        }).toList();
+
+        if (mounted) {
+          setState(() {});
+        }
+
+        _prefillAvailability();
+      }
+    } catch (e) {
+      debugPrint("Error loading availability options: $e");
+    } finally {
+      setState(() => _isLoadingOptions = false);
     }
   }
 
@@ -71,15 +85,50 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
     _hourlyRateCtrl = TextEditingController(text: widget.hourlyRate);
     _availabilityCtrl = TextEditingController(text: widget.availability);
     _descriptionCtrl = TextEditingController(text: widget.description);
+    selectedAvailabilityKey = widget.availability;
+    // Parse initial availability status
+    _parseInitialAvailability();
+
+    // Load options from API
     _loadAvailabilityOptions();
   }
 
+  void _parseInitialAvailability() {
+    // Check if it's offline until date
+    if (widget.availability.startsWith("Offline till") ||
+        widget.availability.startsWith("offline_until:")) {
+      availabilityStatus = AvailabilityStatus.notAvailable;
+
+      // Try to extract date if available
+      try {
+        final dateStr = widget.availability.contains("offline_until:")
+            ? widget.availability.replaceAll("offline_until:", "")
+            : widget.availability.replaceAll("Offline till ", "");
+
+        if (dateStr.isNotEmpty) {
+          selectedAvailableDate = DateTime.tryParse(dateStr);
+          if (selectedAvailableDate != null) {
+            dateController.text =
+                DateFormat('dd MMM yyyy').format(selectedAvailableDate!);
+          }
+        }
+      } catch (e) {
+        // If date parsing fails, just keep as not available without date
+      }
+    } else {
+      availabilityStatus = AvailabilityStatus.available;
+      if (widget.availability.isNotEmpty && widget.availability != "0") {
+        selectedAvailabilityKey = widget.availability;
+      }
+    }
+  }
 
   @override
   void dispose() {
     _hourlyRateCtrl.dispose();
     _availabilityCtrl.dispose();
     _descriptionCtrl.dispose();
+    dateController.dispose();
     super.dispose();
   }
 
@@ -100,13 +149,67 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
     );
   }
 
+  // Custom date field that matches the styling of other fields
+  Widget _buildDateField() {
+    return GestureDetector(
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: selectedAvailableDate ?? DateTime.now(),
+          firstDate: DateTime.now(),
+          lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+        );
+
+        if (picked != null) {
+          setState(() {
+            selectedAvailableDate = picked;
+            dateController.text =
+                DateFormat('dd MMM yyyy').format(picked);
+          });
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(
+            color: Colors.black12,
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              dateController.text.isEmpty
+                  ? "Select Date"
+                  : dateController.text,
+              style: TextStyle(
+                color: dateController.text.isEmpty
+                    ? Colors.grey.shade600
+                    : Colors.black,
+                fontSize: 16,
+              ),
+            ),
+            const Icon(
+              Icons.calendar_today,
+              size: 18,
+              color: Colors.grey,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
       child: Container(
-        padding: const EdgeInsets.only(bottom: 20),
         decoration: BoxDecoration(
-          color: AppColors.backgroundColor,
+          color: const Color(0xFFF6F4F1),
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(20),
             topRight: Radius.circular(20),
@@ -118,7 +221,7 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
             // Header
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.only(
@@ -128,169 +231,183 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
               ),
               child: const Text(
                 'Edit About',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
 
-            const SizedBox(height: 20),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Column(
-                children: [
-                  _label('Hourly Rate'),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _hourlyRateCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    onEditingComplete: _formatHourlyRate,
-                    decoration: InputDecoration(
-                      hintText: "\$ 5.00",
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30),
+            // Scrollable content with keyboard handling
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.only(
+                  left: 18,
+                  right: 18,
+                  top: 20,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                ),
+                child: Column(
+                  children: [
+                    _label('Hourly Rate'),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _hourlyRateCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      onEditingComplete: _formatHourlyRate,
+                      decoration: InputDecoration(
+                        hintText: "\$ 5.00",
+                        filled: true,
+                        fillColor: Colors.transparent,
+                        contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(13),
+                          borderSide: const BorderSide(
+                            color: Colors.black12,
+                            width: 1,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(13),
+                          borderSide: BorderSide(
+                            color: AppColors.primary,
+                            width: 1.5,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 18),
+                    const SizedBox(height: 18),
 
-                  _label('Availability'),
-                  const SizedBox(height: 5),
+                    _label('Availability'),
+                    const SizedBox(height: 5),
 
-                  Row(
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            setState(() {
-                              availabilityStatus = AvailabilityStatus.available;
-                              selectedAvailableDate = null;
-                              dateController.clear();
-                            });
-                          },
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Radio<AvailabilityStatus>(
-                                value: AvailabilityStatus.available,
-                                groupValue: availabilityStatus,
-                                activeColor: AppColors.primary,
-                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                visualDensity: VisualDensity.compact,
-                                onChanged: (value) {
-                                  setState(() {
-                                    availabilityStatus = value!;
-                                  });
-                                },
-                              ),
-                              const Text("Available"),
-                            ],
+                    Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                availabilityStatus = AvailabilityStatus.available;
+                                selectedAvailableDate = null;
+                                dateController.clear();
+                              });
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Radio<AvailabilityStatus>(
+                                  value: AvailabilityStatus.available,
+                                  groupValue: availabilityStatus,
+                                  activeColor: AppColors.primary,
+                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  visualDensity: VisualDensity.compact,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      availabilityStatus = value!;
+                                      if (value == AvailabilityStatus.available) {
+                                        selectedAvailableDate = null;
+                                        dateController.clear();
+                                      }
+                                    });
+                                  },
+                                ),
+                                const Text("Available"),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            setState(() {
-                              availabilityStatus = AvailabilityStatus.notAvailable;
-                              selectedAvailabilityKey = null;
-                              selectedAvailabilityName = null;
-                            });
-                          },
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Radio<AvailabilityStatus>(
-                                value: AvailabilityStatus.notAvailable,
-                                groupValue: availabilityStatus,
-                                activeColor: AppColors.primary,
-                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                visualDensity: VisualDensity.compact,
-                                onChanged: (value) {
-                                  setState(() {
-                                    availabilityStatus = value!;
-                                  });
-                                },
-                              ),
-                              const Text("Not available"),
-                            ],
+                        Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                availabilityStatus = AvailabilityStatus.notAvailable;
+                                selectedAvailabilityKey = null;
+                                selectedAvailabilityName = null;
+                              });
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Radio<AvailabilityStatus>(
+                                  value: AvailabilityStatus.notAvailable,
+                                  groupValue: availabilityStatus,
+                                  activeColor: AppColors.primary,
+                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  visualDensity: VisualDensity.compact,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      availabilityStatus = value!;
+                                      if (value == AvailabilityStatus.notAvailable) {
+                                        selectedAvailabilityKey = null;
+                                        selectedAvailabilityName = null;
+                                      }
+                                    });
+                                  },
+                                ),
+                                const Text("Not available"),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  if (availabilityStatus == AvailabilityStatus.available)
-                    OnboardingDropdownField(
-                      value: selectedAvailabilityName,
-                      hintText: "Select Hours",
-                      items: availabilityOptions.map((e) => e["name"]!).toList(),
-                      onChanged: (value) {
-                        final selected = availabilityOptions.firstWhere(
-                              (e) => e["name"] == value,
-                        );
+                      ],
+                    ),
+                    const SizedBox(height: 5),
 
-                        setState(() {
-                          selectedAvailabilityName = selected["name"];
-                          selectedAvailabilityKey = selected["key"];
+                    if (availabilityStatus == AvailabilityStatus.available)
+                      OnboardingDropdownField(
+                        value: selectedAvailabilityName,
+                        hintText: "Select Hours",
+                        items: availabilityOptions.map((e) => e["name"]!).toList(),
+                        onChanged: (value) {
+                          final selected = availabilityOptions.firstWhere(
+                                (e) => e["name"] == value,
+                          );
+
+                          setState(() {
+                            selectedAvailabilityName = selected["name"];
+                            selectedAvailabilityKey = selected["key"];
+                          });
+                        },
+                      ),
+
+                    if (availabilityStatus == AvailabilityStatus.notAvailable)
+                      _buildDateField(),
+
+                    const SizedBox(height: 18),
+
+                    _label('Description'),
+                    const SizedBox(height: 8),
+                    PillDescriptionField(
+                      controller: _descriptionCtrl,
+                      hintText: "Write about yourself...",
+                    ),
+                    const SizedBox(height: 30),
+
+                    // Submit button
+                    FullWidthButton(
+                      title: "Save",
+                      onTap: () {
+                        _formatHourlyRate();
+
+                        String availabilityDisplay;
+                        if (availabilityStatus == AvailabilityStatus.available) {
+                          availabilityDisplay = selectedAvailabilityName ?? "Available";
+                        } else {
+                          availabilityDisplay = selectedAvailableDate != null
+                              ? "Offline till ${DateFormat('dd MMM yyyy').format(selectedAvailableDate!)}"
+                              : "Offline";
+                        }
+
+                        Navigator.pop(context, {
+                          "hourlyRate": _hourlyRateCtrl.text,
+                          "availabilityStatus": availabilityStatus,
+                          "availabilityDisplay": availabilityDisplay,
+                          "availabilityKey": selectedAvailabilityKey,
+                          "availableDate": selectedAvailableDate,
+                          "description": _descriptionCtrl.text.trim(),
                         });
                       },
                     ),
-                  if (availabilityStatus == AvailabilityStatus.notAvailable)
-                    DateSelectField(
-                      controller: dateController,
-                      hint: "Select Date",
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: DateTime.now(),
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
-                        );
-
-                        if (picked != null) {
-                          setState(() {
-                            selectedAvailableDate = picked;
-                            dateController.text =
-                                DateFormat('dd MMM yyyy').format(picked);
-                          });
-                        }
-                      },
-                    ),
-
-                  const SizedBox(height: 18),
-
-                  _label('Description'),
-                  const SizedBox(height: 8),
-                  PillDescriptionField(
-                    controller: _descriptionCtrl,
-                    hintText: "Write about yourself...",
-                  ),
-                  const SizedBox(height: 30),
-
-
-                  // Submit button
-                  FullWidthButton(
-                    title: "Save",
-                    onTap: () {
-                      _formatHourlyRate();
-
-                      Navigator.pop(context, {
-                        "hourlyRate": _hourlyRateCtrl.text,
-                        "availabilityStatus": availabilityStatus,
-                        "availabilityDisplay":
-                        availabilityStatus == AvailabilityStatus.available
-                            ? selectedAvailabilityName
-                            : "Offline until ${DateFormat('dd MMM yyyy').format(selectedAvailableDate!)}",
-                        "availabilityKey": selectedAvailabilityKey,
-                        "availableDate": selectedAvailableDate,
-                        "description": _descriptionCtrl.text.trim(),
-                      });
-
-                    },
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -305,35 +422,19 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
       _hourlyRateCtrl.text = value.toStringAsFixed(2);
     }
   }
+
   void _prefillAvailability() {
-    // Case 1: Available with hours
-    if (widget.availability.isNotEmpty &&
-        widget.availability != "not_available") {
+    if (availabilityOptions.isEmpty || selectedAvailabilityKey == null) return;
 
-      availabilityStatus = AvailabilityStatus.available;
+    final match = availabilityOptions.firstWhere(
+          (e) => e["key"] == selectedAvailabilityKey,
+      orElse: () => {},
+    );
 
-      final match = availabilityOptions.firstWhere(
-            (e) => e["name"] == widget.availability,
-        orElse: () => {},
-      );
-
-      if (match.isNotEmpty) {
+    if (match.isNotEmpty) {
+      setState(() {
         selectedAvailabilityName = match["name"];
-        selectedAvailabilityKey = match["key"];
-      }
-    }
-
-    // Case 2: Not available until date
-    if (widget.availability.startsWith("offline_until")) {
-      availabilityStatus = AvailabilityStatus.notAvailable;
-
-      final dateStr = widget.availability.replaceAll("offline_until:", "");
-      selectedAvailableDate = DateTime.tryParse(dateStr);
-
-      if (selectedAvailableDate != null) {
-        dateController.text =
-            DateFormat('dd MMM yyyy').format(selectedAvailableDate!);
-      }
+      });
     }
   }
 

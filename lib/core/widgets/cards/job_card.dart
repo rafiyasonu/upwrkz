@@ -12,10 +12,10 @@ class JobCard extends StatelessWidget {
     super.key,
     required this.job,
     required this.isExpanded,
-    required this.onExpandToggle
+    required this.onExpandToggle,
   });
 
-  Widget _buildTags(List<String> skills) {
+  Widget _buildSkills(List<String> skills) {
     if (skills.isEmpty) return const SizedBox.shrink();
 
     // Show only first 3 skills when not expanded
@@ -29,44 +29,47 @@ class JobCard extends StatelessWidget {
           spacing: 10,
           runSpacing: 8,
           children: [
-            // Display skills (max 3 when collapsed)
+            /// Display skills
             for (var skill in displaySkills)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Colors.green),
+                  color: Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   skill,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black54),
                 ),
               ),
 
-            // "+X more" button when not expanded and has more skills
+            /// "+X more" button
             if (!isExpanded && hasMoreSkills)
               GestureDetector(
                 onTap: onExpandToggle,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Colors.green),
+                    color: Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         '+${skills.length - 3}',
-                        style: const TextStyle(fontSize: 13, color: Colors.green),
+                        style: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black54
+                        ),
                       ),
                       const SizedBox(width: 2),
-                      Icon(
+                      const Icon(
                         Icons.keyboard_arrow_down,
-                        size: 16,
-                        color: Colors.green,
+                          size: 12, fontWeight: FontWeight.w600, color: Colors.black54
                       ),
                     ],
                   ),
@@ -75,17 +78,18 @@ class JobCard extends StatelessWidget {
           ],
         ),
 
-        // "Show Less" button when expanded and has more skills
+        /// Show less button
         if (isExpanded && hasMoreSkills)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: GestureDetector(
               onTap: onExpandToggle,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 16, vertical: 6),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.grey.shade400),
+                  color: Colors.grey.shade200,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -119,78 +123,143 @@ class JobCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => JobDetails(
-              job: job,
-            ),
+            builder: (_) => JobDetails(job: job),
           ),
         );
       },
-
       child: Container(
-        padding: const EdgeInsets.all(16),
-        margin: const EdgeInsets.only(bottom: 15),
+        padding: const EdgeInsets.all(13),
+        margin: const EdgeInsets.only(bottom: 20),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
+              blurRadius: 12,
               offset: const Offset(0, 4),
-            ),
+            )
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Title + Favourite icon
+
+            /// TOP ROW
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  child: Text(
-                    job.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                Expanded(   // 👈 ADD THIS
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            job.postedAgo,
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+
+                          const SizedBox(width: 8),
+
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.green.withOpacity(.15),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              job.type,
+                              style: const TextStyle(
+                                color: Colors.green,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 3),
+
+                      /// TITLE
+                      Text(
+                        job.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Icon(Icons.favorite_border, color: Colors.grey[600], size: 20),
+
+                const SizedBox(width: 4),
+                /// HEART BUTTON
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Color(0xFF4C9C2F)),
+                  ),
+                  child: const Icon(
+                    Icons.favorite_border,
+                    color: Color(0xFF4C9C2F),
+                    size: 20,
+                  ),
+                )
               ],
             ),
 
             const SizedBox(height: 2),
-            const Divider(),
+
+            Divider(color: Colors.grey[200],),
+
             const SizedBox(height: 10),
 
-            // Job info
-            RichText(
-              text: TextSpan(
-                style: const TextStyle(color: Colors.black87, fontSize: 15),
-                children: [
-                  TextSpan(
-                      text: job.type,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const TextSpan(text: " • "),
-                  TextSpan(
-                      text: job.level,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const TextSpan(text: " • Est. Budget: "),
-                  TextSpan(
-                      text: job.budget,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                ],
-              ),
+            /// PRICE + LEVEL
+            Row(
+              children: [
+                const Icon(Icons.account_balance_wallet_outlined, size: 18),
+
+                const SizedBox(width: 6),
+
+                Text(
+                  job.budget,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
+
+                const SizedBox(width: 14),
+
+                const Icon(Icons.star_border, size: 18),
+
+                const SizedBox(width: 4),
+
+                Text(
+                  job.level,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
             ),
 
             const SizedBox(height: 10),
 
+            /// DESCRIPTION with Read more feature
             LayoutBuilder(
               builder: (context, constraints) {
-                final textStyle = const TextStyle(fontSize: 14);
+                const textStyle = TextStyle(fontSize: 14);
 
                 final textPainter = TextPainter(
                   text: TextSpan(text: job.description, style: textStyle),
@@ -203,16 +272,13 @@ class JobCard extends StatelessWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Fixed-height 2-line text block
                     Text(
                       job.description,
                       style: textStyle,
                       maxLines: 2,
-                      overflow:
-                      isOverflowing ? TextOverflow.ellipsis : TextOverflow.visible,
+                      overflow: isOverflowing ? TextOverflow.ellipsis : TextOverflow.visible,
                     ),
 
-                    // Always push "Read more" BELOW text block
                     if (isOverflowing) ...[
                       const SizedBox(height: 4),
                       GestureDetector(
@@ -222,7 +288,6 @@ class JobCard extends StatelessWidget {
                         child: const Text(
                           "Read more",
                           style: TextStyle(
-                            fontSize: 14,
                             color: AppColors.primary,
                             fontWeight: FontWeight.w500,
                           ),
@@ -236,82 +301,74 @@ class JobCard extends StatelessWidget {
 
             const SizedBox(height: 14),
 
-            // Skills/Tags section with limit functionality
-            _buildTags(job.skills),
+            /// SKILLS with expansion
+            _buildSkills(job.skills),
+
+            const SizedBox(height: 4),
+
+            Divider(color: Colors.grey[200],),
 
             const SizedBox(height: 8),
-            const Divider(),
-            const SizedBox(height: 6),
 
-        Column(
-          children: [
+            /// BOTTOM GRID
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                /// LEFT COLUMN
+
+                /// LEFT
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       infoItem(
                         icon: Icons.verified,
-                        text: "Payment verified",
-                        iconColor: Colors.green,
+                        text: "Payment Verified",
+                        iconColor: AppColors.primary,
                       ),
+
                       const SizedBox(height: 10),
+
                       infoItem(
                         icon: Icons.assignment_outlined,
                         text: "Proposals: ${job.proposals}",
-                      ),
-                      const SizedBox(height: 10),
-                      infoItem(
-                        icon: Icons.money,
-                        text: job.budget,
+                        iconColor: Colors.green,
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(width: 15),
-
-                /// RIGHT COLUMN
+                /// RIGHT
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       infoItem(
-                        icon: Icons.calendar_today,
-                        text: job.projectType, // One time project
-                      ),
-                      const SizedBox(height: 10),
-                      infoItem(
-                        icon: Icons.location_on_outlined,
+                        icon: Icons.flag,
                         text: job.location,
+                        iconColor: Colors.green,
                       ),
+
                       const SizedBox(height: 10),
+
                       infoItem(
-                        icon: Icons.access_time_outlined,
-                        text: job.postedAgo,
+                        icon: Icons.work_outline,
+                        text: job.projectType,
+                        iconColor: Colors.green,
                       ),
                     ],
                   ),
-                ),
+                )
               ],
             ),
           ],
         ),
-        ],
-        ),
       ),
     );
   }
+
   Widget infoItem({
     required IconData icon,
     required String text,
     Color iconColor = Colors.grey,
   }) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, size: 18, color: iconColor),
         const SizedBox(width: 6),
@@ -319,12 +376,12 @@ class JobCard extends StatelessWidget {
           child: Text(
             text,
             style: const TextStyle(fontSize: 14),
-            softWrap: true,
           ),
         ),
       ],
     );
   }
+
   void _showDescriptionDialog(BuildContext context, String description) {
     showDialog(
       context: context,
@@ -338,7 +395,7 @@ class JobCard extends StatelessWidget {
           child: SizedBox(
             width: double.infinity,
             child: Padding(
-              padding: const EdgeInsetsGeometry.fromSTEB(18, 15, 12, 20),
+              padding: const EdgeInsets.fromLTRB(18, 15, 12, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,7 +424,7 @@ class JobCard extends StatelessWidget {
                   // Scrollable description
                   ConstrainedBox(
                     constraints: const BoxConstraints(
-                      maxHeight: 300, // 👈 keeps popup small
+                      maxHeight: 300,
                     ),
                     child: SingleChildScrollView(
                       child: Text(
@@ -384,5 +441,4 @@ class JobCard extends StatelessWidget {
       },
     );
   }
-
 }

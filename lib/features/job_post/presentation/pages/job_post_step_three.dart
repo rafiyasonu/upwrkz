@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/widgets/buttons/full_width_button.dart';
 import 'package:upwrkz/features/job_post/presentation/pages/review_post.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -64,7 +65,10 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
 
   // Dropdown items
   List<String> visibility = ["public", "private", "invite"];
-  List<String> freelancer = ["S", "M"];
+  Map<String, String> freelancerMap = {
+    "One freelancer": "S",
+    "More than one freelancer": "M",
+  };
   List<String> paymenttype = ["hourly", "fixed"];
 
   final AuthUser _authUser = AuthUser();
@@ -116,305 +120,414 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
 
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppHeader(
-            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
-              );
-            },
-            onLanguageTap: () {},
-          ),
+      body: SafeArea(
+        child: Column(
+          children: [
 
-          Expanded(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(15, 20, 15, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+            /// TOP BAR
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 0),
+                  const Text(
+                    "Visibility & budget",
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 25),
 
-                    // Step Indicator
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Text(
-                            "3",
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
+            /// STEP INDICATOR
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+
+                      /// 01 CIRCLE
+                      Container(
+                        height: 28,
+                        width: 28,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF4C9C2F),
+                          shape: BoxShape.circle,
                         ),
-                        const SizedBox(width: 8),
-                        const Padding(
-                          padding: EdgeInsets.only(top: 5),
-                          child: Text(
-                            "/",
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 10),
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Text(
-                              "4",
+                        child: const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Text(
+                              "03",
                               style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12
                               ),
                             ),
                           ),
                         ),
+                      ),
+
+                      const SizedBox(width: 8),
+
+                      const Text(
+                        "/",
+                        style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF4C9C2F)
+                        ),
+                      ),
+
+                      const SizedBox(width: 8),
+
+                      /// 04 CIRCLE
+                      Container(
+                        height: 28,
+                        width: 28,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Color(0xFF4C9C2F),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Text(
+                              "04",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF4C9C2F),
+                                  fontSize: 12
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  /// PROGRESS BAR
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: SizedBox(
+                      height: 5,
+                      child: Stack(
+                        children: [
+
+                          /// Background
+                          Container(
+                            width: double.infinity,
+                            color: Colors.grey.shade300,
+                          ),
+
+                          /// Gradient Progress
+                          FractionallySizedBox(
+                            widthFactor: 0.75, // progress value
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF255812),
+                                    Color(0xFF4FBE27),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 35),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: Column(
+                    children: [
+        
+                      OnboardingDropdownField(
+                        value: selectedVisibility,
+                        hintText: "Who can see your project",
+                        items: visibility,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedVisibility = value!;
+                          });
+                        },
+                      ),
+        
+                      const SizedBox(height: 15),
+
+                      OnboardingDropdownField(
+                        value: selectedFreelancer != null
+                            ? freelancerMap.entries
+                            .firstWhere((e) => e.value == selectedFreelancer)
+                            .key
+                            : null,
+                        hintText: "No. of freelancer required",
+                        items: freelancerMap.keys.toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            selectedFreelancer = freelancerMap[value];
+
+                            // Clear count when not needed
+                            if (selectedFreelancer != "M") {
+                              freelancerController.clear();
+                            }
+                          });
+                        },
+                      ),
+        
+                      if (selectedFreelancer == "M") ...[
+                        const SizedBox(height: 15),
+                        OnboardingTextField(
+                          controller: freelancerController,
+                          label: "Enter no. of freelancer",
+                        ),
                       ],
-                    ),
-
-                    const Center(
-                      child: Text(
-                        "Visibility & Budget",
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    OnboardingDropdownField(
-                      value: selectedVisibility,
-                      hintText: "Who can see your project",
-                      items: visibility,
-                      onChanged: (value) {
-                        setState(() {
-                          selectedVisibility = value!;
-                        });
-                      },
-                    ),
-
-                    const SizedBox(height: 15),
-
-                    OnboardingDropdownField(
-                      value: selectedFreelancer,
-                      hintText: "No. of freelancer required",
-                      items: freelancer,
-                      onChanged: (value) {
-                        setState(() {
-                          selectedFreelancer = value!;
-                          // Clear count when not needed
-                          if (selectedFreelancer != "More than one freelancer") {
-                            freelancerController.clear();
-                          }
-                        });
-                      },
-                    ),
-
-                    if (selectedFreelancer == "M") ...[
+        
                       const SizedBox(height: 15),
-                      OnboardingTextField(
-                        controller: freelancerController,
-                        label: "Enter no. of freelancer",
-                      ),
-                    ],
-
-                    const SizedBox(height: 15),
-
-                    OnboardingDropdownField(
-                      value: selectedPaymenttype,
-                      hintText: "Payment type",
-                      items: paymenttype,
-                      onChanged: (value) {
-                        setState(() {
-                          selectedPaymenttype = value!;
-
-                          if (selectedPaymenttype == "Hourly") {
-                            budgetController.clear();
-                          } else if (selectedPaymenttype == "Fixed") {
-                            selectedDuration = null;
-                            selectedTimerequired = null;
-                          }
-                        });
-                      },
-                    ),
-
-                    // EXPERIENCE (common for both)
-                    if (selectedPaymenttype != null) ...[
-                      const SizedBox(height: 15),
+        
                       OnboardingDropdownField(
-                        value: selectedExperienceKey != null
-                            ? experienceLevels.firstWhere(
-                                (e) => e["experience_level_key"] == selectedExperienceKey
-                        )["experience_level_name"]
-                            : null,
-                        hintText: "Experience",
-                        items: experienceLevels
-                            .map<String>((e) => e["experience_level_name"].toString())
-                            .toList(),
+                        value: selectedPaymenttype,
+                        hintText: "Payment type",
+                        items: paymenttype,
                         onChanged: (value) {
-                          final item = experienceLevels.firstWhere(
-                                (e) => e["experience_level_name"] == value,
-                          );
-
                           setState(() {
-                            selectedExperienceKey = item["experience_level_key"];
+                            selectedPaymenttype = value!;
+        
+                            if (selectedPaymenttype == "Hourly") {
+                              budgetController.clear();
+                            } else if (selectedPaymenttype == "Fixed") {
+                              selectedDuration = null;
+                              selectedTimerequired = null;
+                            }
                           });
                         },
                       ),
+        
+                      // EXPERIENCE (common for both)
+                      if (selectedPaymenttype != null) ...[
+                        const SizedBox(height: 15),
+                        OnboardingDropdownField(
+                          value: selectedExperienceKey != null
+                              ? experienceLevels.firstWhere(
+                                  (e) => e["experience_level_key"] == selectedExperienceKey
+                          )["experience_level_name"]
+                              : null,
+                          hintText: "Experience",
+                          items: experienceLevels
+                              .map<String>((e) => e["experience_level_name"].toString())
+                              .toList(),
+                          onChanged: (value) {
+                            final item = experienceLevels.firstWhere(
+                                  (e) => e["experience_level_name"] == value,
+                            );
+        
+                            setState(() {
+                              selectedExperienceKey = item["experience_level_key"];
+                            });
+                          },
+                        ),
+                      ],
+        
+        // HOURLY FLOW
+                      if (selectedPaymenttype == "hourly") ...[
+                        const SizedBox(height: 15),
+                        OnboardingDropdownField(
+                          value: selectedDurationKey != null
+                              ? durationMap[selectedDurationKey]["name"]
+                              : null,
+                          hintText: "Duration",
+                          items: durationMap.values
+                              .map<String>((e) => e["name"].toString())
+                              .toList(),
+                          onChanged: (value) {
+                            final key = durationMap.keys.firstWhere(
+                                  (k) => durationMap[k]["name"] == value,
+                            );
+        
+                            setState(() {
+                              selectedDurationKey = key;
+                            });
+                            print("duration: $selectedDurationKey");
+                          },
+                        ),
+        
+                        const SizedBox(height: 15),
+                        OnboardingDropdownField(
+                          value: selectedTimeRequiredKey != null
+                              ? timeRequiredMap[selectedTimeRequiredKey]["freelanceName"]
+                              : null,
+                          hintText: "Time required",
+                          items: timeRequiredMap.values
+                              .map<String>((e) => e["freelanceName"].toString())
+                              .toList(),
+                          onChanged: (value) {
+                            final key = timeRequiredMap.keys.firstWhere(
+                                  (k) => timeRequiredMap[k]["freelanceName"] == value,
+                            );
+        
+                            setState(() {
+                              selectedTimeRequiredKey = key;
+                            });
+                          },
+                        ),
+                      ],
+        
+        // FIXED FLOW
+                      if (selectedPaymenttype == "fixed") ...[
+                        const SizedBox(height: 15),
+                        OnboardingTextField(
+                          controller: budgetController,
+                          label: "Enter your fixed budget",
+                        ),
+                      ],
+        
                     ],
-
-// HOURLY FLOW
-                    if (selectedPaymenttype == "hourly") ...[
-                      const SizedBox(height: 15),
-                      OnboardingDropdownField(
-                        value: selectedDurationKey != null
-                            ? durationMap[selectedDurationKey]["name"]
-                            : null,
-                        hintText: "Duration",
-                        items: durationMap.values
-                            .map<String>((e) => e["name"].toString())
-                            .toList(),
-                        onChanged: (value) {
-                          final key = durationMap.keys.firstWhere(
-                                (k) => durationMap[k]["name"] == value,
-                          );
-
-                          setState(() {
-                            selectedDurationKey = key;
-                          });
-                          print("duration: $selectedDurationKey");
-                        },
-                      ),
-
-                      const SizedBox(height: 15),
-                      OnboardingDropdownField(
-                        value: selectedTimeRequiredKey != null
-                            ? timeRequiredMap[selectedTimeRequiredKey]["freelanceName"]
-                            : null,
-                        hintText: "Time required",
-                        items: timeRequiredMap.values
-                            .map<String>((e) => e["freelanceName"].toString())
-                            .toList(),
-                        onChanged: (value) {
-                          final key = timeRequiredMap.keys.firstWhere(
-                                (k) => timeRequiredMap[k]["freelanceName"] == value,
-                          );
-
-                          setState(() {
-                            selectedTimeRequiredKey = key;
-                          });
-                        },
-                      ),
-                    ],
-
-// FIXED FLOW
-                    if (selectedPaymenttype == "fixed") ...[
-                      const SizedBox(height: 15),
-                      OnboardingTextField(
-                        controller: budgetController,
-                        label: "Enter your fixed budget",
-                      ),
-                    ],
-
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
 
-      bottomNavigationBar: BackContinueButton(
-        onBack: () => Navigator.pop(context),
-        onContinue: () {
-          // COMMON REQUIRED
-          if (selectedVisibility == null ||
-              selectedFreelancer == null ||
-              selectedPaymenttype == null ||
-              selectedExperienceKey == null) {
-            _showError("Please fill all required fields");
-            return;
-          }
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+        child: FullWidthButton(
+          title: "Continue",
+            onTap: () {
+              // COMMON REQUIRED
+              if (selectedVisibility == null ||
+                  selectedFreelancer == null ||
+                  selectedPaymenttype == null ||
+                  selectedExperienceKey == null) {
+                _showError("Please fill all required fields");
+                return;
+              }
 
-          // Freelancer count only if multiple
-          if (selectedFreelancer == "M" &&
-              freelancerController.text.trim().isEmpty) {
-            _showError("Please enter number of freelancers");
-            return;
-          }
+              // Freelancer count only if multiple
+              if (selectedFreelancer == "M" &&
+                  freelancerController.text.trim().isEmpty) {
+                _showError("Please enter number of freelancers");
+                return;
+              }
 
-          // HOURLY VALIDATION
-          if (selectedPaymenttype == "hourly") {
-            if (selectedDurationKey == null ||
-                selectedTimeRequiredKey == null) {
-              _showError("Please fill duration and time required");
-              return;
+              // HOURLY VALIDATION
+              if (selectedPaymenttype == "hourly") {
+                if (selectedDurationKey == null ||
+                    selectedTimeRequiredKey == null) {
+                  _showError("Please fill duration and time required");
+                  return;
+                }
+              }
+
+              // FIXED VALIDATION
+              if (selectedPaymenttype == "fixed") {
+                if (budgetController.text.trim().isEmpty) {
+                  _showError("Please enter your budget");
+                  return;
+                }
+              }
+
+              /// ===== DEBUG LOGS =====
+              debugPrint("====== STEP 3 DATA SUCCESS ======");
+
+              debugPrint("Title: ${widget.title}");
+              debugPrint("Description: ${widget.description}");
+              debugPrint("Category ID: ${widget.categoryId}");
+              debugPrint("Sub Category ID: ${widget.subCategoryId}");
+
+              debugPrint("Project Type: ${widget.projectType}");
+
+              debugPrint("Selected Skills:");
+              for (var skill in widget.skills) {
+                debugPrint("Skill ID: ${skill["skill_id"]}, Skill Name: ${skill["skill_name"]}");
+              }
+
+              debugPrint("Screening Questions: ${widget.screeningQuestions.join(", ")}");
+
+              debugPrint("Cover Letter Required: ${widget.coverLetterRequired}");
+
+              debugPrint("Attachment: ${widget.attachmentOriginalName}");
+
+              debugPrint("Visibility: $selectedVisibility");
+
+              debugPrint("Freelancer Type: $selectedFreelancer");
+              debugPrint("Freelancer Count: ${freelancerController.text}");
+
+              debugPrint("Payment Type: $selectedPaymenttype");
+
+              debugPrint("Experience Level Key: $selectedExperienceKey");
+
+              debugPrint("Duration Key: $selectedDurationKey");
+              debugPrint("Time Required Key: $selectedTimeRequiredKey");
+
+              debugPrint("Budget: ${budgetController.text}");
+
+              debugPrint("====== NAVIGATING TO REVIEW POST ======");
+
+              // ✅ NAVIGATE
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ReviewPost(
+                    // STEP 1
+                    title: widget.title,
+                    description: widget.description,
+
+                    categoryId: widget.categoryId,
+                    subCategoryId: widget.subCategoryId,
+
+                    categoryName: widget.categoryName,
+                    subCategoryName: widget.subCategoryName,
+
+                    // STEP 2
+                    projectType: widget.projectType,
+                    skills: widget.skills,
+                    screeningQuestions: widget.screeningQuestions,
+                    coverLetterRequired: widget.coverLetterRequired,
+                    attachmentOriginalName: widget.attachmentOriginalName,
+
+                    // STEP 3
+                    visibility: selectedVisibility!,
+                    freelancerType: selectedFreelancer!,
+                    freelancerCount: freelancerController.text,
+                    paymentType: selectedPaymenttype!,
+                    experienceLevelKey: selectedExperienceKey!,
+                    durationKey: selectedDurationKey,
+                    timeRequiredKey: selectedTimeRequiredKey,
+                    budget: budgetController.text,
+                  ),
+                ),
+              );
             }
-          }
-
-          // FIXED VALIDATION
-          if (selectedPaymenttype == "fixed") {
-            if (budgetController.text.trim().isEmpty) {
-              _showError("Please enter your budget");
-              return;
-            }
-          }
-
-          // ✅ ALL VALID — PROCEED
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ReviewPost(
-                // STEP 1
-                title: widget.title,
-                description: widget.description,
-
-                // 🔑 PASS IDS
-                categoryId: widget.categoryId,
-                subCategoryId: widget.subCategoryId,
-
-                // UI
-                categoryName: widget.categoryName,
-                subCategoryName: widget.subCategoryName,
-
-                // STEP 2
-                projectType: widget.projectType,
-                skills: widget.skills,
-                screeningQuestions: widget.screeningQuestions,
-                coverLetterRequired: widget.coverLetterRequired,
-                attachmentOriginalName: widget.attachmentOriginalName,
-
-                // STEP 3
-                visibility: selectedVisibility!,
-                freelancerType: selectedFreelancer!,
-                freelancerCount: freelancerController.text,
-                paymentType: selectedPaymenttype!,
-                experienceLevelKey: selectedExperienceKey!,
-                durationKey: selectedDurationKey,
-                timeRequiredKey: selectedTimeRequiredKey,
-                budget: budgetController.text,
-              ),
-            ),
-          );
-        },
+        ),
       ),
     );
   }

@@ -16,8 +16,8 @@ class PillDescriptionField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: Colors.black12,
           width: 1,
@@ -28,9 +28,9 @@ class PillDescriptionField extends StatelessWidget {
         maxLines: maxLines,
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: TextStyle(color: Colors.grey.shade400),
+          hintStyle: TextStyle(color: Colors.black54, fontWeight: FontWeight.w600, fontSize: 13),
           contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           border: InputBorder.none,
         ),
         style: const TextStyle(

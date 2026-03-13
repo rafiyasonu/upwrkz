@@ -20,31 +20,21 @@ class About extends StatefulWidget {
 
 class _AboutState extends State<About> {
   bool get isFormValid =>
-      designationError == null && aboutError == null;
+      designationController.text.trim().isNotEmpty &&
+          aboutController.text.trim().isNotEmpty;
 
   final TextEditingController designationController = TextEditingController();
   final TextEditingController aboutController = TextEditingController();
   final AuthUser authUser = AuthUser();
   bool isLoading = false;
 
-  String? designationError;
-  String? aboutError;
+  bool isDesignationEmpty = false;
+  bool isAboutEmpty = false;
 
   void _validateForm() {
     setState(() {
-      // DESIGNATION
-      if (designationController.text.trim().isEmpty) {
-        designationError = "Designation is required";
-      } else {
-        designationError = null;
-      }
-
-      // ABOUT
-      if (aboutController.text.trim().isEmpty) {
-        aboutError = "About field is required";
-      } else {
-        aboutError = null;
-      }
+      isDesignationEmpty = designationController.text.trim().isEmpty;
+      isAboutEmpty = aboutController.text.trim().isEmpty;
     });
   }
 
@@ -103,111 +93,159 @@ class _AboutState extends State<About> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+
             children: [
-              // Title
+
+              /// TOP BAR
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
-                        child: Icon(Icons.arrow_back_ios, size: 18, color: Colors.black),
-                      ),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 0),
+                  const Text(
+                    "About Yourself",
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 50),
-              // Top Step Indicator
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
+              const SizedBox(height: 25),
+
+              /// STEP INDICATOR
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: Column(
+                  children: [
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+
+                        /// 01 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF4C9C2F),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "02",
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        const Text(
+                          "/",
+                          style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF4C9C2F)
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        /// 04 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Color(0xFF4C9C2F),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "06",
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF4C9C2F),
+                                    fontSize: 12
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    child: const Text(
-                      "2",
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 0, 0),
-                    child: const Text(
-                      "/",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: Colors.blueGrey,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Text(
-                        "4",
-                        style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white
+
+                    const SizedBox(height: 8),
+
+                    /// PROGRESS BAR
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(30),
+                      child: SizedBox(
+                        height: 5,
+                        child: Stack(
+                          children: [
+
+                            /// Background
+                            Container(
+                              width: double.infinity,
+                              color: Colors.grey.shade300,
+                            ),
+
+                            /// Gradient Progress
+                            FractionallySizedBox(
+                              widthFactor: 0.34, // progress value
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Color(0xFF255812),
+                                      Color(0xFF4FBE27),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ),
-                ],
+                    )
+                  ],
+                ),
               ),
-              const SizedBox(height: 10),
-              const Center(
-                child: Text(
-                  "Add about yourself",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              const SizedBox(height: 35),
+
+              // Designation Field
+              Theme(
+                data: Theme.of(context).copyWith(
+                  hintColor: isDesignationEmpty ? Colors.red : Colors.black54,
+                ),
+                child: OnboardingTextField(
+                  controller: designationController,
+                  label: "Your Designation",
+                  isError: isDesignationEmpty,
+                  onChanged: (_) => _validateForm(),
                 ),
               ),
 
-              const SizedBox(height: 20),
-
-              // Designation Field
-              OnboardingTextField(
-                controller: designationController,
-                label: "Your Designation",
-                isError: designationError != null,
-                errorText: designationError,
-                onChanged: (_) => _validateForm(),
-              ),
               const SizedBox(height: 15),
 
               // About Yourself Textarea
@@ -215,56 +253,47 @@ class _AboutState extends State<About> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: aboutError != null ? Colors.red : Colors.black12,
+                        color: isAboutEmpty ? Colors.red : Colors.black12,
                         width: 1,
                       ),
                     ),
                     child: TextField(
                       controller: aboutController,
-                      maxLines: 4,
+                      maxLines: 3,
                       onChanged: (_) => _validateForm(),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         border: InputBorder.none,
                         hintText: "Write about yourself",
-                        hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                      ),
-                    ),
-                  ),
-
-                  if (aboutError != null) ...[
-                    const SizedBox(height: 6),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 12),
-                      child: Text(
-                        aboutError!,
-                        style: const TextStyle(
-                          color: Colors.red,
-                          fontSize: 12,
+                        hintStyle: TextStyle(
+                          color: Colors.black54,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ],
               ),
 
               const SizedBox(height: 30),
 
-              FullWidthButton(
-                title: isLoading ? "Saving..." : "Next",
-                onTap: (!isFormValid || isLoading)
-                    ? null
-                    : _saveBasicInfo,
-              ),
+
 
             ],
           ),
         ),
       ),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+          child: FullWidthButton(
+            title: isLoading ? "Saving..." : "Continue",
+            onTap: isLoading ? null : _saveBasicInfo,
+          ),
+        ),
     );
   }
   

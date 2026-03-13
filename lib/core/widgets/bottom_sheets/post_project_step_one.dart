@@ -125,7 +125,7 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
       child: Container(
         padding: const EdgeInsets.only(bottom: 20,),
         decoration: const BoxDecoration(
-          color: AppColors.backgroundColor,
+          color: Color(0xFFF6F4F1),
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -199,35 +199,72 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
 
             InkWell(
               onTap: _pickFile,
+              borderRadius: BorderRadius.circular(16),
               child: DottedBorder(
-                color: Colors.black38,
-                dashPattern: const [6, 4],
                 borderType: BorderType.RRect,
-                radius: const Radius.circular(20),
+                radius: const Radius.circular(16),
+                dashPattern: const [4, 4],
+                color: const Color(0xFFE0E0E0),
+                strokeWidth: 1,
                 child: Container(
-                  height: 110,
-                  alignment: Alignment.center,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  height: 60,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
                     children: [
-                      isUploading
-                          ? const CircularProgressIndicator()
-                          : const Icon(Icons.cloud_upload,
-                          size: 36, color: AppColors.primary),
-                      const SizedBox(height: 8),
-                      const Text("Project Attachment"),
-                      const SizedBox(height: 4),
-                      Text(
-                        attachmentOriginalName ?? "Upload File",
-                        style: const TextStyle(color: Colors.black54),
+
+                      /// ICON
+                      Image.asset(
+                        "assets/images/dwnld.png",
+                        height: 35,
+                        width: 35,
+                        fit: BoxFit.contain,
                       ),
+
+                      const SizedBox(width: 12),
+
+                      /// TEXT
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "Project Attachment",
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF4A4A4A),
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              attachmentOriginalName ?? "Upload File",
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF9E9E9E),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      if (isUploading)
+                        const SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
                     ],
                   ),
                 ),
               ),
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 30),
 
             FullWidthButton(
               title: "Save Changes",

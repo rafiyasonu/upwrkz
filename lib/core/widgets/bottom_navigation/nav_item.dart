@@ -72,7 +72,14 @@ Future<List<BottomNavItem>> buildNavItems() async {
       BottomNavItem(
         label: "Jobs",
         icon: Icons.work_outline,
-        screen: JobList(),
+        onTap: (context) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const JobList(),
+            ),
+          );
+        },
       ),
       BottomNavItem(
         label: profileLabel,
@@ -113,7 +120,14 @@ Future<List<BottomNavItem>> buildNavItems() async {
       BottomNavItem(
         label: "Freelancers",
         icon: Icons.people_outline,
-        screen: FreelancerList(),
+        onTap: (context) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const FreelancerList(),
+            ),
+          );
+        },
       ),
       BottomNavItem(
         label: profileLabel,

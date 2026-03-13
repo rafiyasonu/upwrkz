@@ -32,16 +32,24 @@ class JobModel {
   });
 
   factory JobModel.fromJson(Map<String, dynamic> json) {
-    final isHourly = json['is_hourly'] == "1";
+    final isHourly = json['is_hourly']?.toString() == "1";
+    final isFixed = json['is_fixed']?.toString() == "1";
 
     return JobModel(
       id: json['project_id'] ?? '',
       title: json['project_title'] ?? '',
       description: json['project_short_info'] ?? '',
-      type: isHourly ? "Hourly" : "Fixed",
+      type: isHourly
+          ? "Hourly"
+          : isFixed
+          ? "Fixed"
+          : "Not sure",
       level: json['experience_level_name'] ?? '',
-      budget: json['budget'] != null ? "₹${json['budget']}" : "Not specified",
-      projectType: json['project_type_name'] ?? '',
+      budget: json['budget'] != null ? "\$${json['budget']}" : "Not specified",
+      projectType: (json['project_type_name'] == null ||
+          json['project_type_name'].toString().isEmpty)
+          ? 'Not sure'
+          : json['project_type_name'],
       location: json['clientInfo']?['client_address']?['country'] ?? '',
       proposals: json['total_proposal'] ?? 0,
 

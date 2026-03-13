@@ -24,7 +24,7 @@ class OnboardingDropdownField extends StatelessWidget {
 
         hint: Text(
           hintText,
-          style: const TextStyle(color: Colors.grey, fontSize: 14),
+          style: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
         ),
 
         dropdownStyleData: DropdownStyleData(
@@ -38,10 +38,10 @@ class OnboardingDropdownField extends StatelessWidget {
         ),
 
         buttonStyleData: ButtonStyleData(
-          height: 50,
+          height: 48,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(13),
             border: Border.all(color: Colors.black12),
           ),
         ),

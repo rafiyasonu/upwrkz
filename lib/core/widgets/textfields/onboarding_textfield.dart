@@ -43,26 +43,26 @@ class OnboardingTextField extends StatelessWidget {
           onChanged: onChanged,
           decoration: InputDecoration(
             filled: true,
-            fillColor: Colors.white,
+            fillColor: Colors.transparent,
             labelText: label,
             floatingLabelBehavior: FloatingLabelBehavior.never,
-            labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+            labelStyle: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
             suffixIcon: suffixIcon != null
                 ? Icon(suffixIcon, color: Colors.grey, size: 19)
                 : null,
             contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
 
             // 🔴 ERROR BORDER
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(13),
               borderSide: BorderSide(
                 color: isError ? Colors.red : Colors.black12,
                 width: 1,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(13),
               borderSide: BorderSide(
                 color: isError ? Colors.red : Colors.black12,
                 width: 1,

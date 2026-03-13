@@ -24,6 +24,7 @@ import '../../../core/session/session.dart';
 import '../../../features/bottom_navigation/base_nav_screen.dart';
 import '../../../features/finance_screens/presentation/pages/add_fund.dart';
 import '../../../features/job_post/presentation/pages/job_post_step_one.dart';
+import '../../../features/profile/presentation/pages/edit_profile.dart';
 import '../../../features/project_screens_freelancer/presentation/pages/my_contracts.dart';
 import '../../../features/project_screens_freelancer/presentation/pages/my_offers.dart';
 import '../../../features/project_screens_freelancer/presentation/pages/my_proposals.dart';
@@ -161,9 +162,12 @@ class _SidebarState extends State<Sidebar> {
         return Drawer(
           width: 300,
           backgroundColor: Colors.white,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+          ),
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -171,14 +175,26 @@ class _SidebarState extends State<Sidebar> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Image.asset("assets/images/logo.png", height: 32),
-                      IconButton(
-                        icon: const Icon(
-                          Icons.close,
-                          size: 28,
-                          color: AppColors.primary,
+                      Image.asset("assets/images/logo.png", height: 38),
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color:  Colors.black54, // Purple color
+                            width: 1.5,
+                          ),
                         ),
-                        onPressed: () => Navigator.pop(context),
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(
+                            Icons.close,
+                            size: 18,
+                            color: Colors.black54, // Purple color
+                          ),
+                          onPressed: () => Navigator.pop(context),
+                        ),
                       ),
                     ],
                   ),
@@ -186,7 +202,7 @@ class _SidebarState extends State<Sidebar> {
 
                   /// PROFILE
                   _buildProfileSection(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
                   Expanded(
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
@@ -208,7 +224,7 @@ class _SidebarState extends State<Sidebar> {
                               );
                             },
                           ),
-
+                           Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
                           /// MESSAGE
                           SidebarItem(
                             icon: Icons.message_outlined,
@@ -225,7 +241,7 @@ class _SidebarState extends State<Sidebar> {
                               );
                             },
                           ),
-
+                          Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
                           /// NOTIFICATIONS
                           ValueListenableBuilder<int>(
                             valueListenable: notificationCount,
@@ -249,7 +265,7 @@ class _SidebarState extends State<Sidebar> {
                               );
                             },
                           ),
-
+                          Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
                           /// FAVORITE
                           SidebarItem(
                             icon: Icons.favorite_border,
@@ -266,6 +282,7 @@ class _SidebarState extends State<Sidebar> {
                               );
                             },
                           ),
+                          Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
                             /// FAVORITE
                           SidebarItem(
                             icon: Icons.favorite_border,
@@ -282,7 +299,7 @@ class _SidebarState extends State<Sidebar> {
                               );
                             },
                           ),
-
+                          Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
                           /// REVIEWS
                           ValueListenableBuilder<int>(
                             valueListenable: reviewCount,
@@ -305,7 +322,7 @@ class _SidebarState extends State<Sidebar> {
                               );
                             },
                           ),
-
+                          Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
                           /// FINANCE
                           SidebarItem(
                             icon: Icons.bar_chart_outlined,
@@ -340,8 +357,7 @@ class _SidebarState extends State<Sidebar> {
                                 );
                               },
                             ),
-
-                          /// PROJECTS
+                          Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
                           /// PROJECTS
                           SidebarItem(
                             icon: Icons.insert_drive_file_outlined,
@@ -404,10 +420,7 @@ class _SidebarState extends State<Sidebar> {
                                       );
                                     },
                                   ),
-
-                          const SizedBox(height: 10),
-                          const Divider(),
-                          
+                          Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
                           /// SETTINGS
                           SidebarItem(
                             icon: Icons.settings,
@@ -424,18 +437,61 @@ class _SidebarState extends State<Sidebar> {
                               );
                             },
                           ),
+                          const SizedBox(height: 35),
                        
                           /// LOGOUT
-                          SidebarItem(
-                            icon: Icons.logout,
-                            label: "Logout",
-                            fixedColor: Colors.red,
-                            onTap: () {
-                              logout(context);
-                            },
+                          Column(
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  logout(context);
+                                },
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: Colors.black12,
+                                      width: 1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(30),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: const [
+                                      Text(
+                                        "Logout",
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.red,
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Icon(
+                                        Icons.logout,
+                                        size: 18,
+                                        color: Colors.red,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                "App Version V1.01",
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black12, // Dark gray
+                                ),
+                              ),
+                            ],
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 30),
                         ],
                       ),
                     ),
@@ -451,18 +507,34 @@ class _SidebarState extends State<Sidebar> {
 
   Widget _buildProfileSection() {
     if (isProfileLoading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
-        child: Row(
+      return Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: const Row(
           children: [
-            CircleAvatar(radius: 26),
+            CircleAvatar(radius: 22),
             SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: 14, width: 120, child: DecoratedBox(decoration: BoxDecoration(color: Colors.black12))),
+                SizedBox(
+                  height: 14,
+                  width: 120,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: Colors.black12),
+                  ),
+                ),
                 SizedBox(height: 6),
-                SizedBox(height: 12, width: 80, child: DecoratedBox(decoration: BoxDecoration(color: Colors.black12))),
+                SizedBox(
+                  height: 12,
+                  width: 80,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: Colors.black12),
+                  ),
+                ),
               ],
             ),
           ],
@@ -470,43 +542,65 @@ class _SidebarState extends State<Sidebar> {
       );
     }
 
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 26,
-          backgroundImage: profile?.image.isNotEmpty == true
-              ? NetworkImage(profile!.image)
-              : const AssetImage("assets/images/profileimg.png")
-          as ImageProvider,
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                profile?.name ?? "—",
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                profile?.designation ?? "—",
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Colors.black54,
-                ),
-              ),
-            ],
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const EditProfile(),
           ),
-        )
-      ],
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade300,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 26,
+              backgroundImage: profile?.image.isNotEmpty == true
+                  ? NetworkImage(profile!.image)
+                  : const AssetImage("assets/images/profileimg.png")
+              as ImageProvider,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    profile?.name ?? "—",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    profile?.designation ?? "—",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: 16,
+              color: Colors.black54,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -537,22 +631,22 @@ class SidebarItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const Color activeColor = AppColors.primary;
-    final Color color = fixedColor ?? (isActive ? activeColor : Colors.black87);
+    final Color color = fixedColor ?? (isActive ? activeColor : Color(0xFF64BE43));
 
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
-            Icon(icon, color: color),
-            const SizedBox(width: 14),
+            Icon(icon, color: color, size: 20,),
+            const SizedBox(width: 12),
             Text(
               label,
               style: TextStyle(
-                color: color,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const Spacer(),

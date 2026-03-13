@@ -5,6 +5,7 @@ import '../../../../Utils/auth_user.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_one.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_three.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_two.dart';
+import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/popups/success.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
@@ -248,26 +249,24 @@ class _ReviewPostState extends State<ReviewPost> {
     final Map<String, dynamic> payload = {
       "title": title,
       "description": description,
-
-      // REQUIRED IDS
       "category": categoryId,
       "sub_category": subCategoryId,
-
       "projectType": projectType,
       "projectVisibility": visibility,
       "projectPaymentType": paymentType,
-
-      // freelancer
       "member_required": freelancerType,
       "experience_level": experienceLevelKey,
       "cover_letter_required": coverLetterRequired ? "1" : "0",
     };
+
     if (skills.isNotEmpty) {
       payload["skills"] = skills.map((e) => e["skill_id"]).join(",");
     }
+
     if (freelancerType == "M") {
       payload["no_of_freelancer"] = freelancerCount;
     }
+
     if (paymentType == "fixed") {
       payload["fixed_budget"] = budget;
     }
@@ -276,18 +275,25 @@ class _ReviewPostState extends State<ReviewPost> {
       if (durationKey != null) {
         payload["hourly_duration"] = durationKey;
       }
+
       if (timeRequiredKey != null) {
         payload["hourly_duration_time"] = timeRequiredKey;
       }
     }
-    if (screeningQuestions.isNotEmpty) {
-      payload["questions[]"] = screeningQuestions;
+
+    for (int i = 0; i < screeningQuestions.length; i++) {
+      payload["questions[$i]"] = screeningQuestions[i];
     }
+
     if (attachmentOriginalName != null) {
       payload["projectfile[]"] = attachmentOriginalName;
     }
 
-    debugPrint("📦 CLEAN PAYLOAD = $payload");
+    /// PRINT PAYLOAD
+    debugPrint("========== POST JOB API ==========");
+    debugPrint("📤 Payload Sent:");
+    debugPrint(payload.toString());
+
     final response = await _authUser.callApi(
       method: "POST",
       api: "/project/postproject",
@@ -297,233 +303,208 @@ class _ReviewPostState extends State<ReviewPost> {
 
     setState(() => isPosting = false);
 
+    /// PRINT RESPONSE
+    debugPrint("📥 API RESPONSE:");
+    debugPrint(response.toString());
+
     if (response != null && response["status"] == 1) {
+      debugPrint("✅ JOB POST SUCCESS");
+
       SuccessDialog.show(context, title: "Job Posted Successfully");
+
       await Future.delayed(const Duration(seconds: 1));
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const AllPosting()),
       );
+    } else {
+      debugPrint("❌ JOB POST FAILED");
+      debugPrint("Error: ${response?["message"]}");
     }
+
+    debugPrint("==================================");
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),// Light green background
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// TOP BAR
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 0),
+                  const Text(
+                    "Review Job",
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 25),
 
-          AppHeader(
-            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
-              );
-            },
-            onLanguageTap: () {},
-          ),
+            /// STEP INDICATOR
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
 
-          Expanded(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsetsGeometry.fromSTEB(15, 20, 15, 30),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Step Indicator
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Text(
-                            "3",
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+
+                      /// 01 CIRCLE
+                      Container(
+                        height: 28,
+                        width: 28,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF4C9C2F),
+                          shape: BoxShape.circle,
                         ),
-                        const SizedBox(width: 8),
-                        const Padding(
-                          padding: EdgeInsets.only(top: 5),
-                          child: Text(
-                            "/",
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 10),
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Text(
-                              "4",
+                        child: const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Text(
+                              "04",
                               style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                    const Center(
-                      child: Text(
-                        "Review Post",
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                       ),
-                    ),
-                    const SizedBox(height: 20),
 
-                    // ---------- Project Details ---------- //
-                    buildSectionCard(
-                      title: "Project Details",
-                      onEdit: _openEditProjectDetailsSheet,
-                      items: [
-                        buildItem("Job title", title),
-                        buildItem("Category", "$categoryName, $subCategoryName"),
-                        buildItem("Description", description),
-                        buildItem(
-                          "Attachment",
-                          attachmentOriginalName ?? "No file uploaded",
+                      const SizedBox(width: 8),
+
+                      const Text(
+                        "/",
+                        style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF4C9C2F)
                         ),
-                      ],
-                    ),
+                      ),
 
-                    const SizedBox(height: 16),
+                      const SizedBox(width: 8),
 
-                    // ---------- Required Details ---------- //
-                    buildSectionCard(
-                      title: "Required Details",
-                      onEdit: _openEditRequiredDetailsSheet,
-                      items: [
-                        buildItem("Project type", projectType),
-                        buildItem(
-                          "Screen questions",
-                          screeningQuestions.isEmpty
-                              ? "No screening questions"
-                              : screeningQuestions.join(", "),
-                        ),
-                        buildItem(
-                          "Required skills",
-                          skills.map((e) => e["skill_name"]).join(", "),
-                        ),
-                        buildItem(
-                          "Required cover letter",
-                          coverLetterRequired ? "Yes" : "No",
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // ---------- Visibility & Budget ---------- //
-                    buildSectionCard(
-                      title: "Visibility & Budget",
-                      onEdit: _openEditVisibilityBudgetSheet,
-                      items: [
-                        buildItem("Project visibility", visibility),
-                        buildItem(
-                          "Freelancer needed",
-                          freelancerType == "M" ? freelancerCount : "1",
-                        ),
-                        buildItem("Price", paymentType),
-                        buildItem("Experience level", experienceLevelKey),
-
-                        if (paymentType == "hourly") ...[
-                          buildItem(
-                            "Project duration",
-                            durationKey != null && durationMap.containsKey(durationKey)
-                                ? durationMap[durationKey]["name"]
-                                : "",
+                      /// 04 CIRCLE
+                      Container(
+                        height: 28,
+                        width: 28,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Color(0xFF4C9C2F),
+                            width: 1.5,
                           ),
-                          buildItem(
-                            "Project time",
-                            timeRequiredKey != null && timeRequiredMap.containsKey(timeRequiredKey)
-                                ? timeRequiredMap[timeRequiredKey]["name"]
-                                : "",
+                        ),
+                        child: const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Text(
+                              "04",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF4C9C2F),
+                                  fontSize: 12
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  /// PROGRESS BAR
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: SizedBox(
+                      height: 5,
+                      child: Stack(
+                        children: [
+
+                          /// Background
+                          Container(
+                            width: double.infinity,
+                            color: Colors.grey.shade300,
+                          ),
+
+                          /// Gradient Progress
+                          FractionallySizedBox(
+                            widthFactor: 1, // progress value
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF255812),
+                                    Color(0xFF4FBE27),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ],
-
-                        if (paymentType == "fixed")
-                          buildItem("Budget", budget),
-
-                      ],
+                      ),
                     ),
-                  ],
-                ),
+                  )
+                ],
               ),
             ),
-          ),
 
-        ],
-      ),
-        bottomNavigationBar: Row(
-          children: [
-            // BACK BUTTON
+            const SizedBox(height: 35),
+
             Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  height: 55,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                  ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    "Back",
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+
+
+                      buildProjectDetailsCard(),
+                      SizedBox(height:16),
+
+                      buildRequiredDetailsCard(),
+                      SizedBox(height:16),
+
+                      buildVisibilityBudgetCard(),
+                      SizedBox(height:30),
+
+                    ],
                   ),
                 ),
               ),
             ),
 
-            // FINISH BUTTON
-            Expanded(
-              child: GestureDetector(
-                onTap: isPosting ? null : _createProject,
-                child: Container(
-                  height: 55,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    "Finish",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ),
           ],
+        ),
+      ),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+          child: FullWidthButton(
+            title: "Post this Job",
+            onTap: isPosting ? null : _createProject,
+          ),
         )
 
 
@@ -552,8 +533,8 @@ class _ReviewPostState extends State<ReviewPost> {
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
 
@@ -570,7 +551,7 @@ class _ReviewPostState extends State<ReviewPost> {
             ],
           ),
           const SizedBox(height: 8),
-          const Divider(),
+          Divider(color: Colors.grey.shade200,),
           const SizedBox(height: 8),
           ...items,
         ],
@@ -600,4 +581,530 @@ class _ReviewPostState extends State<ReviewPost> {
       ),
     );
   }
+
+  Widget buildProjectDetailsCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          /// HEADER
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Project Details",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+              ),
+              GestureDetector(
+                onTap: _openEditProjectDetailsSheet,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF6E5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.edit,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                ),
+              )
+            ],
+          ),
+
+          const SizedBox(height: 2),
+          Divider(color: Colors.grey.shade200),
+          const SizedBox(height: 10),
+
+          /// TITLE
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+
+          const SizedBox(height: 2),
+
+          /// DESCRIPTION
+          Text(
+            description,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.black54,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          /// CATEGORY + SPECIALITY
+          Row(
+            children: [
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Category:",
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(categoryName),
+                  ],
+                ),
+              ),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Speciality:",
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(subCategoryName),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 15),
+
+          /// FILE CHIP
+          if (attachmentOriginalName != null)
+            Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.insert_drive_file, size: 16),
+                  const SizedBox(width: 6),
+                  Text(
+                    attachmentOriginalName!,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildRequiredDetailsCard() {
+
+    /// SKILL CHIPS
+    List<Widget> skillWidgets = [];
+
+    for (int i = 0; i < skills.length && i < 3; i++) {
+      skillWidgets.add(
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF1F1F1),
+            borderRadius: BorderRadius.circular(25),
+          ),
+          child: Text(
+            skills[i]["skill_name"] ?? "",
+            style: const TextStyle(fontSize: 13),
+          ),
+        ),
+      );
+    }
+
+    if (skills.length > 3) {
+      skillWidgets.add(
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF6E5),
+            borderRadius: BorderRadius.circular(25),
+          ),
+          child: Text(
+            "${skills.length - 3}+",
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          /// HEADER
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Requirements",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              GestureDetector(
+                onTap: _openEditRequiredDetailsSheet,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF6E5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.edit,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                ),
+              )
+            ],
+          ),
+
+          const SizedBox(height: 2),
+          Divider(color: Colors.grey.shade200),
+          const SizedBox(height: 10),
+
+          /// PROJECT TYPE ROW
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF6E5),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Icon(
+                  Icons.work_outline,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                projectType,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 14),
+
+          /// SCREEN QUESTIONS
+          const Text(
+            "Screen Questions:",
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          if (screeningQuestions.isEmpty)
+            const Text("No screening questions")
+          else
+            Column(
+              children: List.generate(
+                screeningQuestions.length,
+                    (index) {
+                  final q = screeningQuestions[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "${index + 1}. ",
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            q,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontStyle: FontStyle.italic,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+
+          const SizedBox(height: 12),
+
+          /// SKILLS
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: skillWidgets,
+          ),
+
+          const SizedBox(height: 14),
+
+          /// COVER LETTER (kept from previous data)
+          Row(
+            children: [
+              const Text(
+                "Cover Letter Required:",
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                coverLetterRequired ? "Yes" : "No",
+                style: const TextStyle(fontSize: 14),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildVisibilityBudgetCard() {
+
+    String durationText = "";
+    String timeText = "";
+
+    if (durationKey != null && durationMap.containsKey(durationKey)) {
+      durationText = durationMap[durationKey]["name"];
+    }
+
+    if (timeRequiredKey != null && timeRequiredMap.containsKey(timeRequiredKey)) {
+      timeText = timeRequiredMap[timeRequiredKey]["name"];
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          /// HEADER
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Payment & Timeline",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              GestureDetector(
+                onTap: _openEditVisibilityBudgetSheet,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF6E5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.edit,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                ),
+              )
+            ],
+          ),
+
+          const SizedBox(height: 2),
+          Divider(color: Colors.grey.shade200),
+          const SizedBox(height: 12),
+
+          /// TOP INFO
+          Row(
+            children: [
+
+              Expanded(
+                child: _infoBox(
+                  "Visibility",
+                  visibility,
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              Expanded(
+                child: _infoBox(
+                  "Price",
+                  paymentType == "hourly" ? "Per hour" : "Fixed",
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              Expanded(
+                child: _infoBox(
+                  "Level",
+                  experienceLevelKey,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          /// FREELANCER NEEDED
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F1F1),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              "Freelancers Need: ${freelancerType == "M" ? freelancerCount : "1"}",
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+
+          /// -------------------------
+          /// HOURLY CONDITIONS
+          /// -------------------------
+          if (paymentType == "hourly") ...[
+            const SizedBox(height: 16),
+
+            Row(
+              children: [
+
+                if (timeText.isNotEmpty)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Project Time:",
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(timeText),
+                      ],
+                    ),
+                  ),
+
+                if (durationText.isNotEmpty)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Duration:",
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(durationText),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+
+          /// -------------------------
+          /// FIXED BUDGET CONDITION
+          /// -------------------------
+          if (paymentType == "fixed") ...[
+            const SizedBox(height: 16),
+
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Budget:",
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text(budget),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _infoBox(String title, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.black54,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 }

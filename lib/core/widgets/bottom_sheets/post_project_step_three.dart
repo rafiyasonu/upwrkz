@@ -54,6 +54,10 @@ class _EditVisibilityBudgetSheetState
 
   bool isLoading = false;
 
+  Map<String, String> freelancerMap = {
+    "One freelancer": "S",
+    "More than one freelancer": "M",
+  };
   /// 🔐 SAFETY FUNCTION (prevents dropdown crash)
   String? safeValue(String? value, List<String> items) {
     return items.contains(value) ? value : null;
@@ -129,7 +133,7 @@ class _EditVisibilityBudgetSheetState
       child: Container(
         padding: const EdgeInsets.only(bottom: 20),
         decoration: const BoxDecoration(
-          color: AppColors.backgroundColor,
+          color: Color(0xFFF6F4F1),
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -175,13 +179,23 @@ class _EditVisibilityBudgetSheetState
 
                   /// FREELANCER TYPE
                   OnboardingDropdownField(
-                    value: safeValue(
-                      selectedFreelancer,
-                      const ["S", "M"],
-                    ),
+                    value: selectedFreelancer != null
+                        ? freelancerMap.entries
+                        .firstWhere((e) => e.value == selectedFreelancer)
+                        .key
+                        : null,
                     hintText: "No. of freelancer required",
-                    items: const ["S", "M"],
-                    onChanged: (v) => setState(() => selectedFreelancer = v),
+                    items: freelancerMap.keys.toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        selectedFreelancer = freelancerMap[value];
+
+                        /// clear count when switching back to single freelancer
+                        if (selectedFreelancer != "M") {
+                          freelancerController.clear();
+                        }
+                      });
+                    },
                   ),
 
                   if (selectedFreelancer == "M") ...[

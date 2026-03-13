@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 
 class PillHalfTextField extends StatelessWidget {
   final String? value;
@@ -17,43 +18,61 @@ class PillHalfTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 48,                    // ✅ REQUIRED
-      width: double.infinity,        // ✅ fills Expanded parent
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(
-          color: Colors.grey.shade300,
-          width: 1.2,
-        ),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Colors.black12),
       ),
       child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: items.contains(value) ? value : null,
+        child: DropdownButton2<String>(
           isExpanded: true,
-          icon: const Icon(Icons.arrow_drop_down),
-          style: const TextStyle(
-            fontSize: 15,
-            color: Colors.black87,
-            fontWeight: FontWeight.w500,
-          ),
+          value: value,
+
           hint: Text(
             hintText,
             style: TextStyle(
-              color: Colors.grey.shade500,
-              fontSize: 15,
+                color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600
             ),
           ),
-          items: items
-              .map(
-                (item) => DropdownMenuItem(
+
+          items: items.map((item) {
+            return DropdownMenuItem<String>(
               value: item,
-              child: Text(item),
-            ),
-          )
-              .toList(),
+              child: Text(
+                item,
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: Colors.black87,
+                ),
+              ),
+            );
+          }).toList(),
+
           onChanged: onChanged,
+
+          iconStyleData: const IconStyleData(
+            icon: Icon(Icons.arrow_drop_down),
+            iconSize: 24,
+            iconEnabledColor: Colors.black45,
+          ),
+
+          dropdownStyleData: DropdownStyleData(
+            maxHeight: 200,
+            offset: const Offset(0, 5),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            elevation: 8,
+          ),
+
+          menuItemStyleData: const MenuItemStyleData(
+            overlayColor: WidgetStatePropertyAll(Colors.transparent),
+          ),
+
+          // ⭐ THIS FIXES THE RANDOM POSITION ISSUE
+          dropdownSearchData: null,
         ),
       ),
     );

@@ -14,6 +14,7 @@ class JobDetailsModel {
   final String duration;
   final String timeRequired;
   final String projectType;
+  final String projectBudget;
 
   // -------- SKILLS --------
   final List<String> skills;
@@ -59,6 +60,7 @@ class JobDetailsModel {
     required this.duration,
     required this.timeRequired,
     required this.projectType,
+    required this.projectBudget,
 
     required this.skills,
     required this.projectQuestions,
@@ -86,7 +88,8 @@ class JobDetailsModel {
   factory JobDetailsModel.fromJson(Map<String, dynamic> json) {
     final projectData = json["projectData"] ?? {};
 
-    final project = projectData["project"] ?? {};
+    final project
+    = projectData["project"] ?? {};
     final additional = projectData["project_additional"] ?? {};
     final category = projectData["project_category"] ?? {};
     final settings = projectData["project_settings"] ?? {};
@@ -110,6 +113,7 @@ class JobDetailsModel {
       duration: settings["hourly_duration_name"] ?? "",
       timeRequired: settings["hourly_time_required_name"] ?? "",
       projectType: settings["project_type_code_name"] ?? "",
+      projectBudget: (settings["budget"] ?? "0").toString(),
 
       // -------- SKILLS --------
       skills: (projectData["project_skills"] as List? ?? [])

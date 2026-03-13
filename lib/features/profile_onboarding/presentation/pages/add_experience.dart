@@ -115,7 +115,7 @@ class _AddExperienceState extends State<AddExperience>{
       "description": descriptionController.text.trim(),
     }..removeWhere((key, value) => value == null || value == "");
   }
-
+  
   Future<void> _saveExperienceAndContinue() async {
     final authUser = AuthUser();
 
@@ -332,141 +332,36 @@ class _AddExperienceState extends State<AddExperience>{
   @override
   Widget build(BuildContext context) {
 return Scaffold(
-  backgroundColor: AppColors.backgroundColor,
+  backgroundColor: Color(0xFFF6F4F1),
   body: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsetsGeometry.fromSTEB(0, 0, 0, 10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pop(context); // ← Go back
-                      },
-                      child: Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            6,
-                            0,
-                            0,
-                            0,
-                          ),
-                          child: Icon(
-                            Icons.arrow_back_ios,
-                            size: 18, // optional: reduce size so it fits nicely
-                            color: Colors.black,
-                          ),
-                        ),
-                      ),
+              /// TOP BAR
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  Text(
+                    isEdit ? "Edit Experience" : "Add Experience",
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
                     ),
-                    GestureDetector(
-                      onTap: (){
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => AddEducation(profileData: widget.profileData),
-                          ),
-                        );
-                      },
-                      child: Text(
-                        "Skip",
-                        style: TextStyle(
-                            fontSize: 14,
-                            // fontWeight: FontWeight.bold,
-                            color: Colors.black87
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+              const SizedBox(height: 12),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Text(
-                              "4",
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 0, 0),
-                            child: const Text(
-                              "/",
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: const BoxDecoration(
-                                color: Colors.blueGrey,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Text(
-                                "4",
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      // Section Title
-                      Center(
-                        child: const Text(
-                          "Add your experience",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 25),
-
+                      const SizedBox(height: 12),
                       OnboardingTextField(
                         controller: jobtitleController,
                         label: "Job title",
@@ -623,7 +518,7 @@ return Scaffold(
                         ],
 
                       ],
-                      const SizedBox(height: 0),
+                      const SizedBox(height: 5),
 
                       Row(
                         children: [
@@ -650,17 +545,14 @@ return Scaffold(
                           ),
                         ],
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 8),
                       PillDescriptionField(
                         controller: descriptionController,
                         hintText: "Write description here...",
                       ),
-                      const SizedBox(height: 10),
-
-                      const SizedBox(height: 20),
-
+                      const SizedBox(height: 30),
                       FullWidthButton(
-                        title: "Next",
+                        title: "Save",
                         onTap: () {
                           _validateForm();
                           if (!isFormValid) return;
@@ -682,109 +574,6 @@ return Scaffold(
 );
   }
 
-  // Widget jobtypeField() {
-  //   return InputDecorator(
-  //     decoration: InputDecoration(
-  //       filled: true,
-  //       fillColor: Colors.white,
-  //       labelText: "Select category",
-  //       floatingLabelBehavior: FloatingLabelBehavior.never,
-  //       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-  //       enabledBorder: OutlineInputBorder(
-  //         borderSide: const BorderSide(color: Colors.grey, width: 1.5),
-  //         borderRadius: BorderRadius.circular(30),
-  //       ),
-  //       focusedBorder: OutlineInputBorder(
-  //         borderSide: const BorderSide(color: Colors.grey, width: 1.5),
-  //         borderRadius: BorderRadius.circular(30),
-  //       ),
-  //     ),
-  //     child: DropdownButtonHideUnderline(
-  //       child: DropdownButton<String>(
-  //         value: selectedRole,
-  //         isExpanded: true,
-  //         hint: const Text("Select job type", style: TextStyle(color: Colors.black54)),
-  //         items: role.map((cat) {
-  //           return DropdownMenuItem(
-  //             value: cat,
-  //             child: Text(cat, style: const TextStyle(color: Colors.black87)),
-  //           );
-  //         }).toList(),
-  //         onChanged: (value) {
-  //           if (value == null) return;
-  //           setState(() => selectedRole = value);
-  //         },
-  //         icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  // Widget _dropdown(String? value, List<String> items, Function(String?) onChange) {
-  //   return DropdownButtonHideUnderline(
-  //     child: DropdownButton2<String>(
-  //       isExpanded: true,
-  //       value: value,
-  //
-  //       hint: Text(
-  //         items.first,
-  //         style: const TextStyle(color: Colors.grey, fontSize: 14),
-  //       ),
-  //
-  //       items: items
-  //           .map((e) => DropdownMenuItem<String>(
-  //         value: e,
-  //         child: Text(
-  //           e,
-  //           style: const TextStyle(color: Colors.black),
-  //         ),
-  //       ))
-  //           .toList(),
-  //
-  //       onChanged: onChange,
-  //
-  //       // 🔽 CHANGE DROPDOWN ARROW COLOR HERE
-  //       iconStyleData: IconStyleData(
-  //         icon: const Icon(
-  //           Icons.arrow_drop_down,
-  //           color: Colors.grey,   // <-- your color here
-  //           size: 22,
-  //         ),
-  //       ),
-  //
-  //       // BUTTON STYLE
-  //       buttonStyleData: ButtonStyleData(
-  //         height: 48,
-  //         padding: const EdgeInsets.symmetric(horizontal: 16),
-  //         decoration: BoxDecoration(
-  //           color: Colors.white,
-  //           borderRadius: BorderRadius.circular(30),
-  //           border: Border.all(color: Colors.black12),
-  //         ),
-  //       ),
-  //
-  //       // DROPDOWN STYLE
-  //       dropdownStyleData: DropdownStyleData(
-  //         maxHeight: 200,
-  //         decoration: BoxDecoration(
-  //           color: Colors.white,
-  //           borderRadius: BorderRadius.circular(12),
-  //         ),
-  //
-  //         scrollbarTheme: ScrollbarThemeData(
-  //           radius: const Radius.circular(8),
-  //           thickness: MaterialStateProperty.all(4),
-  //           thumbColor: MaterialStateProperty.all(Colors.grey.shade400),
-  //         ),
-  //       ),
-  //
-  //       menuItemStyleData: const MenuItemStyleData(
-  //         height: 42,
-  //       ),
-  //     ),
-  //   );
-  // }
-
   Widget countryDropdown() {
     if (isCountryLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -798,19 +587,18 @@ return Scaffold(
           focusNode: countryFocusNode,
           readOnly: false,
           decoration: InputDecoration(
-            // prefixIcon: const Icon(Icons.public, color: Colors.grey, size: 18),
             suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24),
             hintText: "Select Country",
-            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+            hintStyle: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: Colors.transparent,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(13),
               borderSide: const BorderSide(color: Colors.black12, width: 1),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(13),
               borderSide: const BorderSide(color: Colors.black12, width: 1),
             ),
           ),

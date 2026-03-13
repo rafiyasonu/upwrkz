@@ -114,140 +114,155 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Container(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+        height: 700,
+        padding: const EdgeInsets.only(bottom: 20),
         decoration: BoxDecoration(
-          color: AppColors.backgroundColor,
+          color: Color(0xFFF6F4F1),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              "Edit Experience",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
+              ),
+              child: const Text(
+                "Edit Experience",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
             ),
 
             const SizedBox(height: 20),
 
             Expanded(
               child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    OnboardingTextField(
-                      controller: jobTitleCtrl,
-                      label: "Job title",
-                    ),
-                    const SizedBox(height: 15),
-
-                    OnboardingTextField(
-                      controller: companyCtrl,
-                      label: "Company name",
-                    ),
-                    const SizedBox(height: 15),
-
-                    _countryDropdown(),
-                    const SizedBox(height: 15),
-
-                    OnboardingTextField(
-                      controller: cityCtrl,
-                      label: "City",
-                    ),
-                    const SizedBox(height: 15),
-
-                    OnboardingDropdownField(
-                      value: selectedRole,
-                      hintText: "Role",
-                      items: roleList,
-                      onChanged: (v) => setState(() => selectedRole = v),
-                    ),
-                    const SizedBox(height: 15),
-
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "Start Date",
-                        style: TextStyle(fontWeight: FontWeight.w600),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  child: Column(
+                    children: [
+                      OnboardingTextField(
+                        controller: jobTitleCtrl,
+                        label: "Job title",
                       ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OnboardingHalfDropdown(
-                            value: startMonth,
-                            items: months,
-                            onChanged: (v) => setState(() => startMonth = v),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OnboardingHalfDropdown(
-                            value: startYear,
-                            items: years,
-                            onChanged: (v) => setState(() => startYear = v),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    if (!currentlyWorking) ...[
                       const SizedBox(height: 15),
+
+                      OnboardingTextField(
+                        controller: companyCtrl,
+                        label: "Company name",
+                      ),
+                      const SizedBox(height: 15),
+
+                      _countryDropdown(),
+                      const SizedBox(height: 15),
+
+                      OnboardingTextField(
+                        controller: cityCtrl,
+                        label: "City",
+                      ),
+                      const SizedBox(height: 15),
+
+                      OnboardingDropdownField(
+                        value: selectedRole,
+                        hintText: "Role",
+                        items: roleList,
+                        onChanged: (v) => setState(() => selectedRole = v),
+                      ),
+                      const SizedBox(height: 15),
+
                       const Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          "End Date",
+                          "Start Date",
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       const SizedBox(height: 8),
+
                       Row(
                         children: [
                           Expanded(
                             child: OnboardingHalfDropdown(
-                              value: endMonth,
+                              value: startMonth,
                               items: months,
-                              onChanged: (v) => setState(() => endMonth = v),
+                              onChanged: (v) => setState(() => startMonth = v),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: OnboardingHalfDropdown(
-                              value: endYear,
+                              value: startYear,
                               items: years,
-                              onChanged: (v) => setState(() => endYear = v),
+                              onChanged: (v) => setState(() => startYear = v),
                             ),
                           ),
                         ],
                       ),
-                    ],
 
-                    Row(
-                      children: [
-                        Checkbox(
-                          value: currentlyWorking,
-                          activeColor: AppColors.primary,
-                          onChanged: (v) {
-                            setState(() {
-                              currentlyWorking = v ?? false;
-                              if (currentlyWorking) {
-                                endMonth = null;
-                                endYear = null;
-                              }
-                            });
-                          },
+                      if (!currentlyWorking) ...[
+                        const SizedBox(height: 15),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "End Date",
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
                         ),
-                        const Expanded(
-                          child: Text("I am currently working here"),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OnboardingHalfDropdown(
+                                value: endMonth,
+                                items: months,
+                                onChanged: (v) => setState(() => endMonth = v),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: OnboardingHalfDropdown(
+                                value: endYear,
+                                items: years,
+                                onChanged: (v) => setState(() => endYear = v),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
 
-                    PillDescriptionField(
-                      controller: descriptionCtrl,
-                      hintText: "Write description here...",
-                    ),
-                  ],
+                      Row(
+                        children: [
+                          Checkbox(
+                            value: currentlyWorking,
+                            activeColor: AppColors.primary,
+                            onChanged: (v) {
+                              setState(() {
+                                currentlyWorking = v ?? false;
+                                if (currentlyWorking) {
+                                  endMonth = null;
+                                  endYear = null;
+                                }
+                              });
+                            },
+                          ),
+                          const Expanded(
+                            child: Text("I am currently working here"),
+                          ),
+                        ],
+                      ),
+
+                      PillDescriptionField(
+                        controller: descriptionCtrl,
+                        hintText: "Write description here...",
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -291,11 +306,25 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         focusNode: countryFocusNode,
         decoration: InputDecoration(
           hintText: "Select Country",
+          hintStyle: TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
           filled: true,
-          fillColor: Colors.white,
-          suffixIcon: const Icon(Icons.arrow_drop_down),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
+          fillColor: Colors.transparent,
+          contentPadding:
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 22),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(13),
+            borderSide: BorderSide(
+              color: Colors.black12,
+              width: 1,
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(13),
+            borderSide: BorderSide(
+              color: Colors.black12,
+              width: 1,
+            ),
           ),
         ),
         onTap: () => _showCountryOverlay(),

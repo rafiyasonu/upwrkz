@@ -1,164 +1,315 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import '../../../../Utils/auth_user.dart';
+import '../../../chatboat/presentation/pages/chat_list_screen.dart';
+import '../../../freelancer_list/presentation/pages/hire_freelancer.dart';
+import '../../../profile/presentation/pages/profile.dart';
 
 class ApplicationDetailsScreen extends StatefulWidget {
-  final bool? isHourly; // true for hourly, false for fixed, null to determine from data
+  final bool? isHourly;
   final String? projectId;
-  final Map<String, dynamic>? applicationData;
+  final String bidId;
 
   const ApplicationDetailsScreen({
     Key? key,
     this.isHourly,
     this.projectId,
-    this.applicationData,
+    required this.bidId,
   }) : super(key: key);
 
   @override
-  State<ApplicationDetailsScreen> createState() => _ApplicationDetailsScreenState();
+  State<ApplicationDetailsScreen> createState() =>
+      _ApplicationDetailsScreenState();
 }
 
 class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
-  bool isLoading = false;
+  bool isLoading = true;
   late bool isHourlyProject;
 
-  // Mock data - in real app, this would come from API
-  final Map<String, dynamic> mockData = {
-    "freelancer": {
-      "name": "Asharam Pakhira New",
-      "role": "Net Programmer",
-      "rating": 4.4,
-      "location": "Hong Kong",
-      "jobSource": "50%",
-      "profileImage": null,
-    },
-    "about": "Inexcute LLP -USA based IT Company with development center located in Ahmedabad-India. We mainly focus on Mobile/Web application development. We deliver beautiful, full-function mobile applications for enterprises of all sizes, in a fraction of the time, it takes to build conventional mobile apps.",
-    "coverLetter": "Ghiff", // First screen
-    "coverLetter2": "luytrs", // Second screen
-    "attachments": [
-      {"name": "Screenshot_20260119-132428", "type": "PNG"},
-      {"name": "Wallet", "type": "PING"},
-    ],
-    "milestone": {
-      "title": "Ujkyhf",
-      "amount": 987.00,
-      "dueDate": "2026-03-19",
-      "totalBids": 987.00,
-    },
-    "questions": [
-      {"question": "SADASD?", "answer": "High"},
-      {"question": "sdsd?", "answer": "uiy"},
-    ],
-    "workHistory": [
-      {
-        "title": "PHP DEVELOPER",
-        "rating": 5.00,
-        "date": "Jul 24, 2022",
-        "feedback": "ok",
-      },
-      {
-        "title": "Project 1",
-        "rating": 0.67,
-        "date": "Mar 22, 2022",
-        "feedback": "میز", // Arabic text
-      },
-      {
-        "title": "Content writer - food category",
-        "rating": 5.00,
-        "date": "Feb 09, 2022",
-        "feedback": "Very good freelancer!",
-      },
-      {
-        "title": "Blog Post Mini Storage",
-        "rating": 4.67,
-        "date": "Feb 09, 2022",
-        "feedback": "Good Job! Hope to work with you again in the future.",
-      },
-    ],
-    "portfolio": [
-      {
-        "title": "Dubizzleclassified",
-        "description": "FShop - Advanced Responsive OpenCart Support Ready",
-        "date": "Jan 31, 2021",
-        "type": "Web & Mobile Design",
-      },
-      {
-        "title": "Giggery i Sverige",
-        "description": "Web Development",
-        "date": "Jan 01, 2019",
-        "type": "Web Development",
-      },
-      {
-        "title": "FShop - Advanced Responsive OpenCart",
-        "description": "3 Months Support Ready",
-        "date": null,
-        "type": null,
-      },
-    ],
-    "employmentHistory": [
-      {
-        "company": "Originatesoft",
-        "location": "kolkata, India",
-        "period": "Aug 2016 - Present",
-        "role": "Developer",
-        "description": "Working",
-      },
-      {
-        "company": "Originate Soft",
-        "location": "Kolkata, India",
-        "period": "Mar 2015 - Nov 2020",
-        "role": "Developer",
-        "description": "This is a demo summarysdafdfds sdf asdf 'fsdfasdf",
-      },
-      {
-        "company": "originatesoft",
-        "location": "Kolkata, India",
-        "period": "Jan 2019 - Feb 2020",
-        "role": "app developer",
-        "description": "working",
-      },
-    ],
-    "education": [
-      {
-        "degree": "mca, computer",
-        "institution": "ranchi university",
-        "period": "2020 - 2022",
-        "description": "computer science",
-        "location": "India",
-      },
-      {
-        "degree": "Test, IND",
-        "institution": "Demo",
-        "period": "2012 - 2013",
-        "description": "This is a demo summarysdafdfds sdf asdf 'fsdfasdf",
-        "location": "India",
-      },
-      {
-        "degree": "10TH, Secondary Education",
-        "institution": "P.N.H.S.",
-        "period": "2005 - 2005",
-        "description": null,
-        "location": "India",
-      },
-    ],
-  };
+  Map<String, dynamic>? apiData;
+  Map<String, dynamic>? freelancer;
+  List attachments = [];
+  List milestones = [];
+  List questions = [];
+
+  String coverLetter = "";
+
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final AuthUser _authUser = AuthUser();
+
+  List actions = [];
+  String memberId = "";
 
   @override
   void initState() {
     super.initState();
-    // Determine if hourly or fixed project
-    // In real app, this would come from API or widget.isHourly
-    isHourlyProject = widget.isHourly ?? true; // Default to hourly for demo
+    _loadData();
+  }
+
+  /// 🔹 LOAD API DATA
+  Future<void> _loadData() async {
+    try {
+      final response = await AuthUser().callApi(
+        method: "GET",
+        api: "/projectdetails/biddetails",
+        data: {"id": widget.bidId},
+      );
+
+      if (response != null && response["status"] == 1) {
+        final data = response["response"];
+
+        final memberInfo = data["memberInfo"];
+        final proposal = data["proposaldetails"]["proposal"];
+        actions = data["proposaldetails"]["button_action"] ?? [];
+        print("ACTIONS: $actions");
+        memberId = data["memberInfo"]["member_id"].toString();
+
+        freelancer = {
+          "name": memberInfo["member_name"],
+          "role": memberInfo["member_heading"],
+          "rating": memberInfo["avg_rating"],
+          "location": memberInfo["country_name"],
+          "profileImage": memberInfo["logo"],
+        };
+
+        coverLetter = proposal["bid_details"] ?? "";
+
+        attachments = proposal["bid_attachment"] ?? [];
+        milestones = proposal["project_bid_milestones"] ?? [];
+        questions = data["proposaldetails"]["project_question"] ?? [];
+
+        isHourlyProject =
+            data["projects"]?["project_settings"]?["is_hourly"] == "1";
+
+        setState(() {
+          apiData = data;
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  Map<String, String> actionMessages = {
+    "archive": "Application added to archive",
+    "shortlist": "Application shortlisted",
+    "shortlist_off": "Application removed from shortlist",
+    "interview": "Interview request sent",
+    "unarchive": "Application removed from archive",
+    "unshortlist": "Application removed from shortlist",
+  };
+  Future<void> _handleAction({
+    required String actionKey,
+    required String bidId,
+    required String memberId,
+  }) async {
+
+    Navigator.pop(context);
+
+    if (actionKey == "hire") {
+      final projectId = apiData?["projects"]?["project"]?["project_id"];
+
+      if (projectId == null) {
+        debugPrint("❌ projectId is null");
+        return;
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => HireFreelancer(
+            projectId: projectId.toString(),
+            bidId: bidId,
+            projectTitle: '',
+            memberId: memberId,
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (actionKey == "messages") {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ChatListScreen(),
+        ),
+      );
+      return;
+    }
+
+    try {
+      final projectId = apiData?["projects"]?["project"]?["project_id"];
+
+      final response = await _authUser.callApi(
+        method: "POST",
+        api: "/projectdetails/update_propasal",
+        data: {
+          "project_id": projectId,
+          "application_id": bidId,
+          "formtype": actionKey,
+        },
+        requireAuth: true,
+      );
+
+      /// 🔍 DEBUG LOGS
+      debugPrint("------------ ACTION API RESPONSE ------------");
+      debugPrint("Action Key  : $actionKey");
+      debugPrint("Bid ID      : $bidId");
+      debugPrint("Project ID  : $projectId");
+      debugPrint("Full Resp   : $response");
+      debugPrint("---------------------------------------------");
+
+      /// ✅ Show success message
+      if (response != null && response["status"].toString() == "1") {
+
+        debugPrint("✅ ACTION SUCCESS");
+        debugPrint("Action Key : $actionKey");
+        debugPrint("Bid ID     : $bidId");
+        debugPrint("Project ID : $projectId");
+        debugPrint("Server Msg : ${response["message"] ?? "No message"}");
+
+        _showSuccess(
+          actionMessages[actionKey] ?? "Action completed successfully",
+        );
+
+        _loadData();
+      } else {
+        debugPrint("❌ ACTION FAILED");
+        debugPrint("Response : $response");
+
+        _showSuccess(response?["message"] ?? "Action completed");
+      }
+
+    } catch (e) {
+      debugPrint("❌ Action Error: $e");
+    }
+  }
+  void _showSuccess(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.green,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        content: Row(
+          children: [
+            const Icon(Icons.check_circle, color: Colors.white),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  void _openBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        if (actions.isEmpty) {
+          return const SizedBox(
+            height: 120,
+            child: Center(
+              child: Text(
+                "No actions available",
+                style: TextStyle(fontSize: 16),
+              ),
+            ),
+          );
+        }
+
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                ...actions.map((action) {
+                  return ListTile(
+                    leading: const Icon(Icons.arrow_forward_ios, size: 18),
+                    title: Text(
+                      action["name"],
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onTap: () => _handleAction(
+                      actionKey: action["key"],
+                      bidId: widget.bidId,
+                      memberId: memberId,
+                    ),
+                  );
+                }).toList(),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget buildAvatar(String? url) {
+    if (url == null || url.isEmpty) {
+      return const Icon(Icons.person, size: 26, color: Colors.grey);
+    }
+
+    if (url.toLowerCase().contains(".svg")) {
+      return SvgPicture.network(
+        url,
+        width: 44,
+        height: 44,
+        fit: BoxFit.cover,
+        placeholderBuilder: (_) =>
+        const Icon(Icons.person, size: 26, color: Colors.grey),
+      );
+    }
+
+    return Image.network(
+      url,
+      width: 44,
+      height: 44,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) =>
+      const Icon(Icons.person, size: 26, color: Colors.grey),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final freelancer = mockData["freelancer"];
+    if (isLoading) {
+      return Scaffold(
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.primary,
       body: Column(
         children: [
-
           /// 🔹 GREEN HEADER
           Container(
             padding: const EdgeInsets.only(
@@ -196,11 +347,29 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: () {
+                    _openBottomSheet();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.more_vert,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
 
-          /// 🔹 CURVED BODY
+          /// 🔹 BODY
           Expanded(
             child: Container(
               decoration: const BoxDecoration(
@@ -213,28 +382,29 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 10),
-                    /// 🔹 FREELANCER CARD
-                    _modernFreelancerCard(freelancer),
+
+                    /// FREELANCER CARD
+                    _modernFreelancerCard(freelancer!),
+
+                    const SizedBox(height: 12),
+
+                    /// 🔹 FREELANCER STATS
+                    _freelancerStatsCard(),
 
                     const SizedBox(height: 15),
 
+                    /// COVER LETTER
                     _modernSection(
                       title: "Cover Letter",
                       child: Text(
-                        isHourlyProject
-                            ? mockData["coverLetter"]
-                            : mockData["coverLetter2"],
-                        style: const TextStyle(
-                          fontSize: 14,
-                          height: 1.5,
-                        ),
+                        coverLetter,
+                        style: const TextStyle(fontSize: 14, height: 1.5),
                       ),
                     ),
 
-                    if (isHourlyProject) ...[
+                    if (!isHourlyProject) ...[
                       const SizedBox(height: 16),
                       _modernMilestoneCard(),
                     ],
@@ -242,8 +412,10 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                     const SizedBox(height: 16),
                     _modernQuestions(),
 
-                    const SizedBox(height: 16),
-                    _modernAttachments(),
+                    if (attachments.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      _modernAttachments(),
+                    ],
 
                     const SizedBox(height: 30),
                   ],
@@ -256,177 +428,270 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
     );
   }
 
+  /// 🔹 FREELANCER CARD
   Widget _modernFreelancerCard(Map<String, dynamic> freelancer) {
+    final memberId = apiData?["memberInfo"]?["member_id"];
+    final profileId = apiData?["memberInfo"]?["profile_id"];
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PublicProfile(
+              memberId: memberId.toString(),
+              profileId: profileId.toString(),
+            ),
+          ),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: Colors.grey.shade200,
+              child: ClipOval(
+                child: buildAvatar(freelancer["profileImage"]),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          freelancer["name"],
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      _infoChip(
+                        Icons.star,
+                        (freelancer["rating"] ?? 0).toString(),
+                        Colors.orange,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    freelancer["role"],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 🔹 FREELANCER STATS CARD (Dynamic)
+  Widget _freelancerStatsCard() {
+    final proposal = apiData?["proposaldetails"]?["proposal"];
+    final member = apiData?["memberInfo"];
+
+    final bidAmount = proposal?["bid_amount"] ?? "0";
+    final hourlyRate = member?["member_hourly_rate"] ?? "0";
+    final earned = member?["total_earning"] ?? "0";
+    final jobs = member?["total_jobs"] ?? "0";
+    final hours = member?["total_working_hour"] ?? "0";
+    final availabilityRaw = member?["available_per_week"];
+    final availability = getAvailabilityText(availabilityRaw);
+
     return Container(
-      padding: const EdgeInsets.all(13),
+      padding: const EdgeInsets.symmetric(vertical: 13),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: Colors.grey.shade200,
-            child: const Icon(Icons.person, size: 32, color: Colors.grey),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  freelancer["name"],
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Text(
-                      freelancer["role"],
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.black54,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _infoChip(
-                      Icons.star,
-                      "${freelancer["rating"]}",
-                      Colors.orange,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _modernSection({
-    required String title,
-    required Widget child,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: _statItem(
+                  isHourlyProject ? "Hourly Rate" : "Bid Amount",
+                  isHourlyProject ? "\$$hourlyRate/hr" : "\$$bidAmount",
+                ),
+              ),
+              _divider(),
+              Expanded(child: _statItem("Earned", "\$$earned")),
+              _divider(),
+              Expanded(child: _statItem("Jobs", "$jobs")),
+            ],
           ),
           const SizedBox(height: 10),
-          child,
+          Row(
+            children: [
+              if (isHourlyProject) ...[
+                Expanded(child: _statItem("Working Hours", "$hours")),
+                _divider(),
+              ],
+              if (availabilityRaw != null)
+                Expanded(child: _statItem("Availability", availability)),
+              const Expanded(child: SizedBox()),
+            ],
+          )
         ],
       ),
     );
   }
 
+  Widget _divider() {
+    return Container(
+      width: 1,
+      height: 34,
+      color: Colors.grey.withOpacity(0.2),
+    );
+  }
+
+  Widget _statItem(String title, String value) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 13,
+            color: Colors.black54,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 🔹 MILESTONES
   Widget _modernMilestoneCard() {
-    final milestone = mockData["milestone"];
-
     return _modernSection(
-      title: "Milestone",
+      title: "Milestones (${milestones.length})",
       child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                milestone["title"],
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                "\$${milestone["amount"]}",
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Icon(Icons.calendar_today, size: 14, color: Colors.grey),
-              const SizedBox(width: 6),
-              Text(
-                milestone["dueDate"],
-                style: const TextStyle(fontSize: 13),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+        children: List.generate(milestones.length, (index) {
+          final milestone = milestones[index];
 
-  Widget _modernQuestions() {
-    final questions = mockData["questions"];
-
-    return _modernSection(
-      title: "Questions",
-      child: Column(
-        children: questions.map<Widget>((q) {
           return Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.grey.shade50,
+              color: Colors.green.shade50,
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.green.shade100),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(
-                  q["question"],
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade100,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    "${index + 1}",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: Colors.green,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(q["answer"]),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        milestone["bid_milestone_title"],
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text("Budget: \$${milestone["bid_milestone_amount"]}"),
+                          Text("Due: ${milestone["bid_milestone_due_date"]}"),
+                        ],
+                      ),
+                    ],
+                  ),
+                )
               ],
             ),
           );
-        }).toList(),
+        }),
       ),
     );
   }
 
+  /// 🔹 QUESTIONS
+  Widget _modernQuestions() {
+    return _modernSection(
+      title: "Questions",
+      child: Column(
+        children: List.generate(questions.length, (index) {
+          final q = questions[index];
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "${index + 1}. ${q["question_title"] ?? "Question"}",
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+
+                const SizedBox(height: 2),
+
+                Text(
+                  q["question_answer"] ?? "No answer provided",
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  /// 🔹 ATTACHMENTS
   Widget _modernAttachments() {
-    final attachments = mockData["attachments"];
+    if (attachments.isEmpty) return const SizedBox();
 
     return _modernSection(
       title: "Attachments",
@@ -438,7 +703,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: Colors.green.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
               att["name"],
@@ -454,6 +719,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
     );
   }
 
+  /// 🔹 CHIP
   Widget _infoChip(IconData icon, String text, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -479,27 +745,45 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
     );
   }
 
-  Widget _actionButton({
-    required String title,
-    required Color color,
-    required Color textColor,
-  }) {
+  Widget _modernSection({required String title, required Widget child}) {
     return Container(
-      height: 48,
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Center(
-        child: Text(
-          title,
-          style: TextStyle(
-            color: textColor,
-            fontWeight: FontWeight.w600,
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
-        ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style:
+              const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          child,
+        ],
       ),
     );
+  }
+
+  String getAvailabilityText(String? availability) {
+    switch (availability) {
+      case "fulltime":
+        return "More than 30 hrs/week";
+      case "parttime":
+        return "Less than 30 hrs/week";
+      case "notsure":
+        return "Not sure";
+      default:
+        return "Not sure";
+    }
   }
 
 }

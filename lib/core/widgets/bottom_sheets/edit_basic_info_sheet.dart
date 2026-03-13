@@ -27,12 +27,14 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
   late TextEditingController _nameCtrl;
   late TextEditingController _designationCtrl;
   late TextEditingController _searchCtrl;
+  final FocusNode _searchFocusNode = FocusNode();
   String? selectedCountryCode;
   String? selectedCountryName;
   List<Map<String, dynamic>> countries = [];
   List<Map<String, dynamic>> filteredCountries = [];
   bool isLoadingCountries = true;
   bool isDropdownOpen = false;
+  bool hasCountries = true;
 
   final AuthUser _authUser = AuthUser();
 
@@ -44,11 +46,20 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
     _searchCtrl = TextEditingController();
     selectedCountryCode = widget.countryCode;
     _loadCountries();
+
+    // Add listener to search field for filtering
+    _searchCtrl.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    _filterCountries(_searchCtrl.text);
   }
 
   @override
   void dispose() {
+    _searchCtrl.removeListener(_onSearchChanged);
     _searchCtrl.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -67,7 +78,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
         final data = response["response"]?["data"];
         final list = data?["list"] as List?;
 
-        if (list != null) {
+        if (list != null && list.isNotEmpty) {
           setState(() {
             countries = list.map<Map<String, dynamic>>((country) {
               return {
@@ -79,6 +90,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
 
             countries.sort((a, b) => a["name"].compareTo(b["name"]));
             filteredCountries = List.from(countries);
+            hasCountries = countries.isNotEmpty;
 
             if (selectedCountryCode != null && selectedCountryCode!.isNotEmpty) {
               final currentCountry = countries.firstWhere(
@@ -88,30 +100,28 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
               selectedCountryName = currentCountry["name"];
             }
           });
+        } else {
+          // Empty list from backend
+          setState(() {
+            countries = [];
+            filteredCountries = [];
+            hasCountries = false;
+          });
         }
+      } else {
+        // API returned error or empty
+        setState(() {
+          countries = [];
+          filteredCountries = [];
+          hasCountries = false;
+        });
       }
     } catch (e) {
       debugPrint("Error loading countries: $e");
       setState(() {
-        countries = [
-          {"code": "us", "name": "United States", "fullCode": "USA"},
-          {"code": "in", "name": "India", "fullCode": "IND"},
-          {"code": "gb", "name": "United Kingdom", "fullCode": "GBR"},
-          {"code": "ca", "name": "Canada", "fullCode": "CAN"},
-          {"code": "au", "name": "Australia", "fullCode": "AUS"},
-          {"code": "af", "name": "Afghanistan", "fullCode": "AFG"},
-          {"code": "hk", "name": "Hong Kong", "fullCode": "HKG"},
-        ];
-        countries.sort((a, b) => a["name"].compareTo(b["name"]));
-        filteredCountries = List.from(countries);
-
-        if (selectedCountryCode != null && selectedCountryCode!.isNotEmpty) {
-          final currentCountry = countries.firstWhere(
-                (c) => c["code"].toLowerCase() == selectedCountryCode!.toLowerCase(),
-            orElse: () => {"name": "", "code": "", "fullCode": ""},
-          );
-          selectedCountryName = currentCountry["name"];
-        }
+        countries = [];
+        filteredCountries = [];
+        hasCountries = false;
       });
     } finally {
       setState(() {
@@ -138,9 +148,26 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
     setState(() {
       selectedCountryCode = country["code"];
       selectedCountryName = country["name"];
-      isDropdownOpen = false;
       _searchCtrl.clear();
-      _filterCountries("");
+      isDropdownOpen = false;
+      _searchFocusNode.unfocus();
+    });
+  }
+
+  void _toggleDropdown() {
+    if (!hasCountries) return; // Don't open dropdown if no countries
+
+    setState(() {
+      isDropdownOpen = !isDropdownOpen;
+      if (isDropdownOpen) {
+        _searchCtrl.clear();
+        _filterCountries("");
+        Future.delayed(const Duration(milliseconds: 100), () {
+          _searchFocusNode.requestFocus();
+        });
+      } else {
+        _searchFocusNode.unfocus();
+      }
     });
   }
 
@@ -163,72 +190,72 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
 
   Widget _buildCountryField() {
     return GestureDetector(
-      onTap: () {
-        if (!isLoadingCountries) {
-          setState(() {
-            isDropdownOpen = !isDropdownOpen;
-            if (isDropdownOpen) {
-              _searchCtrl.clear();
-              _filterCountries("");
-            }
-          });
-        }
-      },
+      onTap: _toggleDropdown,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(30),
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(
-            color: isDropdownOpen ? AppColors.primary : Colors.black12,
-            width: isDropdownOpen ? 1.5 : 1,
+            color: Colors.black12,
+            width: 1,
           ),
         ),
         child: Row(
           children: [
-            // Selected country flag and name
-            Expanded(
-              child: selectedCountryCode != null && selectedCountryCode!.isNotEmpty
-                  ? Row(
-                children: [
-                  if (selectedCountryCode!.length == 2)
-                    SizedBox(
-                      width: 24,
-                      height: 16,
-                      child: CountryFlag.fromCountryCode(
-                        selectedCountryCode!.toUpperCase(),
-                      ),
-                    )
-                  else
-                    const SizedBox(width: 24, height: 16),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      selectedCountryName ?? "Select Country",
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.black87,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+            // Flag
+            if (selectedCountryCode != null && selectedCountryCode!.isNotEmpty && selectedCountryCode!.length == 2)
+              SizedBox(
+                width: 24,
+                height: 16,
+                child: CountryFlag.fromCountryCode(
+                  selectedCountryCode!.toUpperCase(),
+                ),
               )
-                  : const Text(
-                "Select Country",
+            else
+              const SizedBox(width: 24, height: 16),
+
+            const SizedBox(width: 12),
+
+            // Country name/text field
+            Expanded(
+              child: isDropdownOpen && hasCountries
+                  ? TextField(
+                controller: _searchCtrl,
+                focusNode: _searchFocusNode,
+                decoration: const InputDecoration(
+                  hintText: "Search country...",
+                  hintStyle: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
+                  isDense: true,
+                ),
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.black87,
+                ),
+              )
+                  : Text(
+                selectedCountryName ?? (hasCountries ? "Select Country" : "No country available"),
                 style: TextStyle(
                   fontSize: 14,
-                  color: Colors.grey,
+                  color: selectedCountryName != null ? Colors.black87 : Colors.grey,
                 ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-            // Dropdown icon
-            Icon(
-              isDropdownOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-              size: 24,
-              color: Colors.grey,
-            ),
+
+            // Dropdown icon - only show if countries exist
+            if (hasCountries)
+              Icon(
+                isDropdownOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+                size: 24,
+                color: Colors.grey,
+              ),
           ],
         ),
       ),
@@ -237,13 +264,14 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
 
   Widget _buildCountryDropdown() {
     if (!isDropdownOpen) return const SizedBox.shrink();
+    if (!hasCountries) return const SizedBox.shrink();
 
     return Container(
-      margin: const EdgeInsets.only(top: 8),
+      margin: const EdgeInsets.only(top: 2),
+      height: 200,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Colors.black12),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.1),
@@ -253,119 +281,69 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
         ],
       ),
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.4, // Max 40% of screen height
+        maxHeight: MediaQuery.of(context).size.height * 0.35,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Search bar
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[50],
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.black12),
-              ),
-              child: TextField(
-                controller: _searchCtrl,
-                onChanged: _filterCountries,
-                decoration: InputDecoration(
-                  hintText: "Search country...",
-                  hintStyle: const TextStyle(color: Colors.grey),
-                  prefixIcon: const Icon(Icons.search, size: 20, color: Colors.grey),
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  suffixIcon: _searchCtrl.text.isNotEmpty
-                      ? IconButton(
-                    icon: const Icon(Icons.clear, size: 18, color: Colors.grey),
-                    onPressed: () {
-                      _searchCtrl.clear();
-                      _filterCountries("");
-                    },
-                  )
-                      : null,
-                ),
-                style: const TextStyle(fontSize: 14),
-              ),
-            ),
+      child: filteredCountries.isEmpty
+          ? const Center(
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Text(
+            "No countries found",
+            style: TextStyle(color: Colors.grey),
           ),
-          // Divider
-          const Divider(height: 1, thickness: 1, color: Colors.black12),
-          // Countries list
-          Expanded(
-            child: filteredCountries.isEmpty
-                ? const Center(
-              child: Padding(
-                padding: EdgeInsets.all(20),
-                child: Text(
-                  "No countries found",
-                  style: TextStyle(color: Colors.grey),
-                ),
-              ),
-            )
-                : Scrollbar(
-              child: ListView.separated(
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                physics: const BouncingScrollPhysics(),
-                itemCount: filteredCountries.length,
-                separatorBuilder: (context, index) => const Divider(height: 1, color: Colors.black12),
-                itemBuilder: (context, index) {
-                  final country = filteredCountries[index];
-                  final isSelected = country["code"] == selectedCountryCode;
+        ),
+      )
+          : Scrollbar(
+        child: ListView.separated(
+          padding: EdgeInsets.zero,
+          shrinkWrap: true,
+          physics: const BouncingScrollPhysics(),
+          itemCount: filteredCountries.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 2),
+          itemBuilder: (context, index) {
+            final country = filteredCountries[index];
+            final isSelected = country["code"] == selectedCountryCode;
 
-                  return Material(
-                    color: isSelected ? Colors.blue[50] : Colors.transparent,
-                    child: InkWell(
-                      onTap: () => _selectCountry(country),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        child: Row(
-                          children: [
-                            // Flag
-                            if (country["code"] is String && (country["code"] as String).length == 2)
-                              SizedBox(
-                                width: 24,
-                                height: 16,
-                                child: CountryFlag.fromCountryCode(
-                                  country["code"].toUpperCase(),
-                                ),
-                              )
-                            else
-                              const SizedBox(width: 24, height: 16),
+            return Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => _selectCountry(country),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Row(
+                    children: [
+                      // Flag
+                      if (country["code"] is String && (country["code"] as String).length == 2)
+                        SizedBox(
+                          width: 24,
+                          height: 16,
+                          child: CountryFlag.fromCountryCode(
+                            country["code"].toUpperCase(),
+                          ),
+                        )
+                      else
+                        const SizedBox(width: 24, height: 16),
 
-                            const SizedBox(width: 12),
+                      const SizedBox(width: 12),
 
-                            // Country name
-                            Expanded(
-                              child: Text(
-                                country["name"] ?? "Unknown",
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: isSelected ? AppColors.primary : Colors.black87,
-                                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                                ),
-                              ),
-                            ),
-
-                            // Check icon if selected
-                            if (isSelected)
-                              Icon(
-                                Icons.check,
-                                size: 20,
-                                color: AppColors.primary,
-                              ),
-                          ],
+                      // Country name
+                      Expanded(
+                        child: Text(
+                          country["name"] ?? "Unknown",
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.black87,
+                            fontWeight: FontWeight.normal,
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -380,14 +358,14 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
               isDropdownOpen = false;
               _searchCtrl.clear();
               _filterCountries("");
+              _searchFocusNode.unfocus();
             });
           }
         },
         child: Container(
-          height: 600,
-          padding: const EdgeInsets.only(bottom: 20),
+          height: MediaQuery.of(context).size.height * 0.8,
           decoration: BoxDecoration(
-            color: AppColors.backgroundColor,
+            color: const Color(0xFFF6F4F1),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
@@ -398,7 +376,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
               // Header (fixed at top)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.only(
@@ -408,7 +386,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                 ),
                 child: const Text(
                   'Edit Basic Info',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
 
@@ -427,7 +405,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                         controller: _nameCtrl,
                         hintText: "Enter your name",
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 15),
 
                       _label('Designation'),
                       const SizedBox(height: 8),
@@ -435,7 +413,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                         controller: _designationCtrl,
                         hintText: "Enter your designation",
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 15),
 
                       _label('Country'),
                       const SizedBox(height: 8),
@@ -445,8 +423,8 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30),
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(13),
                             border: Border.all(color: Colors.black12),
                           ),
                           child: const Row(
@@ -464,22 +442,43 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                             ],
                           ),
                         )
+                      else if (!hasCountries)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(13),
+                            border: Border.all(color: Colors.black12),
+                          ),
+                          child: const Text(
+                            "No country is available",
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        )
                       else
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _buildCountryField(),
+                            const SizedBox(height: 4),
                             _buildCountryDropdown(),
                           ],
                         ),
+
+                      // Add extra bottom padding for keyboard
+                      const SizedBox(height: 20),
                     ],
                   ),
                 ),
               ),
 
-              // Fixed button at the bottom
+              // Fixed button at the bottom (outside scrollable area)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 child: FullWidthButton(
                   title: "Save",
                   onTap: () {

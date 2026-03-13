@@ -136,7 +136,7 @@ class _EditEducationSheetState extends State<EditEducationSheet> {
       child: Container(
         padding: const EdgeInsets.only(bottom: 20),
         decoration: BoxDecoration(
-          color: AppColors.backgroundColor,
+          color: Color(0xFFF6F4F1),
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(20),
             topRight: Radius.circular(20),
@@ -148,7 +148,7 @@ class _EditEducationSheetState extends State<EditEducationSheet> {
             // Header
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.only(
@@ -158,7 +158,7 @@ class _EditEducationSheetState extends State<EditEducationSheet> {
               ),
               child: const Text(
                 'Edit Education',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
 

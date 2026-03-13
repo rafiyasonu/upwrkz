@@ -29,7 +29,8 @@ class EditRequiredDetailsSheet extends StatefulWidget {
 class _EditRequiredDetailsSheetState
     extends State<EditRequiredDetailsSheet> {
   final AuthUser _authUser = AuthUser();
-
+  bool showAllSelectedSkills = false;
+  bool showAllSuggestedSkills = false;
   /// API DATA
   Map<String, dynamic> projectTypeMap = {};
   List<dynamic> skillList = [];
@@ -53,9 +54,6 @@ class _EditRequiredDetailsSheetState
 
     for (final q in widget.screeningQuestions) {
       questionControllers.add(TextEditingController(text: q));
-    }
-    if (questionControllers.isEmpty) {
-      questionControllers.add(TextEditingController());
     }
 
     _loadOptions();
@@ -112,7 +110,7 @@ class _EditRequiredDetailsSheetState
       child: Container(
         padding: const EdgeInsets.only(bottom: 20,),
         decoration: const BoxDecoration(
-          color: AppColors.backgroundColor,
+          color: Color(0xFFF6F4F1),
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
 
@@ -164,7 +162,7 @@ class _EditRequiredDetailsSheetState
 
                       /// SKILLS (FULL STEP TWO CLONE)
                       _skillBox(),
-
+                      const SizedBox(height: 15),
                     ],
                   ),
                 ),
@@ -193,208 +191,382 @@ class _EditRequiredDetailsSheetState
 
   /// ---------------- SCREEN QUESTIONS ----------------
   Widget _screenQuestionBox() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "Add screen questions",
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+    final TextEditingController questionInputController = TextEditingController();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        /// INPUT FIELD
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: Colors.grey.shade300),
           ),
-          const SizedBox(height: 10),
-          Column(
-            children: List.generate(questionControllers.length, (index) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: OnboardingTextField(
-                        controller: questionControllers[index],
-                        label: "Add screen question",
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          questionControllers[index].dispose();
-                          questionControllers.removeAt(index);
-                        });
-                      },
-                      child: const Icon(Icons.close,
-                          color: Colors.redAccent, size: 22),
-                    ),
-                  ],
-                ),
-              );
-            }),
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  questionControllers.add(TextEditingController());
-                });
-              },
-              child: _addButton(),
-            ),
-          ),
-          Row(
+          child: Row(
             children: [
-              Checkbox(
-                value: isCoverLetterRequired,
-                activeColor: AppColors.primary,
-                onChanged: (val) =>
-                    setState(() => isCoverLetterRequired = val ?? false),
+
+              const SizedBox(width: 12),
+
+              const Icon(
+                Icons.add,
+                size: 20,
+                color: Colors.black54,
               ),
-              const Text("Required cover letter"),
+
+              const SizedBox(width: 10),
+
+              Expanded(
+                child: TextField(
+                  controller: questionInputController,
+                  decoration: const InputDecoration(
+                    hintText: "Add Screen Question (Optional)",
+                    hintStyle:
+                    TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    border: InputBorder.none,
+                  ),
+                ),
+              ),
+
+              GestureDetector(
+                onTap: () {
+                  if (questionInputController.text.trim().isEmpty) return;
+
+                  setState(() {
+                    questionControllers.add(
+                      TextEditingController(
+                        text: questionInputController.text.trim(),
+                      ),
+                    );
+
+                    questionInputController.clear();
+                  });
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    color: AppColors.primary,
+                  ),
+                  child: const Icon(
+                    Icons.check,
+                    size: 18,
+                    color: Colors.white,
+                  ),
+                ),
+              )
             ],
           ),
-        ],
-      ),
+        ),
+
+        const SizedBox(height: 12),
+
+        /// QUESTION LIST
+        if (questionControllers.isNotEmpty)
+        Column(
+          children: List.generate(questionControllers.length, (index) {
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      questionControllers[index].text,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        questionControllers[index].dispose();
+                        questionControllers.removeAt(index);
+                      });
+                    },
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.green,
+                      size: 20,
+                    ),
+                  )
+                ],
+              ),
+            );
+          }),
+        ),
+
+        /// REQUIRED COVER LETTER
+        Row(
+          children: [
+            Checkbox(
+              value: isCoverLetterRequired,
+              activeColor: AppColors.primary,
+              onChanged: (value) {
+                setState(() {
+                  isCoverLetterRequired = value ?? false;
+                });
+              },
+            ),
+            const Text(
+              "Required cover letter",
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
   /// ---------------- SKILLS ----------------
   Widget _skillBox() {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text("Add skills here",
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 10),
+    bool showAllSelectedSkills = false;
+    bool showAllSuggestedSkills = false;
 
-          TypeAheadField<Map<String, dynamic>>(
-            suggestionsCallback: (pattern) {
-              return skillList
-                  .where((skill) {
-                return skill["skill_name"]
-                    .toLowerCase()
-                    .contains(pattern.toLowerCase()) &&
-                    !selectedSkills.any(
-                          (s) => s["skill_id"] == skill["skill_id"],
-                    );
-              })
-                  .map<Map<String, dynamic>>(
-                    (skill) => Map<String, dynamic>.from(skill),
-              )
-                  .toList();
-            },
-            itemBuilder: (_, suggestion) =>
-                ListTile(title: Text(suggestion["skill_name"])),
-            onSelected: (skill) {
-              setState(() {
-                selectedSkills.add({
-                  "skill_id": skill["skill_id"].toString(),
-                  "skill_name": skill["skill_name"].toString(),
-                });
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        /// ADD SKILLS FIELD
+        TypeAheadField<Map<String, dynamic>>(
+          suggestionsCallback: (pattern) {
+            return skillList
+                .where((skill) {
+              return skill["skill_name"]
+                  .toLowerCase()
+                  .contains(pattern.toLowerCase()) &&
+                  !selectedSkills.any(
+                        (s) => s["skill_id"] == skill["skill_id"],
+                  );
+            })
+                .map<Map<String, dynamic>>(
+                    (e) => Map<String, dynamic>.from(e))
+                .toList();
+          },
+          itemBuilder: (context, suggestion) {
+            return ListTile(
+              title: Text(suggestion["skill_name"]),
+            );
+          },
+          onSelected: (skill) {
+            setState(() {
+              selectedSkills.add({
+                "skill_id": skill["skill_id"].toString(),
+                "skill_name": skill["skill_name"].toString(),
               });
-            },
-            builder: (context, controller, focusNode) {
-              return TextField(
-                controller: controller,
-                focusNode: focusNode,
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: Colors.white,
-                  labelText: "Add skills",
-                  floatingLabelBehavior: FloatingLabelBehavior.never,
-                  labelStyle: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 14,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: Colors.black12, width: 1),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: Colors.black12, width: 1),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: Colors.black12, width: 1),
-                  ),
-                  contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            });
+          },
+          builder: (context, controller, focusNode) {
+            return TextField(
+              controller: controller,
+              focusNode: focusNode,
+              cursorHeight: 20,
+              cursorColor: Colors.grey,
+              decoration: InputDecoration(
+                hintText: "Add Required Skills",
+                hintStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
+                prefixIcon: const Icon(
+                  Icons.add,
+                  size: 20,
+                  color: Colors.black54,
+                ),
+                contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(13),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(13),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(13),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+              ),
+            );
+          },
+        ),
+
+        const SizedBox(height: 12),
+
+        /// SELECTED SKILLS
+        if (selectedSkills.isNotEmpty)
+          Builder(
+            builder: (context) {
+
+              final skillsToShow = showAllSelectedSkills
+                  ? selectedSkills
+                  : selectedSkills.take(4).toList();
+
+              final remaining = selectedSkills.length - skillsToShow.length;
+
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+
+                  /// SKILL CHIPS
+                  ...skillsToShow.map((skill) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            skill["skill_name"]!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                selectedSkills.remove(skill);
+                              });
+                            },
+                            child: const Icon(
+                              Icons.close,
+                              size: 16,
+                              color: Colors.black54,
+                            ),
+                          )
+                        ],
+                      ),
+                    );
+                  }),
+
+                  /// +MORE COUNTER
+                  if (remaining > 0 && !showAllSelectedSkills)
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          showAllSelectedSkills = true;
+                        });
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: Text(
+                          "+$remaining",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               );
             },
           ),
 
+        const SizedBox(height: 12),
 
-          const SizedBox(height: 10),
+        /// SUGGESTED SKILLS
+        const Text(
+          "Suggested skills",
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
 
-          // SELECTED SKILLS
-          if (selectedSkills.isNotEmpty)
-            Wrap(
+        const SizedBox(height: 12),
+
+        Builder(
+          builder: (context) {
+
+            final suggested = suggestedSkillsFromApi;
+
+            final skillsToShow = showAllSuggestedSkills
+                ? suggested
+                : suggested.take(4).toList();
+
+            final remaining = suggested.length - skillsToShow.length;
+
+            return Wrap(
               spacing: 8,
-              children: selectedSkills.map((skill) {
-                return InputChip(
-                  label: Text(skill["name"] ?? ""),
-                  onDeleted: () {
-                    setState(() {
-                      selectedSkills.remove(skill);
-                    });
-                  },
-                );
-              }).toList(),
-            ),
+              runSpacing: 8,
+              children: [
 
-          if (selectedSkills.isNotEmpty) const SizedBox(height: 5),
+                ...skillsToShow.map((skill) {
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        selectedSkills.add(skill);
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: Text(
+                        skill["skill_name"]!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  );
+                }),
 
-          // SUGGESTED SKILLS TITLE
-          const Text(
-            "Suggested skills",
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-            ),
-          ),
-
-          const SizedBox(height: 5),
-
-          // SUGGESTED SKILLS CHIPS
-          Wrap(
-            spacing: 8,
-            children: suggestedSkillsFromApi.map((skill) {
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    selectedSkills.add(skill);
-                  });
-                },
-                child: Chip(
-                  label: Text(skill["skill_name"]!),
-                  backgroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    side: const BorderSide(color: AppColors.primary),
+                /// +MORE COUNTER
+                if (remaining > 0 && !showAllSuggestedSkills)
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        showAllSuggestedSkills = true;
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: Text(
+                        "+$remaining",
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 

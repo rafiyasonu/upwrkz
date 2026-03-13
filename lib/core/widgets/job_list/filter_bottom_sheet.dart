@@ -131,7 +131,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       child: Container(
         height: MediaQuery.of(context).size.height * 0.85, // Increased height for scroll
         decoration: const BoxDecoration(
-          color: AppColors.backgroundColor,
+          color: Color(0xFFF6F4F1),
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: FutureBuilder<JobFilterResponse?>(
@@ -189,8 +189,13 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
               // -------- PAYMENT TYPE --------
               if (f["is_hourly"] != null) {
-                selectedPaymentType = filters!.hourlyTypes
-                    .firstWhere((p) => p.value == f["is_hourly"]);
+                final value = f["is_hourly"].toString();
+
+                selectedPaymentType = filters!.hourlyTypes.firstWhere(
+                      (p) => p.value.toString() == value,
+                  orElse: () => filters!.hourlyTypes.first,
+                );
+
                 paymentCtrl.text = selectedPaymentType!.name;
               }
 
@@ -221,24 +226,70 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     required VoidCallback onTap,
     required ValueChanged<String> onChanged,
     bool enabled = true,
-    TextEditingController? searchController,
   }) {
     return CompositedTransformTarget(
       link: link,
-      child: TextField(
-        controller: controller,
-        enabled: enabled,
-        decoration: _inputDecoration(hint, enabled: enabled),
-        onTap: enabled
-            ? () {
-          onTap();
-          controller.selection = TextSelection(
-            baseOffset: 0,
-            extentOffset: controller.text.length,
-          );
-        }
-            : null,
-        onChanged: enabled ? onChanged : null,
+      child: SizedBox(
+        height: 44,
+        child: TextField(
+          controller: controller,
+          enabled: enabled,
+          readOnly: true, // behaves like dropdown
+          decoration: InputDecoration(
+            hintText: enabled ? hint : "Select category first",
+            hintStyle: TextStyle(
+              color: Colors.black54,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+
+            filled: true,
+            fillColor: enabled ? Colors.transparent : const Color(0xFFF0F0F0),
+
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 10,
+            ),
+
+            suffixIcon: Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: Colors.grey.shade500,
+              size: 20,
+            ),
+
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(13),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(13),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(13),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+
+            disabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(13),
+              borderSide: BorderSide(color: Colors.grey.shade200),
+            ),
+          ),
+
+          onTap: enabled
+              ? () {
+            onTap();
+            controller.selection = TextSelection(
+              baseOffset: 0,
+              extentOffset: controller.text.length,
+            );
+          }
+              : null,
+
+          onChanged: enabled ? onChanged : null,
+        ),
       ),
     );
   }
@@ -512,51 +563,85 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   /// -------------------- UI --------------------
 
   Widget _buildContent(BuildContext context) {
+
+    int appliedCount = [
+      selectedCategory,
+      selectedSubCategory,
+      selectedExperience,
+      selectedPaymentType,
+      selectedJobType
+    ].where((e) => e != null).length;
+// Count hourly rate filter
+    if (minBudget > 0 || isMaxChanged) {
+      appliedCount++;
+    }
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(15, 15, 15, 20),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Title with Reset button
+
+          /// drag handle
+          Center(
+            child: Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade400,
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          /// HEADER
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
                 "Filter Jobs",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              TextButton(
-                onPressed: _resetAllFilters,
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  foregroundColor: Colors.red,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
                 ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.refresh, size: 16),
-                    SizedBox(width: 4),
-                    Text(
-                      "Reset",
-                      style: TextStyle(fontSize: 14),
+              ),
+              const Spacer(),
+
+              /// filter count badge
+              if (appliedCount > 0)
+                Container(
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.black12)
+                  ),
+                  child: Text(
+                    "$appliedCount Filters Applied",
+                    style: const TextStyle(
+                      color: Color(0xFF64BE43),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                )
             ],
           ),
 
-          const SizedBox(height: 15),
+          const SizedBox(height: 18),
 
-          // Scrollable content
           Expanded(
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+
+                  /// CATEGORY
                   _searchField(
                     controller: categoryCtrl,
-                    hint: "Select Category",
+                    hint: "Select Job Category",
                     link: _categoryLink,
                     onTap: _showCategoryDropdown,
                     onChanged: _filterCategories,
@@ -564,6 +649,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
                   const SizedBox(height: 12),
 
+                  /// SPECIALITY
                   _searchField(
                     controller: specialityCtrl,
                     hint: "Select Speciality",
@@ -573,31 +659,60 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     onChanged: _filterSubCategories,
                   ),
 
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
 
-                  _searchField(
-                    controller: experienceCtrl,
-                    hint: "Experience Level",
-                    link: _experienceLink,
-                    onTap: _showExperienceDropdown,
-                    onChanged: _filterExperience,
+                  /// EXPERIENCE
+                  const Text(
+                    "Select Experience",
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
 
                   const SizedBox(height: 12),
 
-                  _searchField(
-                    controller: paymentCtrl,
-                    hint: "Payment Type",
-                    link: _paymentLink,
-                    onTap: _showPaymentDropdown,
-                    onChanged: _filterPayment,
+                  Row(
+                    children: filters!.experienceLevels.map((exp) {
+                      return Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: _experienceCard(
+                            exp,
+                            selectedExperience?.id == exp.id,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  /// PAYMENT TYPE
+                  const Text(
+                    "Payment Type",
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
 
                   const SizedBox(height: 12),
 
+                  Row(
+                    children: filters!.hourlyTypes.map((p) {
+                      return Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: _paymentChip(
+                            p,
+                            selectedPaymentType?.value == p.value,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  /// JOB TYPE
                   _searchField(
                     controller: jobTypeCtrl,
-                    hint: "Job Type",
+                    hint: "Select Job Type",
                     link: _jobTypeLink,
                     onTap: _showJobTypeDropdown,
                     onChanged: _filterJobType,
@@ -605,39 +720,36 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
                   const SizedBox(height: 20),
 
+                  /// HOURLY RATE
                   const Text(
-                    "Budget Range",
+                    "Hourly Rate",
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
 
-                  const SizedBox(height: 8),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "₹${minBudget.round()}",
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                      Text(
-                        "₹${maxBudget.round()}",
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ],
-                  ),
+                  const SizedBox(height: 10),
 
                   SliderTheme(
                     data: SliderTheme.of(context).copyWith(
-                      trackHeight: 4,
+                      trackHeight: 6,
+
+                      activeTrackColor: const Color(0xFF64BE43),
+                      inactiveTrackColor: Colors.white70,
+
                       overlayShape: SliderComponentShape.noOverlay,
-                      rangeThumbShape:
-                      const RoundRangeSliderThumbShape(enabledThumbRadius: 8),
+
+                      rangeThumbShape: const RoundRangeSliderThumbShape(
+                        enabledThumbRadius: 10,
+                      ),
+
+                      thumbColor: Colors.white,
+
+                      rangeTrackShape: const RoundedRectRangeSliderTrackShape(),
+
                     ),
                     child: RangeSlider(
                       min: 0,
                       max: 10000,
                       values: RangeValues(minBudget, maxBudget),
-                      activeColor: AppColors.primary,
                       onChanged: (v) {
                         setState(() {
                           minBudget = v.start;
@@ -647,23 +759,63 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       },
                     ),
                   ),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("\$${minBudget.round()}"),
+                      Text("\$${maxBudget.round()}"),
+                    ],
+                  ),
                 ],
               ),
             ),
           ),
 
-          // Buttons row
+          const SizedBox(height: 12),
+
+          /// BUTTONS
           Row(
             children: [
-              // // Apply Button
+
+              /// RESET
+              Expanded(
+                child: GestureDetector(
+                  onTap: _resetAllFilters,
+                  child: Container(
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: Color(0xFFEDEEED),
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        "Reset",
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              /// APPLY
               Expanded(
                 child: SizedBox(
-                  height: 48,
+                  height: 50,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: Color(0xFF64BE43),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
                     ),
                     onPressed: () {
+
                       final Map<String, dynamic> filters = {
                         "category": selectedCategory?.id,
                         "sub_category": selectedSubCategory?.id,
@@ -672,8 +824,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         "job_type": selectedJobType?.value,
                         "min": minBudget.round(),
                       };
-
-                      // ✅ SEND MAX ONLY IF USER CHANGED IT
                       if (isMaxChanged) {
                         filters["max"] = maxBudget.round();
                       }
@@ -691,8 +841,108 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 ),
               ),
             ],
-          ),
+          )
         ],
+      ),
+    );
+  }
+
+  Widget _experienceCard(ExperienceLevel exp, bool selected) {
+
+    IconData icon;
+
+    if (exp.name == "Beginner") {
+      icon = Icons.trending_up;
+    } else if (exp.name == "Intermediate") {
+      icon = Icons.flash_on;
+    } else {
+      icon = Icons.workspace_premium;
+    }
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedExperience = exp;
+        });
+      },
+      child: Container(
+        height: 70,
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFFEFF9EB) : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: selected ? Color(0xFF64BE43): Colors.grey.shade300,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+
+            Icon(
+              icon,
+              size: 20,
+              color: selected ? Color(0xFF64BE43) : Colors.grey,
+            ),
+
+            const SizedBox(height: 4),
+
+            Text(
+              exp.name,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: selected ? Color(0xFF64BE43) : Colors.grey,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _paymentChip(SimpleOption option, bool selected) {
+
+    IconData icon =
+    option.name == "Hourly" ? Icons.access_time : Icons.calendar_today;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedPaymentType = option;
+        });
+      },
+      child: Container(
+        height: 40,
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFFEFF9EB) : Colors.transparent,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+            color: selected ? Color(0xFF64BE43) : Colors.grey.shade300,
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+
+            Icon(
+              icon,
+              size: 18,
+              color: selected ? Color(0xFF64BE43) : Colors.grey,
+            ),
+
+            const SizedBox(width: 6),
+
+            Text(
+              option.name,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: selected ? Color(0xFF64BE43) : Colors.grey,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

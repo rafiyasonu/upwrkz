@@ -1,17 +1,9 @@
-import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
-
-import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
-import 'package:upwrkz/features/profile_onboarding/presentation/pages/skills.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
-import '../../../../core/widgets/textfields/my_text_field.dart';
 import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
-import '../../../../core/widgets/textfields/onboarding_half_dropdown.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 
 import 'package:intl/intl.dart';
@@ -141,366 +133,422 @@ class _PersonalDetailsState extends State<PersonalDetails> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 40),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Back Button
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
+      backgroundColor: Color(0xFFF6F4F1),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+        
+              /// TOP BAR
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 0),
+                  const Text(
+                    "Hourly Rate & Availiblity",
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 25),
+        
+              /// STEP INDICATOR
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: Column(
+                  children: [
+        
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+        
+                        /// 01 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF4C9C2F),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "06",
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+        
+                        const SizedBox(width: 8),
+        
+                        const Text(
+                          "/",
+                          style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF4C9C2F)
+                          ),
+                        ),
+        
+                        const SizedBox(width: 8),
+        
+                        /// 04 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Color(0xFF4C9C2F),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "04",
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF4C9C2F),
+                                    fontSize: 12
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
-                      child: Icon(
-                        Icons.arrow_back_ios,
-                        size: 18,
-                        color: Colors.black,
+        
+                    const SizedBox(height: 8),
+        
+                    /// PROGRESS BAR
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(30),
+                      child: SizedBox(
+                        height: 5,
+                        child: Stack(
+                          children: [
+        
+                            /// Background
+                            Container(
+                              width: double.infinity,
+                              color: Colors.grey.shade300,
+                            ),
+        
+                            /// Gradient Progress
+                            FractionallySizedBox(
+                              widthFactor: 1.0, // progress value
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Color(0xFF255812),
+                                      Color(0xFF4FBE27),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
+                    )
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 35),
 
-            // Top Step Indicator
+        
+              // const Text(
+              //   "Language",
+              //   style: TextStyle(
+              //     fontWeight: FontWeight.w600,
+              //     color: Colors.black87,
+              //     fontSize: 13,
+              //   ),
+              // ),
+              //
+              // const SizedBox(height: 8),
+              // Row(
+              //   children: [
+              //     Expanded(
+              //       child: OnboardingHalfDropdown(
+              //         value: selectedLanguageName,
+              //         items: languageOptions.map((e) => e["name"]!).toList(),
+              //         onChanged: (value) {
+              //           final selected = languageOptions.firstWhere(
+              //                 (e) => e["name"] == value,
+              //           );
+              //
+              //           setState(() {
+              //             selectedLanguageName = selected["name"];
+              //             selectedLanguageId = selected["id"];
+              //           });
+              //         },
+              //       ),
+              //     ),
+              //     const SizedBox(width: 8),
+              //     Expanded(
+              //       child: OnboardingHalfDropdown(
+              //         value: selectedLanguageLevelName,
+              //         items: languageLevelOptions.map((e) => e["name"]!).toList(),
+              //         onChanged: (value) {
+              //           final selected = languageLevelOptions.firstWhere(
+              //                 (e) => e["name"] == value,
+              //           );
+              //
+              //           setState(() {
+              //             selectedLanguageLevelName = selected["name"];
+              //             selectedLanguageLevelId = selected["id"];
+              //           });
+              //         },
+              //       ),
+              //     ),
+              //   ],
+              // ),
+              //
+              // const SizedBox(height: 15),
+        
+              const Text(
+                "Hourly Rate",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 8),
+              OnboardingTextField(
+                controller: amountController,
+                label: "Amount",
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                ],
+              ),
+        
+              const SizedBox(height: 15),
+              const Text(
+                "Availability Status",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 2),
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Text(
-                    "1",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        availabilityStatus = AvailabilityStatus.available;
+                        selectedAvailabilityName = null;
+                        selectedAvailabilityKey = null;
+                      });
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Radio<AvailabilityStatus>(
+                          value: AvailabilityStatus.available,
+                          groupValue: availabilityStatus,
+                          activeColor: AppColors.primary,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                          onChanged: (value) {
+                            setState(() {
+                              availabilityStatus = value!;
+                            });
+                          },
+                        ),
+                        const Text("Available"),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        availabilityStatus = AvailabilityStatus.notAvailable;
+                        selectedAvailabilityName = null;
+                        selectedAvailabilityKey = null;
+                        dobController.clear();
+                      });
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Radio<AvailabilityStatus>(
+                          value: AvailabilityStatus.notAvailable,
+                          groupValue: availabilityStatus,
+                          activeColor: AppColors.primary,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                          onChanged: (value) {
+                            setState(() {
+                              availabilityStatus = value!;
+                            });
+                          },
+                        ),
+                        const Text("Not available"),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+              const SizedBox(height: 10),
+            if (availabilityStatus == AvailabilityStatus.available) ...[
                 const Text(
-                  "/",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Text(
-                    "4",
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  "Availability Per Week",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                    fontSize: 13,
                   ),
                 ),
-              ],
-            ),
-
-            const SizedBox(height: 20),
-            const Center(
-              child: Text(
-                "Add more details",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // const Text(
-            //   "Language",
-            //   style: TextStyle(
-            //     fontWeight: FontWeight.w600,
-            //     color: Colors.black87,
-            //     fontSize: 13,
-            //   ),
-            // ),
-            //
-            // const SizedBox(height: 8),
-            // Row(
-            //   children: [
-            //     Expanded(
-            //       child: OnboardingHalfDropdown(
-            //         value: selectedLanguageName,
-            //         items: languageOptions.map((e) => e["name"]!).toList(),
-            //         onChanged: (value) {
-            //           final selected = languageOptions.firstWhere(
-            //                 (e) => e["name"] == value,
-            //           );
-            //
-            //           setState(() {
-            //             selectedLanguageName = selected["name"];
-            //             selectedLanguageId = selected["id"];
-            //           });
-            //         },
-            //       ),
-            //     ),
-            //     const SizedBox(width: 8),
-            //     Expanded(
-            //       child: OnboardingHalfDropdown(
-            //         value: selectedLanguageLevelName,
-            //         items: languageLevelOptions.map((e) => e["name"]!).toList(),
-            //         onChanged: (value) {
-            //           final selected = languageLevelOptions.firstWhere(
-            //                 (e) => e["name"] == value,
-            //           );
-            //
-            //           setState(() {
-            //             selectedLanguageLevelName = selected["name"];
-            //             selectedLanguageLevelId = selected["id"];
-            //           });
-            //         },
-            //       ),
-            //     ),
-            //   ],
-            // ),
-            //
-            // const SizedBox(height: 15),
-
-            const Text(
-              "Hourly Rate",
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-                fontSize: 13,
-              ),
-            ),
-            const SizedBox(height: 8),
-            OnboardingTextField(
-              controller: amountController,
-              label: "Amount",
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-              ],
-            ),
-
-            const SizedBox(height: 15),
-            const Text(
-              "Availability Status",
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-                fontSize: 13,
-              ),
-            ),
-            const SizedBox(height: 2),
-          Row(
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: () {
-                    setState(() {
-                      availabilityStatus = AvailabilityStatus.available;
-                      selectedAvailabilityName = null;
-                      selectedAvailabilityKey = null;
-                    });
-                  },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Radio<AvailabilityStatus>(
-                        value: AvailabilityStatus.available,
-                        groupValue: availabilityStatus,
-                        activeColor: AppColors.primary,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
-                        onChanged: (value) {
-                          setState(() {
-                            availabilityStatus = value!;
-                          });
-                        },
-                      ),
-                      const Text("Available"),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: InkWell(
-                  onTap: () {
-                    setState(() {
-                      availabilityStatus = AvailabilityStatus.notAvailable;
-                      selectedAvailabilityName = null;
-                      selectedAvailabilityKey = null;
-                      dobController.clear();
-                    });
-                  },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Radio<AvailabilityStatus>(
-                        value: AvailabilityStatus.notAvailable,
-                        groupValue: availabilityStatus,
-                        activeColor: AppColors.primary,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
-                        onChanged: (value) {
-                          setState(() {
-                            availabilityStatus = value!;
-                          });
-                        },
-                      ),
-                      const Text("Not available"),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-            const SizedBox(height: 10),
-          if (availabilityStatus == AvailabilityStatus.available) ...[
-              const Text(
-                "Availability Per Week",
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 10),
-            OnboardingDropdownField(
-              value: selectedAvailabilityName,
-              hintText: "Select Hours",
-              items: availabilityOptions.map((e) => e["name"]!).toList(),
-              onChanged: (value) {
-                final selected = availabilityOptions.firstWhere(
-                      (e) => e["name"] == value,
-                );
-
-                setState(() {
-                  selectedAvailabilityName = selected["name"];
-                  selectedAvailabilityKey = selected["key"]; // ✅ THIS WAS MISSING
-                });
-              },
-            ),
-          ],
-
-            if (availabilityStatus == AvailabilityStatus.notAvailable) ...[
-              const Text(
-                "When will you be available?",
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 10),
-              DateSelectField(
-                controller: dobController,
-                hint: "Select Date",
-                onTap: () {
-                  _selectDate(context);
+                const SizedBox(height: 10),
+              OnboardingDropdownField(
+                value: selectedAvailabilityName,
+                hintText: "Select Hours",
+                items: availabilityOptions.map((e) => e["name"]!).toList(),
+                onChanged: (value) {
+                  final selected = availabilityOptions.firstWhere(
+                        (e) => e["name"] == value,
+                  );
+        
+                  setState(() {
+                    selectedAvailabilityName = selected["name"];
+                    selectedAvailabilityKey = selected["key"]; // ✅ THIS WAS MISSING
+                  });
                 },
               ),
             ],
-
-            const SizedBox(height: 30),
-
-            FullWidthButton(
-              title: "Submit Profile",
-              onTap: () async {
-
-                // -------- SAVE LANGUAGE --------
-                // if (selectedLanguageId != null && selectedLanguageLevelId != null) {
-                //   final langResponse = await _authUser.callApi(
-                //     method: "POST",
-                //     api: "/user/save_profile",
-                //     extraQuery: {
-                //       "for": "language",
-                //     },
-                //     data: {
-                //       "language": selectedLanguageId,
-                //       "language_preference": selectedLanguageLevelId,
-                //     },
-                //   );
-                //
-                //   if (langResponse == null || langResponse["status"] != 1) {
-                //     ScaffoldMessenger.of(context).showSnackBar(
-                //       const SnackBar(content: Text("Failed to save language")),
-                //     );
-                //     return;
-                //   }
-                //
-                //   // Save to profileData for next screen
-                //   widget.profileData["language"] ??= [];
-                //   widget.profileData["language"].add({
-                //     "id": langResponse["response"]["data"]["id"],
-                //     "language": selectedLanguageName,
-                //     "level": selectedLanguageLevelName,
-                //   });
-                // }
-
-                final Map<String, dynamic> payload = {};
-
-// Hourly
-                payload["hourly"] = amountController.text.trim();
-
-// Availability
-                if (availabilityStatus == AvailabilityStatus.available) {
-                  payload.addAll({
-                    "is_available": "1",
-                    "available_per_week": selectedAvailabilityKey ?? "NotSure",
-                  });
-                } else {
-                  payload.addAll({
-                    "is_available": "0",
-                    "available_per_week": "",
-                    "not_available_until":
-                    DateFormat('yyyy-MM-dd').format(selectedAvailableDate!),
-                  });
-                }
-
-                final response = await _authUser.callApi(
-                  method: "POST",
-                  api: "/user/save_profile",
-                  extraQuery: {
-                    "for": "hourly_rate",
+        
+              if (availabilityStatus == AvailabilityStatus.notAvailable) ...[
+                const Text(
+                  "When will you be available?",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                DateSelectField(
+                  controller: dobController,
+                  hint: "Select Date",
+                  onTap: () {
+                    _selectDate(context);
                   },
-                  data: payload,
-                );
+                ),
+              ],
 
-                print("📥 FINAL RESPONSE = $response");
-
-                if (response != null && response["status"] == 1) {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => EditProfile(),
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Failed to save profile details")),
-                  );
-                }
-
-              },
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+        bottomNavigationBar:    Padding(
+          padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+          child: FullWidthButton(
+            title: "Submit Profile",
+            onTap: () async {
+
+              // -------- SAVE LANGUAGE --------
+              // if (selectedLanguageId != null && selectedLanguageLevelId != null) {
+              //   final langResponse = await _authUser.callApi(
+              //     method: "POST",
+              //     api: "/user/save_profile",
+              //     extraQuery: {
+              //       "for": "language",
+              //     },
+              //     data: {
+              //       "language": selectedLanguageId,
+              //       "language_preference": selectedLanguageLevelId,
+              //     },
+              //   );
+              //
+              //   if (langResponse == null || langResponse["status"] != 1) {
+              //     ScaffoldMessenger.of(context).showSnackBar(
+              //       const SnackBar(content: Text("Failed to save language")),
+              //     );
+              //     return;
+              //   }
+              //
+              //   // Save to profileData for next screen
+              //   widget.profileData["language"] ??= [];
+              //   widget.profileData["language"].add({
+              //     "id": langResponse["response"]["data"]["id"],
+              //     "language": selectedLanguageName,
+              //     "level": selectedLanguageLevelName,
+              //   });
+              // }
+
+              final Map<String, dynamic> payload = {};
+
+              // Hourly
+              payload["hourly"] = amountController.text.trim();
+
+              // Availability
+              if (availabilityStatus == AvailabilityStatus.available) {
+                payload.addAll({
+                  "is_available": "1",
+                  "available_per_week": selectedAvailabilityKey ?? "NotSure",
+                });
+              } else {
+                payload.addAll({
+                  "is_available": "0",
+                  "available_per_week": "",
+                  "not_available_until":
+                  DateFormat('yyyy-MM-dd').format(selectedAvailableDate!),
+                });
+              }
+
+              final response = await _authUser.callApi(
+                method: "POST",
+                api: "/user/save_profile",
+                extraQuery: {
+                  "for": "hourly_rate",
+                },
+                data: payload,
+              );
+
+              print("📥 FINAL RESPONSE = $response");
+
+              if (response != null && response["status"] == 1) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => EditProfile(),
+                  ),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Failed to save profile details")),
+                );
+              }
+
+            },
+          ),
+        ),
     );
   }
 }

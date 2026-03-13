@@ -17,7 +17,7 @@ class OnboardingHalfDropdown extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.height = 48,
-    this.borderRadius = 30,
+    this.borderRadius = 13,
     this.borderColor = Colors.black12,
     this.iconColor = Colors.grey,
   });
@@ -48,7 +48,7 @@ class OnboardingHalfDropdown extends StatelessWidget {
             value: e,
             child: Text(
               e,
-              style: const TextStyle(color: Colors.black),
+              style: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ),
         )
@@ -74,7 +74,7 @@ class OnboardingHalfDropdown extends StatelessWidget {
           height: height,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(color: borderColor),
           ),

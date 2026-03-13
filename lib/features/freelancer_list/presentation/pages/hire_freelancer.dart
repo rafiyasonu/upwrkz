@@ -214,7 +214,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
     // Prepare data for API
     final Map<String, dynamic> hireData = {
       "pid": widget.projectId,
-      "bid": widget.memberId,
+      "bid": widget.bidId,
       "title": contractTitleController.text,
       "is_hourly": isHourly ? "1" : "0",
       "bid_details": descriptionController.text,

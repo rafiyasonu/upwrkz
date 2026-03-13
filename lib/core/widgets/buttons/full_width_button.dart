@@ -12,7 +12,7 @@ class FullWidthButton extends StatelessWidget {
     super.key,
     required this.title,
     required this.onTap,
-    this.color = AppColors.primary,
+    this.color = const Color(0xFF64BE43),
     this.textColor = Colors.white,
   });
 
@@ -21,7 +21,7 @@ class FullWidthButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 48,
+        height: 46,
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(30),
@@ -31,7 +31,7 @@ class FullWidthButton extends StatelessWidget {
           title,
           style: TextStyle(
             color: textColor,
-            fontSize: 17,
+            fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
         ),

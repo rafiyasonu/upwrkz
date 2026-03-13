@@ -770,11 +770,18 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     String projectTitle = proposal["project_title"] ?? "Project";
 
     // Get bid amount/rate
-    String bidAmount = "\$${proposal["bid_amount"]}";
-    if (proposal["bid_by_project"] == "1") {
-      bidAmount = "\$${proposal["bid_amount"]} (Fixed)";
+    String bidAmount = "";
+    String amount = proposal["bid_amount"]?.toString() ?? "0";
+
+    bool isHourly = proposal["is_hourly"] == "1";
+    bool isFixed = proposal["is_fixed"] == "1";
+
+    if (isHourly) {
+      bidAmount = "\$$amount/hr";
+    } else if (isFixed) {
+      bidAmount = "\$$amount";
     } else {
-      bidAmount = "\$${proposal["bid_amount"]}/hr";
+      bidAmount = "\$$amount";
     }
 
     // Get review count
@@ -935,11 +942,15 @@ class _EmployerDashboardState extends State<EmployerDashboard>
             child: InkWell(
               borderRadius: BorderRadius.circular(30),
               onTap: () {
+                String bidId = proposal["bid_id"]?.toString() ?? "";
+
+                print("🟢 Bid ID: $bidId");
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) =>
-                        ApplicationDetailsScreen(),
+                    builder: (_) => ApplicationDetailsScreen(
+                      bidId: bidId,
+                    ),
                   ),
                 );
               },
@@ -1095,3 +1106,4 @@ class EmployerContractCard extends StatelessWidget {
     );
   }
 }
+

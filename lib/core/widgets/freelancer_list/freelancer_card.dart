@@ -29,7 +29,7 @@ class FreelancerCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 15),
         // elevation: 1,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Padding(
           padding: const EdgeInsets.all(10),
@@ -71,40 +71,77 @@ class FreelancerCard extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 1),
-                        Row(
-                          children: List.generate(
-                            freelancer.rating.round(),
-                                (_) => const Icon(Icons.star, size: 14, color: Colors.amber),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.backgroundColor,
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                        ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min, // prevents full width
+                            children: [
+                              // ...List.generate(
+                              //   (freelancer.rating ?? 0).round(),
+                              //       (_) => const Icon(
+                              //     Icons.star,
+                              //     size: 14,
+                              //     color: Colors.amber,
+                              //   ),
+                              // ),
+
+                              const Icon(
+                                Icons.star,
+                                size: 14,
+                                color: Colors.amber,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '(${freelancer.rating ?? 0})',
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
                       ],
                     ),
                   ),
       
                   /// Favorite Icon
-                  Icon(
-                    freelancer.isFav ? Icons.favorite : Icons.favorite_border,
-                    color: AppColors.primary,
-                  ),
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Color(0xFF4C9C2F)),
+                    ),
+                    child: const Icon(
+                      Icons.favorite_border,
+                      color: Color(0xFF4C9C2F),
+                      size: 20,
+                    ),
+                  )
       
                 ],
               ),
       
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
       
               /// Location & Rate
               Row(
                 children: [
-                  const Icon(Icons.location_on, size: 14, color: Colors.black26),
+                  const Icon(Icons.location_on, size: 14, color: Colors.black38),
                   const SizedBox(width: 2),
                   Text(
                     freelancer.country,
-                    style: const TextStyle(color: Colors.black38, fontSize: 12),
+                    style: const TextStyle(color: Colors.black54, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
                   Text(
                     "\$${freelancer.hourlyRate} / hr",
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
                   ),
       
                 ],
@@ -132,21 +169,57 @@ class FreelancerCard extends StatelessWidget {
       
               /// Buttons
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+
+
+
+
+                  /// Job Success
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFFC107),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.trending_up,
+                          size: 12,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Row(
+                        children: [
+                          Text(
+                            "${freelancer.successRate}%",
+                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: Color(0xFF64BE43)),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            "Job Success",
+                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+
                   GestureDetector(
                     onTap: () {
                       showHireFreelancerDialog(context);
                     },
                     child: Container(
-                      height: 38,
+                      height: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: Color(0xFF64BE43),
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: const Padding(
-                        padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+                        padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
                         child: Text(
                           "Hire Freelancer",
                           style: TextStyle(
@@ -157,20 +230,6 @@ class FreelancerCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
-
-                  const SizedBox(width: 15),
-
-                  /// Job Success
-                  Row(
-                    children: [
-                      const Icon(Icons.trending_up, color: Colors.green, size: 15),
-                      const SizedBox(width: 5),
-                      Text(
-                        "Job Success: ${freelancer.successRate}%",
-                        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -187,9 +246,9 @@ class FreelancerCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(40),
-        border: Border.all(color: Colors.green),
+        color: Colors.grey.shade100
       ),
-      child: Text(text, style: const TextStyle(color: Colors.green, fontSize: 11)),
+      child: Text(text, style: const TextStyle(color: Colors.black54, fontSize: 11, fontWeight: FontWeight.w600)),
     );
   }
 

@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/colors.dart';
-import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/freelancer_list/freelancer_card.dart';
 import '../../../../core/widgets/freelancer_list/freelancer_filter_bottomsheet.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/freelancer_model.dart';
 import '../../services/freelancer_service.dart';
 
@@ -30,8 +30,6 @@ class _FreelancerListState extends State<FreelancerList> {
   bool isLoading = true;
   List<Freelancer> freelancers = [];
 
-  int selectedIndex = 0; // default tab
-  final navItems = buildNavItems();
   String selectedSortLabel = "Relevance";
   String? selectedSortBy; // ✅ null means relevance
 
@@ -122,198 +120,384 @@ class _FreelancerListState extends State<FreelancerList> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
-          child: Column(
-            children: [
-              // ---------------- HEADER ----------------
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Image.asset("assets/images/logo.png", height: 35),
-                  GestureDetector(
-                    child: const Icon(
-                      Icons.notifications,
-                      size: 25,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ],
-              ),
-
-              // ---------------- SEARCH BAR ----------------
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 6, 0, 18),
-                child: Row(
+    return WillPopScope(
+      onWillPop: () async {
+        Navigator.pop(context);
+        return true;
+      },
+      child: Scaffold(
+        backgroundColor: Color(0xFFF6F4F1),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
+            child: Column(
+              children: [
+                // ---------------- HEADER with Back and Title ----------------
+                Row(
                   children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: AppColors.primary.withOpacity(0.2)),
-                        ),
-                        height: 42,
-                        child: Row(
-                          children: [
-                            const Icon(Icons.search, color: Colors.black54, size: 20),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: TextField(
-                                controller: searchController,
-                                cursorColor: Colors.black45,
-                                cursorHeight: 18,
-                                decoration: const InputDecoration(
-                                  hintText: "Search talent",
-                                  border: InputBorder.none,
-                                  hintStyle: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.black54,
-                                    height: 1.9,
-                                  ),
+                    /// Back
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
+                      child: const Icon(
+                        Icons.arrow_back,
+                        size: 24,
+                        color: Colors.black,
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    /// Title
+                    const Text(
+                      "Freelancers",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    const Spacer(),
+
+                    /// Notification icon
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const NotificationScreen(),
+                          ),
+                        );
+                      },
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            height: 40,
+                            width: 40,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Color(0xFF1F5F1A), // dark green background
+                            ),
+                            child: const Icon(
+                              Icons.notifications_none,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                          ),
+
+                          /// Notification Dot
+                          Positioned(
+                            top: -2,
+                            right: -2,
+                            child: Container(
+                              height: 14,
+                              width: 14,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF7ED321), // light green
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
                                 ),
-                                onChanged: (value) {
-                                  if (_debounce?.isActive ?? false) _debounce!.cancel();
-
-                                  _debounce = Timer(const Duration(milliseconds: 500), () {
-                                    setState(() {
-                                      searchTerm = value.trim();
-                                      isLoading = true;
-                                    });
-
-                                    loadFreelancers(
-                                      skills: selectedSkills,
-                                      country: selectedCountry,
-                                      maxRate: selectedMaxRate,
-                                      sortBy: selectedSortBy,
-                                      term: searchTerm, // 🔥 search by name
-                                    );
-                                  });
-                                },
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(width: 4),
-
-                    // ---------------- SORT BY ----------------
-                    Theme(
-                      data: Theme.of(context).copyWith(
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                      ),
-                      child: PopupMenuButton<String>(
-                        onSelected: (value) {
-                          setState(() {
-                            selectedSortLabel = value;
-                            selectedSortBy = sortMap[value]; // may be null
-                            isLoading = true;
-                          });
-
-                          loadFreelancers(
-                            skills: selectedSkills,
-                            country: selectedCountry,
-                            maxRate: selectedMaxRate,
-                            sortBy: selectedSortBy,
-                            term: searchTerm,
-                          );
-                        },
-
-                        itemBuilder: (context) => const [
-                          PopupMenuItem(
-                            value: "Relevance",
-                            height: 35,
-                            child: Text("Relevance"),
-                          ),
-                          PopupMenuItem(
-                            value: "Rating",
-                            height: 35,
-                            child: Text("Rating"),
-                          ),
-                          PopupMenuItem(
-                            value: "Newest",
-                            height: 35,
-                            child: Text("Newest"),
-                          ),
-                          PopupMenuItem(
-                            value: "Oldest",
-                            height: 35,
-                            child: Text("Oldest"),
                           ),
                         ],
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        offset: const Offset(0, 46),
-                        color: Colors.white,
-                        child: Container(
-                          height: 42,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(
-                              color: AppColors.primary.withOpacity(0.2),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.swap_vert, size: 18, color: AppColors.primary),
-                              const SizedBox(width: 4),
-                              Text(
-                                selectedSortLabel,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const Icon(
-                                Icons.keyboard_arrow_down,
-                                color: AppColors.primary,
-                                size: 20,
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
-                    ),
-
-                    const SizedBox(width: 4),
-
-                    // ---------------- FILTER ----------------
-                    GestureDetector(
-                      onTap: _openFilterSheet,
-                      child: const Icon(
-                        Icons.sort,
-                        color: AppColors.primary,
-                        size: 24,
-                      ),
-                    ),
+                    )
                   ],
                 ),
 
+                // ---------------- SEARCH FIELD ----------------
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 20, 0, 18),
+                  child: Container(
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(25),
+                      border: Border.all(
+                        color: Colors.grey.shade300,
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 15),
+                        const Icon(
+                          Icons.search,
+                          color: Colors.grey,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: searchController,
+                            decoration: const InputDecoration(
+                              hintText: "Find talent...",
+                              hintStyle: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 15,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                            onChanged: (value) {
+                              if (_debounce?.isActive ?? false) _debounce!.cancel();
+
+                              _debounce = Timer(const Duration(milliseconds: 500), () {
+                                setState(() {
+                                  searchTerm = value.trim();
+                                  isLoading = true;
+                                });
+
+                                loadFreelancers(
+                                  skills: selectedSkills,
+                                  country: selectedCountry,
+                                  maxRate: selectedMaxRate,
+                                  sortBy: selectedSortBy,
+                                  term: searchTerm,
+                                );
+                              });
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // ---------------- Freelancer LIST ----------------
+                Expanded(
+                  child: isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : freelancers.isEmpty
+                      ? const Center(child: Text("No freelancers found"))
+                      : ListView.builder(
+                    itemCount: freelancers.length,
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 0),
+                        child: FreelancerCard(freelancer: freelancers[index]),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // ---------------- BOTTOM FILTER AND SORT BAR ----------------
+        bottomNavigationBar: Container(
+          height: 60,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(
+              top: BorderSide(color: Colors.black12),
+            ),
+          ),
+          child: Row(
+            children: [
+
+              /// Sort
+              Expanded(
+                child: InkWell(
+                  onTap: () async {
+                    String tempSort = selectedSortLabel;
+
+                    final value = await showModalBottomSheet<String>(
+                      context: context,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+                      ),
+                      builder: (context) {
+                        return StatefulBuilder(
+                          builder: (context, setModalState) {
+                            return Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+
+                                  /// drag handle
+                                  Container(
+                                    width: 40,
+                                    height: 4,
+                                    margin: const EdgeInsets.only(bottom: 15),
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.shade300,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+
+                                  /// title
+                                  const Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      "Sort",
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 0),
+
+                                  Divider(color: Colors.black12),
+
+                                  /// Relevance
+                                  Theme(
+                                    data: Theme.of(context).copyWith(
+                                        unselectedWidgetColor: const Color(0xFF64BE43) // inactive radio color
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        RadioListTile<String>(
+                                          value: "Relevance",
+                                          groupValue: tempSort,
+                                          activeColor: const Color(0xFF64BE43),
+                                          title: const Text("Relevance",
+                                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                          onChanged: (v) {
+                                            setModalState(() {
+                                              tempSort = v!;
+                                            });
+                                          },
+                                        ),
+
+                                        /// Rating (ADD THIS MISSING OPTION)
+                                        RadioListTile<String>(
+                                          value: "Rating",
+                                          groupValue: tempSort,
+                                          activeColor: const Color(0xFF64BE43),
+                                          title: const Text("Rating",
+                                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                          onChanged: (v) {
+                                            setModalState(() {
+                                              tempSort = v!;
+                                            });
+                                          },
+                                        ),
+
+                                        /// Newest
+                                        RadioListTile<String>(
+                                          value: "Newest",
+                                          groupValue: tempSort,
+                                          activeColor: const Color(0xFF64BE43),
+                                          title: const Text("Newest",
+                                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                          onChanged: (v) {
+                                            setModalState(() {
+                                              tempSort = v!;
+                                            });
+                                          },
+                                        ),
+
+                                        /// Oldest
+                                        RadioListTile<String>(
+                                          value: "Oldest",
+                                          groupValue: tempSort,
+                                          activeColor: const Color(0xFF64BE43),
+                                          title: const Text("Oldest",
+                                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                          onChanged: (v) {
+                                            setModalState(() {
+                                              tempSort = v!;
+                                            });
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 15),
+
+                                  /// Apply button
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: 44,
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(0xFF64BE43),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(30),
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        Navigator.pop(context, tempSort);
+                                      },
+                                      child: const Text(
+                                        "Apply",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    );
+
+                    if (value != null) {
+                      setState(() {
+                        selectedSortLabel = value;
+
+                        if (value == "Relevance") {
+                          selectedSortBy = null;
+                        } else if (value == "Rating") {
+                          selectedSortBy = "rating";  // ADD THIS
+                        } else if (value == "Newest") {
+                          selectedSortBy = "latest";
+                        } else if (value == "Oldest") {
+                          selectedSortBy = "old";
+                        }
+
+                        isLoading = true;
+                      });
+
+                      loadFreelancers(
+                        skills: selectedSkills,
+                        country: selectedCountry,
+                        maxRate: selectedMaxRate,
+                        sortBy: selectedSortBy,
+                        term: searchTerm,
+                      );
+                    }
+                  },
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.swap_vert, color: Colors.black54),
+                      SizedBox(width: 6),
+                      Text("Sort By", style: TextStyle(color: Colors.black87)),
+                    ],
+                  ),
+                ),
               ),
 
-              // ---------------- Freelancer LIST ----------------
+              Container(width: 1, color: Colors.black12),
+
+              /// Filter
               Expanded(
-                child: isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : freelancers.isEmpty
-                    ? const Center(child: Text("No freelancers found"))
-                    : ListView.builder(
-                  itemCount: freelancers.length,
-                  itemBuilder: (context, index) {
-                    return FreelancerCard(freelancer: freelancers[index]);
-                  },
+                child: InkWell(
+                  onTap: _openFilterSheet,
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.tune, color: Colors.black54),
+                      SizedBox(width: 6),
+                      Text("Filter", style: TextStyle(color: Colors.black87)),
+                    ],
+                  ),
                 ),
               ),
             ],

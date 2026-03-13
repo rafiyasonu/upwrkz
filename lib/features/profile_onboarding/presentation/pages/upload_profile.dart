@@ -164,234 +164,279 @@ class _UploadProfileState extends State<UploadProfile> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 40),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      backgroundColor: Color(0xFFF6F4F1),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+          child: Column(
+            children: [
 
-            // Back Button
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(0, 20, 0, 0),
-              child: RichText(
-                textAlign: TextAlign.center,
-                text: TextSpan(
-                  style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black, // default text color
-                      height: 1.3
-                  ),
-                  children: [
-                    const TextSpan(text: "Welcome to "),
-                    TextSpan(
-                      text: "Upwrkz, ",
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const TextSpan(text: "Please complete your profile"),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 90),
-
-            // ---- Page Indicator ----
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Text(
-                    "1",
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 0, 0),
-                  child: const Text(
-                    "/",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: Colors.blueGrey,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Text(
-                      "4",
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            // Section Title
-            Center(
-              child: const Text(
-                "Upload Profile Photo",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // -----------------------------------------------------
-            //               PROFILE PHOTO SECTION (UPDATED)
-            // -----------------------------------------------------
-            Center(
-              child: Column(
+              /// TOP BAR
+              Row(
                 children: [
-                  Stack(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.green, width: 1.5),
-                        ),
-                        child: CircleAvatar(
-                          radius: 50,
-                          backgroundColor: Colors.grey.shade300,
-                          child: ClipOval(
-                            child: pickedImage != null
-                            // 1️⃣ Show local image FIRST
-                                ? Image.file(
-                              pickedImage!,
-                              width: 100,
-                              height: 100,
-                              fit: BoxFit.cover,
-                            )
-
-                            // 2️⃣ Show network image ONLY if not default svg
-                                : (uploadedLogoUrl != null &&
-                                !uploadedLogoUrl!.endsWith('default-organization-logo.svg'))
-                                ? (uploadedLogoUrl!.endsWith('.svg')
-                                ? SvgPicture.network(
-                              uploadedLogoUrl!,
-                              width: 100,
-                              height: 100,
-                              fit: BoxFit.cover,
-                            )
-                                : Image.network(
-                              uploadedLogoUrl!,
-                              width: 100,
-                              height: 100,
-                              fit: BoxFit.cover,
-                            ))
-
-                            // 3️⃣ Fallback icon
-                                : const Icon(
-                              Icons.person,
-                              size: 55,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        )
-                      ),
-
-                      Positioned(
-                        right: 5,
-                        bottom: 5,
-                        child: GestureDetector(
-                          onTap: showImagePickerOptions,
-                          child: CircleAvatar(
-                            radius: 18,
-                            backgroundColor: Colors.white,
-                            child: const Icon(Icons.camera_alt, color: AppColors.primary, size: 20),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                    ),
-                    onPressed: isUploading ? null : showImagePickerOptions,
-
-                    child: isUploading
-                        ? const SizedBox(
-                      height: 16,
-                      width: 16,
-                      child: CircularProgressIndicator(
-                          color: Colors.white, strokeWidth: 2),
-                    )
-                        : const Text(
-                      "+ Upload Photo",
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  const Text(
+                    "Upload Profile Picture",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 35),
 
-            const SizedBox(height: 40),
+              /// STEP INDICATOR
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: Column(
+                  children: [
 
-            FullWidthButton(
-              title: "Next",
-              onTap: isProfileUploaded
-                  ? () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => About(
-                      profileData: {
-                        "logo_url": uploadedLogoUrl,
-                        "logo_base64": croppedBase64,
-                      },
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+
+                        /// 01 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF4C9C2F),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "01",
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        const Text(
+                          "/",
+                          style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF4C9C2F)
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        /// 04 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Color(0xFF4C9C2F),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "06",
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF4C9C2F),
+                                    fontSize: 12
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                );
-              }
-                  : () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Please upload a profile photo to continue"),
-                  ),
-                );
-              },
-            ),
 
-          ],
+                    const SizedBox(height: 8),
+
+                    /// PROGRESS BAR
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(30),
+                      child: SizedBox(
+                        height: 5,
+                        child: Stack(
+                          children: [
+
+                            /// Background
+                            Container(
+                              width: double.infinity,
+                              color: Colors.grey.shade300,
+                            ),
+
+                            /// Gradient Progress
+                            FractionallySizedBox(
+                              widthFactor: 0.17, // progress value
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Color(0xFF255812),
+                                      Color(0xFF4FBE27),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+              ),
+
+              // -----------------------------------------------------
+              //               PROFILE PHOTO SECTION (UPDATED)
+              // -----------------------------------------------------
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Stack(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Color(0xFF64BE43), width: 2),
+                            ),
+                            child: CircleAvatar(
+                              radius: 50,
+                              backgroundColor: Colors.grey.shade300,
+                              child: ClipOval(
+                                child: pickedImage != null
+                                // 1️⃣ Show local image FIRST
+                                    ? Image.file(
+                                  pickedImage!,
+                                  width: 100,
+                                  height: 100,
+                                  fit: BoxFit.cover,
+                                )
+
+                                // 2️⃣ Show network image ONLY if not default svg
+                                    : (uploadedLogoUrl != null &&
+                                    !uploadedLogoUrl!.endsWith('default-organization-logo.svg'))
+                                    ? (uploadedLogoUrl!.endsWith('.svg')
+                                    ? SvgPicture.network(
+                                  uploadedLogoUrl!,
+                                  width: 100,
+                                  height: 100,
+                                  fit: BoxFit.cover,
+                                )
+                                    : Image.network(
+                                  uploadedLogoUrl!,
+                                  width: 100,
+                                  height: 100,
+                                  fit: BoxFit.cover,
+                                ))
+
+                                // 3️⃣ Fallback icon
+                                    : const Icon(
+                                  Icons.person,
+                                  size: 55,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            )
+                          ),
+
+                          Positioned(
+                            right: 5,
+                            bottom: 5,
+                            child: GestureDetector(
+                              onTap: showImagePickerOptions,
+                              child: CircleAvatar(
+                                radius: 18,
+                                backgroundColor: Colors.white,
+                                child: const Icon(Icons.camera_alt, color: Color(0xFF64BE43), size: 20),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      const Text(
+                        "Add your Photo",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+
+                      // ElevatedButton(
+                      //   style: ElevatedButton.styleFrom(
+                      //     backgroundColor: Colors.white,
+                      //     foregroundColor: AppColors.primary,
+                      //     shape: RoundedRectangleBorder(
+                      //       borderRadius: BorderRadius.circular(30),
+                      //     ),
+                      //     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                      //   ),
+                      //   onPressed: isUploading ? null : showImagePickerOptions,
+                      //
+                      //   child: isUploading
+                      //       ? const SizedBox(
+                      //     height: 16,
+                      //     width: 16,
+                      //     child: CircularProgressIndicator(
+                      //         color: Colors.white, strokeWidth: 2),
+                      //   )
+                      //       : const Text(
+                      //     "+ Upload Photo",
+                      //     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF64BE43)),
+                      //   ),
+                      // ),
+                    ],
+                  ),
+                ),
+              ),
+
+            ],
+          ),
         ),
       ),
+        bottomNavigationBar:  Padding(
+          padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+          child: FullWidthButton(
+            title: "Continue",
+            onTap: isProfileUploaded
+                ? () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => About(
+                    profileData: {
+                      "logo_url": uploadedLogoUrl,
+                      "logo_base64": croppedBase64,
+                    },
+                  ),
+                ),
+              );
+            }
+                : () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("Please upload a profile photo to continue"),
+                ),
+              );
+            },
+          ),
+        ),
     );
   }
 }

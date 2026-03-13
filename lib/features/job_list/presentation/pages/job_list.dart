@@ -6,6 +6,9 @@ import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/job_card.dart';
 import '../../../../core/widgets/job_list/filter_bottom_sheet.dart';
+import '../../../bottom_navigation/base_nav_screen.dart';
+import '../../../dashboard/presentation/pages/freelancer_dashboard.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/job_model.dart';
 import '../../services/job_filter_service.dart';
 import '../../services/job_service.dart';
@@ -39,7 +42,7 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
 
   List<JobModel> jobs = [];
   final ScrollController _scrollController = ScrollController();
-  
+
   // Track expanded job cards for tags
   final Map<String, bool> _expandedCards = {};
 
@@ -136,101 +139,346 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+    return WillPopScope(
+      onWillPop: () async {
+        Navigator.pop(context);
+        return true;
+      },
+      child: Scaffold(
+          backgroundColor: Color(0xFFF6F4F1),
 
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
-          child: Column(
-            children: [
-              // ---------------- HEADER ----------------
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        body: Column(
+          children: [
+
+            /// ---------------- HEADER ----------------
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15, 38, 15, 20),
+              child: Row(
                 children: [
-                  Image.asset("assets/images/logo.png", height: 40),
+
+                  /// Back
                   GestureDetector(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
                     child: const Icon(
-                      Icons.notifications,
-                      size: 26,
-                      color: AppColors.primary,
+                      Icons.arrow_back,
+                      size: 24,
+                      color: Colors.black,
                     ),
                   ),
-                ],
-              ),
 
-              // ---------------- SEARCH BAR ----------------
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 10, 0, 20),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+                  const SizedBox(width: 12),
+
+                  /// Title
+                  const Text(
+                    "Jobs",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  /// Notification icon
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const NotificationScreen(),
                         ),
-                        height: 44,
-                        child: Row(
-                          children: [
-                            const Icon(Icons.search, color: Colors.black54, size: 20),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: TextField(
-                                controller: searchCtrl,
-                                cursorColor: Colors.black45,
-                                cursorHeight: 18,
-                                decoration: const InputDecoration(
-                                  hintText: "Search jobs",
-                                  border: InputBorder.none,
-                                  hintStyle: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.black54,
-                                    height: 2.1,
-                                  ),
-                                ),
-                                onChanged: (value) {
-                                  // ⏱ Debounce
-                                  if (_searchDebounce?.isActive ?? false) {
-                                    _searchDebounce!.cancel();
-                                  }
+                      );
+                    },
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          height: 40,
+                          width: 40,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xFF1F5F1A), // dark green background
+                          ),
+                          child: const Icon(
+                            Icons.notifications_none,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
 
-                                  _searchDebounce = Timer(const Duration(milliseconds: 500), () async {
-                                    setState(() {
-                                      searchTerm = value.trim();
-
-                                      // 🔥 RESET LIST
-                                      page = 1;
-                                      jobs.clear();
-                                      hasMore = true;
-                                      isRefreshing = true;
-                                    });
-
-                                    await fetchJobList();
-
-                                    setState(() {
-                                      isRefreshing = false;
-                                    });
-                                  });
-                                },
+                        /// Notification Dot
+                        Positioned(
+                          top: -2,
+                          right: -2,
+                          child: Container(
+                            height: 14,
+                            width: 14,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF7ED321), // light green
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 2,
                               ),
                             ),
-                          ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+
+                ],
+              ),
+            ),
+
+            /// ---------------- SEARCH ----------------
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.search, color: Colors.black54),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: searchCtrl,
+                        decoration: const InputDecoration(
+                          hintText: "Search Jobs...",
+                          border: InputBorder.none,
+                        ),
+                        onChanged: (value) {
+                          if (_searchDebounce?.isActive ?? false) {
+                            _searchDebounce!.cancel();
+                          }
+
+                          _searchDebounce =
+                              Timer(const Duration(milliseconds: 500), () async {
+                                setState(() {
+                                  searchTerm = value.trim();
+                                  page = 1;
+                                  jobs.clear();
+                                  hasMore = true;
+                                  isRefreshing = true;
+                                });
+
+                                await fetchJobList();
+
+                                setState(() {
+                                  isRefreshing = false;
+                                });
+                              });
+                        },
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            ),
+
+            /// ---------------- JOB LIST ----------------
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: isLoading
+                    ? const Center(
+                  child: CircularProgressIndicator(
+                    valueColor:
+                    AlwaysStoppedAnimation(AppColors.primary),
+                  ),
+                )
+                    : jobs.isEmpty
+                    ? const Center(child: Text("No jobs found"))
+                    : ListView.separated(
+                  controller: _scrollController,
+                  itemCount: jobs.length + (hasMore ? 1 : 0),
+                  separatorBuilder: (_, __) =>
+                  const SizedBox(height: 0),
+                  itemBuilder: (context, index) {
+                    if (index < jobs.length) {
+                      final job = jobs[index];
+                      final isExpanded =
+                          _expandedCards[job.id] ?? false;
+
+                      return JobCard(
+                        job: job,
+                        isExpanded: isExpanded,
+                        onExpandToggle: () {
+                          setState(() {
+                            _expandedCards[job.id] = !isExpanded;
+                          });
+                        },
+                      );
+                    }
+
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation(
+                              AppColors.primary),
                         ),
                       ),
-                    ),
+                    );
+                  },
+                ),
+              ),
+            ),
 
-                    const SizedBox(width: 4),
-                    Theme(
-                      data: Theme.of(context).copyWith(
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                      ),
-                      child: PopupMenuButton<String>(
-                        onSelected: (value) async {
+            /// ---------------- FOOTER (SORT + FILTER) ----------------
+            Container(
+              height: 60,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  top: BorderSide(color: Colors.black12),
+                ),
+              ),
+              child: Row(
+                children: [
+
+                  /// Sort
+                  Expanded(
+                    child: InkWell(
+                      onTap: () async {
+                        String tempSort = selectedSortLabel;
+
+                        final value = await showModalBottomSheet<String>(
+                          context: context,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+                          ),
+                          builder: (context) {
+                            return StatefulBuilder(
+                              builder: (context, setModalState) {
+                                return Padding(
+                                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+
+                                      /// drag handle
+                                      Container(
+                                        width: 40,
+                                        height: 4,
+                                        margin: const EdgeInsets.only(bottom: 15),
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey.shade300,
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                      ),
+
+                                      /// title
+                                      const Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          "Sort",
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+
+                                      const SizedBox(height: 0),
+
+                                      Divider(color: Colors.black12,),
+
+                                      /// Relevance
+                                      Theme(
+                                        data: Theme.of(context).copyWith(
+                                          unselectedWidgetColor: const Color(0xFF64BE43) // inactive radio color
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            RadioListTile<String>(
+                                              value: "Relevance",
+                                              groupValue: tempSort,
+                                              activeColor: const Color(0xFF64BE43),
+                                              title: const Text("Relevance",
+                                              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                              onChanged: (v) {
+                                                setModalState(() {
+                                                  tempSort = v!;
+                                                });
+                                              },
+                                            ),
+
+                                            /// Newest
+                                            RadioListTile<String>(
+                                              value: "Newest",
+                                              groupValue: tempSort,
+                                              activeColor: const Color(0xFF64BE43),
+                                              title: const Text("Newest",
+                                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                              onChanged: (v) {
+                                                setModalState(() {
+                                                  tempSort = v!;
+                                                });
+                                              },
+                                            ),
+
+                                            /// Oldest
+                                            RadioListTile<String>(
+                                              value: "Oldest",
+                                              groupValue: tempSort,
+                                              activeColor: const Color(0xFF64BE43),
+                                              title: const Text("Oldest",
+                                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                              onChanged: (v) {
+                                                setModalState(() {
+                                                  tempSort = v!;
+                                                });
+                                              },
+                                            ),
+                                          ],
+                                        ),
+
+                                      ),
+
+
+                                      const SizedBox(height: 15),
+
+                                      /// Apply button
+                                      SizedBox(
+                                        width: double.infinity,
+                                        height: 44,
+                                        child: ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: const Color(0xFF64BE43),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(30),
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            Navigator.pop(context, tempSort);
+                                          },
+                                          child: const Text(
+                                            "Apply",
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        );
+
+                        if (value != null) {
                           setState(() {
                             selectedSortLabel = value;
 
@@ -242,7 +490,6 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                               selectedOrderBy = "old";
                             }
 
-                            // 🔥 RESET LIST
                             page = 1;
                             jobs.clear();
                             hasMore = true;
@@ -254,121 +501,42 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                           setState(() {
                             isRefreshing = false;
                           });
-                        },
-                        itemBuilder: (context) => const [
-                          PopupMenuItem(
-                            value: "Relevance",
-                            height: 35,
-                            child: Text("Relevance"),
-                          ),
-                          PopupMenuItem(
-                            value: "Newest",
-                            height: 35,
-                            child: Text("Newest"),
-                          ),
-                          PopupMenuItem(
-                            value: "Oldest",
-                            height: 35,
-                            child: Text("Oldest"),
-                          ),
+                        }
+                      },
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.swap_vert),
+                          SizedBox(width: 6),
+                          Text("Sort By"),
                         ],
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        offset: const Offset(0, 46),
-                        color: Colors.white,
-                        child: Container(
-                          height: 44,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(
-                              color: AppColors.primary.withOpacity(0.2),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.swap_vert, size: 18, color: AppColors.primary),
-                              const SizedBox(width: 4),
-                              Text(
-                                selectedSortLabel,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const Icon(
-                                Icons.keyboard_arrow_down,
-                                color: AppColors.primary,
-                                size: 20,
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    // Filter Icon
-                    GestureDetector(
-                      onTap: _openFilterSheet,
-                      child: const Icon(
-                        Icons.sort,
-                        color: AppColors.primary,
-                        size: 30,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // ---------------- JOB LIST ----------------
-              Expanded(
-                child: isLoading
-                    ? const Center(
-                  child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation(AppColors.primary),
                   ),
-                )
-                    : jobs.isEmpty
-                    ? const Center(child: Text("No jobs found"))
-                    : ListView.separated(
-                  controller: _scrollController,
-                  itemCount: jobs.length + (hasMore ? 1 : 0),
-                  separatorBuilder: (_, __) => const SizedBox(height: 0),
-                  itemBuilder: (context, index) {
-                    if (index < jobs.length) {
-                      final job = jobs[index];
-                      final isExpanded = _expandedCards[job.id] ?? false;
 
-                      return JobCard(
-                        job: job,
-                        isExpanded: isExpanded,
-                        onExpandToggle: () {
-                          setState(() {
-                            _expandedCards[job.id] = !isExpanded;
-                          });
-                        },
-                      );
-                    } else {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            valueColor:
-                            AlwaysStoppedAnimation(AppColors.primary),
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                ),
+                  Container(width: 1, color: Colors.black12),
+
+                  /// Filter
+                  Expanded(
+                    child: InkWell(
+                      onTap: _openFilterSheet,
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.tune),
+                          SizedBox(width: 6),
+                          Text("Filter"),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            )
+          ],
         ),
       ),
     );
   }
+
 }

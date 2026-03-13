@@ -151,163 +151,249 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor, // Light green background
+      backgroundColor: Color(0xFFF6F4F1), // Light green background
       drawer: const Sidebar(),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
-              );
-            },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsetsGeometry.fromSTEB(15, 20, 15, 20),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Text(
-                            "1",
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white
-                            ),
-                          ),
+      body: SafeArea(
+        child: Column(
+          children: [
+
+            /// TOP BAR
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 0),
+                  const Text(
+                    "About Project",
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 25),
+            /// STEP INDICATOR
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+
+                      /// 01 CIRCLE
+                      Container(
+                        height: 28,
+                        width: 28,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF4C9C2F),
+                          shape: BoxShape.circle,
                         ),
-                        const SizedBox(width: 8),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 0, 0),
-                          child: const Text(
-                            "/",
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 0),
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Text(
-                              "4",
+                        child: const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Text(
+                              "01",
                               style: TextStyle(
-                                fontSize: 13,
+                                color: Colors.white,
                                 fontWeight: FontWeight.bold,
+                                  fontSize: 12
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                    Center(
-                      child: const Text(
-                        "Fill the project details",
+                      ),
+
+                      const SizedBox(width: 8),
+
+                      const Text(
+                        "/",
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: 28,
                           fontWeight: FontWeight.w600,
+                          color: Color(0xFF4C9C2F)
                         ),
                       ),
-                    ),
-                    SizedBox(height: 20,),
-                    OnboardingTextField(
-                      controller: titleController,
-                      label: "Job Title",
-                    ),
-                    const SizedBox(height: 15),
 
-                    OnboardingDropdownField(
-                      value: selectedCategory?.name,
-                      hintText: "Category",
-                      items: categories.map((e) => e.name).toList(),
-                      onChanged: (value) {
-                        final category = categories.firstWhere((e) => e.name == value);
+                      const SizedBox(width: 8),
 
-                        setState(() {
-                          selectedCategory = category;
-                          selectedCategoryId = category.id; // ✅
-                          subCategories = category.subCategories;
-                          selectedSubCategory = null;
-                          selectedSubCategoryId = null;
-                        });
-                      },
+                      /// 04 CIRCLE
+                      Container(
+                        height: 28,
+                        width: 28,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Color(0xFF4C9C2F),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Text(
+                              "04",
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF4C9C2F),
+                                fontSize: 12
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  /// PROGRESS BAR
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: SizedBox(
+                      height: 5,
+                      child: Stack(
+                        children: [
+
+                          /// Background
+                          Container(
+                            width: double.infinity,
+                            color: Colors.grey.shade300,
+                          ),
+
+                          /// Gradient Progress
+                          FractionallySizedBox(
+                            widthFactor: 0.25, // progress value
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF255812),
+                                    Color(0xFF4FBE27),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  )
+                ],
+              ),
+            ),
 
-                    if (selectedCategory != null) ...[
+            const SizedBox(height: 35),
+
+            /// FORM
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: Column(
+                    children: [
+
+                      OnboardingTextField(
+                        controller: titleController,
+                        label: "Job Title*",
+                      ),
+
                       const SizedBox(height: 15),
 
                       OnboardingDropdownField(
-                        value: selectedSubCategory?.name,
-                        hintText: "Speciality",
-                        items: subCategories.map((e) => e.name).toList(),
+                        value: selectedCategory?.name,
+                        hintText: "Category*",
+                        items: categories.map((e) => e.name).toList(),
                         onChanged: (value) {
-                          final sub = subCategories.firstWhere((e) => e.name == value);
+                          final category =
+                          categories.firstWhere((e) => e.name == value);
 
                           setState(() {
-                            selectedSubCategory = sub;
-                            selectedSubCategoryId = sub.id; // ✅
+                            selectedCategory = category;
+                            selectedCategoryId = category.id;
+                            subCategories = category.subCategories;
+                            selectedSubCategory = null;
+                            selectedSubCategoryId = null;
                           });
                         },
-
                       ),
+
+                      if (selectedCategory != null) ...[
+                        const SizedBox(height: 15),
+
+                        OnboardingDropdownField(
+                          value: selectedSubCategory?.name,
+                          hintText: "Speciality",
+                          items: subCategories.map((e) => e.name).toList(),
+                          onChanged: (value) {
+                            final sub =
+                            subCategories.firstWhere((e) => e.name == value);
+
+                            setState(() {
+                              selectedSubCategory = sub;
+                              selectedSubCategoryId = sub.id;
+                            });
+                          },
+                        ),
+                      ],
+
+                      const SizedBox(height: 15),
+
+                      PillDescriptionField(
+                        controller: descriptionController,
+                        hintText: "Write Project Description",
+                      ),
+
+                      const SizedBox(height: 15),
+
+                      attachmentBox(),
                     ],
-
-                    const SizedBox(height: 15),
-
-                    PillDescriptionField(
-                      controller: descriptionController,
-                      hintText: "Write description here...",
-                    ),
-
-                    const SizedBox(height: 15),
-                    fileUploadBox(),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: "Next",
+          title: "Continue",
           onTap: () {
+
             if (titleController.text.isEmpty ||
                 selectedCategory == null ||
-                selectedSubCategory == null || descriptionController.text.isEmpty) {
+                selectedSubCategory == null ||
+                descriptionController.text.isEmpty) {
+
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text("Please fill all required fields")),
               );
               return;
             }
+
+            /// PRINT DATA IN CONSOLE
+            debugPrint("========= JOB POST STEP 1 DATA =========");
+
+            debugPrint("Title: ${titleController.text}");
+            debugPrint("Description: ${descriptionController.text}");
+
+            debugPrint("Category ID: $selectedCategoryId");
+            debugPrint("Category Name: ${selectedCategory?.name}");
+
+            debugPrint("SubCategory ID: $selectedSubCategoryId");
+            debugPrint("SubCategory Name: ${selectedSubCategory?.name}");
+
+            debugPrint("Attachment Name: $attachmentOriginalName");
+
+            debugPrint("=======================================");
 
             Navigator.push(
               context,
@@ -316,11 +402,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                   title: titleController.text,
                   description: descriptionController.text,
 
-                  // 🔑 PASS IDS (REQUIRED)
                   categoryId: selectedCategoryId!,
                   subCategoryId: selectedSubCategoryId!,
 
-                  // 🧠 names optional (UI only)
                   categoryName: selectedCategory!.name,
                   subCategoryName: selectedSubCategory!.name,
 
@@ -334,32 +418,68 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
     );
   }
 
-  Widget fileUploadBox() {
+  Widget attachmentBox() {
     return InkWell(
       onTap: _pickFile,
+      borderRadius: BorderRadius.circular(16),
       child: DottedBorder(
-        color: Colors.black38,
-        strokeWidth: 1.2,
-        dashPattern: const [6, 4],
         borderType: BorderType.RRect,
-        radius: const Radius.circular(20),
+        radius: const Radius.circular(16),
+        dashPattern: const [4, 4],
+        color: const Color(0xFFE0E0E0),
+        strokeWidth: 1,
         child: Container(
-          height: 110,
-          alignment: Alignment.center,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          height: 60,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
             children: [
-              isUploading
-                  ? const CircularProgressIndicator()
-                  : const Icon(Icons.cloud_upload,
-                  size: 36, color: AppColors.primary),
-              const SizedBox(height: 8),
-              const Text("Project Attachment"),
-              const SizedBox(height: 4),
-              Text(
-                attachmentOriginalName ?? "Upload File",
-                style: const TextStyle(color: Colors.black54),
+
+              /// ICON CIRCLE
+              Image.asset(
+                "assets/images/dwnld.png",
+                height: 35,
+                width: 35,
+                fit: BoxFit.contain,
               ),
+
+              const SizedBox(width: 12),
+
+              /// TEXT
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Project Attachment",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF4A4A4A),
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      attachmentOriginalName ?? "Upload File",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF9E9E9E),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              if (isUploading)
+                const SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
             ],
           ),
         ),

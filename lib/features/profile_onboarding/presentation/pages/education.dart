@@ -4,6 +4,7 @@ import 'package:upwrkz/features/profile_onboarding/presentation/pages/add_educat
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/personal_details.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
 
 class Education extends StatefulWidget {
@@ -84,65 +85,226 @@ class _EducationState extends State<Education> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFF6F4F1),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 12),
 
-              const Text(
-                "Education",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
+              /// TOP BAR
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
+                  ),
 
-              const SizedBox(height: 5),
-              Container(height: 1, color: Colors.black12),
-              const SizedBox(height: 20),
+                  const SizedBox(width: 0),
 
-              /// ===== LIST =====
-              Expanded(
-                child: ListView.separated(
-                  itemCount: educationList.length + 1, // 👈 +1 for buttons
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
+                  const Text(
+                    "Education",
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
 
-                    /// 👉 LAST ITEM → ACTION BUTTONS
-                    if (index == educationList.length) {
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 20),
-                        child: TwoActionButtons(
-                          leftText: "+ Add More",
-                          rightText: "Continue",
-                          onLeftTap: () async {
-                            final newEdu = await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    AddEducation(profileData: widget.profileData),
-                              ),
-                            );
+                  const Spacer(),
 
-                            if (newEdu != null) {
-                              setState(() => educationList.add(newEdu));
-                            }
-                          },
-                          onRightTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    PersonalDetails(profileData: widget.profileData),
-                              ),
-                            );
-                          },
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      overlayColor: Colors.transparent, // removes splash shadow
+                      splashFactory: NoSplash.splashFactory, // optional: removes ripple completely
+                    ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              PersonalDetails(profileData: widget.profileData),
                         ),
                       );
-                    }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.black12),
+                      ),
+                      child: const Text(
+                        "Skip",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF64BE43),
+                        ),
+                      ),
+                    ),
+                  )
+                ],
+              ),
+              const SizedBox(height: 25),
 
-                    /// 👉 NORMAL EDUCATION ITEM
+              /// STEP INDICATOR
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        /// 01 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF4C9C2F),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "05",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        const Text(
+                          "/",
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF4C9C2F),
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        /// 04 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Color(0xFF4C9C2F),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "06",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF4C9C2F),
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    /// PROGRESS BAR
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(30),
+                      child: SizedBox(
+                        height: 5,
+                        child: Stack(
+                          children: [
+                            /// Background
+                            Container(
+                              width: double.infinity,
+                              color: Colors.grey.shade300,
+                            ),
+
+                            /// Gradient Progress
+                            FractionallySizedBox(
+                              widthFactor: 0.85, // progress value
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Color(0xFF255812),
+                                      Color(0xFF4FBE27),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 35),
+
+              /// ADD EDUCATION FIELD
+              GestureDetector(
+                onTap: () async {
+                  final newEdu = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          AddEducation(profileData: widget.profileData),
+                    ),
+                  );
+
+                  if (newEdu != null) {
+                    setState(() => educationList.add(newEdu));
+                  }
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.add, color: Colors.black54),
+                      SizedBox(width: 10),
+                      Text(
+                        "Add Education",
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              /// LIST
+              Expanded(
+                child: ListView.separated(
+                  itemCount: educationList.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 14),
+                  itemBuilder: (context, index) {
                     return _educationCard(
                       context,
                       educationList[index],
@@ -156,6 +318,22 @@ class _EducationState extends State<Education> {
           ),
         ),
       ),
+        bottomNavigationBar:  Padding(
+          padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
+          child: FullWidthButton(
+            title: "Continue",
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PersonalDetails(
+                    profileData: widget.profileData,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
     );
   }
 
@@ -166,80 +344,103 @@ class _EducationState extends State<Education> {
       int index,
       ) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.backgroundColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 6,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
       padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+
+          /// ICON
+          Container(
+            height: 35,
+            width: 35,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color(0xffEEF3FF),
+            ),
+            child: const Icon(Icons.school, color: Colors.blue),
+          ),
+
+          const SizedBox(width: 12),
+
+          /// TEXT DATA
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+
                 Text(
                   edu["school"] ?? "",
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+
                 Text(
                   edu["degree"] ?? "",
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     color: Colors.black54,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 5),
-                Row(
-                  children: [
-                    Text(
-                        "${edu["from_year"] ?? ""} - "
-                            "${(edu["end_year"] == null || edu["end_year"].toString().isEmpty) ? "Present" : edu["end_year"]}",
-                        style: const TextStyle(fontSize: 13, color: Colors.black54),
-                    ),
-                    const SizedBox(width: 15),
-                    if (edu["area_of_study"] != null)
-                      Row(
-                        children: [
-                          Text(
-                            "Area of study:  " ,
-                            style:
-                            const TextStyle(fontSize: 13, color: Colors.black54, fontWeight: FontWeight.w600,),
-                          ),
-                          Text(
-                            "${edu["area_of_study"]}",
-                            style:
-                            const TextStyle(fontSize: 13, color: Colors.black54),
-                          ),
-                        ],
-                      ),
-                  ],
+
+                const SizedBox(height: 4),
+
+                Text(
+                  "${edu["from_year"] ?? ""} - ${(edu["end_year"] == null || edu["end_year"].toString().isEmpty) ? "Present" : edu["end_year"]}",
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.black54,
+                  ),
                 ),
+
+                if (edu["area_of_study"] != null)
+                  Row(
+                    children: [
+                      Text(
+                        "Area of study:",
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w600
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        "${edu["area_of_study"]}",
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
+                  ),
+
                 if (edu["description"] != null &&
                     edu["description"].toString().isNotEmpty)
                   Text(
                     edu["description"],
-                    style:
-                    const TextStyle(fontSize: 13, color: Colors.black54),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Colors.black54,
+                    ),
                   ),
+
+
               ],
             ),
           ),
 
-          /// ✏️ EDIT
+          /// ACTIONS
           Column(
             children: [
+
+              /// EDIT
               GestureDetector(
                 onTap: () async {
                   final updatedEdu = await Navigator.push(
@@ -255,7 +456,9 @@ class _EducationState extends State<Education> {
                   if (updatedEdu != null) {
                     setState(() {
                       final idx = educationList.indexWhere(
-                            (e) => e["id"].toString() == updatedEdu["id"].toString(),
+                            (e) =>
+                        e["id"].toString() ==
+                            updatedEdu["id"].toString(),
                       );
                       if (idx != -1) {
                         educationList[idx] =
@@ -264,11 +467,24 @@ class _EducationState extends State<Education> {
                     });
                   }
                 },
-                child: const Icon(Icons.edit, size: 18, color: Colors.green),
+                child: Container(
+                  height: 30,
+                  width: 30,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F5E9), // light green background
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Icon(
+                    Icons.edit,
+                    size: 16,
+                    color: Color(0xFF64BE43), // green icon
+                  ),
+                ),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
 
+              /// DELETE
               GestureDetector(
                 onTap: () {
                   final educationId = educationList[index]["id"].toString();
@@ -277,11 +493,12 @@ class _EducationState extends State<Education> {
                 child: const Icon(Icons.delete, size: 18, color: Colors.red),
               ),
             ],
-          ),
+          )
         ],
       ),
     );
   }
+
 }
 
 Future<bool> deleteEducation(String educationId) async {

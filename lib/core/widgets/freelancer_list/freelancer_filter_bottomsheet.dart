@@ -38,7 +38,7 @@ class _FreelancerFilterBottomsheetState
       child: Container(
         height: MediaQuery.of(context).size.height * 0.6,
         decoration: const BoxDecoration(
-          color: AppColors.backgroundColor,
+          color: Color(0xFFF6F4F1),
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: FutureBuilder<FreelancerFilterResponse?>(
@@ -252,7 +252,7 @@ class _FilterContentState extends State<_FilterContent> {
             min: 0,
             max: widget.filters.maxHourlyRate.toDouble(),
             divisions: 40,
-            activeColor: AppColors.primary,
+            activeColor: Color(0xFF64BE43),
             value: maxRate,
             label: maxRate.round().toString(),
             onChanged: (v) => setState(() => maxRate = v),
@@ -266,7 +266,7 @@ class _FilterContentState extends State<_FilterContent> {
                 "\$0",
                 style: TextStyle(
                   fontSize: 13,
-                  color: Colors.black54,
+                  color: Colors.black87,
                 ),
               ),
 
@@ -274,7 +274,7 @@ class _FilterContentState extends State<_FilterContent> {
                 "\$${widget.filters.maxHourlyRate}",
                 style: TextStyle(
                   fontSize: 13,
-                  color: Colors.black54,
+                  color: Colors.black87,
                 ),
               ),
             ],
@@ -291,7 +291,7 @@ class _FilterContentState extends State<_FilterContent> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: Color(0xFF64BE43),
                       foregroundColor: Colors.white,
                     ),
                     onPressed: () {
@@ -326,19 +326,19 @@ class _FilterContentState extends State<_FilterContent> {
           focusNode: skillFocusNode,
           decoration: InputDecoration(
             hintText: "Add Skill",
-            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+            hintStyle: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
             suffixIcon:
             const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: Colors.transparent,
             contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(13),
               borderSide: const BorderSide(color: Colors.black12),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(13),
               borderSide: const BorderSide(color: Colors.black12),
             ),
           ),
@@ -423,19 +423,19 @@ class _FilterContentState extends State<_FilterContent> {
           focusNode: countryFocusNode,
           decoration: InputDecoration(
             hintText: "Select Country",
-            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+            hintStyle: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
             suffixIcon:
             const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: Colors.transparent,
             contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(13),
               borderSide: const BorderSide(color: Colors.black12),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(13),
               borderSide: const BorderSide(color: Colors.black12),
             ),
           ),

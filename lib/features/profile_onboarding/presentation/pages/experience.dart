@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/add_education.dart';
+import 'package:upwrkz/features/profile_onboarding/presentation/pages/education.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
 import 'add_experience.dart';
 
@@ -84,65 +86,220 @@ class _ExperienceState extends State<Experience> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFF6F4F1),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              /// TOP BAR
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
+                  ),
 
-              const SizedBox(height: 12),
+                  const SizedBox(width: 0),
 
-              const Text(
-                "Experience",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  const Text(
+                    "Experience",
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      overlayColor: Colors.transparent,
+                      splashFactory: NoSplash.splashFactory,
+                    ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Education(
+                            profileData: widget.profileData,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.black12),
+                      ),
+                      child: const Text(
+                        "Skip",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF64BE43),
+                        ),
+                      ),
+                    ),
+                  )
+                ],
+              ),
+              const SizedBox(height: 25),
+
+              /// STEP INDICATOR
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        /// 01 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF4C9C2F),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "04",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        const Text(
+                          "/",
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF4C9C2F),
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        /// 04 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Color(0xFF4C9C2F),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "06",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF4C9C2F),
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    /// PROGRESS BAR
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(30),
+                      child: SizedBox(
+                        height: 5,
+                        child: Stack(
+                          children: [
+                            /// Background
+                            Container(
+                              width: double.infinity,
+                              color: Colors.grey.shade300,
+                            ),
+
+                            /// Gradient Progress
+                            FractionallySizedBox(
+                              widthFactor: 0.68, // progress value
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Color(0xFF255812),
+                                      Color(0xFF4FBE27),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 35),
+
+              /// ADD EXPERIENCE FIELD
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          AddExperience(profileData: widget.profileData),
+                    ),
+                  );
+                },
+                child: Container(
+                  height: 50,
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.add, size: 20),
+                      SizedBox(width: 10),
+                      Text(
+                        "Add Experience",
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
-              const SizedBox(height: 5),
-              Container(height: 1, color: Colors.black12),
-              const SizedBox(height: 20),
+              const SizedBox(height: 15),
 
-              /// ---------- EXPERIENCE LIST ----------
+              /// EXPERIENCE LIST
               Expanded(
                 child: ListView.separated(
-                  itemCount: experiences.length + 1, // 👈 +1 for buttons
+                  itemCount: experiences.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
 
-                    // 👉 LAST ITEM → ACTION BUTTONS
-                    if (index == experiences.length) {
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 20, bottom: 0),
-                        child: TwoActionButtons(
-                          leftText: "+ Add More",
-                          rightText: "Continue",
-                          onLeftTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    AddExperience(profileData: widget.profileData),
-                              ),
-                            );
-                          },
-                          onRightTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    AddEducation(profileData: widget.profileData),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    }
-
-                    // 👉 NORMAL EXPERIENCE ITEM
                     final exp = experiences[index];
                     final String experienceId = exp['id'].toString();
 
@@ -152,9 +309,6 @@ class _ExperienceState extends State<Experience> {
                     final String country = exp['country'] ?? '';
                     final String location =
                     [city, country].where((e) => e.isNotEmpty).join(', ');
-
-                    final String role = exp['role'] ?? '';
-                    final String description = exp['description'] ?? '';
 
                     final bool currentlyWorking =
                         exp['employment_is_working_on'] == 1 ||
@@ -177,8 +331,8 @@ class _ExperienceState extends State<Experience> {
                       company: company,
                       duration: "$start - $end",
                       location: location,
-                      role: role,
-                      description: description,
+                      role: exp['role'] ?? '',
+                      description: exp['description'] ?? '',
                       onEdit: () {
                         Navigator.push(
                           context,
@@ -196,10 +350,31 @@ class _ExperienceState extends State<Experience> {
                 ),
               ),
 
+
             ],
           ),
         ),
+
       ),
+      /// CONTINUE BUTTON
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
+        child: SizedBox(
+          width: double.infinity,
+          child: FullWidthButton(
+            title: "Continue",
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      Education(profileData: widget.profileData),
+                ),
+              );
+            },
+          ),
+        ),
+      )
     );
   }
 
@@ -212,153 +387,112 @@ class _ExperienceState extends State<Experience> {
     required String description,
     required VoidCallback onEdit,
     required VoidCallback onDelete,
-  })
- {
+  }) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.backgroundColor,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 6,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
       padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+
+          /// COMPANY LOGO
+          Container(
+            height: 35,
+            width: 35,
+            decoration: const BoxDecoration(
+              color: Colors.blue,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.work, color: Colors.white, size: 20),
+          ),
+
+          const SizedBox(width: 12),
+
+          /// TEXT CONTENT
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
 
-                    const SizedBox(width: 8),
-
-                    // Vertical Divider
-                    Container(
-                      height: 14, // match text height
-                      width: 1,
-                      color: Colors.black26,
-                    ),
-
-                    const SizedBox(width: 8),
-
-                    Text(
-                      company,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                Row(
-                  children: [
-                    const Icon(Icons.calendar_today, size: 14, color: Colors.black54),
-                    const SizedBox(width: 4),
-                    Text(
-                      duration,
-                      style: const TextStyle(fontSize: 13, color: Colors.black54),
-                    ),
-
-                  ],
-                ),
-                const SizedBox(height: 1),
-                Row(
-                  children: [
-                    if (location.trim().isNotEmpty) ...[
-                      Row(
-                        children: [
-                          const Icon(Icons.location_on, size: 15, color: Colors.black54),
-                          const SizedBox(width: 3),
-                          Text(
-                            location,
-                            style: const TextStyle(fontSize: 13, color: Colors.black54),
-                          ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(width: 10),
-                    if (role.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      if (role.isNotEmpty) ...[
-                        Flexible(
-                          child: Row(
-                            children: [
-                              const Text(
-                                "Role: ",
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black54,
-                                ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  role,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.black54,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-
-                    ],
-                  ],
-                ),
-
-                if (description.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    description,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Colors.black54,
-                      height: 1.4,
-                    ),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
-                ],
+                ),
 
+                const SizedBox(height: 2),
+
+                Text(
+                  "$company",
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                  ),
+                ),
+
+                const SizedBox(height: 6),
+
+                Text(
+                  duration,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                  ),
+                ),
+
+                const SizedBox(height: 2),
+
+                Text(
+                  "$location",
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                  ),
+                ),
               ],
             ),
           ),
 
+          /// ACTION ICONS
           Column(
             children: [
+
+              /// EDIT
               GestureDetector(
                 onTap: onEdit,
-                child: const Icon(Icons.edit, size: 18, color: Colors.green),
+                child: Container(
+                  height: 30,
+                  width: 30,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F5E9), // light green background
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Icon(
+                    Icons.edit,
+                    size: 16,
+                    color: Color(0xFF64BE43), // green icon
+                  ),
+                ),
               ),
+
               const SizedBox(height: 8),
+
+              /// DELETE
               GestureDetector(
                 onTap: onDelete,
-                child: const Icon(Icons.delete, size: 18, color: Colors.red),
+                child: const Icon(
+                  Icons.delete,
+                  color: Colors.red,
+                  size: 18,
+                ),
               ),
             ],
           ),
-
         ],
       ),
     );

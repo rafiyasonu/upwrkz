@@ -392,7 +392,7 @@ class _LoginState extends State<Login> {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                const SizedBox(height: 30),
+                const SizedBox(height: 60),
                 const Text(
                   "Log In",
                   style: TextStyle(
