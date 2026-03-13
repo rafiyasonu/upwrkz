@@ -356,48 +356,9 @@ class _JobDetailsState extends State<JobDetails> {
                         ],
                       ),
                       const SizedBox(height: 15),
-                      
-                      _card(
-                        title: 'Client Information',
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _InfoRow(
-                              icon: Icons.business,
-                              text: details!.clientName,
-                            ),
-                            _InfoRow(
-                              icon: Icons.location_on,
-                              text: details!.clientCountry,
-                            ),
-                            _InfoRow(
-                              icon: Icons.verified,
-                              text: details!.isPaymentVerified
-                                  ? "Payment method verified"
-                                  : "Payment not verified",
-                            ),
-                            _InfoRow(
-                              icon: Icons.star,
-                              text:
-                              "${details!.clientRating} of ${details!.clientReviews} reviews",
-                            ),
-                            _InfoRow(
-                              icon: Icons.work,
-                              text:
-                              "${details!.totalProjects} projects • ${details!.totalHired} hires",
-                            ),
-                            _InfoRow(
-                              icon: Icons.attach_money,
-                              text: "\$${details!.totalSpent} total spent",
-                            ),
-                            _InfoRow(
-                              icon: Icons.calendar_month,
-                              text:
-                              "Member since ${DateFormatter.formatDateTime(details!.memberSince)}",
-                            ),
-                          ],
-                        ),
-                      ),
+
+                      clientInfoCard(details!),
+
                       const SizedBox(height: 10),
                     ],
                   ),
@@ -614,6 +575,137 @@ Widget _card({required String title, required Widget child}) {
         Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
         const SizedBox(height: 10),
         child,
+      ],
+    ),
+  );
+}
+
+Widget clientInfoCard(JobDetailsModel details) {
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        /// HEADER
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              "Client Information",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              "Joined ${DateFormatter.formatDateTime(details.memberSince)}",
+              style: const TextStyle(
+                fontSize: 13,
+                color: Colors.black54,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 16),
+
+        /// CLIENT NAME
+        Row(
+          children: [
+            const Icon(Icons.description, size: 18, color: Colors.black54),
+            const SizedBox(width: 8),
+            Text(
+              details.clientName,
+              style: const TextStyle(fontSize: 14,  fontWeight: FontWeight.w600,),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 12),
+
+        /// RATING + COUNTRY
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.star, color: Colors.orange, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  "${details.clientRating} (${details.clientReviews} Reviews)",
+                  style: const TextStyle(fontSize: 14),
+                ),
+              ],
+            ),
+
+            Row(
+              children: [
+                const Text("🇮🇳", style: TextStyle(fontSize: 16)),
+                const SizedBox(width: 6),
+                Text(
+                  details.clientCountry,
+                  style: const TextStyle(fontSize: 14),
+                ),
+              ],
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 12),
+
+        /// PROJECTS + HIRES
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.description_outlined, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  "${details.totalProjects} total Project posted",
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            Text(
+              "${details.totalHired} hires",
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 12),
+
+        /// TOTAL SPENT
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+
+            Row(
+
+              children: [
+                const Icon(Icons.account_balance_wallet_outlined, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  "Total Spent:",
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+
+              ],
+            ),
+            Text(
+              "\$${details.totalSpent}",
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
       ],
     ),
   );

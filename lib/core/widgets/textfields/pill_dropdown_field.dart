@@ -16,13 +16,13 @@ class PillDropdownField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(
-          color: Colors.grey.shade300,
-          width: 1.2,
+          color: Colors.black12,
+          width: 1,
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -33,7 +33,7 @@ class PillDropdownField extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           style: const TextStyle(
             color: Colors.black87,
-            fontSize: 16,
+            fontSize: 15,
           ),
           items: options.map((country) {
             return DropdownMenuItem<String>(
