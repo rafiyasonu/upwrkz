@@ -164,24 +164,88 @@ class _AllPostingState extends State<AllPosting> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
       body: Column(
         children: [
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer();
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {},
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 25, 15, 25),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "My Posted Projects",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                const Spacer(),
+
+                /// Notification icon
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const NotificationScreen(),
+                      ),
+                    );
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFF1F5F1A),
+                        ),
+                        child: const Icon(
+                          Icons.notifications_none,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
+                      Positioned(
+                        top: -2,
+                        right: -2,
+                        child: Container(
+                          height: 14,
+                          width: 14,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF7ED321),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
           ),
-          const SizedBox(height: 20),
-          _sectionTitle("My Posted ", "Projects"),
+
           Expanded(
             child: RefreshIndicator(
               onRefresh: _refreshProjects,

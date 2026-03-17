@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/widgets/cards/my_offer_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
@@ -306,7 +307,7 @@ class _AllOffersState extends State<AllOffers> {
                                     ),
                                   );
                                 },
-                                child: OfferCard(
+                                child: MyOfferCard(
                                   title: offer.projectTitle,
 
                                   /// Budget

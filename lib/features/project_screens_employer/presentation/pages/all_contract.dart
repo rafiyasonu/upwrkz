@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/widgets/cards/contract_card.dart';
+import 'package:upwrkz/core/widgets/cards/my_contract_card.dart';
 
+import '../../../../Utils/date_formatter.dart';
+import '../../../../core/widgets/cards/contract_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
@@ -44,7 +47,6 @@ class _AllContractState extends State<AllContract> {
     });
   }
 
-
   Future<void> _loadContracts({bool reset = false}) async {
     if (isFetchingMore) return;
 
@@ -52,6 +54,7 @@ class _AllContractState extends State<AllContract> {
       page = 1;
       hasMore = true;
       contracts.clear();
+      setState(() => isLoading = true);
     }
 
     setState(() => isFetchingMore = true);
@@ -66,7 +69,7 @@ class _AllContractState extends State<AllContract> {
     await AllContractService.fetchContracts(show, page: page);
 
     if (newContracts.length < 10) {
-      hasMore = false; // no more pages
+      hasMore = false;
     }
 
     contracts.addAll(newContracts);
@@ -78,26 +81,91 @@ class _AllContractState extends State<AllContract> {
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: const Color(0xFFF6F4F1),
       drawer: const Sidebar(),
       body: Column(
         children: [
-          AppHeader(
-            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {},
-          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 25, 15, 25),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
+                ),
 
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "All Contracts",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                const Spacer(),
+
+                /// Notification icon
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const NotificationScreen(),
+                      ),
+                    );
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFF1F5F1A),
+                        ),
+                        child: const Icon(
+                          Icons.notifications_none,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
+                      Positioned(
+                        top: -2,
+                        right: -2,
+                        child: Container(
+                          height: 14,
+                          width: 14,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF7ED321),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
           Expanded(
             child: SingleChildScrollView(
               controller: _scrollController,
@@ -105,68 +173,9 @@ class _AllContractState extends State<AllContract> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 25),
-                  _sectionTitle("My ", "Contracts"),
-                  const SizedBox(height: 15),
                   _buildTabs(),
-                  const SizedBox(height: 20),
-                  if (isLoading)
-                    const Center(child: CircularProgressIndicator())
-                  else if (contracts.isEmpty)
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 30),
-                        child: Text("No contracts found"),
-                      ),
-                    )
-                  else
-                    Column(
-                      children: [
-                        ...contracts.map((c) {
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: ContractCard(
-                              title: c.title,
-                              budget: c.isHourly
-                                  ? "\$${c.amount}/hr"
-                                  : "\$${c.amount}",
-                              date: "${c.date.day}-${c.date.month}-${c.date.year}",
-                              approvalStatus: c.contractStatus,
-                              approvalBg: _approvalBg(c.contractStatus),
-                              approvalText: _approvalColor(c.contractStatus),
-                              progressStatus: c.progressStatus,
-                              progressBg: c.progressStatus == "Completed"
-                                  ? const Color(0xFFBDE9F8)
-                                  : const Color(0xFFD7EECE),
-                              progressText: c.progressStatus == "Completed"
-                                  ? const Color(0xFF02A9E5)
-                                  : const Color(0xFF64BE43),
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => MilestoneContract(
-                                      isHourly: c.isHourly,
-                                      contractId: c.contractId,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          );
-                        }),
-
-                        /// 🔥 Pagination loader at bottom
-                        if (isFetchingMore)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: CircularProgressIndicator(),
-                          ),
-                      ],
-                    ),
-
-
                   const SizedBox(height: 30),
+                  _buildTabContent(),
                 ],
               ),
             ),
@@ -176,72 +185,119 @@ class _AllContractState extends State<AllContract> {
     );
   }
 
-  /// ---------------- TABS ----------------
+  /// ---------------- TAB BAR ----------------
   Widget _buildTabs() {
-    return Container(
-      height: 45,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.black12),
-      ),
-      child: Row(
-        children: [
-          _tabItem("All", 0),
-          _divider(),
-          _tabItem("In Progress", 1),
-          _divider(),
-          _tabItem("Completed", 2),
-        ],
-      ),
+    return Row(
+      children: [
+        _tabItem("All", 0),
+        const SizedBox(width: 10),
+        _tabItem("In Progress", 1),
+        const SizedBox(width: 10),
+        _tabItem("Completed", 2),
+      ],
     );
   }
 
   Widget _tabItem(String title, int index) {
-    final isActive = tabIndex == index;
+    final bool isActive = tabIndex == index;
 
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() => tabIndex = index);
-          _loadContracts();
-        },
-        child: Center(
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? AppColors.primary : Colors.black54,
-            ),
+    return GestureDetector(
+      onTap: () {
+        setState(() => tabIndex = index);
+        _loadContracts(reset: true);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        decoration: BoxDecoration(
+          color: isActive ? const Color(0xFF64BE43) : Colors.transparent,
+          borderRadius: BorderRadius.circular(25),
+          border: isActive
+              ? null
+              : Border.all(color: Colors.grey.shade300),
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: isActive ? Colors.white : Colors.black87,
           ),
         ),
       ),
     );
   }
 
-  Widget _divider() =>
-      Container(width: 1, height: 25, color: Colors.black12);
+  /// ---------------- TAB CONTENT ----------------
+  Widget _buildTabContent() {
+    if (isLoading) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 40),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
 
-  Widget _sectionTitle(String normal, String bold) {
-    return RichText(
-      text: TextSpan(
-        text: normal,
-        style: const TextStyle(
-          fontSize: 24,
-          color: Colors.black,
-          fontWeight: FontWeight.w600,
-        ),
-        children: [
-          TextSpan(
-            text: bold,
-            style: const TextStyle(
-              color: Colors.green,
-              fontWeight: FontWeight.w800,
-            ),
+    if (contracts.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 30),
+        child: Center(
+          child: Text(
+            "No contracts found",
+            style: TextStyle(color: Colors.grey),
           ),
-        ],
-      ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        ...contracts.map((c) {
+          final isCompleted = c.progressStatus == "Completed";
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: MyContractCard(
+              title: c.title,
+              budget: c.isHourly
+                  ? "\$${c.amount}/hr"
+                  : "\$${c.amount}",
+              date: "${c.date.day}-${c.date.month}-${c.date.year}",
+
+              /// Approval status
+              approvalStatus: c.contractStatus,
+              approvalBg: _approvalBg(c.contractStatus),
+              approvalText: _approvalColor(c.contractStatus),
+
+              /// Progress status
+              progressStatus: c.progressStatus,
+              progressBg: isCompleted
+                  ? const Color(0xFFBDE9F8)
+                  : const Color(0xFFD7EECE),
+              progressText: isCompleted
+                  ? const Color(0xFF02A9E5)
+                  : const Color(0xFF64BE43),
+
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => MilestoneContract(
+                      isHourly: c.isHourly,
+                      contractId: c.contractId,
+                    ),
+                  ),
+                );
+              },
+            ),
+          );
+        }),
+
+        /// Pagination loader at bottom
+        if (isFetchingMore)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: CircularProgressIndicator(),
+          ),
+      ],
     );
   }
 
@@ -270,6 +326,4 @@ class _AllContractState extends State<AllContract> {
         return Colors.black54;
     }
   }
-
-
 }

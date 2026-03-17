@@ -42,62 +42,65 @@ class ContractCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: RoundedCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            /// TITLE + ARROW
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// TITLE + ARROW
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                const Icon(
-                  Icons.keyboard_arrow_right,
-                  color: AppColors.primary,
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 4),
-
-            /// BUDGET + DATE
-            Text(
-              "Budget: $budget, Date: $date",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Colors.black54,
+                  const Icon(
+                    Icons.keyboard_arrow_right,
+                    color: AppColors.primary,
+                  ),
+                ],
               ),
-            ),
 
-            const SizedBox(height: 10),
+              const SizedBox(height: 4),
 
-            /// STATUS BADGES
-            Row(
-              children: [
-                StatusChip(
-                  label: approvalStatus,
-                  bgColor: approvalBg,
-                  textColor: approvalText,
+              /// BUDGET + DATE
+              Text(
+                "Budget: $budget, Date: $date",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.black54,
                 ),
-                const SizedBox(width: 8),
-                StatusChip(
-                  label: progressStatus,
-                  bgColor: progressBg,
-                  textColor: progressText,
-                ),
-              ],
-            ),
-          ],
+              ),
+
+              const SizedBox(height: 10),
+
+              /// STATUS BADGES
+              Row(
+                children: [
+                  StatusChip(
+                    label: approvalStatus,
+                    bgColor: approvalBg,
+                    textColor: approvalText,
+                  ),
+                  const SizedBox(width: 8),
+                  StatusChip(
+                    label: progressStatus,
+                    bgColor: progressBg,
+                    textColor: progressText,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

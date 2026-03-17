@@ -5,6 +5,7 @@ import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
+import '../../../../core/widgets/cards/proposal_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../job_list/data/models/job_model.dart';
@@ -164,26 +165,89 @@ class _MyProposalsState extends State<MyProposals>
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
       body: Column(
         children: [
-          // --- REUSABLE HEADER ---
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer();
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
-          ),
+          Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 25, 15, 25),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
+                ),
 
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "My Proposals",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                const Spacer(),
+
+                /// Notification icon
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const NotificationScreen(),
+                      ),
+                    );
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFF1F5F1A), // dark green background
+                        ),
+                        child: const Icon(
+                          Icons.notifications_none,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
+
+                      /// Notification Dot
+                      Positioned(
+                        top: -2,
+                        right: -2,
+                        child: Container(
+                          height: 14,
+                          width: 14,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF7ED321), // light green
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: _refreshData,
@@ -196,25 +260,22 @@ class _MyProposalsState extends State<MyProposals>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 25),
-
-                        // Section Title
-                        _sectionTitle("My ", "Proposals"),
-                        
-                        // Page info (optional - you can remove this)
-                        if (!isLoading && proposals.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 5, bottom: 10),
-                            child: Text(
-                              "Page $currentPage of $totalPages • ${proposals.length} items",
-                              style: const TextStyle(
-                                color: Colors.grey,
-                                fontSize: 12,
-                              ),
-                            ),
-                          )
-                        else
-                          const SizedBox(height: 10),
+                        // const SizedBox(height: 25),
+                        //
+                        // // Page info (optional - you can remove this)
+                        // if (!isLoading && proposals.isNotEmpty)
+                        //   Padding(
+                        //     padding: const EdgeInsets.only(top: 5, bottom: 10),
+                        //     child: Text(
+                        //       "Page $currentPage of $totalPages • ${proposals.length} items",
+                        //       style: const TextStyle(
+                        //         color: Colors.grey,
+                        //         fontSize: 12,
+                        //       ),
+                        //     ),
+                        //   )
+                        // else
+                        //   const SizedBox(height: 10),
 
                         if (isLoading && proposals.isEmpty)
                           const Center(
@@ -240,20 +301,32 @@ class _MyProposalsState extends State<MyProposals>
                                 final isFixed = item.isHired == "1" || item.isHired == 1;
                                 final isHired = item.isHired == "1" || item.isHired == 1;
 
-                                return BidCard(
+                                return ProposalCard(
                                   title: item.title,
                                   posted: "Posted on ${DateFormatter.formatDateTime(item.postedDate)}",
                                   date: DateFormatter.formatDateTime(item.bidDate),
+
                                   tag1: isHourly ? "Hourly" : "Fixed",
                                   tag1Bg: isHourly ? Color(0xFFFDE6BF) : Color(0xFFD7EECE),
                                   tag1Color: isHourly ? Color(0xFFFFA91D) : Color(0xFF64BE43),
+
                                   tag2: isHired ? "Hired" : "Pending",
                                   tag2Bg: isHired ? Color(0xFFD7EECE) : Color(0xFFFDE6BF),
                                   tag2Color: isHired ? Color(0xFF64BE43) : Color(0xFFFFA91D),
 
-                                  hasSubmittedProposal: true, // ✅ ADD THIS
+                                  hasSubmittedProposal: true,
 
                                   onTap: () {
+                                    final job = JobModel.fromProposal(item);
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => JobDetails(job: job),
+                                      ),
+                                    );
+                                  },
+
+                                  onSendProposal: () {
                                     final job = JobModel.fromProposal(item);
                                     Navigator.push(
                                       context,

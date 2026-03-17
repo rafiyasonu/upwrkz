@@ -4,6 +4,7 @@ import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/widgets/cards/contract_card.dart';
+import '../../../../core/widgets/cards/my_contract_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
@@ -95,21 +96,88 @@ class _MyContractsState extends State<MyContracts> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
       body: Column(
         children: [
-          AppHeader(
-            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
+          Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 25, 15, 25),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
                 ),
-              );
-            },
-            onLanguageTap: () {},
+
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "My Contracts",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                const Spacer(),
+
+                /// Notification icon
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const NotificationScreen(),
+                      ),
+                    );
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFF1F5F1A), // dark green background
+                        ),
+                        child: const Icon(
+                          Icons.notifications_none,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
+
+                      /// Notification Dot
+                      Positioned(
+                        top: -2,
+                        right: -2,
+                        child: Container(
+                          height: 14,
+                          width: 14,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF7ED321), // light green
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -118,11 +186,8 @@ class _MyContractsState extends State<MyContracts> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 25),
-                  _sectionTitle("My ", "Contracts"),
-                  const SizedBox(height: 15),
                   _buildTabs(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 30),
                   _buildTabContent(),
                 ],
               ),
@@ -135,43 +200,40 @@ class _MyContractsState extends State<MyContracts> {
 
   /// ---------------- TAB BAR ----------------
   Widget _buildTabs() {
-    return Container(
-      height: 45,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.black12),
-      ),
-      child: Row(
-        children: [
-          _tabItem("All", 0),
-          _divider(),
-          _tabItem("In Progress", 1),
-          _divider(),
-          _tabItem("Completed", 2),
-        ],
-      ),
+    return Row(
+      children: [
+        _tabItem("All", 0),
+        const SizedBox(width: 10),
+        _tabItem("In Progress", 1),
+        const SizedBox(width: 10),
+        _tabItem("Completed", 2),
+      ],
     );
   }
 
   Widget _tabItem(String title, int index) {
-    final isActive = tabIndex == index;
+    final bool isActive = tabIndex == index;
 
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() => tabIndex = index);
-          _loadContracts(reset: true);
-        },
-
-        child: Center(
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? AppColors.primary : Colors.black54,
-            ),
+    return GestureDetector(
+      onTap: () {
+        setState(() => tabIndex = index);
+        _loadContracts(reset: true);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        decoration: BoxDecoration(
+          color: isActive ? const Color(0xFF64BE43) : Colors.transparent,
+          borderRadius: BorderRadius.circular(25),
+          border: isActive
+              ? null
+              : Border.all(color: Colors.grey.shade300),
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: isActive ? Colors.white : Colors.black87,
           ),
         ),
       ),
@@ -212,7 +274,7 @@ class _MyContractsState extends State<MyContracts> {
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: ContractCard(
+            child: MyContractCard(
               title: item.projectTitle,
               budget: item.isHourly
                   ? "\$${item.contractAmount}/hr"

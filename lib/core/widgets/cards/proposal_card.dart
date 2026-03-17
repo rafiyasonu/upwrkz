@@ -7,17 +7,14 @@ class ProposalCard extends StatelessWidget {
   final String title;
   final String posted;
   final String date;
-
   final String tag1;
   final Color tag1Bg;
   final Color tag1Color;
-
   final String tag2;
   final Color tag2Bg;
   final Color tag2Color;
 
   final bool hasSubmittedProposal;
-
   final VoidCallback? onTap;
   final VoidCallback? onSendProposal;
 
@@ -41,79 +38,91 @@ class ProposalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       child: RoundedCard(
         child: Stack(
           children: [
 
             /// MAIN CONTENT
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-
-                /// POSTED + FIXED CHIP
-                Row(
-                  children: [
-                    Text(
-                      posted,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-
-                    const SizedBox(width: 8),
-
-                    StatusChip(
-                      label: tag1,
-                      bgColor: tag1Bg,
-                      textColor: tag1Color,
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 10),
-
-                /// TITLE + MENU
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 0, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+              
+                  /// Posted + Job Type
+                  Row(
+                    children: [
+                      Text(
+                        posted,
                         style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          color: Colors.black54,
                         ),
                       ),
-                    ),
-
-                    PopupMenuButton<String>(
-                      icon: const Icon(Icons.more_vert, size: 20),
-                      onSelected: (value) {
-                        if (value == "proposal") {
-                          onSendProposal?.call();
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: "proposal",
-                          child: Text(
-                            hasSubmittedProposal
-                                ? "Revised Proposal"
-                                : "Send Proposal",
+              
+                      const SizedBox(width: 10),
+              
+                      StatusChip(
+                        label: tag1,
+                        bgColor: tag1Bg,
+                        textColor: tag1Color,
+                      ),
+                    ],
+                  ),
+              
+                  /// Title Row + Menu
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+              
+                      /// Title
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
+                      ),
+              
+                      /// Triple Dot Menu
+                      PopupMenuButton<int>(
+                        icon: const Icon(Icons.more_vert, size: 20),
+                        padding: EdgeInsets.zero,
+                        color: Colors.white,
+                        onSelected: (value) {
+                          if (value == 1) {
+                            onSendProposal?.call();
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: 1,
+                            child: Row(
+                              children: [
+                                const Icon(Icons.send, size: 18),
+                                const SizedBox(width: 8),
+                                Text(
+                                  hasSubmittedProposal
+                                      ? "Revised Proposal"
+                                      : "Send Proposal",
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
 
-            /// SECOND STATUS CHIP (TOP RIGHT CORNER)
+            /// STATUS CHIP (Top Right)
             Positioned(
               top: 0,
               right: 0,

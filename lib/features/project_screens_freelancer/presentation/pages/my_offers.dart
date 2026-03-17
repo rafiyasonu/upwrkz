@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/widgets/cards/my_offer_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
@@ -130,21 +131,88 @@ class _MyOffersState extends State<MyOffers> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
       body: Column(
         children: [
-          AppHeader(
-            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
+          Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 25, 15, 25),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
                 ),
-              );
-            },
-            onLanguageTap: () {},
+
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "My Offers",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                const Spacer(),
+
+                /// Notification icon
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const NotificationScreen(),
+                      ),
+                    );
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFF1F5F1A), // dark green background
+                        ),
+                        child: const Icon(
+                          Icons.notifications_none,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
+
+                      /// Notification Dot
+                      Positioned(
+                        top: -2,
+                        right: -2,
+                        child: Container(
+                          height: 14,
+                          width: 14,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF7ED321), // light green
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
           ),
 
           Expanded(
@@ -160,9 +228,6 @@ class _MyOffersState extends State<MyOffers> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 20),
-                    _sectionTitle("My ", "Offers"),
-                    const SizedBox(height: 10),
 
                     if (isLoading)
                       Container(
@@ -214,7 +279,7 @@ class _MyOffersState extends State<MyOffers> {
                                 DateTime.tryParse(item.contractDate) ?? DateTime.now();
 
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
+                              padding: const EdgeInsets.only(bottom: 6),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: () {
@@ -225,7 +290,7 @@ class _MyOffersState extends State<MyOffers> {
                                     ),
                                   );
                                 },
-                                child: OfferCard(
+                                child: MyOfferCard(
                                   title: item.projectTitle,
 
                                   /// NEW: contractAmount instead of budget

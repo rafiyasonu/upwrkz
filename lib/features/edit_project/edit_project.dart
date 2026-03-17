@@ -93,24 +93,7 @@ class _EditProjectState extends State<EditProject> {
         subCategoryId = category["category_subchild_id"].toString();
         categoryName = category["category_name"];
         subCategoryName = category["category_subchild_name"];
-        /// STEP 2
-        coverLetterRequired =
-            additional["project_is_cover_required"] == 1;
 
-        screeningQuestions = questions != null
-            ? List<String>.from(
-          questions.map((q) => q["question"].toString()),
-        )
-            : [];
-
-        skills = projectSkills != null
-            ? List<Map<String, String>>.from(
-          projectSkills.map((s) => {
-            "id": s["skill_id"].toString(),
-            "name": s["skill_name"].toString(),
-          }),
-        )
-            : [];
         /// STEP 2
         coverLetterRequired =
             additional["project_is_cover_required"] == 1;
@@ -121,7 +104,17 @@ class _EditProjectState extends State<EditProject> {
         )
             : [];
 
+        skills = projectSkills != null
+            ? List<Map<String, String>>.from(
+          projectSkills.map((s) => {
+            "skill_id": s["skill_id"]?.toString() ?? "",
+            "skill_name": s["skill_name"]?.toString() ?? "",
+          }),
+        )
+            : [];
+
         projectType = settings["project_type_code_name"] ?? "";
+
         /// STEP 3
         final isPublic =
             settings["is_visible_anyone"] == 1 ||
@@ -136,13 +129,13 @@ class _EditProjectState extends State<EditProject> {
                 settings["is_visible_invite"] == "1";
 
         if (isPublic) {
-          visibility = "Public";
+          visibility = "public";
         } else if (isPrivate) {
           visibility = "private";
         } else if (isInvite) {
           visibility = "invite";
         } else {
-          visibility = "invite"; // fallback
+          visibility = "invite";
         }
 
         paymentType =
@@ -155,9 +148,6 @@ class _EditProjectState extends State<EditProject> {
 
         durationKey = settings["hourly_duration"];
         timeRequiredKey = settings["hourly_time_required"];
-
-        // freelancerCount =
-        //     project["project_member_required"]?.toString() ?? "1";
 
         final memberRequired =
             int.tryParse(project["project_member_required"]?.toString() ?? "1") ?? 1;
@@ -172,7 +162,8 @@ class _EditProjectState extends State<EditProject> {
         if (files != null && files.isNotEmpty) {
           attachmentOriginalName = files.first["original_name"];
         }
-        freelancerType = settings["freelancer_type"] ?? "";
+        freelancerType =
+        (freelancerCount == "1") ? "S" : "M";
         isLoading = false;
       });
     }
@@ -192,7 +183,21 @@ class _EditProjectState extends State<EditProject> {
         response["response"]["data"]["all_projectDuration"];
         timeRequiredMap =
         response["response"]["data"]["all_projectDurationTime"];
+
+        _validateKeys(); // ✅ ADD THIS LINE HERE
       });
+    }
+  }
+
+  /// ================= VALIDATE KEYS =================
+  void _validateKeys() {
+    if (durationKey != null && !durationMap.containsKey(durationKey)) {
+      durationKey = null;
+    }
+
+    if (timeRequiredKey != null &&
+        !timeRequiredMap.containsKey(timeRequiredKey)) {
+      timeRequiredKey = null;
     }
   }
 
@@ -227,12 +232,17 @@ class _EditProjectState extends State<EditProject> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => EditRequiredDetailsSheet(
-        projectType: projectType,
-        skills: skills,
-        screeningQuestions: screeningQuestions,
-        coverLetterRequired: coverLetterRequired,
-      ),
+      builder: (context) {
+        return FractionallySizedBox(
+          heightFactor: 0.9,
+          child: EditRequiredDetailsSheet(
+            projectType: projectType,
+            skills: skills,
+            screeningQuestions: screeningQuestions,
+            coverLetterRequired: coverLetterRequired,
+          ),
+        );
+      },
     );
 
     if (result != null) {
@@ -324,148 +334,230 @@ class _EditProjectState extends State<EditProject> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: const Color(0xFFF6F4F1),
       drawer: const Sidebar(),
-      body: Column(
-        children: [
-          AppHeader(
-            onMenuTap: () =>
-                _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
-              );
-            },
-            onLanguageTap: () {},
-          ),
-
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// TOP BAR
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+              child: Row(
                 children: [
-                  /// PROJECT DETAILS
-                  _sectionCard(
-                    title: "Project Details",
-                    onEdit: _openEditProjectDetailsSheet,
-                    items: [
-                      _item("Job title", title),
-                      _item("Category", "$categoryName, $subCategoryName"),
-                      _item("Description", description),
-                      if (attachmentOriginalName != null)
-                        _item("Attachment", attachmentOriginalName!),
-                    ],
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
                   ),
-
-                  const SizedBox(height: 16),
-
-                  _sectionCard(
-                    title: "Required Details",
-                    onEdit: _openEditRequiredDetailsSheet,
-                    items: [
-                      _item("Project type", projectType),
-                      _item(
-                        "Skills",
-                        skills.isEmpty
-                            ? "No skills selected"
-                            : skills.map((s) => s["name"]).join(", "),
-                      ),
-                      _item("Cover letter required", coverLetterRequired ? "Yes" : "No"),
-                      _item(
-                        "Screening questions",
-                        screeningQuestions.isEmpty
-                            ? "No questions"
-                            : screeningQuestions.join(", "),
-                      ),
-                    ],
+                  const SizedBox(width: 0),
+                  const Text(
+                    "Edit Project",
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
-
-                  const SizedBox(height: 16),
-
-                  /// VISIBILITY & BUDGET
-                  _sectionCard(
-                    title: "Visibility & Budget",
-                    onEdit: _openEditVisibilityBudgetSheet,
-                    items: [
-                      _item("Visibility", visibility.toUpperCase()),
-                      _item("Freelancer type", freelancerTypeLabel),
-                      _item("Freelancers required", freelancerCount),
-                      _item("Payment type", paymentType.toUpperCase()),
-                      _item("Experience level", experienceLevelKey),
-
-                      if (paymentType == "fixed")
-                        _item("Budget", budget),
-
-                      if (paymentType == "hourly") ...[
-                        _item(
-                          "Project duration",
-                          durationMap[durationKey]?["label"] ?? durationKey ?? "-",
-                        ),
-                        _item(
-                          "Time required",
-                          timeRequiredMap[timeRequiredKey]?["label"] ?? timeRequiredKey ?? "-",
-                        ),
-                      ],
-                    ],
-                  ),
-
                 ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 20),
+
+            /// STEP INDICATOR
+            // Padding(
+            //   padding: const EdgeInsets.symmetric(horizontal: 20),
+            //   child: Column(
+            //     children: [
+            //       Row(
+            //         mainAxisAlignment: MainAxisAlignment.center,
+            //         children: [
+            //           /// 01 CIRCLE
+            //           Container(
+            //             height: 28,
+            //             width: 28,
+            //             decoration: const BoxDecoration(
+            //               color: Color(0xFF4C9C2F),
+            //               shape: BoxShape.circle,
+            //             ),
+            //             child: const Center(
+            //               child: Padding(
+            //                 padding: EdgeInsets.all(2),
+            //                 child: Text(
+            //                   "01",
+            //                   style: TextStyle(
+            //                       color: Colors.white,
+            //                       fontWeight: FontWeight.bold,
+            //                       fontSize: 12
+            //                   ),
+            //                 ),
+            //               ),
+            //             ),
+            //           ),
+            //
+            //           const SizedBox(width: 8),
+            //
+            //           const Text(
+            //             "/",
+            //             style: TextStyle(
+            //                 fontSize: 28,
+            //                 fontWeight: FontWeight.w600,
+            //                 color: Color(0xFF4C9C2F)
+            //             ),
+            //           ),
+            //
+            //           const SizedBox(width: 8),
+            //
+            //           /// 04 CIRCLE
+            //           Container(
+            //             height: 28,
+            //             width: 28,
+            //             decoration: BoxDecoration(
+            //               shape: BoxShape.circle,
+            //               border: Border.all(
+            //                 color: const Color(0xFF4C9C2F),
+            //                 width: 1.5,
+            //               ),
+            //             ),
+            //             child: const Center(
+            //               child: Padding(
+            //                 padding: EdgeInsets.all(2),
+            //                 child: Text(
+            //                   "04",
+            //                   style: TextStyle(
+            //                       fontWeight: FontWeight.w600,
+            //                       color: Color(0xFF4C9C2F),
+            //                       fontSize: 12
+            //                   ),
+            //                 ),
+            //               ),
+            //             ),
+            //           ),
+            //         ],
+            //       ),
+            //
+            //       const SizedBox(height: 8),
+            //
+            //       /// PROGRESS BAR
+            //       ClipRRect(
+            //         borderRadius: BorderRadius.circular(30),
+            //         child: SizedBox(
+            //           height: 5,
+            //           child: Stack(
+            //             children: [
+            //               /// Background
+            //               Container(
+            //                 width: double.infinity,
+            //                 color: Colors.grey.shade300,
+            //               ),
+            //
+            //               /// Gradient Progress
+            //               FractionallySizedBox(
+            //                 widthFactor: 1,
+            //                 child: Container(
+            //                   decoration: const BoxDecoration(
+            //                     gradient: LinearGradient(
+            //                       colors: [
+            //                         Color(0xFF255812),
+            //                         Color(0xFF4FBE27),
+            //                       ],
+            //                     ),
+            //                   ),
+            //                 ),
+            //               ),
+            //             ],
+            //           ),
+            //         ),
+            //       )
+            //     ],
+            //   ),
+            // ),
+            //
+            // const SizedBox(height: 35),
+
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      buildProjectDetailsCard(),
+                      const SizedBox(height: 16),
+                      buildRequiredDetailsCard(),
+                      const SizedBox(height: 16),
+                      buildVisibilityBudgetCard(),
+                      const SizedBox(height: 30),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      bottomNavigationBar: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: const SizedBox(
-                height: 55,
-                child: Center(
-                  child: Text(
-                    "Back",
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(15, 10, 15, 20),
+        child: Row(
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  height: 55,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.primary),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Center(
+                    child: Text(
+                      "Back",
+                      style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: GestureDetector(
+                onTap: isPosting ? null : _updateProject,
+                child: Container(
+                  height: 55,
+                  decoration: BoxDecoration(
+                    color: Color(0xFF64BE43),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  alignment: Alignment.center,
+                  child: isPosting
+                      ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                      : const Text(
+                    "Update",
                     style: TextStyle(
-                        color: AppColors.primary,
+                        color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: isPosting ? null : _updateProject,
-              child: Container(
-                height: 55,
-                color: AppColors.primary,
-                alignment: Alignment.center,
-                child: const Text(
-                  "Finish",
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  /// ================= REUSABLE UI =================
-  Widget _sectionCard({
-    required String title,
-    required List<Widget> items,
-    VoidCallback? onEdit,
-  }) {
+  Widget buildProjectDetailsCard() {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -474,42 +566,503 @@ class _EditProjectState extends State<EditProject> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          /// HEADER
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700)),
-              if (onEdit != null)
-                GestureDetector(
-                  onTap: onEdit,
+              const Text(
+                "Project Details",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+              ),
+              GestureDetector(
+                onTap: _openEditProjectDetailsSheet,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF6E5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   child: const Icon(
                     Icons.edit,
+                    size: 18,
                     color: AppColors.primary,
-                    size: 20,
                   ),
                 ),
+              )
             ],
           ),
-          const Divider(),
-          ...items,
+
+          const SizedBox(height: 2),
+          Divider(color: Colors.grey.shade200),
+          const SizedBox(height: 10),
+
+          /// TITLE
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+
+          const SizedBox(height: 2),
+
+          /// DESCRIPTION
+          Text(
+            description,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.black54,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          /// CATEGORY + SPECIALITY
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Category:",
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(categoryName),
+                  ],
+                ),
+              ),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Speciality:",
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(subCategoryName),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 15),
+
+          /// FILE CHIP
+          if (attachmentOriginalName != null)
+            Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.insert_drive_file, size: 16),
+                  const SizedBox(width: 6),
+                  Text(
+                    attachmentOriginalName!,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 
-  Widget _item(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+  Widget buildRequiredDetailsCard() {
+    /// SKILL CHIPS
+    List<Widget> skillWidgets = [];
+
+    for (int i = 0; i < skills.length && i < 3; i++) {
+      skillWidgets.add(
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF1F1F1),
+            borderRadius: BorderRadius.circular(25),
+          ),
+          child: Text(
+              skills[i]["skill_name"] ?? "",
+            style: const TextStyle(fontSize: 13),
+          ),
+        ),
+      );
+    }
+
+    if (skills.length > 3) {
+      skillWidgets.add(
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF6E5),
+            borderRadius: BorderRadius.circular(25),
+          ),
+          child: Text(
+            "${skills.length - 3}+",
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style:
-              const TextStyle(fontWeight: FontWeight.w700)),
+          /// HEADER
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Requirements",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              GestureDetector(
+                onTap: _openEditRequiredDetailsSheet,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF6E5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.edit,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                ),
+              )
+            ],
+          ),
+
+          const SizedBox(height: 2),
+          Divider(color: Colors.grey.shade200),
+          const SizedBox(height: 10),
+
+          /// PROJECT TYPE ROW
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF6E5),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Icon(
+                  Icons.work_outline,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                projectType,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 14),
+
+          /// SCREEN QUESTIONS
+          const Text(
+            "Screen Questions:",
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          if (screeningQuestions.isEmpty)
+            const Text("No screening questions")
+          else
+            Column(
+              children: List.generate(
+                screeningQuestions.length,
+                    (index) {
+                  final q = screeningQuestions[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "${index + 1}. ",
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            q,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontStyle: FontStyle.italic,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+
+          const SizedBox(height: 12),
+
+          /// SKILLS
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: skillWidgets,
+          ),
+
+          const SizedBox(height: 14),
+
+          /// COVER LETTER
+          Row(
+            children: [
+              const Text(
+                "Cover Letter Required:",
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                coverLetterRequired ? "Yes" : "No",
+                style: const TextStyle(fontSize: 14),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildVisibilityBudgetCard() {
+    String durationText = "";
+    String timeText = "";
+
+    if (durationKey != null && durationMap.containsKey(durationKey)) {
+      durationText = durationMap[durationKey]["name"] ?? durationKey!;
+    }
+
+    if (timeRequiredKey != null && timeRequiredMap.containsKey(timeRequiredKey)) {
+      timeText = timeRequiredMap[timeRequiredKey]["name"] ?? timeRequiredKey!;
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          /// HEADER
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Payment & Timeline",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              GestureDetector(
+                onTap: _openEditVisibilityBudgetSheet,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF6E5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.edit,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                ),
+              )
+            ],
+          ),
+
+          const SizedBox(height: 2),
+          Divider(color: Colors.grey.shade200),
+          const SizedBox(height: 12),
+
+          /// TOP INFO
+          Row(
+            children: [
+              Expanded(
+                child: _infoBox(
+                  "Visibility",
+                  visibility,
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              Expanded(
+                child: _infoBox(
+                  "Price",
+                  paymentType == "hourly" ? "Per hour" : "Fixed",
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              Expanded(
+                child: _infoBox(
+                  "Level",
+                  experienceLevelKey,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          /// FREELANCER NEEDED
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F1F1),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              "Freelancers Need: ${freelancerType == "M" ? freelancerCount : "1"}",
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+
+          /// HOURLY CONDITIONS
+          if (paymentType == "hourly") ...[
+            const SizedBox(height: 16),
+
+            Row(
+              children: [
+                if (timeText.isNotEmpty)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Project Time:",
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(timeText),
+                      ],
+                    ),
+                  ),
+
+                if (durationText.isNotEmpty)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Duration:",
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(durationText),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+
+          /// FIXED BUDGET CONDITION
+          if (paymentType == "fixed") ...[
+            const SizedBox(height: 16),
+
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Budget:",
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text(budget),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _infoBox(String title, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.black54,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(value),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
