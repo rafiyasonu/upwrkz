@@ -47,7 +47,6 @@ class _SignupState extends State<Signup> {
   String? emailError;
   String? passwordError;
 
-
   @override
   void initState() {
     super.initState();
@@ -133,45 +132,42 @@ class _SignupState extends State<Signup> {
 
   void _validateForm() {
     setState(() {
-      // FULL NAME
-      if (nameController.text.isEmpty) {
-        nameError = "Full name is required";
-      }
-      else if (!_isValidFullName(nameController.text)) {
-        nameError =
-        "Enter a valid name";
-      }
-      else {
+      // FULL NAME - only show error if not empty but invalid
+      if (nameController.text.isNotEmpty && !_isValidFullName(nameController.text)) {
+        nameError = "Enter a valid name";
+      } else {
         nameError = null;
       }
 
-      // EMAIL
-      if (emailController.text.isEmpty) {
-        emailError = "Email is required";
-      } else if (!_isValidEmail(emailController.text)) {
+      // EMAIL - only show error if not empty but invalid
+      if (emailController.text.isNotEmpty && !_isValidEmail(emailController.text)) {
         emailError = "Enter a valid email address";
       } else {
         emailError = null;
       }
 
-      // PASSWORD
-      if (passwordController.text.isEmpty) {
-        passwordError = "Password is required";
-      } else if (!_isValidPassword(passwordController.text)) {
-        passwordError =
-        "Min 6 characters, use only letters and numbers.";
+      // PASSWORD - only show error if not empty but invalid
+      if (passwordController.text.isNotEmpty && !_isValidPassword(passwordController.text)) {
+        passwordError = "Min 6 characters, use only letters and numbers.";
       } else {
         passwordError = null;
       }
 
-      isButtonEnabled =
-          nameError == null &&
-              emailError == null &&
-              passwordError == null &&
-              selectedCountry != null &&
-              (isFreelancer
-                  ? usernameController.text.trim().isNotEmpty
-                  : true);
+      // Button is enabled only if:
+      // - All fields are non-empty
+      // - All fields are valid
+      // - Country is selected
+      // - Username is provided for freelancers
+      bool isNameValid = nameController.text.isNotEmpty && _isValidFullName(nameController.text);
+      bool isEmailValid = emailController.text.isNotEmpty && _isValidEmail(emailController.text);
+      bool isPasswordValid = passwordController.text.isNotEmpty && _isValidPassword(passwordController.text);
+      bool isUsernameValid = !isFreelancer || usernameController.text.isNotEmpty;
+
+      isButtonEnabled = isNameValid &&
+          isEmailValid &&
+          isPasswordValid &&
+          selectedCountry != null &&
+          isUsernameValid;
     });
   }
 
@@ -225,12 +221,12 @@ class _SignupState extends State<Signup> {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMessage, style: const TextStyle(color: Colors.white)),
-          backgroundColor: Colors.red,
-      )
+          SnackBar(
+            content: Text(errorMessage, style: const TextStyle(color: Colors.white)),
+            backgroundColor: Colors.red,
+          )
       );
     }
-
   }
 
   @override
@@ -305,6 +301,7 @@ class _SignupState extends State<Signup> {
                     controller: usernameController,
                     label: "Username",
                     prefixIcon: Icons.person,
+                    onChanged: (_) => _validateForm(),
                   ),
                   const SizedBox(height: 15),
                 ],
@@ -593,52 +590,52 @@ class _SignupState extends State<Signup> {
             elevation: 4,
             borderRadius: BorderRadius.circular(12),
             child: Container(
-              height: 270,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Scrollbar(
-                controller: _scrollController,
-                thumbVisibility: true,
-                child: ListView.builder(
-                  controller: _scrollController,
-                  padding: EdgeInsets.zero,
-                  itemCount: filteredCountries.length,
-                  itemBuilder: (context, index) {
-                    final country = filteredCountries[index];
-                    final countryName = country["country_name"]?.toString() ?? "";
-                    final code = country["country_code_short"]?.toString() ?? "";
-
-                    return ListTile(
-                      leading: code.length == 2
-                          ? SizedBox(
-                        width: 28,
-                        height: 20,
-                        child: CountryFlag.fromCountryCode(code.toUpperCase()),
-                      )
-                          : const SizedBox(width: 28),
-
-                      title: Text(
-                        countryName.isNotEmpty ? countryName : "Unknown Country",
-                      ),
-
-                      onTap: countryName.isEmpty
-                          ? null
-                          : () {
-                        selectedCountryController.text = countryName;
-                        selectedCountry = country;
-
-                        _countryOverlayEntry?.remove();
-                        _countryOverlayEntry = null;
-
-                        _validateForm();
-                      },
-                    );
-
-                  },
+                height: 270,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              )
+                child: Scrollbar(
+                  controller: _scrollController,
+                  thumbVisibility: true,
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    padding: EdgeInsets.zero,
+                    itemCount: filteredCountries.length,
+                    itemBuilder: (context, index) {
+                      final country = filteredCountries[index];
+                      final countryName = country["country_name"]?.toString() ?? "";
+                      final code = country["country_code_short"]?.toString() ?? "";
+
+                      return ListTile(
+                        leading: code.length == 2
+                            ? SizedBox(
+                          width: 28,
+                          height: 20,
+                          child: CountryFlag.fromCountryCode(code.toUpperCase()),
+                        )
+                            : const SizedBox(width: 28),
+
+                        title: Text(
+                          countryName.isNotEmpty ? countryName : "Unknown Country",
+                        ),
+
+                        onTap: countryName.isEmpty
+                            ? null
+                            : () {
+                          selectedCountryController.text = countryName;
+                          selectedCountry = country;
+
+                          _countryOverlayEntry?.remove();
+                          _countryOverlayEntry = null;
+
+                          _validateForm();
+                        },
+                      );
+
+                    },
+                  ),
+                )
             ),
           ),
         ),
@@ -647,6 +644,7 @@ class _SignupState extends State<Signup> {
 
     Overlay.of(context).insert(_countryOverlayEntry!);
   }
+
   Map<String, dynamic>? findCountryByCode(String iso3Code) {
     try {
       return countryList.firstWhere(
@@ -660,4 +658,3 @@ class _SignupState extends State<Signup> {
     }
   }
 }
-

@@ -1,7 +1,6 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/profile_onboarding/presentation/pages/add_education.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/experience.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -42,6 +41,7 @@ class _AddExperienceState extends State<AddExperience>{
   bool currentlyWorking = false;
   bool isEdit = false;
   Map<String, dynamic>? exp;
+  bool _hasSubmitted = false; // Track if user has attempted to submit
 
   String? jobTitleError;
   String? companyError;
@@ -115,8 +115,15 @@ class _AddExperienceState extends State<AddExperience>{
       "description": descriptionController.text.trim(),
     }..removeWhere((key, value) => value == null || value == "");
   }
-  
+
   Future<void> _saveExperienceAndContinue() async {
+    setState(() {
+      _hasSubmitted = true;
+      _validateForm();
+    });
+
+    if (!isFormValid) return;
+
     final authUser = AuthUser();
 
     final payload = _buildExperiencePayload();
@@ -158,7 +165,6 @@ class _AddExperienceState extends State<AddExperience>{
         widget.profileData["experience"] = List<Map<String, dynamic>>.from(rawExperience);
       }
 
-
       if (isEdit) {
         final index = widget.profileData["experience"].indexWhere(
               (e) => e["id"].toString() == exp?['id'].toString(),
@@ -179,33 +185,11 @@ class _AddExperienceState extends State<AddExperience>{
           builder: (_) => Experience(profileData: widget.profileData),
         ),
       );
-    }
- else {
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Failed to save experience")),
       );
     }
-  }
-  bool _isFormValid() {
-    if (jobtitleController.text.trim().isEmpty) return false;
-    if (companynameController.text.trim().isEmpty) return false;
-    if (selectedCountryController.text.trim().isEmpty) return false;
-    if (locationController.text.trim().isEmpty) return false;
-
-    // Role required
-    if (selectedRole == null || selectedRole!.isEmpty) return false;
-
-    // Start date required
-    if (startMonth == null || startMonth == "Month") return false;
-    if (startYear == null || startYear == "Year") return false;
-
-    // End date required only if NOT currently working
-    if (!currentlyWorking) {
-      if (endMonth == null || endMonth == "Month") return false;
-      if (endYear == null || endYear == "Year") return false;
-    }
-
-    return true;
   }
 
   void _prefillExperience(Map<String, dynamic> exp) {
@@ -233,33 +217,13 @@ class _AddExperienceState extends State<AddExperience>{
 
   void _validateForm() {
     setState(() {
-      jobTitleError =
-      jobtitleController.text.trim().isEmpty ? "Job title is required" : null;
-
-      companyError =
-      companynameController.text.trim().isEmpty ? "Company name is required" : null;
-
-      countryError =
-      selectedCountryController.text.trim().isEmpty ? "Country is required" : null;
-
-      cityError =
-      locationController.text.trim().isEmpty ? "City is required" : null;
-
-      roleError =
-      (selectedRole == null || selectedRole!.isEmpty) ? "Role is required" : null;
-
-      startDateError =
-      (startMonth == null || startMonth == "Month" || startYear == null || startYear == "Year")
-          ? "Start date is required"
-          : null;
-
-      endDateError = (!currentlyWorking &&
-          (endMonth == null ||
-              endMonth == "Month" ||
-              endYear == null ||
-              endYear == "Year"))
-          ? "End date is required"
-          : null;
+      jobTitleError = jobtitleController.text.trim().isEmpty ? "error" : null;
+      companyError = companynameController.text.trim().isEmpty ? "error" : null;
+      countryError = selectedCountryController.text.trim().isEmpty ? "error" : null;
+      cityError = locationController.text.trim().isEmpty ? "error" : null;
+      roleError = (selectedRole == null || selectedRole!.isEmpty) ? "error" : null;
+      startDateError = (startMonth == null || startMonth == "Month" || startYear == null || startYear == "Year") ? "error" : null;
+      endDateError = (!currentlyWorking && (endMonth == null || endMonth == "Month" || endYear == null || endYear == "Year")) ? "error" : null;
     });
   }
 
@@ -289,13 +253,6 @@ class _AddExperienceState extends State<AddExperience>{
     }
 
     loadCountries();
-
-    // 🔥 LISTENERS FOR LIVE VALIDATION
-    jobtitleController.addListener(_validateForm);
-    companynameController.addListener(_validateForm);
-    locationController.addListener(_validateForm);
-    selectedCountryController.addListener(_validateForm);
-
   }
 
   @override
@@ -331,12 +288,12 @@ class _AddExperienceState extends State<AddExperience>{
 
   @override
   Widget build(BuildContext context) {
-return Scaffold(
-  backgroundColor: Color(0xFFF6F4F1),
-  body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
-        child: Column(
+    return Scaffold(
+      backgroundColor: Color(0xFFF6F4F1),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               /// TOP BAR
@@ -365,70 +322,67 @@ return Scaffold(
                       OnboardingTextField(
                         controller: jobtitleController,
                         label: "Job title",
-                        isError: jobTitleError != null,
-                        errorText: jobTitleError,
+                        isError: _hasSubmitted && jobTitleError != null,
+                        errorText: null, // Removed error text
+                        onChanged: (_) {
+                          // Clear error when user types after submission attempt
+                          if (_hasSubmitted && jobTitleError != null) {
+                            setState(() {
+                              jobTitleError = null;
+                            });
+                          }
+                        },
                       ),
                       const SizedBox(height: 15),
 
                       OnboardingTextField(
                         controller: companynameController,
                         label: "Company name",
-                        isError: companyError != null,
-                        errorText: companyError,
+                        isError: _hasSubmitted && companyError != null,
+                        errorText: null, // Removed error text
+                        onChanged: (_) {
+                          if (_hasSubmitted && companyError != null) {
+                            setState(() {
+                              companyError = null;
+                            });
+                          }
+                        },
                       ),
 
                       const SizedBox(height: 15),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          countryDropdown(),
-                          if (countryError != null) ...[
-                            const SizedBox(height: 6),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 12),
-                              child: Text(
-                                countryError!,
-                                style: const TextStyle(color: Colors.red, fontSize: 12),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-
+                      countryDropdown(),
                       const SizedBox(height: 15),
+
                       OnboardingTextField(
                         controller: locationController,
                         label: "City",
-                        isError: cityError != null,
-                        errorText: cityError,
-                      ),
-                      const SizedBox(height: 15),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          OnboardingDropdownField(
-                            value: selectedRole,
-                            hintText: "Role",
-                            items: role,
-                            onChanged: (value) {
-                              setState(() => selectedRole = value);
-                              _validateForm();
-                            },
-                          ),
-                          if (roleError != null) ...[
-                            const SizedBox(height: 6),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 12),
-                              child: Text(
-                                roleError!,
-                                style: const TextStyle(color: Colors.red, fontSize: 12),
-                              ),
-                            ),
-                          ],
-                        ],
+                        isError: _hasSubmitted && cityError != null,
+                        errorText: null, // Removed error text
+                        onChanged: (_) {
+                          if (_hasSubmitted && cityError != null) {
+                            setState(() {
+                              cityError = null;
+                            });
+                          }
+                        },
                       ),
                       const SizedBox(height: 15),
 
+                      OnboardingDropdownField(
+                        value: selectedRole,
+                        hintText: "Role",
+                        items: role,
+                        onChanged: (value) {
+                          setState(() => selectedRole = value);
+                          if (_hasSubmitted && roleError != null) {
+                            setState(() {
+                              roleError = null;
+                            });
+                          }
+                        },
+                        isError: _hasSubmitted && roleError != null, // Added error border
+                      ),
+                      const SizedBox(height: 15),
 
                       const Text("Start Date",
                           style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
@@ -443,7 +397,13 @@ return Scaffold(
                               items: months,
                               onChanged: (value) {
                                 setState(() => startMonth = value);
+                                if (_hasSubmitted && startDateError != null) {
+                                  setState(() {
+                                    startDateError = null;
+                                  });
+                                }
                               },
+                              isError: _hasSubmitted && startDateError != null, // Added error border
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -453,21 +413,17 @@ return Scaffold(
                               items: years,
                               onChanged: (value) {
                                 setState(() => startYear = value);
+                                if (_hasSubmitted && startDateError != null) {
+                                  setState(() {
+                                    startDateError = null;
+                                  });
+                                }
                               },
+                              isError: _hasSubmitted && startDateError != null, // Added error border
                             ),
                           ),
                         ],
                       ),
-                      if (startDateError != null) ...[
-                        const SizedBox(height: 6),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 12),
-                          child: Text(
-                            startDateError!,
-                            style: const TextStyle(color: Colors.red, fontSize: 12),
-                          ),
-                        ),
-                      ],
 
                       if (!currentlyWorking) ...[
                         const SizedBox(height: 15),
@@ -491,7 +447,13 @@ return Scaffold(
                                 items: months,
                                 onChanged: (value) {
                                   setState(() => endMonth = value);
+                                  if (_hasSubmitted && endDateError != null) {
+                                    setState(() {
+                                      endDateError = null;
+                                    });
+                                  }
                                 },
+                                isError: _hasSubmitted && endDateError != null, // Added error border
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -501,22 +463,17 @@ return Scaffold(
                                 items: years,
                                 onChanged: (value) {
                                   setState(() => endYear = value);
+                                  if (_hasSubmitted && endDateError != null) {
+                                    setState(() {
+                                      endDateError = null;
+                                    });
+                                  }
                                 },
+                                isError: _hasSubmitted && endDateError != null, // Added error border
                               ),
                             ),
                           ],
                         ),
-                        if (!currentlyWorking && endDateError != null) ...[
-                          const SizedBox(height: 6),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 12),
-                            child: Text(
-                              endDateError!,
-                              style: const TextStyle(color: Colors.red, fontSize: 12),
-                            ),
-                          ),
-                        ],
-
                       ],
                       const SizedBox(height: 5),
 
@@ -533,6 +490,11 @@ return Scaffold(
                                 if (currentlyWorking) {
                                   endMonth = null;
                                   endYear = null;
+                                }
+
+                                // Clear end date error when toggling
+                                if (_hasSubmitted && endDateError != null) {
+                                  endDateError = null;
                                 }
                               });
                             },
@@ -553,25 +515,17 @@ return Scaffold(
                       const SizedBox(height: 30),
                       FullWidthButton(
                         title: "Save",
-                        onTap: () {
-                          _validateForm();
-                          if (!isFormValid) return;
-
-                          _saveExperienceAndContinue();
-                        },
-
+                        onTap: _saveExperienceAndContinue,
                       ),
                     ],
                   ),
-
                 ),
               ),
-
             ],
           ),
-      )
-  ),
-);
+        ),
+      ),
+    );
   }
 
   Widget countryDropdown() {
@@ -595,26 +549,38 @@ return Scaffold(
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
-              borderSide: const BorderSide(color: Colors.black12, width: 1),
+              borderSide: BorderSide(
+                color: (_hasSubmitted && countryError != null) ? Colors.red : Colors.black12,
+                width: 1,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
-              borderSide: const BorderSide(color: Colors.black12, width: 1),
+              borderSide: BorderSide(
+                color: (_hasSubmitted && countryError != null) ? Colors.red : Colors.black12,
+                width: 1,
+              ),
             ),
           ),
-
           onTap: () {
-            _showCountryDropdown(fieldContext);   // ← use field context
+            _showCountryDropdown(fieldContext);
           },
-
           onChanged: (value) {
             _filterCountries(value);
-            _showCountryDropdown(fieldContext);   // ← use field context
+            _showCountryDropdown(fieldContext);
+
+            // Clear error when user types after submission attempt
+            if (_hasSubmitted && countryError != null) {
+              setState(() {
+                countryError = null;
+              });
+            }
           },
         ),
       ),
     );
   }
+
   void _showCountryDropdown(BuildContext context) {
     if (_countryOverlayEntry != null) {
       _countryOverlayEntry!.remove();
@@ -640,50 +606,55 @@ return Scaffold(
             elevation: 4,
             borderRadius: BorderRadius.circular(12),
             child: Container(
-                height: 270,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Scrollbar(
+              height: 270,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Scrollbar(
+                controller: _scrollController,
+                thumbVisibility: true,
+                child: ListView.builder(
                   controller: _scrollController,
-                  thumbVisibility: true,
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    padding: EdgeInsets.zero,
-                    itemCount: filteredCountries.length,
-                    itemBuilder: (context, index) {
-                      final country = filteredCountries[index];
+                  padding: EdgeInsets.zero,
+                  itemCount: filteredCountries.length,
+                  itemBuilder: (context, index) {
+                    final country = filteredCountries[index];
 
-                      final name = country["name"]?.toString() ?? "";
-                      final code = country["code"]?.toString() ?? "";
+                    final name = country["name"]?.toString() ?? "";
+                    final code = country["code"]?.toString() ?? "";
 
-                      if (name.isEmpty) {
-                        return const SizedBox.shrink(); // ⛔ skip invalid rows
-                      }
+                    if (name.isEmpty) {
+                      return const SizedBox.shrink(); // ⛔ skip invalid rows
+                    }
 
-                      return ListTile(
-                        leading: code.length == 2
-                            ? SizedBox(
-                          width: 28,
-                          height: 20,
-                          child: CountryFlag.fromCountryCode(code.toUpperCase()),
-                        )
-                            : const SizedBox(width: 28),
+                    return ListTile(
+                      leading: code.length == 2
+                          ? SizedBox(
+                        width: 28,
+                        height: 20,
+                        child: CountryFlag.fromCountryCode(code.toUpperCase()),
+                      )
+                          : const SizedBox(width: 28),
+                      title: Text(name),
+                      onTap: () {
+                        selectedCountryController.text = name;
+                        selectedCountry = country;
 
-                        title: Text(name),
+                        _countryOverlayEntry?.remove();
+                        _countryOverlayEntry = null;
 
-                        onTap: () {
-                          selectedCountryController.text = name;
-                          selectedCountry = country;
-
-                          _countryOverlayEntry?.remove();
-                          _countryOverlayEntry = null;
-                        },
-                      );
-                    },
-                  ),
-                )
+                        // Clear error when country is selected after submission attempt
+                        if (_hasSubmitted && countryError != null) {
+                          setState(() {
+                            countryError = null;
+                          });
+                        }
+                      },
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),
@@ -691,8 +662,8 @@ return Scaffold(
     );
 
     Overlay.of(context, rootOverlay: true).insert(_countryOverlayEntry!);
-
   }
+
   void _filterCountries(String query) {
     setState(() {
       filteredCountries = countryList
@@ -707,7 +678,6 @@ return Scaffold(
           .toList();
     });
   }
-
 }
 
 String? _monthNumberToName(dynamic value) {

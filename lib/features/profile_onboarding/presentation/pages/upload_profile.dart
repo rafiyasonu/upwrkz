@@ -12,8 +12,6 @@ import '../../../../core/widgets/buttons/full_width_button.dart';
 
 import '../../../../Utils/auth_user.dart';
 
-
-
 class UploadProfile extends StatefulWidget {
   UploadProfile({super.key});
 
@@ -308,49 +306,49 @@ class _UploadProfileState extends State<UploadProfile> {
                       Stack(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Color(0xFF64BE43), width: 2),
-                            ),
-                            child: CircleAvatar(
-                              radius: 50,
-                              backgroundColor: Colors.grey.shade300,
-                              child: ClipOval(
-                                child: pickedImage != null
-                                // 1️⃣ Show local image FIRST
-                                    ? Image.file(
-                                  pickedImage!,
-                                  width: 100,
-                                  height: 100,
-                                  fit: BoxFit.cover,
-                                )
-
-                                // 2️⃣ Show network image ONLY if not default svg
-                                    : (uploadedLogoUrl != null &&
-                                    !uploadedLogoUrl!.endsWith('default-organization-logo.svg'))
-                                    ? (uploadedLogoUrl!.endsWith('.svg')
-                                    ? SvgPicture.network(
-                                  uploadedLogoUrl!,
-                                  width: 100,
-                                  height: 100,
-                                  fit: BoxFit.cover,
-                                )
-                                    : Image.network(
-                                  uploadedLogoUrl!,
-                                  width: 100,
-                                  height: 100,
-                                  fit: BoxFit.cover,
-                                ))
-
-                                // 3️⃣ Fallback icon
-                                    : const Icon(
-                                  Icons.person,
-                                  size: 55,
-                                  color: Colors.grey,
-                                ),
+                              padding: const EdgeInsets.all(2),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Color(0xFF64BE43), width: 2),
                               ),
-                            )
+                              child: CircleAvatar(
+                                radius: 50,
+                                backgroundColor: Colors.grey.shade300,
+                                child: ClipOval(
+                                  child: pickedImage != null
+                                  // 1️⃣ Show local image FIRST
+                                      ? Image.file(
+                                    pickedImage!,
+                                    width: 100,
+                                    height: 100,
+                                    fit: BoxFit.cover,
+                                  )
+
+                                  // 2️⃣ Show network image ONLY if not default svg
+                                      : (uploadedLogoUrl != null &&
+                                      !uploadedLogoUrl!.endsWith('default-organization-logo.svg'))
+                                      ? (uploadedLogoUrl!.endsWith('.svg')
+                                      ? SvgPicture.network(
+                                    uploadedLogoUrl!,
+                                    width: 100,
+                                    height: 100,
+                                    fit: BoxFit.cover,
+                                  )
+                                      : Image.network(
+                                    uploadedLogoUrl!,
+                                    width: 100,
+                                    height: 100,
+                                    fit: BoxFit.cover,
+                                  ))
+
+                                  // 3️⃣ Fallback icon
+                                      : const Icon(
+                                    Icons.person,
+                                    size: 55,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              )
                           ),
 
                           Positioned(
@@ -371,36 +369,12 @@ class _UploadProfileState extends State<UploadProfile> {
                       const SizedBox(height: 10),
 
                       const Text(
-                        "Add your Photo",
+                        "Add your Photo (Optional)",
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-
-                      // ElevatedButton(
-                      //   style: ElevatedButton.styleFrom(
-                      //     backgroundColor: Colors.white,
-                      //     foregroundColor: AppColors.primary,
-                      //     shape: RoundedRectangleBorder(
-                      //       borderRadius: BorderRadius.circular(30),
-                      //     ),
-                      //     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                      //   ),
-                      //   onPressed: isUploading ? null : showImagePickerOptions,
-                      //
-                      //   child: isUploading
-                      //       ? const SizedBox(
-                      //     height: 16,
-                      //     width: 16,
-                      //     child: CircularProgressIndicator(
-                      //         color: Colors.white, strokeWidth: 2),
-                      //   )
-                      //       : const Text(
-                      //     "+ Upload Photo",
-                      //     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF64BE43)),
-                      //   ),
-                      // ),
                     ],
                   ),
                 ),
@@ -410,33 +384,26 @@ class _UploadProfileState extends State<UploadProfile> {
           ),
         ),
       ),
-        bottomNavigationBar:  Padding(
-          padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
-          child: FullWidthButton(
-            title: "Continue",
-            onTap: isProfileUploaded
-                ? () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => About(
-                    profileData: {
-                      "logo_url": uploadedLogoUrl,
-                      "logo_base64": croppedBase64,
-                    },
-                  ),
+      bottomNavigationBar:  Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+        child: FullWidthButton(
+          title: "Continue",
+          onTap: () {
+            // Always allow continuing, even without photo
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => About(
+                  profileData: {
+                    "logo_url": uploadedLogoUrl,
+                    "logo_base64": croppedBase64,
+                  },
                 ),
-              );
-            }
-                : () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text("Please upload a profile photo to continue"),
-                ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
+      ),
     );
   }
 }

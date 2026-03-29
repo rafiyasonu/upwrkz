@@ -159,7 +159,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
 
-                      /// 01 CIRCLE
+                      /// 03 CIRCLE
                       Container(
                         height: 28,
                         width: 28,
@@ -268,10 +268,10 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   child: Column(
                     children: [
-        
+
                       OnboardingDropdownField(
                         value: selectedVisibility,
-                        hintText: "Who can see your project",
+                        hintText: "Who can see your project *", // Added asterisk
                         items: visibility,
                         onChanged: (value) {
                           setState(() {
@@ -279,7 +279,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                           });
                         },
                       ),
-        
+
                       const SizedBox(height: 15),
 
                       OnboardingDropdownField(
@@ -288,7 +288,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                             .firstWhere((e) => e.value == selectedFreelancer)
                             .key
                             : null,
-                        hintText: "No. of freelancer required",
+                        hintText: "No. of freelancer required *", // Added asterisk
                         items: freelancerMap.keys.toList(),
                         onChanged: (value) {
                           setState(() {
@@ -301,25 +301,25 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                           });
                         },
                       ),
-        
+
                       if (selectedFreelancer == "M") ...[
                         const SizedBox(height: 15),
                         OnboardingTextField(
                           controller: freelancerController,
-                          label: "Enter no. of freelancer",
+                          label: "Enter no. of freelancer *", // Added asterisk
                         ),
                       ],
-        
+
                       const SizedBox(height: 15),
-        
+
                       OnboardingDropdownField(
                         value: selectedPaymenttype,
-                        hintText: "Payment type",
+                        hintText: "Payment type *", // Added asterisk
                         items: paymenttype,
                         onChanged: (value) {
                           setState(() {
                             selectedPaymenttype = value!;
-        
+
                             if (selectedPaymenttype == "Hourly") {
                               budgetController.clear();
                             } else if (selectedPaymenttype == "Fixed") {
@@ -329,7 +329,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                           });
                         },
                       ),
-        
+
                       // EXPERIENCE (common for both)
                       if (selectedPaymenttype != null) ...[
                         const SizedBox(height: 15),
@@ -339,7 +339,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                                   (e) => e["experience_level_key"] == selectedExperienceKey
                           )["experience_level_name"]
                               : null,
-                          hintText: "Experience",
+                          hintText: "Experience *", // Added asterisk
                           items: experienceLevels
                               .map<String>((e) => e["experience_level_name"].toString())
                               .toList(),
@@ -347,22 +347,22 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                             final item = experienceLevels.firstWhere(
                                   (e) => e["experience_level_name"] == value,
                             );
-        
+
                             setState(() {
                               selectedExperienceKey = item["experience_level_key"];
                             });
                           },
                         ),
                       ],
-        
-        // HOURLY FLOW
+
+                      // HOURLY FLOW
                       if (selectedPaymenttype == "hourly") ...[
                         const SizedBox(height: 15),
                         OnboardingDropdownField(
                           value: selectedDurationKey != null
                               ? durationMap[selectedDurationKey]["name"]
                               : null,
-                          hintText: "Duration",
+                          hintText: "Duration *", // Added asterisk
                           items: durationMap.values
                               .map<String>((e) => e["name"].toString())
                               .toList(),
@@ -370,20 +370,20 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                             final key = durationMap.keys.firstWhere(
                                   (k) => durationMap[k]["name"] == value,
                             );
-        
+
                             setState(() {
                               selectedDurationKey = key;
                             });
                             print("duration: $selectedDurationKey");
                           },
                         ),
-        
+
                         const SizedBox(height: 15),
                         OnboardingDropdownField(
                           value: selectedTimeRequiredKey != null
                               ? timeRequiredMap[selectedTimeRequiredKey]["freelanceName"]
                               : null,
-                          hintText: "Time required",
+                          hintText: "Time required *", // Added asterisk
                           items: timeRequiredMap.values
                               .map<String>((e) => e["freelanceName"].toString())
                               .toList(),
@@ -391,23 +391,23 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                             final key = timeRequiredMap.keys.firstWhere(
                                   (k) => timeRequiredMap[k]["freelanceName"] == value,
                             );
-        
+
                             setState(() {
                               selectedTimeRequiredKey = key;
                             });
                           },
                         ),
                       ],
-        
-        // FIXED FLOW
+
+                      // FIXED FLOW
                       if (selectedPaymenttype == "fixed") ...[
                         const SizedBox(height: 15),
                         OnboardingTextField(
                           controller: budgetController,
-                          label: "Enter your fixed budget",
+                          label: "Enter your fixed budget *", // Added asterisk
                         ),
                       ],
-        
+
                     ],
                   ),
                 ),
@@ -420,7 +420,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: "Continue",
+            title: "Continue",
             onTap: () {
               // COMMON REQUIRED
               if (selectedVisibility == null ||

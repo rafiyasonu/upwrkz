@@ -12,6 +12,8 @@ class MyOfferCard extends StatelessWidget {
   final VoidCallback? onAccept;
   final VoidCallback? onReject;
 
+  final bool isFreelancer;
+
   const MyOfferCard({
     super.key,
     required this.title,
@@ -22,6 +24,7 @@ class MyOfferCard extends StatelessWidget {
     required this.statusColor,
     this.onAccept,
     this.onReject,
+    required this.isFreelancer,
   });
 
   @override
@@ -62,44 +65,43 @@ class MyOfferCard extends StatelessWidget {
                       ),
                     ),
 
-                    PopupMenuButton<String>(
-                      color: Colors.white,
-                      icon: const Icon(Icons.more_vert, size: 20),
-                      onSelected: (value) {
-                        if (value == "accept") {
-                          onAccept?.call();
-                        }
-                        if (value == "reject") {
-                          onReject?.call();
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        if (status == "Pending") ...[
-                          const PopupMenuItem(
-                            value: "accept",
-                            child: Row(
-                              children: [
-                                Icon(Icons.check,
-                                    color: Colors.green, size: 18),
-                                SizedBox(width: 8),
-                                Text("Accept"),
-                              ],
+                    if (isFreelancer)
+                      PopupMenuButton<String>(
+                        color: Colors.white,
+                        icon: const Icon(Icons.more_vert, size: 20),
+                        onSelected: (value) {
+                          if (value == "accept") {
+                            onAccept?.call();
+                          }
+                          if (value == "reject") {
+                            onReject?.call();
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          if (status == "Pending") ...[
+                            const PopupMenuItem(
+                              value: "accept",
+                              child: Row(
+                                children: [
+                                  Icon(Icons.check, color: Colors.green, size: 18),
+                                  SizedBox(width: 8),
+                                  Text("Accept"),
+                                ],
+                              ),
                             ),
-                          ),
-                          const PopupMenuItem(
-                            value: "reject",
-                            child: Row(
-                              children: [
-                                Icon(Icons.close,
-                                    color: Colors.red, size: 18),
-                                SizedBox(width: 8),
-                                Text("Reject"),
-                              ],
+                            const PopupMenuItem(
+                              value: "reject",
+                              child: Row(
+                                children: [
+                                  Icon(Icons.close, color: Colors.red, size: 18),
+                                  SizedBox(width: 8),
+                                  Text("Reject"),
+                                ],
+                              ),
                             ),
-                          ),
-                        ]
-                      ],
-                    ),
+                          ]
+                        ],
+                      ),
                   ],
                 ),
 

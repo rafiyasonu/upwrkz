@@ -207,22 +207,89 @@ class _AllOffersState extends State<AllOffers> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
       body: Column(
         children: [
           /// Header
-          AppHeader(
-            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
+          Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 25, 15, 20),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
                 ),
-              );
-            },
-            onLanguageTap: () {},
+
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "All Offers",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                const Spacer(),
+
+                /// Notification icon
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const NotificationScreen(),
+                      ),
+                    );
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFF1F5F1A), // dark green background
+                        ),
+                        child: const Icon(
+                          Icons.notifications_none,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
+
+                      /// Notification Dot
+                      Positioned(
+                        top: -2,
+                        right: -2,
+                        child: Container(
+                          height: 14,
+                          width: 14,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF7ED321), // light green
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
           ),
 
           Expanded(
@@ -238,8 +305,6 @@ class _AllOffersState extends State<AllOffers> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _sectionTitle("All ", "Offers"),
-                    const SizedBox(height: 12),
 
                     // Loading state
                     if (isLoading && !isRefreshing)
@@ -322,6 +387,7 @@ class _AllOffersState extends State<AllOffers> {
                                   status: offer.statusText,
                                   statusBg: _statusBg(offer.contractStatus),
                                   statusColor: _statusColor(offer.contractStatus),
+                                  isFreelancer: false,
                                 ),
                               ),
                             );

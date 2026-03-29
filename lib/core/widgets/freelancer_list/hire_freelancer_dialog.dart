@@ -97,7 +97,9 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
                       MaterialPageRoute(
                         builder: (_) => HireFreelancer(
                           projectId: selectedProject!.id,
-                          projectTitle: selectedProject!.title, bidId: '', memberId: widget.memberId,
+                          projectTitle: selectedProject!.title,
+                          bidId: widget.memberId, // ✅ FIX
+                          memberId: widget.memberId,
                         ),
                       ),
                     );

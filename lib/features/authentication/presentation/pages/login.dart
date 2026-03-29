@@ -49,23 +49,26 @@ class _LoginState extends State<Login> {
 
   void _validateForm() {
     setState(() {
-      if (emailController.text.isEmpty) {
-        emailError = "Email is required";
-      } else if (!_isValidEmail(emailController.text)) {
+      // Email validation - only show error if field is not empty but invalid
+      if (emailController.text.isNotEmpty && !_isValidEmail(emailController.text)) {
         emailError = "Enter a valid email";
       } else {
         emailError = null;
       }
 
-      if (passwordController.text.isEmpty) {
-        passwordError = "Password is required";
-      } else if (!_isValidPassword(passwordController.text)) {
+      // Password validation - only show error if field is not empty but invalid
+      if (passwordController.text.isNotEmpty && !_isValidPassword(passwordController.text)) {
         passwordError = "Minimum 6 letters or numbers";
       } else {
         passwordError = null;
       }
 
-      isButtonEnabled = emailError == null && passwordError == null;
+      // Button is enabled only if both fields are non-empty AND valid
+      isButtonEnabled =
+          emailController.text.isNotEmpty &&
+              passwordController.text.isNotEmpty &&
+              _isValidEmail(emailController.text) &&
+              _isValidPassword(passwordController.text);
     });
   }
 
@@ -255,7 +258,7 @@ class _LoginState extends State<Login> {
 
   void _login() async {
     if (!isButtonEnabled) {
-      _showError("Please fix the errors before continuing");
+      _showError("Please enter valid email and password");
       return;
     }
 

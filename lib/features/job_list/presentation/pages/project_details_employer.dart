@@ -343,27 +343,6 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
-        child: FullWidthButton(
-          title: hasSubmittedProposal ? "Revised Proposal" : "Send Proposals",
-          onTap: () {
-            if (!hasSubmittedProposal) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => SendProposal(
-                    projectId: details?.projectId,
-                    isHourly: details?.isHourly,
-                  ),
-                ),
-              );
-            } else {
-              print("Revised Proposal clicked");
-            }
-          },
-        ),
-      ),
     );
   }
 

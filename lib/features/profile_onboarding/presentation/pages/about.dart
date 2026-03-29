@@ -1,4 +1,3 @@
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/skills.dart';
@@ -30,8 +29,14 @@ class _AboutState extends State<About> {
 
   bool isDesignationEmpty = false;
   bool isAboutEmpty = false;
+  bool _hasSubmitted = false; // Track if user has attempted to submit
 
   void _validateForm() {
+    // This method now only checks form validity without setting error state
+    // Error state is only shown after submission attempt
+  }
+
+  void _showErrors() {
     setState(() {
       isDesignationEmpty = designationController.text.trim().isEmpty;
       isAboutEmpty = aboutController.text.trim().isEmpty;
@@ -39,7 +44,11 @@ class _AboutState extends State<About> {
   }
 
   Future<void> _saveBasicInfo() async {
-    _validateForm();
+    setState(() {
+      _hasSubmitted = true;
+      isDesignationEmpty = designationController.text.trim().isEmpty;
+      isAboutEmpty = aboutController.text.trim().isEmpty;
+    });
 
     if (!isFormValid) return;
 
@@ -86,8 +95,16 @@ class _AboutState extends State<About> {
   void initState() {
     super.initState();
 
-    designationController.addListener(_validateForm);
-    aboutController.addListener(_validateForm);
+    // Remove listeners that were calling _validateForm
+    // designationController.addListener(_validateForm);
+    // aboutController.addListener(_validateForm);
+  }
+
+  @override
+  void dispose() {
+    designationController.dispose();
+    aboutController.dispose();
+    super.dispose();
   }
 
   @override
@@ -236,13 +253,20 @@ class _AboutState extends State<About> {
               // Designation Field
               Theme(
                 data: Theme.of(context).copyWith(
-                  hintColor: isDesignationEmpty ? Colors.red : Colors.black54,
+                  hintColor: isDesignationEmpty && _hasSubmitted ? Colors.red : Colors.black54,
                 ),
                 child: OnboardingTextField(
                   controller: designationController,
                   label: "Your Designation",
-                  isError: isDesignationEmpty,
-                  onChanged: (_) => _validateForm(),
+                  isError: isDesignationEmpty && _hasSubmitted,
+                  onChanged: (_) {
+                    // Only clear error state when user types, don't show errors while typing
+                    if (_hasSubmitted) {
+                      setState(() {
+                        isDesignationEmpty = false;
+                      });
+                    }
+                  },
                 ),
               ),
 
@@ -257,14 +281,21 @@ class _AboutState extends State<About> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: isAboutEmpty ? Colors.red : Colors.black12,
+                        color: (isAboutEmpty && _hasSubmitted) ? Colors.red : Colors.black12,
                         width: 1,
                       ),
                     ),
                     child: TextField(
                       controller: aboutController,
                       maxLines: 3,
-                      onChanged: (_) => _validateForm(),
+                      onChanged: (_) {
+                        // Only clear error state when user types, don't show errors while typing
+                        if (_hasSubmitted) {
+                          setState(() {
+                            isAboutEmpty = false;
+                          });
+                        }
+                      },
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         hintText: "Write about yourself",
@@ -280,21 +311,17 @@ class _AboutState extends State<About> {
               ),
 
               const SizedBox(height: 30),
-
-
-
             ],
           ),
         ),
       ),
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
-          child: FullWidthButton(
-            title: isLoading ? "Saving..." : "Continue",
-            onTap: isLoading ? null : _saveBasicInfo,
-          ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+        child: FullWidthButton(
+          title: isLoading ? "Saving..." : "Continue",
+          onTap: isLoading ? null : _saveBasicInfo,
         ),
+      ),
     );
   }
-  
 }

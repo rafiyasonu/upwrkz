@@ -66,11 +66,10 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
           };
         }).toList();
 
-        if (mounted) {
-          setState(() {});
-        }
-
+        // 🔥 IMPORTANT: Prefill AFTER data is ready
         _prefillAvailability();
+
+        setState(() {});
       }
     } catch (e) {
       debugPrint("Error loading availability options: $e");
@@ -353,7 +352,10 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
 
                     if (availabilityStatus == AvailabilityStatus.available)
                       OnboardingDropdownField(
-                        value: selectedAvailabilityName,
+                        value: availabilityOptions
+                            .any((e) => e["name"] == selectedAvailabilityName)
+                            ? selectedAvailabilityName
+                            : null,
                         hintText: "Select Hours",
                         items: availabilityOptions.map((e) => e["name"]!).toList(),
                         onChanged: (value) {
@@ -432,9 +434,7 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
     );
 
     if (match.isNotEmpty) {
-      setState(() {
-        selectedAvailabilityName = match["name"];
-      });
+      selectedAvailabilityName = match["name"]; // ❗ no need setState here
     }
   }
 

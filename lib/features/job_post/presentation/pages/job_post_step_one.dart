@@ -348,7 +348,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
 
                       PillDescriptionField(
                         controller: descriptionController,
-                        hintText: "Write Project Description",
+                        hintText: "Write Project Description*",
                       ),
 
                       const SizedBox(height: 15),

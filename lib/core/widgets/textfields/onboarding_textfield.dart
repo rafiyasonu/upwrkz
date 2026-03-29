@@ -46,14 +46,18 @@ class OnboardingTextField extends StatelessWidget {
             fillColor: Colors.transparent,
             labelText: label,
             floatingLabelBehavior: FloatingLabelBehavior.never,
-            labelStyle: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
+            labelStyle: TextStyle(
+                color: isError ? Colors.red : Colors.black54, // Change hint color based on error
+                fontSize: 13,
+                fontWeight: FontWeight.w600
+            ),
             suffixIcon: suffixIcon != null
-                ? Icon(suffixIcon, color: Colors.grey, size: 19)
+                ? Icon(suffixIcon, color: isError ? Colors.red : Colors.grey, size: 19) // Change icon color based on error
                 : null,
             contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
 
-            // 🔴 ERROR BORDER
+            // 🔴 ERROR BORDER - only show red border, no error text
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
               borderSide: BorderSide(
@@ -68,24 +72,11 @@ class OnboardingTextField extends StatelessWidget {
                 width: 1,
               ),
             ),
+            // Don't show error text in the InputDecoration
+            errorText: null,
           ),
         ),
-
-        // 🔴 ERROR TEXT BELOW FIELD
-        if (isError && errorText != null) ...[
-          const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.only(left: 16),
-            child: Text(
-              errorText!,
-              style: const TextStyle(
-                color: Colors.red,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
+        // REMOVED the error text section below the field
       ],
     );
   }

@@ -5,6 +5,7 @@ class OnboardingHalfDropdown extends StatelessWidget {
   final String? value;
   final List<String> items;
   final Function(String?) onChanged;
+  final bool isError; // NEW
 
   final double height;
   final double borderRadius;
@@ -16,6 +17,7 @@ class OnboardingHalfDropdown extends StatelessWidget {
     required this.value,
     required this.items,
     required this.onChanged,
+    this.isError = false, // NEW with default
     this.height = 48,
     this.borderRadius = 13,
     this.borderColor = Colors.black12,
@@ -33,10 +35,13 @@ class OnboardingHalfDropdown extends StatelessWidget {
         // ✅ value must be null if list is empty
         value: isLoading ? null : value,
 
-        // ✅ safe hint
+        // ✅ safe hint with error color
         hint: Text(
           isLoading ? "Loading..." : "Select",
-          style: const TextStyle(color: Colors.grey, fontSize: 14),
+          style: TextStyle(
+            color: isError ? Colors.red : Colors.grey, // Change hint color based on error
+            fontSize: 14,
+          ),
         ),
 
         // ✅ safe items
@@ -57,26 +62,29 @@ class OnboardingHalfDropdown extends StatelessWidget {
         // ✅ disable dropdown while loading
         onChanged: isLoading ? null : onChanged,
 
-        // Icon
+        // Icon with error color
         iconStyleData: IconStyleData(
           icon: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 8, 0),
             child: Icon(
               Icons.arrow_drop_down,
-              color: iconColor,
+              color: isError ? Colors.red : iconColor, // Change icon color based on error
               size: 22,
             ),
           ),
         ),
 
-        // Button Style
+        // Button Style - with error border support
         buttonStyleData: ButtonStyleData(
           height: height,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(color: borderColor),
+            border: Border.all(
+              color: isError ? Colors.red : borderColor, // Change border color based on error
+              width: 1,
+            ),
           ),
         ),
 

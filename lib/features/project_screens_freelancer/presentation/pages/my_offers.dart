@@ -10,6 +10,7 @@ import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/offer_model.dart';
 import '../../services/my_offers_service.dart';
+import '../../services/offer_action_service.dart';
 import 'offer_details.dart';
 
 class MyOffers extends StatefulWidget {
@@ -25,6 +26,7 @@ class _MyOffersState extends State<MyOffers> {
   final RefreshController _refreshController = RefreshController();
 
   final MyOffersService _service = MyOffersService();
+  final OfferActionService _offerActionService = OfferActionService(); // ADD THIS
 
   bool isLoading = true;
   bool isLoadMore = false;
@@ -72,7 +74,7 @@ class _MyOffersState extends State<MyOffers> {
       currentPage = result.currentPage;
       totalPage = result.totalPage;
     });
-    
+
     _refreshController.refreshCompleted();
   }
 
@@ -96,10 +98,124 @@ class _MyOffersState extends State<MyOffers> {
   /// 🔹 Scroll listener
   void _onScroll() {
     if (_scrollController.position.pixels >=
-            _scrollController.position.maxScrollExtent - 120 &&
+        _scrollController.position.maxScrollExtent - 120 &&
         !isLoadMore &&
         currentPage < totalPage) {
       _loadMoreOffers();
+    }
+  }
+
+  /// 🔹 Handle Accept Offer
+  Future<void> _handleAcceptOffer(OfferModel offer) async {
+    // Show loading dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      },
+    );
+
+    final success = await _offerActionService.acceptOffer(
+      offerId: offer.offerId!,
+    );
+
+    if (!mounted) return;
+
+    // Close loading dialog
+    Navigator.pop(context);
+
+    if (success) {
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Offer accepted successfully 🎉"),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      // Refresh the list
+      _refreshOffers();
+    } else {
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Failed to accept offer. Please try again."),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  /// 🔹 Handle Reject Offer
+  Future<void> _handleRejectOffer(OfferModel offer) async {
+    // Show confirmation dialog
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text("Reject Offer"),
+          content: const Text("Are you sure you want to reject this offer?"),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.red,
+              ),
+              child: const Text("Reject"),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
+    // Show loading dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      },
+    );
+
+    final success = await _offerActionService.rejectOffer(
+      offerId: offer.offerId!,
+    );
+
+    if (!mounted) return;
+
+    // Close loading dialog
+    Navigator.pop(context);
+
+    if (success) {
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Offer rejected successfully"),
+          backgroundColor: Colors.orange,
+        ),
+      );
+
+      // Refresh the list
+      _refreshOffers();
+    } else {
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Failed to reject offer. Please try again."),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -292,19 +408,21 @@ class _MyOffersState extends State<MyOffers> {
                                 },
                                 child: MyOfferCard(
                                   title: item.projectTitle,
-
-                                  /// NEW: contractAmount instead of budget
                                   contractAmount: item.isHourly
                                       ? "\$${item.contractAmount}/hr"
                                       : "\$${item.contractAmount}",
-
-
-                                  /// Keep your formatter (expects String)
                                   date: DateFormatter.formatDateTime(item.contractDate),
-
                                   status: statusUI["label"],
                                   statusBg: statusUI["bg"],
                                   statusColor: statusUI["color"],
+                                  isFreelancer: true,
+                                  // ADD THESE CALLBACKS
+                                  onAccept: item.status == OfferStatus.pending
+                                      ? () => _handleAcceptOffer(item)
+                                      : null,
+                                  onReject: item.status == OfferStatus.pending
+                                      ? () => _handleRejectOffer(item)
+                                      : null,
                                 ),
                               ),
                             );
@@ -343,28 +461,6 @@ class _MyOffersState extends State<MyOffers> {
       ),
     );
   }
-
-  Widget _sectionTitle(String normal, String bold) {
-    return RichText(
-      text: TextSpan(
-        text: normal,
-        style: const TextStyle(
-          fontSize: 22,
-          color: Colors.black,
-          fontWeight: FontWeight.w600,
-        ),
-        children: [
-          TextSpan(
-            text: bold,
-            style: const TextStyle(
-              color: Colors.green,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 // Custom RefreshController for better control if needed
@@ -387,6 +483,6 @@ class RefreshController {
     _refreshCompleter = Completer<void>();
     return _refreshCompleter!.future;
   }
-  
+
   void dispose() {}
 }

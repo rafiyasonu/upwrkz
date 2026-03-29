@@ -40,7 +40,7 @@ class BidCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: RoundedCard(
         child: Padding(
-          padding: const EdgeInsets.all(0),
+          padding: const EdgeInsets.all(15),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -35,10 +35,9 @@ class EditProfile extends StatefulWidget {
 class _EditProfileState extends State<EditProfile>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final String imagePath =
-      'assets/images/profileimg.png'; // <-- uploaded file path
-  int _selectedNavIndex = 3; // Profile tab is typically index 3
-  int selectedIndex = 0; // Profile tab active by default
+  final String imagePath = 'assets/images/profileimg.png';
+  int _selectedNavIndex = 3;
+  int selectedIndex = 0;
 
   List<dynamic> portfolios = [];
 
@@ -51,6 +50,7 @@ class _EditProfileState extends State<EditProfile>
   List<dynamic> skills = [];
 
   bool isLoading = true;
+  bool _isInitialized = false;
 
   final AuthUser authUser = AuthUser();
 
@@ -86,7 +86,60 @@ class _EditProfileState extends State<EditProfile>
   bool _isUploadingImage = false;
 
   final ImagePicker _picker = ImagePicker();
-  String? profileCountryCode; // ✅ backend value like IND
+  String? profileCountryCode;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 4, vsync: this);
+    _tabController.addListener(() {
+      if (_tabController.indexIsChanging == false) {
+        setState(() {});
+      }
+    });
+
+    // Initialize and load data
+    _initializeProfile();
+  }
+
+  Future<void> _initializeProfile() async {
+    if (_isInitialized) return;
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      // Make sure session is initialized
+      await userSession.init();
+
+      debugPrint('🔍 EditProfile - Session Member ID: ${userSession.memberId}');
+
+      // Check if user is logged in
+      final isLoggedIn = await userSession.isLoggedIn();
+      if (!isLoggedIn) {
+        debugPrint('❌ No valid session - redirecting to login');
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, '/login');
+        }
+        return;
+      }
+
+      // Load profile data
+      await fetchProfileDetails();
+      await fetchReviews();
+
+      setState(() {
+        _isInitialized = true;
+        isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('❌ Error initializing profile: $e');
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
 
   Future<File?> _pickImage(ImageSource source) async {
     final XFile? file = await _picker.pickImage(
@@ -145,18 +198,22 @@ class _EditProfileState extends State<EditProfile>
 
       if (response != null && response["status"] == 1) {
         setState(() {
-          profileImageUrl =
-          response["response"]["data"]["attachment"]["logo"];
+          profileImageUrl = response["response"]["data"]["attachment"]["logo"];
         });
 
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Profile photo updated")),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('❌ Error uploading image: $e');
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Profile photo updated")),
+          const SnackBar(content: Text("Failed to update profile photo")),
         );
       }
-    } catch (_) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Failed to update profile photo")),
-      );
     }
 
     setState(() => _isUploadingImage = false);
@@ -170,7 +227,7 @@ class _EditProfileState extends State<EditProfile>
     if (cropped == null) return;
 
     setState(() {
-      _pickedProfileImage = cropped; // instant UI update
+      _pickedProfileImage = cropped;
     });
 
     await _uploadProfileImage(cropped);
@@ -216,7 +273,7 @@ class _EditProfileState extends State<EditProfile>
     final tp = TextPainter(
       text: TextSpan(text: text, style: style),
       maxLines: maxLines,
-      textDirection: ui.TextDirection.ltr, // ✅ FIX
+      textDirection: ui.TextDirection.ltr,
     )..layout(maxWidth: maxWidth);
 
     return tp.didExceedMaxLines;
@@ -229,7 +286,6 @@ class _EditProfileState extends State<EditProfile>
     required double maxWidth,
     int maxLines = 3,
   }) {
-    // If text is empty, return empty span
     if (text.isEmpty) {
       return const TextSpan(text: "");
     }
@@ -237,22 +293,18 @@ class _EditProfileState extends State<EditProfile>
     const ellipsis = "…";
     const readMoreText = " Read more";
 
-    // First, check if the full text fits within maxLines
     final fullTextPainter = TextPainter(
       text: TextSpan(text: text, style: textStyle),
       maxLines: maxLines,
       textDirection: ui.TextDirection.ltr,
     )..layout(maxWidth: maxWidth);
 
-    // If full text fits, just return it
     if (!fullTextPainter.didExceedMaxLines) {
       return TextSpan(text: text, style: textStyle);
     }
 
-    // Text doesn't fit, we need to trim it
     String trimmedText = text;
 
-    // Calculate the width of " Read more" to account for it in trimming
     final readMorePainter = TextPainter(
       text: TextSpan(text: readMoreText, style: readMoreStyle),
       textDirection: ui.TextDirection.ltr,
@@ -260,7 +312,6 @@ class _EditProfileState extends State<EditProfile>
 
     final readMoreWidth = readMorePainter.width;
 
-    // Binary search for the right length
     int low = 0;
     int high = text.length;
     int bestLength = 0;
@@ -283,15 +334,12 @@ class _EditProfileState extends State<EditProfile>
       }
     }
 
-    // Get the trimmed text
     if (bestLength > 0) {
       trimmedText = text.substring(0, bestLength);
     } else {
-      // If no text fits, at least show something
       trimmedText = text.substring(0, 1);
     }
 
-    // Return the combined span
     return TextSpan(
       children: [
         TextSpan(text: trimmedText + ellipsis, style: textStyle),
@@ -301,12 +349,20 @@ class _EditProfileState extends State<EditProfile>
   }
 
   Future<void> fetchReviews() async {
+    if (!mounted) return;
+
     try {
+      if (userSession.memberId == null || userSession.memberId!.isEmpty) {
+        debugPrint('❌ Cannot fetch reviews: No member ID');
+        setState(() => isReviewsLoading = false);
+        return;
+      }
+
       final res = await authUser.callApi(
         method: "GET",
         api: "/user/reviews",
         extraQuery: {
-          "member_id": userSession.memberId,
+          "member_id": userSession.memberId!,
           "originatesoft_lang": "en",
           "page": "1",
         },
@@ -351,21 +407,24 @@ class _EditProfileState extends State<EditProfile>
               if (success) {
                 setState(() {
                   _deletedEducationIds.add(educationId);
-
                   educations.removeWhere(
                         (e) => e["education_id"].toString() == educationId,
                   );
                 });
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Education deleted successfully")),
-                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Education deleted successfully")),
+                  );
+                }
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Failed to delete education"),
-                  ),
-                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Failed to delete education"),
+                    ),
+                  );
+                }
               }
             },
             child: const Text(
@@ -402,22 +461,25 @@ class _EditProfileState extends State<EditProfile>
                 setState(() {
                   languages.removeWhere(
                         (e) =>
-                    e["member_language_id"].toString() ==
-                        memberLanguageId,
+                    e["member_language_id"].toString() == memberLanguageId,
                   );
                 });
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Language deleted successfully"),
-                  ),
-                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Language deleted successfully"),
+                    ),
+                  );
+                }
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Failed to delete language"),
-                  ),
-                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Failed to delete language"),
+                    ),
+                  );
+                }
               }
             },
             child: const Text(
@@ -430,141 +492,190 @@ class _EditProfileState extends State<EditProfile>
     );
   }
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 4, vsync: this);
-    _tabController.addListener(() {
-      if (_tabController.indexIsChanging == false) {
-        setState(() {});
-      }
-    });
-    fetchProfileDetails();
-    fetchReviews(); // 👈 ADD THIS
-  }
-
   Future<void> fetchProfileDetails() async {
-    final memberId = userSession.memberId;
-    final response = await authUser.callApi(
-      method: "GET",
-      api: "/user/details",
-      extraQuery: {
-        "member_id": memberId,
-        "profile_id": memberId,
-        "originatesoft_lang": "en",
-      },
-    );
+    if (!mounted) return;
 
-    if (response != null && response["status"] == 1) {
-      final data = response["response"]["data"];
+    try {
+      // Check if we have a valid member ID
+      if (userSession.memberId == null || userSession.memberId!.isEmpty) {
+        debugPrint('❌ Cannot fetch profile: No member ID');
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
 
-      // Store current skills before updating
-      final currentSkills = List<Map<String, dynamic>>.from(skills);
+      debugPrint('🔍 Fetching profile for member ID: ${userSession.memberId}');
 
-      setState(() {
-        profileCountryCode = data["memberInfo"]?["country"];
-        profileData = data;
-        memberInfo = data["memberInfo"];
-        loadLanguagesFromDetails(response);
-        prefillSelectedLanguage(data);
-        displayCountryCode = memberInfo?["country_code_short"];
-        displayCountryName = memberInfo?["country_name"];
+      final response = await authUser.callApi(
+        method: "GET",
+        api: "/user/details",
+        extraQuery: {
+          "member_id": userSession.memberId,
+          "profile_id": userSession.memberId,
+          "originatesoft_lang": "en",
+        },
+      );
 
-        hourlyRate = memberInfo?["member_hourly_rate"]?.toString() ?? "0";
+      if (!mounted) return;
 
-        final perWeek = memberInfo?["available_per_week"]?.toString();
-        final until = memberInfo?["not_available_until"];
-        final isAvailable = memberInfo?["is_available"]?.toString() != "0";
-
-        if (!isAvailable && until != null && until.toString().isNotEmpty) {
-          availabilityText = "Offline till ${DateFormat('dd MMM yyyy').format(DateTime.parse(until))}";
-        } else {
-          availabilityText = _mapAvailability(perWeek ?? "");
+      // Check if session expired
+      if (response != null && response["needs_login"] == true) {
+        debugPrint('❌ Session expired - redirecting to login');
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, '/login');
         }
+        return;
+      }
 
-        profileImageUrl = memberInfo?["logo"];
+      if (response != null && response["status"] == 1) {
+        final data = response["response"]["data"];
 
-        final serverEducations = List<Map<String, dynamic>>.from(
-          memberInfo?["education"] ?? [],
-        );
+        debugPrint('✅ Profile data received successfully');
 
-        educations = serverEducations.where((edu) {
-          final id = edu["education_id"]?.toString();
-          return id != null && !_deletedEducationIds.contains(id);
-        }).toList();
+        setState(() {
+          profileCountryCode = data["memberInfo"]?["country"];
+          profileData = data;
+          memberInfo = data["memberInfo"];
+          loadLanguagesFromDetails(response);
+          prefillSelectedLanguage(data);
+          displayCountryCode = memberInfo?["country_code_short"];
+          displayCountryName = memberInfo?["country_name"];
 
-        experiences = memberInfo?["employment"] ?? [];
+          hourlyRate = memberInfo?["member_hourly_rate"]?.toString() ?? "0";
 
-        // Get skills from API but merge with current skills if API returns empty
-        final apiSkills = memberInfo?["skills"] ?? [];
+          final perWeek = memberInfo?["available_per_week"]?.toString();
+          final until = memberInfo?["not_available_until"];
+          final isAvailable = memberInfo?["is_available"]?.toString() != "0";
 
-        if (apiSkills.isEmpty && currentSkills.isNotEmpty) {
-          // API returned empty but we have skills - keep our current skills
-          skills = currentSkills;
-          debugPrint('🔍 Keeping existing skills: $skills');
-        } else {
-          // API has skills - use them
-          skills = apiSkills;
-          debugPrint('🔍 Skills from API: $skills');
+          if (!isAvailable && until != null && until.toString().isNotEmpty) {
+            availabilityText = "Offline till ${DateFormat('dd MMM yyyy').format(DateTime.parse(until))}";
+          } else {
+            availabilityText = _mapAvailability(perWeek ?? "");
+          }
+
+          profileImageUrl = memberInfo?["logo"];
+
+          // Parse educations
+          final serverEducations = List<Map<String, dynamic>>.from(
+            memberInfo?["education"] ?? [],
+          );
+
+          educations = serverEducations.where((edu) {
+            final id = edu["education_id"]?.toString();
+            return id != null && !_deletedEducationIds.contains(id);
+          }).toList();
+
+          // Parse experiences
+          experiences = List<Map<String, dynamic>>.from(
+            memberInfo?["employment"] ?? [],
+          );
+
+          // Parse skills - ALWAYS use API data, don't try to preserve local state
+          final apiSkills = memberInfo?["skills"] ?? [];
+
+          if (apiSkills.isNotEmpty) {
+            skills = apiSkills.map((skill) {
+              if (skill is Map) {
+                return Map<String, dynamic>.from(skill);
+              }
+              return {'skill_name': skill.toString()};
+            }).toList();
+            debugPrint('🔍 Loaded ${skills.length} skills from API');
+          } else {
+            skills = [];
+            debugPrint('🔍 No skills found in API response');
+          }
+
+          // Parse languages
+          languages = List<Map<String, dynamic>>.from(
+            memberInfo?["language"] ?? [],
+          );
+
+          // Parse portfolios
+          portfolios = List<Map<String, dynamic>>.from(
+            memberInfo?["portfolio"] ?? [],
+          );
+
+          isLoading = false;
+        });
+      } else {
+        debugPrint("❌ Failed to load profile: ${response?["message"]}");
+        setState(() {
+          isLoading = false;
+        });
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(response?["message"] ?? "Failed to load profile"),
+              backgroundColor: Colors.red,
+            ),
+          );
         }
-
-        debugPrint('🔍 Skills count: ${skills.length}');
-
-        languages = memberInfo?["language"] ?? [];
-        portfolios = memberInfo?["portfolio"] ?? [];
-
-        isLoading = false;
-      });
-    } else {
-      debugPrint("❌ Failed to load profile");
-      setState(() => isLoading = false);
+      }
+    } catch (e) {
+      debugPrint("❌ Error fetching profile: $e");
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
   void loadLanguagesFromDetails(Map<String, dynamic> response) {
-    final options = response["response"]["options"];
+    try {
+      final options = response["response"]["options"];
 
-    languageOptions = (options["all_language"] as List)
-        .map<Map<String, String>>((e) => {
-      "id": e["language_id"].toString(),
-      "name": e["language_name"].toString(),
-    })
-        .toList();
+      if (options != null) {
+        languageOptions = (options["all_language"] as List? ?? [])
+            .map<Map<String, String>>((e) => {
+          "id": e["language_id"].toString(),
+          "name": e["language_name"].toString(),
+        })
+            .toList();
 
-    languageLevelOptions = (options["language_preference"] as List)
-        .map<Map<String, String>>((e) => {
-      "id": e["language_preference_id"].toString(),
-      "name": e["language_preference_name"].toString(),
-    })
-        .toList();
+        languageLevelOptions = (options["language_preference"] as List? ?? [])
+            .map<Map<String, String>>((e) => {
+          "id": e["language_preference_id"].toString(),
+          "name": e["language_preference_name"].toString(),
+        })
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('❌ Error loading language options: $e');
+    }
   }
 
   void prefillSelectedLanguage(Map<String, dynamic> profile) {
-    final savedLanguages = profile["memberInfo"]["language"] as List;
+    try {
+      final savedLanguages = profile["memberInfo"]?["language"] as List? ?? [];
 
-    if (savedLanguages.isEmpty) return;
+      if (savedLanguages.isEmpty) return;
 
-    final saved = savedLanguages.first;
+      final saved = savedLanguages.first;
 
-    // Match preference
-    final pref = languageLevelOptions.firstWhere(
-          (e) => e["name"] == saved["language_preference_name"],
-      orElse: () => {},
-    );
+      final pref = languageLevelOptions.firstWhere(
+            (e) => e["name"] == saved["language_preference_name"],
+        orElse: () => {},
+      );
 
-    selectedLanguageLevelName = pref["name"];
-    selectedLanguageLevelId = pref["id"];
+      selectedLanguageLevelName = pref["name"];
+      selectedLanguageLevelId = pref["id"];
 
-    // TEMP fallback until backend fixes language_name
-    if (saved["language_name"] != null) {
-      selectedLanguageName = saved["language_name"];
+      if (saved["language_name"] != null) {
+        selectedLanguageName = saved["language_name"];
+      }
+    } catch (e) {
+      debugPrint('❌ Error pre-filling language: $e');
     }
   }
 
   Future<void> _saveBasicInfo({
     required String name,
     required String designation,
-    required String countryCode, // 3-letter code
+    required String countryCode,
   }) async {
     try {
       final response = await authUser.callApi(
@@ -577,26 +688,33 @@ class _EditProfileState extends State<EditProfile>
         data: {
           "member_name": name,
           "member_heading": designation,
-          "country": countryCode, // Backend expects 3-letter code like "HKG"
+          "country": countryCode,
         },
       );
 
       if (response != null && response["status"] == 1) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Profile updated successfully")),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Profile updated successfully")),
+          );
+        }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Failed to update profile")),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Failed to update profile")),
+          );
+        }
       }
     } catch (e) {
       debugPrint("Error saving basic info: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Error updating profile")),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Error updating profile")),
+        );
+      }
     }
   }
+
   @override
   void dispose() {
     _tabController.dispose();
@@ -606,9 +724,10 @@ class _EditProfileState extends State<EditProfile>
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context).size;
+
     if (isLoading) {
       return Scaffold(
-        backgroundColor: Color(0xFFF6F4F1),
+        backgroundColor: const Color(0xFFF6F4F1),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -618,14 +737,14 @@ class _EditProfileState extends State<EditProfile>
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
-            backgroundColor: Color(0xFFF6F4F1),
+            backgroundColor: const Color(0xFFF6F4F1),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
 
         if (snapshot.hasError) {
           return Scaffold(
-            backgroundColor: Color(0xFFF6F4F1),
+            backgroundColor: const Color(0xFFF6F4F1),
             body: Center(child: Text('Error: ${snapshot.error}')),
           );
         }
@@ -633,7 +752,7 @@ class _EditProfileState extends State<EditProfile>
         final navItems = snapshot.data!;
 
         return Scaffold(
-          backgroundColor: Color(0xFFF6F4F1),
+          backgroundColor: const Color(0xFFF6F4F1),
           bottomNavigationBar: AppBottomNavigationBar(
             selectedIndex: _selectedNavIndex,
             items: navItems,
@@ -641,7 +760,6 @@ class _EditProfileState extends State<EditProfile>
               if (index != _selectedNavIndex) {
                 final navItem = navItems[index];
                 if (navItem.screen != null) {
-                  // Navigate to the selected screen
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(builder: (context) => navItem.screen!),
@@ -654,7 +772,7 @@ class _EditProfileState extends State<EditProfile>
           ),
           body: SafeArea(
             child: Padding(
-              padding: const EdgeInsetsGeometry.fromSTEB(15, 10, 15, 20),
+              padding: const EdgeInsets.fromLTRB(15, 10, 15, 20),
               child: Column(
                 children: [
                   // Header
@@ -688,7 +806,7 @@ class _EditProfileState extends State<EditProfile>
                                 width: 40,
                                 decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Color(0xFF1F5F1A), // dark green background
+                                  color: Color(0xFF1F5F1A),
                                 ),
                                 child: const Icon(
                                   Icons.notifications_none,
@@ -696,8 +814,6 @@ class _EditProfileState extends State<EditProfile>
                                   size: 22,
                                 ),
                               ),
-
-                              /// Notification Dot
                               Positioned(
                                 top: -2,
                                 right: -2,
@@ -705,7 +821,7 @@ class _EditProfileState extends State<EditProfile>
                                   height: 14,
                                   width: 14,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF7ED321), // light green
+                                    color: const Color(0xFF7ED321),
                                     shape: BoxShape.circle,
                                     border: Border.all(
                                       color: Colors.white,
@@ -721,188 +837,169 @@ class _EditProfileState extends State<EditProfile>
                     ),
                   ),
                   Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(13),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Row(
-                                children: [
-                                  _buildAvatar(media),
-                                  const SizedBox(width: 15),
-                                  Expanded(child: _buildBasicInfo()),
-                                ],
+                    child: RefreshIndicator(
+                      onRefresh: () async {
+                        await fetchProfileDetails();
+                        await fetchReviews();
+                      },
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(13),
                               ),
-                            ),
-                          ),
-
-
-
-                          const SizedBox(height: 12),
-
-                          earningsSummaryCard(),
-
-                          const SizedBox(height: 12),
-                          // Bio card
-                          _memberOverviewCard(),
-
-                          const SizedBox(height: 15),
-
-                          // Tab selector
-                          _segmentedTabs(),
-
-                          AnimatedSize(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 250),
-                              switchInCurve: Curves.easeIn,
-                              switchOutCurve: Curves.easeOut,
-                              child: KeyedSubtree(
-                                // ensure proper identity so AnimatedSwitcher animates on index change
-                                key: ValueKey<int>(_tabController.index),
-                                child: _activeTabWidget(),
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(height: 20),
-                          // Reviews Card
-                          if (!isReviewsLoading && reviews.isNotEmpty) ...[
-                            Padding(
-                              padding: const EdgeInsetsGeometry.fromSTEB(5, 0, 5, 0),
-                              child: _sectionTitle(
-                                "Reviews & Ratings",
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const Reviews(),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            _infoCard(
                               child: Padding(
-                                padding: const EdgeInsetsDirectional.fromSTEB(
-                                  15,
-                                  15,
-                                  15,
-                                  5,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                padding: const EdgeInsets.all(12),
+                                child: Row(
                                   children: [
-
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-
-                                        /// ===== TOP RATING SUMMARY =====
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                                          decoration: BoxDecoration(
-                                            color: Colors.transparent,
-                                            borderRadius: BorderRadius.circular(12),
-                                            border: Border.all(color: Colors.black12),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              const Icon(Icons.star, color: Colors.orange, size: 32),
-                                              const SizedBox(width: 10),
-
-                                              Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Row(
-                                                    children: [
-                                                      Text(
-                                                      memberInfo?["avg_rating"],// your avg rating
-                                                        style: const TextStyle(
-                                                          fontSize: 22,
-                                                          fontWeight: FontWeight.bold,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 6),
-                                                      const Text(
-                                                        "Very Satisfied",
-                                                        style: TextStyle(
-                                                          fontSize: 13,
-                                                          color: Colors.black54,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 4),
-                                                      const Icon(Icons.verified, color: Colors.orange, size: 16)
-                                                    ],
-                                                  ),
-                                                  Text(
-                                                    "Based on ${memberInfo?["no_of_reviews"]} reviews",
-                                                    style: const TextStyle(
-                                                      fontSize: 12,
-                                                      color: Colors.black54,
-                                                      fontWeight: FontWeight.w900
-                                                    ),
-                                                  )
-                                                ],
-                                              )
-                                            ],
-                                          ),
-                                        ),
-
-                                        const SizedBox(height: 14),
-
-                                        /// ===== REVIEWS LIST =====
-                                        for (int i = 0; i < reviews.take(2).length; i++) ...[
-                                          _reviewItem(
-                                            reviews[i]["member_name"] ?? "",
-                                            DateTime.parse(reviews[i]["review_date"]),
-                                            double.tryParse(
-                                              reviews[i]["average_review"]?.toString() ?? "0",
-                                            )?.round() ??
-                                                0,
-                                            reviews[i]["review_comments"] ?? "",
-                                            avatar: reviews[i]["logo"],
-                                          ),
-
-                                          if (i != reviews.take(2).length - 1)
-                                            const Divider(color: Color(0xFFEDEDED)),
-                                        ]
-                                      ],
-                                    )
+                                    _buildAvatar(media),
+                                    const SizedBox(width: 15),
+                                    Expanded(child: _buildBasicInfo()),
                                   ],
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 10),
-                          ],
-                          const SizedBox(height: 10),
 
-                          // Portfolio
-                          if (portfolios.isNotEmpty) ...[
-                            _sectionTitle(
-                              "Portfolio",
-                              onTap: () {
-                                // Navigator.push(
-                                //   context,
-                                //   MaterialPageRoute(
-                                //     builder: (_) => const Reviews(),
-                                //   ),
-                                // );
-                              },
+                            const SizedBox(height: 12),
+
+                            earningsSummaryCard(),
+
+                            const SizedBox(height: 12),
+
+                            _memberOverviewCard(),
+
+                            const SizedBox(height: 15),
+
+                            _segmentedTabs(),
+
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 250),
+                                switchInCurve: Curves.easeIn,
+                                switchOutCurve: Curves.easeOut,
+                                child: KeyedSubtree(
+                                  key: ValueKey<int>(_tabController.index),
+                                  child: _activeTabWidget(),
+                                ),
+                              ),
                             ),
+
+                            const SizedBox(height: 20),
+
+                            if (!isReviewsLoading && reviews.isNotEmpty) ...[
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
+                                child: _sectionTitle(
+                                  "Reviews & Ratings",
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const Reviews(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              _infoCard(
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 15, 5),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                            decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(color: Colors.black12),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                const Icon(Icons.star, color: Colors.orange, size: 32),
+                                                const SizedBox(width: 10),
+                                                Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Row(
+                                                      children: [
+                                                        Text(
+                                                          memberInfo?["avg_rating"] ?? "0",
+                                                          style: const TextStyle(
+                                                            fontSize: 22,
+                                                            fontWeight: FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 6),
+                                                        const Text(
+                                                          "Very Satisfied",
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            color: Colors.black54,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 4),
+                                                        const Icon(Icons.verified, color: Colors.orange, size: 16)
+                                                      ],
+                                                    ),
+                                                    Text(
+                                                      "Based on ${memberInfo?["no_of_reviews"] ?? "0"} reviews",
+                                                      style: const TextStyle(
+                                                          fontSize: 12,
+                                                          color: Colors.black54,
+                                                          fontWeight: FontWeight.w900
+                                                      ),
+                                                    )
+                                                  ],
+                                                )
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(height: 14),
+                                          for (int i = 0; i < reviews.take(2).length; i++) ...[
+                                            _reviewItem(
+                                              reviews[i]["member_name"] ?? "",
+                                              DateTime.parse(reviews[i]["review_date"]),
+                                              double.tryParse(
+                                                reviews[i]["average_review"]?.toString() ?? "0",
+                                              )?.round() ?? 0,
+                                              reviews[i]["review_comments"] ?? "",
+                                              avatar: reviews[i]["logo"],
+                                            ),
+                                            if (i != reviews.take(2).length - 1)
+                                              const Divider(color: Color(0xFFEDEDED)),
+                                          ]
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                            ],
                             const SizedBox(height: 10),
-                            _portfolioSlider(),
+
+                            if (portfolios.isNotEmpty) ...[
+                              _sectionTitle(
+                                "Portfolio",
+                                onTap: () {},
+                              ),
+                              const SizedBox(height: 10),
+                              _portfolioSlider(),
+                            ],
+                            const SizedBox(height: 20),
                           ],
-                          const SizedBox(height: 20), // Extra space for bottom nav
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -917,9 +1014,8 @@ class _EditProfileState extends State<EditProfile>
 
   Widget _buildAvatar(Size media) {
     return Stack(
-      clipBehavior: Clip.none, // ✅ allow overflow
+      clipBehavior: Clip.none,
       children: [
-        /// Profile Image
         Center(
           child: Container(
             width: 70,
@@ -938,16 +1034,14 @@ class _EditProfileState extends State<EditProfile>
             ),
           ),
         ),
-
-        /// 📸 Camera icon
         Positioned(
           right: -2,
-          bottom: -1, // small adjustment
+          bottom: -1,
           child: GestureDetector(
             onTap: _isUploadingImage ? null : _showProfileImagePicker,
             child: CircleAvatar(
               radius: 14,
-              backgroundColor: Color(0xFF64BE43),
+              backgroundColor: const Color(0xFF64BE43),
               child: _isUploadingImage
                   ? const SizedBox(
                 width: 0,
@@ -970,7 +1064,6 @@ class _EditProfileState extends State<EditProfile>
     if (profileImageUrl != null &&
         profileImageUrl!.isNotEmpty &&
         !profileImageUrl!.contains("default")) {
-      // SVG image
       if (profileImageUrl!.endsWith(".svg")) {
         return SvgPicture.network(
           profileImageUrl!,
@@ -980,7 +1073,6 @@ class _EditProfileState extends State<EditProfile>
         );
       }
 
-      // Normal image
       return Image.network(
         profileImageUrl!,
         fit: BoxFit.cover,
@@ -989,14 +1081,14 @@ class _EditProfileState extends State<EditProfile>
       );
     }
 
-    // Fallback icon
     return const Icon(Icons.person, size: 50, color: Colors.grey);
   }
 
   Widget _buildBasicInfo() {
-    // Get rating and review count with null handling
     final avgRating = memberInfo?["avg_rating"]?.toString() ?? "0";
     final noOfReviews = memberInfo?["no_of_reviews"]?.toString() ?? "0";
+    final memberName = memberInfo?["member_name"] ?? "";
+    final memberHeading = memberInfo?["member_heading"] ?? "";
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1005,13 +1097,10 @@ class _EditProfileState extends State<EditProfile>
           children: [
             Expanded(
               child: Text(
-                memberInfo?["member_name"] ?? "",
+                memberName.isNotEmpty ? memberName : "No Name",
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
               ),
             ),
-
-            // In your _EditProfileState class, update the GestureDetector onTap for editing basic info:
-            // Edit icon
             GestureDetector(
               onTap: () {
                 showModalBottomSheet(
@@ -1023,26 +1112,23 @@ class _EditProfileState extends State<EditProfile>
                       bottom: MediaQuery.of(ctx).viewInsets.bottom,
                     ),
                     child: EditBasicInfoSheet(
-                      name: memberInfo?["member_name"] ?? "",
-                      designation: memberInfo?["member_heading"] ?? "",
-                      // Pass the 2-letter country code from profile (e.g., "HK" for Hong Kong)
+                      name: memberName,
+                      designation: memberHeading,
                       countryCode: displayCountryCode?.toLowerCase() ?? "",
                     ),
                   ),
                 ).then((result) {
                   if (result != null && mounted) {
-                    // Save to backend API
                     _saveBasicInfo(
                       name: result["name"],
                       designation: result["designation"],
-                      countryCode: result["countryFullCode"], // 3-letter code for backend
+                      countryCode: result["countryFullCode"],
                     );
 
-                    // Update UI immediately
                     setState(() {
                       memberInfo?["member_name"] = result["name"];
                       memberInfo?["member_heading"] = result["designation"];
-                      displayCountryCode = result["countryCode"]; // 2-letter code
+                      displayCountryCode = result["countryCode"];
                       displayCountryName = result["countryName"];
                     });
                   }
@@ -1065,7 +1151,7 @@ class _EditProfileState extends State<EditProfile>
         ),
         const SizedBox(height: 1),
         Text(
-          memberInfo?["member_heading"] ?? "",
+          memberHeading.isNotEmpty ? memberHeading : "No Designation",
           style: const TextStyle(
             fontSize: 13,
             color: Colors.black54,
@@ -1075,12 +1161,10 @@ class _EditProfileState extends State<EditProfile>
         const SizedBox(height: 8),
         Row(
           children: [
-
-
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFF6F4F1), // chip background
+                color: const Color(0xFFF6F4F1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -1103,12 +1187,11 @@ class _EditProfileState extends State<EditProfile>
                 ],
               ),
             ),
-
             const SizedBox(width: 6),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFF6F4F1), // same chip background
+                color: const Color(0xFFF6F4F1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -1124,7 +1207,7 @@ class _EditProfileState extends State<EditProfile>
                     ),
                   const SizedBox(width: 5),
                   Text(
-                    displayCountryName ?? "",
+                    displayCountryName ?? "Unknown",
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -1171,8 +1254,6 @@ class _EditProfileState extends State<EditProfile>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
-          /// TOP ROW
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1194,26 +1275,20 @@ class _EditProfileState extends State<EditProfile>
               ),
             ],
           ),
-
           const SizedBox(height: 18),
-
-          /// MIDDLE 3 STATS
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-
               _circleStat(
                 Icons.access_time_outlined,
                 "\$ $hourlyRate",
                 "Hourly Rate",
               ),
-
               _circleStat(
                 Icons.verified_outlined,
                 "$successRate%",
                 "Success Rate",
               ),
-
               _circleStat(
                 Icons.hourglass_empty_outlined,
                 totalHours,
@@ -1221,10 +1296,7 @@ class _EditProfileState extends State<EditProfile>
               ),
             ],
           ),
-
           const SizedBox(height: 18),
-
-          /// BOTTOM ROW
           Row(
             children: [
               Container(
@@ -1245,8 +1317,8 @@ class _EditProfileState extends State<EditProfile>
                   Text(
                     "$totalJobs",
                     style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF64BE43),
+                        fontSize: 13,
+                        color: Color(0xFF64BE43),
                         fontWeight: FontWeight.w900
                     ),
                   ),
@@ -1254,8 +1326,8 @@ class _EditProfileState extends State<EditProfile>
                   Text(
                     "Jobs Completed",
                     style: const TextStyle(
-                      fontSize: 13,
-                      color: Colors.black87,
+                        fontSize: 13,
+                        color: Colors.black87,
                         fontWeight: FontWeight.w900
                     ),
                   ),
@@ -1264,13 +1336,13 @@ class _EditProfileState extends State<EditProfile>
             ],
           ),
           const SizedBox(height: 8),
-          /// Availability
           RichText(
             text: TextSpan(
               style: const TextStyle(fontSize: 13, color: Colors.black87),
               children: [
-                const TextSpan(text: "Availability:  ",
-                  style: const TextStyle(
+                const TextSpan(
+                  text: "Availability:  ",
+                  style: TextStyle(
                     color: Colors.black87,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1293,7 +1365,6 @@ class _EditProfileState extends State<EditProfile>
   Widget _circleStat(IconData icon, String value, String label) {
     return Column(
       children: [
-
         Container(
           height: 38,
           width: 38,
@@ -1303,9 +1374,7 @@ class _EditProfileState extends State<EditProfile>
           ),
           child: Icon(icon, color: Colors.white, size: 22),
         ),
-
         const SizedBox(height: 6),
-
         Text(
           value,
           style: const TextStyle(
@@ -1313,9 +1382,7 @@ class _EditProfileState extends State<EditProfile>
             fontWeight: FontWeight.w900,
           ),
         ),
-
         const SizedBox(height: 1),
-
         Text(
           label,
           style: const TextStyle(
@@ -1392,6 +1459,7 @@ class _EditProfileState extends State<EditProfile>
         children: [
           const SizedBox(height: 20),
           const Text('No education added yet'),
+          const SizedBox(height: 10),
           _addButton("+ Add Education", () => _openAddEducation()),
         ],
       );
@@ -1412,8 +1480,6 @@ class _EditProfileState extends State<EditProfile>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
-                  /// ICON
                   Container(
                     height: 35,
                     width: 35,
@@ -1423,16 +1489,11 @@ class _EditProfileState extends State<EditProfile>
                     ),
                     child: const Icon(Icons.school, color: Colors.blue),
                   ),
-
                   const SizedBox(width: 12),
-
-                  /// TEXT DATA
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
-                        /// SCHOOL
                         Text(
                           edu["education_school"] ?? "",
                           style: const TextStyle(
@@ -1440,8 +1501,6 @@ class _EditProfileState extends State<EditProfile>
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-
-                        /// DEGREE
                         Text(
                           edu["education_degree"] ?? "",
                           style: const TextStyle(
@@ -1450,10 +1509,7 @@ class _EditProfileState extends State<EditProfile>
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-
                         const SizedBox(height: 4),
-
-                        /// YEARS
                         Row(
                           children: [
                             const Icon(
@@ -1471,8 +1527,6 @@ class _EditProfileState extends State<EditProfile>
                             ),
                           ],
                         ),
-
-                        /// AREA OF STUDY
                         if (edu["education_area_of_study"] != null)
                           Row(
                             children: [
@@ -1494,8 +1548,6 @@ class _EditProfileState extends State<EditProfile>
                               ),
                             ],
                           ),
-
-                        /// DESCRIPTION
                         if (edu["education_description"] != null &&
                             edu["education_description"].toString().isNotEmpty)
                           Text(
@@ -1508,12 +1560,8 @@ class _EditProfileState extends State<EditProfile>
                       ],
                     ),
                   ),
-
-                  /// ACTIONS
                   Column(
                     children: [
-
-                      /// EDIT
                       GestureDetector(
                         onTap: () => _openEditEducationSheet(edu),
                         child: Container(
@@ -1530,14 +1578,10 @@ class _EditProfileState extends State<EditProfile>
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 10),
-
-                      /// DELETE
                       GestureDetector(
                         onTap: () {
-                          final educationId =
-                          edu["education_id"]?.toString();
+                          final educationId = edu["education_id"]?.toString();
                           if (educationId != null) {
                             _confirmDeleteEducation(educationId, edu);
                           }
@@ -1579,12 +1623,12 @@ class _EditProfileState extends State<EditProfile>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => AddEducationSheet(
-        profileData: profileData!, // ✅ PASS PROFILE DATA
+        profileData: profileData!,
       ),
     );
 
     if (result == true) {
-      await fetchProfileDetails(); // ✅ REFRESH FROM API
+      await fetchProfileDetails();
     }
   }
 
@@ -1596,8 +1640,16 @@ class _EditProfileState extends State<EditProfile>
       builder: (context) => EditExperienceSheet(experienceData: exp),
     );
 
-    if (result != null) {
+    if (result == true) {
       await fetchProfileDetails();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Experience updated successfully"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
     }
   }
 
@@ -1630,14 +1682,12 @@ class _EditProfileState extends State<EditProfile>
       });
 
       try {
-        // Get the list of skill IDs from the result
         List skillIds = result["skill_ids"];
         List skillNames = result["skills"];
 
         debugPrint('📤 Sending skill IDs: $skillIds');
         debugPrint('📤 Skill names: $skillNames');
 
-        // Create form data with multiple skills[] entries
         Map<String, dynamic> formData = {};
         for (int i = 0; i < skillIds.length; i++) {
           formData["skills[$i]"] = skillIds[i].toString();
@@ -1657,23 +1707,9 @@ class _EditProfileState extends State<EditProfile>
         debugPrint('📥 Response: $response');
 
         if (response != null && response["status"] == 1) {
-          // Create new skill objects from the selected skills
-          List<Map<String, dynamic>> newSkills = [];
-          for (int i = 0; i < skillIds.length; i++) {
-            newSkills.add({
-              "skill_name": skillNames[i],
-              // If you need the ID for future operations
-              "skill_id": skillIds[i],
-            });
-          }
+          // Refresh profile to get updated skills
+          await fetchProfileDetails();
 
-          setState(() {
-            // Add new skills to existing skills list
-            skills = [...skills, ...newSkills];
-            isLoading = false;
-          });
-
-          // Show success message
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -1682,11 +1718,6 @@ class _EditProfileState extends State<EditProfile>
               ),
             );
           }
-
-          // DON'T call fetchProfileDetails() here since it's clearing your skills
-          // Instead, you might want to refresh other parts of the profile if needed
-          // but skip refreshing skills
-
         } else {
           if (mounted) {
             setState(() {
@@ -1726,22 +1757,19 @@ class _EditProfileState extends State<EditProfile>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => AddLanguageSheet(
-        profileData: profileData, // Pass the profile data
+        profileData: profileData,
       ),
     );
 
     if (result != null && mounted) {
-      // Show loading indicator
       setState(() {
         isLoading = true;
       });
 
       try {
-        // Get the selected language and proficiency IDs
         final languageId = result["language_id"];
         final proficiencyId = result["proficiency_id"];
 
-        // Call the save language API
         final response = await authUser.callApi(
           method: "POST",
           api: "/user/save_profile",
@@ -1757,33 +1785,36 @@ class _EditProfileState extends State<EditProfile>
         );
 
         if (response != null && response["status"] == 1) {
-          // Refresh profile data to show the new language
           await fetchProfileDetails();
 
-          // Show success message
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("${result["language"]} added successfully"),
-              backgroundColor: Colors.green,
-            ),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("${result["language"]} added successfully"),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
         } else {
-          // Show error message
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text("Failed to add language"),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        }
+      } catch (e) {
+        debugPrint("❌ Error adding language: $e");
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Failed to add language"),
+              content: Text("Error adding language"),
               backgroundColor: Colors.red,
             ),
           );
         }
-      } catch (e) {
-        debugPrint("❌ Error adding language: $e");
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Error adding language"),
-            backgroundColor: Colors.red,
-          ),
-        );
       } finally {
         if (mounted) {
           setState(() {
@@ -1802,26 +1833,21 @@ class _EditProfileState extends State<EditProfile>
           const Text('No skills added yet'),
           const SizedBox(height: 20),
           _addButton("+ Add Skill", _openAddSkill),
-          const SizedBox(height: 20), // Bottom padding
+          const SizedBox(height: 20),
         ],
       );
     }
 
-    debugPrint('📊 Displaying ${skills.length} skills: $skills');
+    debugPrint('📊 Displaying ${skills.length} skills');
 
     return Padding(
-      padding: const EdgeInsets.only(top: 12), // Top padding for the tab
+      padding: const EdgeInsets.only(top: 12),
       child: Column(
         children: [
-          // Extra spacing at the top
           const SizedBox(height: 4),
-
-          // List all skills
           ...skills.map((skill) => _skillTile(skill)).toList(),
           const SizedBox(height: 10),
-          // Add more skills button
           _addButton("+ Add Skills", _openAddSkill),
-
         ],
       ),
     );
@@ -1854,8 +1880,6 @@ class _EditProfileState extends State<EditProfile>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
-                  /// COMPANY ICON
                   Container(
                     height: 35,
                     width: 35,
@@ -1865,16 +1889,11 @@ class _EditProfileState extends State<EditProfile>
                     ),
                     child: const Icon(Icons.work, color: Colors.white, size: 20),
                   ),
-
                   const SizedBox(width: 12),
-
-                  /// TEXT CONTENT
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
-                        /// JOB TITLE
                         Text(
                           exp["employment_title"] ?? "",
                           style: const TextStyle(
@@ -1882,10 +1901,7 @@ class _EditProfileState extends State<EditProfile>
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-
                         const SizedBox(height: 1),
-
-                        /// COMPANY
                         Text(
                           exp["employment_company"] ?? "",
                           style: const TextStyle(
@@ -1893,54 +1909,26 @@ class _EditProfileState extends State<EditProfile>
                             color: Colors.black54,
                           ),
                         ),
-
                         const SizedBox(height: 4),
-
-                        /// DURATION
                         Text(
-                          (exp["employment_is_working_on"].toString() == "1")
-                              ? "Present"
-                              : "${exp["employment_from"]} - ${exp["employment_to"]}",
+                          _formatExperienceDuration(exp),
                           style: const TextStyle(
                             fontSize: 12,
                             color: Colors.black54,
                           ),
                         ),
-
-                        const SizedBox(height: 0),
-
-                        /// LOCATION
-                        if (exp["country_name"] != null)
-                          Row(
-                            children: [
-                              if (exp["country_code_short"] != null &&
-                                  exp["country_code_short"].toString().length == 2)
-                                SizedBox(
-                                  width: 18,
-                                  height: 12,
-                                  child: CountryFlag.fromCountryCode(
-                                    exp["country_code_short"]
-                                        .toString()
-                                        .toUpperCase(),
-                                  ),
-                                ),
-
-                              const SizedBox(width: 5),
-
-                              Text(
-                                exp["country_name"] ?? "",
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.black54,
-                                ),
-                              ),
-                            ],
+                        const SizedBox(height: 2),
+                        if (_getExperienceLocation(exp).isNotEmpty)
+                          Text(
+                            _getExperienceLocation(exp),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.black54,
+                            ),
                           ),
-
-                        /// DESCRIPTION
+                        // const SizedBox(height: 4),
                         // if (exp["employment_description"] != null &&
-                        //     exp["employment_description"].toString().isNotEmpty) ...[
-                        //   const SizedBox(height: 6),
+                        //     exp["employment_description"].toString().isNotEmpty)
                         //   Text(
                         //     exp["employment_description"],
                         //     style: const TextStyle(
@@ -1948,16 +1936,11 @@ class _EditProfileState extends State<EditProfile>
                         //       color: Colors.black87,
                         //     ),
                         //   ),
-                        // ],
                       ],
                     ),
                   ),
-
-                  /// ACTION ICONS
                   Column(
                     children: [
-
-                      /// EDIT
                       GestureDetector(
                         onTap: () => _openEditExperienceSheet(exp),
                         child: Container(
@@ -1974,13 +1957,11 @@ class _EditProfileState extends State<EditProfile>
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 8),
-
-                      /// DELETE
                       GestureDetector(
                         onTap: () {
-                          final employmentId = exp["employment_id"]?.toString();
+                          final employmentId = exp["employment_id"]?.toString() ??
+                              exp["id"]?.toString();
                           if (employmentId != null) {
                             _confirmDeleteExperience(employmentId, exp);
                           }
@@ -2003,7 +1984,112 @@ class _EditProfileState extends State<EditProfile>
     );
   }
 
-  // Add this method to show delete confirmation dialog for experience
+  String _formatExperienceDuration(Map<String, dynamic> exp) {
+    final bool currentlyWorking =
+        exp["employment_is_working_on"]?.toString() == "1";
+
+    String fromDate = _formatDate(exp["employment_from"]);
+
+    // If fromDate is empty, try to get a default value
+    if (fromDate.isEmpty) {
+      fromDate = _formatDate(exp["from_date"]) ?? "";
+      if (fromDate.isEmpty && exp["employment_from"] != null) {
+        // Try to parse the raw date string if _formatDate returned empty
+        try {
+          DateTime date = DateTime.parse(exp["employment_from"].toString());
+          fromDate = DateFormat('MMM yyyy').format(date);
+        } catch (e) {
+          fromDate = exp["employment_from"].toString();
+        }
+      }
+    }
+
+    if (currentlyWorking) {
+      // Only show the start date and "Present" if we have a valid start date
+      if (fromDate.isNotEmpty && fromDate != "Invalid date") {
+        return "$fromDate - Present";
+      }
+      return "Present";
+    } else {
+      String toDate = _formatDate(exp["employment_to"]);
+
+      // Try to get to date if _formatDate returned empty
+      if (toDate.isEmpty && exp["employment_to"] != null) {
+        try {
+          DateTime date = DateTime.parse(exp["employment_to"].toString());
+          toDate = DateFormat('MMM yyyy').format(date);
+        } catch (e) {
+          toDate = exp["employment_to"].toString();
+        }
+      }
+
+      if (fromDate.isEmpty && toDate.isEmpty) {
+        return "";
+      }
+
+      if (fromDate.isEmpty) {
+        return toDate;
+      }
+
+      if (toDate.isEmpty) {
+        return fromDate;
+      }
+
+      return "$fromDate - $toDate";
+    }
+  }
+
+  String _formatDate(String? dateStr) {
+    if (dateStr == null ||
+        dateStr.isEmpty ||
+        dateStr == "0000-00-00" ||
+        dateStr == "null") {
+      return "";
+    }
+
+    try {
+      // Handle different date formats
+      if (dateStr.contains('/')) {
+        // Handle MM/YYYY or MM/YY format
+        final parts = dateStr.split('/');
+        if (parts.length >= 2) {
+          final month = parts[0];
+          String year = parts[1];
+          if (year.length == 2) {
+            // Convert 2-digit year to 4-digit year
+            year = '20$year';
+          }
+          final date = DateTime(int.parse(year), int.parse(month));
+          return DateFormat('MMM yyyy').format(date);
+        }
+      } else {
+        // Standard date format
+        DateTime date = DateTime.parse(dateStr);
+        return DateFormat('MMM yyyy').format(date);
+      }
+    } catch (e) {
+      debugPrint('Error formatting date: $dateStr, error: $e');
+      // Return the original string if parsing fails
+      return dateStr;
+    }
+    return "";
+  }
+
+  String _getExperienceLocation(Map<String, dynamic> exp) {
+    final String? city = exp["employment_city"]?.toString();
+    final String? country = exp["country_name"]?.toString();
+
+    if (city != null && city.isNotEmpty && country != null && country.isNotEmpty) {
+      return "$city, $country";
+    } else if (city != null && city.isNotEmpty) {
+      return city;
+    } else if (country != null && country.isNotEmpty) {
+      return country;
+    }
+
+    return "";
+  }
+
   void _confirmDeleteExperience(
       String employmentId,
       Map<String, dynamic> exp,
@@ -2056,7 +2142,6 @@ class _EditProfileState extends State<EditProfile>
     );
   }
 
-// Add this method to call the delete experience API
   Future<bool> deleteExperience(String employmentId) async {
     final response = await authUser.callApi(
       method: "POST",
@@ -2067,7 +2152,7 @@ class _EditProfileState extends State<EditProfile>
         "member_id": userSession.memberId,
       },
       data: {
-        "id": employmentId, // Backend expects this
+        "id": employmentId,
       },
     );
 
@@ -2082,6 +2167,7 @@ class _EditProfileState extends State<EditProfile>
         children: [
           const SizedBox(height: 20),
           const Text('No languages added yet'),
+          const SizedBox(height: 10),
           _addButton("+ Add Language", () => _openAddLanguage()),
         ],
       );
@@ -2101,13 +2187,11 @@ class _EditProfileState extends State<EditProfile>
   }
 
   String _resolveLanguageName(Map<String, dynamic> lang) {
-    // 1️⃣ Backend already sent name (future-proof)
     final directName = lang["language_name"];
     if (directName != null && directName.toString().trim().isNotEmpty) {
       return directName.toString();
     }
 
-    // 2️⃣ Resolve via options list
     final langId = lang["language_id"]?.toString();
     if (langId == null || languageOptions.isEmpty) {
       return "Unknown";
@@ -2139,8 +2223,6 @@ class _EditProfileState extends State<EditProfile>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
-              /// AVATAR
               CircleAvatar(
                 radius: 18,
                 backgroundImage: avatar != null && avatar.isNotEmpty
@@ -2150,16 +2232,11 @@ class _EditProfileState extends State<EditProfile>
                     ? const Icon(Icons.person, size: 18)
                     : null,
               ),
-
               const SizedBox(width: 10),
-
-              /// REVIEW CONTENT
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
-                    /// NAME + DATE
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -2179,10 +2256,7 @@ class _EditProfileState extends State<EditProfile>
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 0),
-
-                    /// STARS
                     Row(
                       children: List.generate(
                         5,
@@ -2193,16 +2267,12 @@ class _EditProfileState extends State<EditProfile>
                         ),
                       ),
                     ),
-
                   ],
                 ),
               ),
             ],
           ),
-
           const SizedBox(height: 10),
-
-          /// REVIEW TEXT
           RichText(
             text: TextSpan(
               style: const TextStyle(
@@ -2226,9 +2296,7 @@ class _EditProfileState extends State<EditProfile>
             overflow: TextOverflow.ellipsis,
           ),
         ],
-
       ),
-
     );
   }
 
@@ -2263,7 +2331,7 @@ class _EditProfileState extends State<EditProfile>
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.end, // 👈 move content to bottom
+          mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Text(
               title,
@@ -2311,7 +2379,7 @@ class _EditProfileState extends State<EditProfile>
 
   Widget _skillTile(Map<String, dynamic> skill) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12), // Increased bottom margin
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -2327,7 +2395,6 @@ class _EditProfileState extends State<EditProfile>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Skill name
           Expanded(
             child: Text(
               skill["skill_name"] ?? "",
@@ -2338,8 +2405,6 @@ class _EditProfileState extends State<EditProfile>
               ),
             ),
           ),
-
-          // Delete icon with confirmation
           InkWell(
             onTap: () => _confirmDeleteSkill(skill),
             child: Container(
@@ -2355,7 +2420,7 @@ class _EditProfileState extends State<EditProfile>
       ),
     );
   }
-  // Add this method to show confirmation dialog
+
   void _confirmDeleteSkill(Map<String, dynamic> skill) {
     final skillName = skill["skill_name"] ?? "this skill";
 
@@ -2384,22 +2449,17 @@ class _EditProfileState extends State<EditProfile>
     );
   }
 
-// Add this method to handle the actual deletion
   Future<void> _deleteSkill(Map<String, dynamic> skill) async {
-    final skillName = skill["skill_name"] ?? "this skill";
-
     setState(() {
-      // Remove the skill from the local list
       skills.removeWhere((s) =>
       s["skill_name"] == skill["skill_name"] ||
-          s["skill_id"]?.toString() == skill["skill_id"]?.toString()
-      );
+          s["skill_id"]?.toString() == skill["skill_id"]?.toString());
     });
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("$skillName removed from list"),
+          content: Text("${skill["skill_name"]} removed from list"),
           backgroundColor: Colors.green,
           duration: const Duration(seconds: 2),
         ),
@@ -2451,8 +2511,6 @@ class _EditProfileState extends State<EditProfile>
               ],
             ),
           ),
-
-          /// 🗑 DELETE
           InkWell(
             onTap: () => _confirmDeleteLanguage(lang),
             child: const Icon(
@@ -2467,8 +2525,6 @@ class _EditProfileState extends State<EditProfile>
   }
 
   Widget _activeTabWidget() {
-    // return only the currently active tab widget — this ensures
-    // the layout measures to the active tab's height only.
     switch (_tabController.index) {
       case 0:
         return _educationTab();
@@ -2535,8 +2591,6 @@ class _EditProfileState extends State<EditProfile>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
-                /// HEADER (Title + Edit)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -2548,7 +2602,6 @@ class _EditProfileState extends State<EditProfile>
                         color: Colors.black87,
                       ),
                     ),
-
                     GestureDetector(
                       onTap: () async {
                         final result = await showModalBottomSheet(
@@ -2574,8 +2627,7 @@ class _EditProfileState extends State<EditProfile>
                             hourlyRate = result["hourlyRate"] ?? hourlyRate;
 
                             availabilityText =
-                                result["availabilityDisplay"] ??
-                                    availabilityText;
+                                result["availabilityDisplay"] ?? availabilityText;
 
                             final status = result["availabilityStatus"];
 
@@ -2592,8 +2644,7 @@ class _EditProfileState extends State<EditProfile>
                             }
 
                             memberInfo?["member_overview"] =
-                                result["description"] ??
-                                    memberInfo?["member_overview"];
+                                result["description"] ?? memberInfo?["member_overview"];
                           });
                         }
                       },
@@ -2612,10 +2663,7 @@ class _EditProfileState extends State<EditProfile>
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 6),
-
-                /// OVERVIEW TEXT
                 GestureDetector(
                   onTap: () {
                     if (_isTextOverflow(
@@ -2655,7 +2703,7 @@ class _EditProfileState extends State<EditProfile>
           ),
           backgroundColor: Colors.white,
           child: Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 15, 15, 5),
+            padding: const EdgeInsets.fromLTRB(15, 15, 15, 5),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2664,9 +2712,7 @@ class _EditProfileState extends State<EditProfile>
                   "About",
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
-
                 const SizedBox(height: 12),
-
                 Flexible(
                   child: SingleChildScrollView(
                     child: Text(
@@ -2680,9 +2726,7 @@ class _EditProfileState extends State<EditProfile>
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 5),
-
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
@@ -2727,7 +2771,7 @@ class _EditProfileState extends State<EditProfile>
         "for": "delete_education",
       },
       data: {
-        "id": educationId, // ✅ BACKEND EXPECTS THIS
+        "id": educationId,
       },
     );
 
@@ -2746,7 +2790,7 @@ class _EditProfileState extends State<EditProfile>
         "originatesoft_lang": "en",
       },
       data: {
-        "id": memberLanguageId, // ✅ MUST be member_language_id
+        "id": memberLanguageId,
       },
     );
 
@@ -2764,7 +2808,6 @@ class _EditProfileState extends State<EditProfile>
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        /// LEFT SIDE (Title + Optional New Badge)
         Row(
           children: [
             Text(
@@ -2772,10 +2815,9 @@ class _EditProfileState extends State<EditProfile>
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF33343A), // dark grey like image
+                color: Color(0xFF33343A),
               ),
             ),
-
             if (showNew) ...[
               const SizedBox(width: 6),
               Container(
@@ -2785,9 +2827,9 @@ class _EditProfileState extends State<EditProfile>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color(0xFF833AB4), // reddish
-                      Color(0xFFFD1D1D), // orange
-                      Color(0xFFFCB045), // orange
+                      Color(0xFF833AB4),
+                      Color(0xFFFD1D1D),
+                      Color(0xFFFCB045),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(20),
@@ -2804,8 +2846,6 @@ class _EditProfileState extends State<EditProfile>
             ],
           ],
         ),
-
-        /// RIGHT SIDE ARROW BUTTON
         if (onTap != null)
           GestureDetector(
             onTap: onTap,
@@ -2813,7 +2853,7 @@ class _EditProfileState extends State<EditProfile>
               height: 22,
               width: 38,
               decoration: BoxDecoration(
-                color: Color(0xFF1B5E20), // dark green like screenshot
+                color: const Color(0xFF1B5E20),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: const Center(
@@ -2829,8 +2869,6 @@ class _EditProfileState extends State<EditProfile>
       ],
     );
   }
-
-
 }
 
 String? _mapAvailablePerWeekToKey(dynamic value) {
@@ -2839,7 +2877,7 @@ String? _mapAvailablePerWeekToKey(dynamic value) {
   switch (value.toString()) {
     case "fulltime":
     case "40":
-      return "fulltime"; // 🔑 MUST match dropdown key
+      return "fulltime";
     case "parttime":
     case "20":
       return "parttime";

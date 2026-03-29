@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'Utils/auth_user.dart';
 import 'core/services/pusher_service.dart';
@@ -9,43 +10,74 @@ import 'core/theme/theme.dart';
 import 'features/introduction/presentation/pages/splash_screen.dart';
 import 'features/chatboat/presentation/pages/chat_screen.dart';
 
-
 /// ✅ Global Navigator Key
-final GlobalKey<NavigatorState> navigatorKey =
-GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  /// ================= P U S H E R =================
-  await PusherService().init(); // ✅ initialize once globally
+  /// ================= SESSION INITIALIZATION =================
+  try {
+    // Initialize SharedPreferences
+    await SharedPreferences.getInstance();
 
-  /// ================= O N E S I G N A L =================
-  OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
-  OneSignal.initialize("4d540e2e-9f48-42f9-91ed-c4c7f8cbc889");
+    // Initialize user session (load from storage)
+    await userSession.init();
 
-  // ================= FOREGROUND =================
-  OneSignal.Notifications.addForegroundWillDisplayListener((event) {
-    final notification = event.notification;
+    debugPrint('✅ Session initialized - Member ID: ${userSession.memberId}');
+  } catch (e) {
+    debugPrint('❌ Failed to initialize session: $e');
+  }
 
-    print("\n========== NOTIFICATION RECEIVED ==========");
-    print("Title: ${notification.title}");
-    print("Body: ${notification.body}");
-    print("Data: ${jsonEncode(notification.additionalData)}");
+  /// ================= PUSHER =================
+  try {
+    await PusherService().init(); // ✅ initialize once globally
+    debugPrint('✅ Pusher initialized');
+  } catch (e) {
+    debugPrint('❌ Failed to initialize Pusher: $e');
+  }
 
-    event.preventDefault();
-    event.notification.display();
-  });
+  /// ================= ONESIGNAL =================
+  try {
+    OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
+    OneSignal.initialize("4d540e2e-9f48-42f9-91ed-c4c7f8cbc889");
 
-  // ================= CLICK =================
-  OneSignal.Notifications.addClickListener((event) {
-    final notification = event.notification;
+    // Request permission (optional but recommended)
+    OneSignal.Notifications.requestPermission(true);
 
-    print("\n========== NOTIFICATION CLICKED ==========");
-    print("Data: ${jsonEncode(notification.additionalData)}");
+    // ================= FOREGROUND =================
+    OneSignal.Notifications.addForegroundWillDisplayListener((event) {
+      final notification = event.notification;
 
-    _handleNotificationNavigation(notification.additionalData);
-  });
+      debugPrint("\n========== NOTIFICATION RECEIVED ==========");
+      debugPrint("Title: ${notification.title}");
+      debugPrint("Body: ${notification.body}");
+      debugPrint("Data: ${jsonEncode(notification.additionalData)}");
+
+      event.preventDefault();
+      event.notification.display();
+    });
+
+    // ================= CLICK =================
+    OneSignal.Notifications.addClickListener((event) {
+      final notification = event.notification;
+
+      debugPrint("\n========== NOTIFICATION CLICKED ==========");
+      debugPrint("Data: ${jsonEncode(notification.additionalData)}");
+
+      _handleNotificationNavigation(notification.additionalData);
+    });
+
+    // Set external user ID if logged in
+    if (userSession.memberId != null && userSession.memberId!.isNotEmpty) {
+      OneSignal.login(userSession.memberId!);
+      debugPrint('✅ OneSignal user ID set: ${userSession.memberId}');
+    }
+
+    debugPrint('✅ OneSignal initialized');
+  } catch (e) {
+    debugPrint('❌ Failed to initialize OneSignal: $e');
+  }
 
   runApp(const MyApp());
 }
@@ -53,17 +85,23 @@ void main() async {
 ////////////////////////////////////////////////////////////
 /// ✅ NAVIGATION HANDLER (AUTH VERSION)
 ////////////////////////////////////////////////////////////
-Future<void> _handleNotificationNavigation(
-    Map<String, dynamic>? data) async {
+Future<void> _handleNotificationNavigation(Map<String, dynamic>? data) async {
   if (data == null) return;
 
   final screen = data["screen"];
   final channelId = data["channel_id"];
 
   if (screen == "Message" && channelId != null) {
-    print("🔵 Calling conversation_group using AuthUser...");
+    debugPrint("🔵 Calling conversation_group using AuthUser...");
 
     try {
+      // Make sure session is still valid
+      if (userSession.memberId == null || userSession.memberId!.isEmpty) {
+        debugPrint("❌ No valid session - redirecting to login");
+        navigatorKey.currentState?.pushReplacementNamed('/login');
+        return;
+      }
+
       final authUser = AuthUser();
 
       final apiResponse = await authUser.callApi(
@@ -72,31 +110,29 @@ Future<void> _handleNotificationNavigation(
         extraQuery: {"page": "1"},
       );
 
-      print("🔥 FULL API RESPONSE:");
-      print(jsonEncode(apiResponse));
+      debugPrint("🔥 FULL API RESPONSE:");
+      debugPrint(jsonEncode(apiResponse));
 
       if (apiResponse == null ||
           apiResponse["response"] == null ||
           apiResponse["response"]["all_conversation"] == null) {
-        print("❌ all_conversation list missing");
+        debugPrint("❌ all_conversation list missing");
         return;
       }
 
-      final List conversations =
-      apiResponse["response"]["all_conversation"];
+      final List conversations = apiResponse["response"]["all_conversation"];
 
       Map<String, dynamic>? matched;
 
       for (var c in conversations) {
-        if (c["chatroom_id"].toString() ==
-            channelId.toString()) {
+        if (c["chatroom_id"].toString() == channelId.toString()) {
           matched = c;
           break;
         }
       }
 
       if (matched == null) {
-        print("❌ Chatroom not found in API");
+        debugPrint("❌ Chatroom not found in API");
         return;
       }
 
@@ -106,8 +142,7 @@ Future<void> _handleNotificationNavigation(
       Map<String, dynamic>? otherUser;
 
       for (var u in users) {
-        if (u["member_id"].toString() !=
-            userSession.memberId.toString()) {
+        if (u["member_id"].toString() != userSession.memberId.toString()) {
           otherUser = u;
           break;
         }
@@ -117,7 +152,7 @@ Future<void> _handleNotificationNavigation(
       final profileUrl = otherUser?["avatar"] ?? "";
       final projectName = matched["project_name"] ?? "";
 
-      print("✅ Chat Found → $name");
+      debugPrint("✅ Chat Found → $name");
 
       Future.delayed(const Duration(milliseconds: 500), () {
         navigatorKey.currentState?.push(
@@ -133,7 +168,7 @@ Future<void> _handleNotificationNavigation(
         );
       });
     } catch (e) {
-      print("❌ Navigation Error: $e");
+      debugPrint("❌ Navigation Error: $e");
     }
   }
 }

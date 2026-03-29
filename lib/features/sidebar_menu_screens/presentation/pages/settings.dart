@@ -44,117 +44,124 @@ class _SettingsState extends State<Settings> {
               // Open language selection popup
             },
           ),
-          const SizedBox(height: 20),
 
-          // ============================================================
-          // ====================== ACCOUNT BLOCK ========================
-          // ============================================================
-          _sectionCard(
-            title: "Account",
-            trailingIcon: true,
+          // Added more space between header and content
+          const SizedBox(height: 24),
+
+          // Content with left and right padding
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsetsGeometry.fromSTEB(0, 8, 0, 0),
-                  child: Row(
+                // ============================================================
+                // ====================== ACCOUNT BLOCK ========================
+                // ============================================================
+                _sectionCard(
+                  title: "Account",
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const CircleAvatar(
-                        radius: 22,
-                        backgroundImage: AssetImage(
-                          "assets/images/profileimg.png",
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            "Rafiya Parween",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                      Padding(
+                        padding: const EdgeInsetsGeometry.fromSTEB(0, 8, 0, 0),
+                        child: Row(
+                          children: [
+                            const CircleAvatar(
+                              radius: 22,
+                              backgroundImage: AssetImage(
+                                "assets/images/profileimg.png",
+                              ),
                             ),
-                          ),
-                          Text(
-                            "Client",
-                            style: TextStyle(color: Colors.grey, fontSize: 14),
-                          ),
-                        ],
+                            const SizedBox(width: 12),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: const [
+                                Text(
+                                  "Rafiya Parween",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  "Client",
+                                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
 
-          // ==================== COMPANY ==========================
-          _sectionCard(
-            title: "Company",
-            trailingIcon: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
-                  "Originate Soft Pvt. Ltd.",
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  "https://originatesoft.com",
-                  style: TextStyle(color: Colors.grey, fontSize: 13),
-                ),
-              ],
-            ),
-          ),
-
-          // ==================== CONTACT =========================
-          _sectionCard(
-            title: "Contact",
-            trailingIcon: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                _infoText(label: "Phone", value: "8976453421"),
-                SizedBox(height: 6),
-                _infoText(label: "Email", value: "asish9735_biz@gmail.com"),
-                SizedBox(height: 6),
-                _infoText(label: "Address", value: "Kolkata, India"),
-              ],
-            ),
-          ),
-
-          // ================= PASSWORD & SECURITY ==================
-          _sectionCard(
-            title: "Password & Security",
-            trailingIcon: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Row(
-                  children: [
-                    Icon(Icons.check_circle, color: Colors.green, size: 20),
-                    SizedBox(width: 6),
-                    Text(
-                      "Password has been set",
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                // ==================== COMPANY ==========================
+                _sectionCard(
+                  title: "Company",
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text(
+                        "Originate Soft Pvt. Ltd.",
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                       ),
-                    ),
-                  ],
+                      SizedBox(height: 4),
+                      Text(
+                        "https://originatesoft.com",
+                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox(height: 6),
-                Text(
-                  "Choose a strong, unique password that’s at least 6 characters long.",
-                  style: TextStyle(color: Colors.grey, fontSize: 13),
+
+                // ==================== CONTACT =========================
+                _sectionCard(
+                  title: "Contact",
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      _infoText(label: "Phone", value: "8976453421"),
+                      SizedBox(height: 6),
+                      _infoText(label: "Email", value: "asish9735_biz@gmail.com"),
+                      SizedBox(height: 6),
+                      _infoText(label: "Address", value: "Kolkata, India"),
+                    ],
+                  ),
                 ),
+
+                // ================= PASSWORD & SECURITY ==================
+                _sectionCard(
+                  title: "Password & Security",
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Row(
+                        children: [
+                          Icon(Icons.check_circle, color: Colors.green, size: 20),
+                          SizedBox(width: 6),
+                          Text(
+                            "Password has been set",
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        "Choose a strong, unique password that’s at least 6 characters long.",
+                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 80),
               ],
             ),
           ),
-
-          const SizedBox(height: 80),
         ],
       ),
     );
@@ -164,7 +171,6 @@ class _SettingsState extends State<Settings> {
   Widget _sectionCard({
     required String title,
     required Widget child,
-    bool trailingIcon = false,
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -176,19 +182,12 @@ class _SettingsState extends State<Settings> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (trailingIcon)
-                const Icon(Icons.edit, color: AppColors.primary, size: 20),
-            ],
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const Divider(height: 10, color: Colors.black12),
           child,

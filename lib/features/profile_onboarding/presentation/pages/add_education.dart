@@ -10,7 +10,6 @@ import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
 import '../../../../core/widgets/textfields/pill_description_field.dart';
 
-
 class AddEducation extends StatefulWidget {
   final Map<String, dynamic> profileData;
   final Map<String, dynamic>? educationData; // ✅ for edit
@@ -37,9 +36,16 @@ class _AddEducationState extends State<AddEducation> {
   bool isEdit = false;
   Map<String, dynamic>? edu;
 
+  // Validation flags
+  bool _isSchoolValid = true;
+  bool _isStartYearValid = true;
+  bool _isEndYearValid = true;
+  bool _hasSubmitted = false;
+
   final List<String> years = [
     "Year", "2018", "2019", "2020", "2021", "2022", "2023", "2024"
   ];
+
   void _prefillEducation(Map<String, dynamic> edu) {
     schoolController.text = edu['school'] ?? '';
     degreeController.text = edu['degree'] ?? '';
@@ -51,11 +57,31 @@ class _AddEducationState extends State<AddEducation> {
   }
 
   bool _isFormValid() {
-    if (schoolController.text.trim().isEmpty) return false;
-    if (startYear == null || startYear == "Year") return false;
-    if (endYear == null || endYear == "Year") return false;
+    setState(() {
+      _isSchoolValid = schoolController.text.trim().isNotEmpty;
+      _isStartYearValid = startYear != null && startYear != "Year";
+      _isEndYearValid = endYear != null && endYear != "Year";
+    });
 
-    return true;
+    return _isSchoolValid && _isStartYearValid && _isEndYearValid;
+  }
+
+  void _validateField(String field) {
+    if (!_hasSubmitted) return;
+
+    setState(() {
+      switch (field) {
+        case 'school':
+          _isSchoolValid = schoolController.text.trim().isNotEmpty;
+          break;
+        case 'startYear':
+          _isStartYearValid = startYear != null && startYear != "Year";
+          break;
+        case 'endYear':
+          _isEndYearValid = endYear != null && endYear != "Year";
+          break;
+      }
+    });
   }
 
   @override
@@ -72,6 +98,7 @@ class _AddEducationState extends State<AddEducation> {
       _prefillEducation(edu!);
     }
   }
+
   Map<String, dynamic> _buildEducationPayload() {
     final payload = <String, dynamic>{
       "school": schoolController.text.trim(),
@@ -92,6 +119,15 @@ class _AddEducationState extends State<AddEducation> {
   }
 
   Future<void> _saveEducationAndContinue() async {
+    setState(() {
+      _hasSubmitted = true;
+    });
+
+    if (!_isFormValid()) {
+      // Just return without showing any error message
+      return;
+    }
+
     final authUser = AuthUser();
     final payload = _buildEducationPayload();
 
@@ -114,11 +150,11 @@ class _AddEducationState extends State<AddEducation> {
 
       final educationId = response["response"]["data"]["id"];
 
-// build education map safely
+      // build education map safely
       final newEducation = Map<String, dynamic>.from(payload);
       newEducation["id"] = educationId;
 
-// ensure list exists
+      // ensure list exists
       widget.profileData["education"] ??= [];
 
       if (isEdit) {
@@ -147,7 +183,10 @@ class _AddEducationState extends State<AddEducation> {
 
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Failed to save education")),
+        const SnackBar(
+          content: Text("Failed to save education"),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -156,7 +195,7 @@ class _AddEducationState extends State<AddEducation> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xFFF6F4F1),
-      resizeToAvoidBottomInset: false,   // ⭐ prevents pushing UI up
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
@@ -180,45 +219,54 @@ class _AddEducationState extends State<AddEducation> {
               ),
               const SizedBox(height: 24),
 
-              // ---- School TextField ----
+              // ---- School TextField with validation ----
               OnboardingTextField(
                 controller: schoolController,
                 label: "School / College",
+                isError: _hasSubmitted && !_isSchoolValid,
+                onChanged: (value) => _validateField('school'),
               ),
               const SizedBox(height: 15),
 
-              // ---- Degree TextField ----
+              // ---- Degree TextField (Optional) ----
               OnboardingTextField(
                 controller: degreeController,
                 label: "Degree",
               ),
-              const SizedBox(height: 14
-              ),
+              const SizedBox(height: 14),
+
               Row(
                 children: [
-                  // -------- Start Year --------
+                  // -------- Start Year with validation --------
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
-                          padding: const EdgeInsetsGeometry.fromSTEB(4, 0, 0, 0),
-                          child: const Text(
+                          padding: const EdgeInsets.only(left: 4, bottom: 4),
+                          child: Text(
                             "Start Year",
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: Colors.black87,
+                              color: (_hasSubmitted && !_isStartYearValid)
+                                  ? Colors.red
+                                  : Colors.black87,
                               fontSize: 12,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 6),
                         OnboardingHalfDropdown(
                           value: startYear,
                           items: years,
                           onChanged: (value) {
                             setState(() => startYear = value);
+                            _validateField('startYear');
                           },
+                          isError: _hasSubmitted && !_isStartYearValid,
+                          height: 48,
+                          borderRadius: 13,
+                          borderColor: Colors.black12,
+                          iconColor: Colors.grey,
                         ),
                       ],
                     ),
@@ -226,29 +274,36 @@ class _AddEducationState extends State<AddEducation> {
 
                   const SizedBox(width: 12),
 
-                  // -------- End Year --------
+                  // -------- End Year with validation --------
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
-                          padding: const EdgeInsetsGeometry.fromSTEB(4, 0, 0, 0),
-                          child: const Text(
+                          padding: const EdgeInsets.only(left: 4, bottom: 4),
+                          child: Text(
                             "End Year",
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: Colors.black87,
+                              color: (_hasSubmitted && !_isEndYearValid)
+                                  ? Colors.red
+                                  : Colors.black87,
                               fontSize: 12,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 6),
                         OnboardingHalfDropdown(
-                          value: endYear, // ✅ FIXED
+                          value: endYear,
                           items: years,
                           onChanged: (value) {
                             setState(() => endYear = value);
+                            _validateField('endYear');
                           },
+                          isError: _hasSubmitted && !_isEndYearValid,
+                          height: 48,
+                          borderRadius: 13,
+                          borderColor: Colors.black12,
+                          iconColor: Colors.grey,
                         ),
                       ],
                     ),
@@ -256,6 +311,7 @@ class _AddEducationState extends State<AddEducation> {
                 ],
               ),
               const SizedBox(height: 15),
+
               OnboardingTextField(
                 controller: areaController,
                 label: "Area of study (Optional)",
@@ -266,28 +322,16 @@ class _AddEducationState extends State<AddEducation> {
                 controller: descriptionController,
                 hintText: "Description (Optional)",
               ),
-              Spacer(),
+              const Spacer(),
+
               FullWidthButton(
                 title: "Save",
-                onTap: () {
-                  if (!_isFormValid()) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Please fill School, Start Year and End Year"),
-                      ),
-                    );
-                    return;
-                  }
-
-                  _saveEducationAndContinue();
-                },
+                onTap: _saveEducationAndContinue,
               ),
-
             ],
           ),
         ),
       ),
     );
   }
-
 }

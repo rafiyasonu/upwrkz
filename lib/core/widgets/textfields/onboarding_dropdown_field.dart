@@ -6,6 +6,7 @@ class OnboardingDropdownField extends StatelessWidget {
   final String hintText;
   final List<String> items;
   final Function(String?) onChanged;
+  final bool isError; // NEW
 
   const OnboardingDropdownField({
     super.key,
@@ -13,6 +14,7 @@ class OnboardingDropdownField extends StatelessWidget {
     required this.hintText,
     required this.items,
     required this.onChanged,
+    this.isError = false, // NEW with default
   });
 
   @override
@@ -24,7 +26,11 @@ class OnboardingDropdownField extends StatelessWidget {
 
         hint: Text(
           hintText,
-          style: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
+          style: TextStyle(
+              color: isError ? Colors.red : Colors.black54, // Change hint color based on error
+              fontSize: 13,
+              fontWeight: FontWeight.w600
+          ),
         ),
 
         dropdownStyleData: DropdownStyleData(
@@ -42,7 +48,10 @@ class OnboardingDropdownField extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: Colors.black12),
+            border: Border.all(
+              color: isError ? Colors.red : Colors.black12, // Change border color based on error
+              width: 1,
+            ),
           ),
         ),
 
@@ -58,10 +67,13 @@ class OnboardingDropdownField extends StatelessWidget {
 
         onChanged: onChanged,
 
-        iconStyleData: const IconStyleData(
+        iconStyleData: IconStyleData(
           icon: Padding(
-            padding: EdgeInsetsDirectional.only(end: 14),
-            child: Icon(Icons.arrow_drop_down, color: Colors.grey),
+            padding: const EdgeInsetsDirectional.only(end: 14),
+            child: Icon(
+              Icons.arrow_drop_down,
+              color: isError ? Colors.red : Colors.grey, // Change icon color based on error
+            ),
           ),
         ),
       ),

@@ -36,7 +36,7 @@ class _FreelancerFilterBottomsheetState
   Widget build(BuildContext context) {
     return SafeArea(
       child: Container(
-        height: MediaQuery.of(context).size.height * 0.6,
+        height: MediaQuery.of(context).size.height * 0.8,
         decoration: const BoxDecoration(
           color: Color(0xFFF6F4F1),
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -371,43 +371,61 @@ class _FilterContentState extends State<_FilterContent> {
     final size = renderBox.size;
 
     _skillOverlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        width: size.width,
-        child: CompositedTransformFollower(
-          link: _skillLayerLink,
-          showWhenUnlinked: false,
-          offset: Offset(0, size.height + 6),
-          child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              height: 250,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ListView.builder(
-                padding: EdgeInsets.zero,
-                itemCount: filteredSkills.length,
-                itemBuilder: (context, index) {
-                  final skill = filteredSkills[index];
-                  return ListTile(
-                    title: Text(skill),
-                    onTap: () {
-                      setState(() {
-                        selectedSkillKeys.add(skill);
-                      });
+      builder: (context) => Stack(
+        children: [
+          // 👇 This detects outside taps
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () {
+                _skillOverlayEntry?.remove();
+                _skillOverlayEntry = null;
+                FocusScope.of(context).unfocus();
+              },
+              behavior: HitTestBehavior.translucent,
+              child: Container(),
+            ),
+          ),
 
-                      skillController.clear();
-                      _skillOverlayEntry?.remove();
-                      _skillOverlayEntry = null;
+          // 👇 Your dropdown
+          Positioned(
+            width: size.width,
+            child: CompositedTransformFollower(
+              link: _skillLayerLink,
+              showWhenUnlinked: false,
+              offset: Offset(0, size.height + 6),
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  height: 250,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: filteredSkills.length,
+                    itemBuilder: (context, index) {
+                      final skill = filteredSkills[index];
+                      return ListTile(
+                        title: Text(skill),
+                        onTap: () {
+                          setState(() {
+                            selectedSkillKeys.add(skill);
+                          });
+
+                          skillController.clear();
+                          _skillOverlayEntry?.remove();
+                          _skillOverlayEntry = null;
+                        },
+                      );
                     },
-                  );
-                },
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
 
@@ -468,44 +486,62 @@ class _FilterContentState extends State<_FilterContent> {
     final size = renderBox.size;
 
     _countryOverlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        width: size.width,
-        child: CompositedTransformFollower(
-          link: _countryLayerLink,
-          showWhenUnlinked: false,
-          offset: Offset(0, size.height + 6),
-          child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              height: 250,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ListView.builder(
-                padding: EdgeInsets.zero,
-                itemCount: filteredCountries.length,
-                itemBuilder: (context, index) {
-                  final country = filteredCountries[index];
-                  return ListTile(
-                    title: Text(country),
-                    onTap: () {
-                      setState(() {
-                        selectedCountry = country;
-                        countryController.text = country;
-                      });
+      builder: (context) => Stack(
+        children: [
+          // 👇 Detect outside tap
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () {
+                _countryOverlayEntry?.remove();
+                _countryOverlayEntry = null;
+                FocusScope.of(context).unfocus();
+              },
+              behavior: HitTestBehavior.translucent,
+              child: Container(),
+            ),
+          ),
 
-                      _countryOverlayEntry?.remove();
-                      _countryOverlayEntry = null;
-                      FocusScope.of(context).unfocus();
+          // 👇 Dropdown UI
+          Positioned(
+            width: size.width,
+            child: CompositedTransformFollower(
+              link: _countryLayerLink,
+              showWhenUnlinked: false,
+              offset: Offset(0, size.height + 6),
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  height: 250,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: filteredCountries.length,
+                    itemBuilder: (context, index) {
+                      final country = filteredCountries[index];
+                      return ListTile(
+                        title: Text(country),
+                        onTap: () {
+                          setState(() {
+                            selectedCountry = country;
+                            countryController.text = country;
+                          });
+
+                          _countryOverlayEntry?.remove();
+                          _countryOverlayEntry = null;
+                          FocusScope.of(context).unfocus();
+                        },
+                      );
                     },
-                  );
-                },
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
 

@@ -69,12 +69,12 @@ class _SidebarState extends State<Sidebar> {
           
           final userData = memberData["response"]["data"];
           print('Loaded user data from storage: $userData');
-          
+
           setState(() {
             profile = SidebarProfileModel(
-              name: userData['profile_name'] ?? 'No Name',
-              designation: '', // You might need to store designation separately
-              image: userData['logo'] ?? ''
+                name: userData['profile_name'] ?? 'No Name',
+                designation: userData['member_heading'] ?? '', // ✅ FIX HERE
+                image: userData['logo'] ?? ''
             );
             isProfileLoading = false;
           });
@@ -426,16 +426,16 @@ class _SidebarState extends State<Sidebar> {
                             icon: Icons.settings,
                             label: "Settings",
                             isActive: activeMenu == "Settings",
-                            onTap: () {
-                              activeSidebarItem.value = "Settings";
-                              Navigator.pop(context);
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const Settings(),
-                                ),
-                              );
-                            },
+                            // onTap: () {
+                            //   activeSidebarItem.value = "Settings";
+                            //   Navigator.pop(context);
+                            //   Navigator.push(
+                            //     context,
+                            //     MaterialPageRoute(
+                            //       builder: (_) => const Settings(),
+                            //     ),
+                            //   );
+                            // },
                           ),
                           const SizedBox(height: 35),
                        
@@ -544,12 +544,21 @@ class _SidebarState extends State<Sidebar> {
 
     return InkWell(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const EditProfile(),
-          ),
-        );
+        if (memberType == "F") {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const EditProfile(),
+            ),
+          );
+        } else {
+          // ❌ Prevent navigation for employer
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Profile editing is only available for freelancers"),
+            ),
+          );
+        }
       },
       child: Container(
         padding: const EdgeInsets.all(12),
@@ -592,11 +601,6 @@ class _SidebarState extends State<Sidebar> {
                   ),
                 ],
               ),
-            ),
-            const Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-              color: Colors.black54,
             ),
           ],
         ),
