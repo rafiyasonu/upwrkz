@@ -112,7 +112,9 @@ class _SignupState extends State<Signup> {
   }
 
   bool _isValidEmail(String email) {
-    return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
+    return RegExp(
+      r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
+    ).hasMatch(email);
   }
 
 // ✅ Max 3 words, each min 2 letters

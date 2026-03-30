@@ -24,50 +24,53 @@ class InvoiceListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RoundedCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
 
-              /// Triple dot when PENDING
-              status.toLowerCase() == "pending"
-                  ? GestureDetector(
-                onTapDown: (TapDownDetails details) {
-                  _showInvoiceMenu(context, details.globalPosition);
-                },
-                child: const Icon(Icons.more_vert, color: AppColors.primary),
-              )
-                  : const Icon(Icons.keyboard_arrow_right, color: AppColors.primary),
-            ],
-          ),
-
-          const SizedBox(height: 4),
-
-          Text(
-            "Budget: $budget, Date: $date",
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.black54,
+                /// Triple dot when PENDING
+                status.toLowerCase() == "pending"
+                    ? GestureDetector(
+                  onTapDown: (TapDownDetails details) {
+                    _showInvoiceMenu(context, details.globalPosition);
+                  },
+                  child: const Icon(Icons.more_vert, color: AppColors.primary),
+                )
+                    : const Icon(Icons.keyboard_arrow_right, color: AppColors.primary),
+              ],
             ),
-          ),
 
-          const SizedBox(height: 10),
+            const SizedBox(height: 4),
 
-          StatusChip(
-            label: status,
-            bgColor: statusBg,
-            textColor: statusColor,
-          ),
-        ],
+            Text(
+              "Budget: $budget, Date: $date",
+              style: const TextStyle(
+                fontSize: 13,
+                color: Colors.black54,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            StatusChip(
+              label: status,
+              bgColor: statusBg,
+              textColor: statusColor,
+            ),
+          ],
+        ),
       ),
     );
   }

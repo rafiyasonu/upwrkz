@@ -40,7 +40,8 @@ class _LoginState extends State<Login> {
   // ================= VALIDATION =================
 
   bool _isValidEmail(String email) {
-    return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
+    return RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
+        .hasMatch(email);
   }
 
   bool _isValidPassword(String password) {

@@ -168,7 +168,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                   ),
                   const SizedBox(width: 0),
                   const Text(
-                    "About Project",
+                    "Post A Project",
                     style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,

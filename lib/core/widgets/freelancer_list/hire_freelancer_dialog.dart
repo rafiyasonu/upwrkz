@@ -167,19 +167,31 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
       return _emptyBox();
     }
 
-    return OnboardingDropdownField(
-      value: selectedProject?.title,
-      hintText: 'Choose a project',
-      items: projects.map((e) => e.title).toList(),
+    return DropdownButtonFormField<String>(
+      value: selectedProject?.id, // ✅ use unique ID
+      decoration: InputDecoration(
+        hintText: 'Choose a project',
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      items: projects.map((project) {
+        return DropdownMenuItem<String>(
+          value: project.id, // ✅ unique value
+          child: Text(project.title ?? ''),
+        );
+      }).toList(),
       onChanged: (value) {
         setState(() {
           selectedProject = projects.firstWhere(
-                (e) => e.title == value,
+                (e) => e.id == value,
           );
         });
       },
     );
   }
+
   Widget _loadingBox() {
     return Container(
       height: 48,

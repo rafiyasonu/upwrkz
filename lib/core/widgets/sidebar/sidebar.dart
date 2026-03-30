@@ -552,11 +552,12 @@ class _SidebarState extends State<Sidebar> {
           );
         } else {
           // ❌ Prevent navigation for employer
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Profile editing is only available for freelancers"),
-            ),
-          );
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   const SnackBar(
+          //     content: Text("Profile editing is only available for freelancers"),
+          //   ),
+          // );
+          return null;
         }
       },
       child: Container(
