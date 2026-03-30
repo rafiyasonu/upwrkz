@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_list.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
@@ -82,6 +85,12 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
       if (res["status"] == 1) {
         final data = res["response"];
+
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(
+          'member_data',
+          jsonEncode(res), // ✅ SAVE FULL RESPONSE
+        );
 
         setState(() {
           dashboardData = data;

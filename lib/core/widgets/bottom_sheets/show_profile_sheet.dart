@@ -35,28 +35,23 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
       
       if (memberDataString != null && memberDataString.isNotEmpty) {
         final memberData = jsonDecode(memberDataString);
-        
-        // Your structure: {status: 1, response: {data: {...}}}
-        if (memberData["status"] == 1 && 
-            memberData["response"] != null && 
-            memberData["response"]["data"] != null) {
-          
-          final userData = memberData["response"]["data"];
+
+        if (memberData["status"] == 1 && memberData["response"] != null) {
+
+          final userData = memberData["response"]; // ✅ correct
+
           print('Loaded user data from storage in profile sheet: $userData');
-          
-          // Create profile from stored data
+
           profile = SidebarProfileModel(
-            name: userData['profile_name'] ?? 'No Name',
-            designation: '', // You might need to store designation separately
-            image: userData['logo'] ?? ''
+            name: userData['member_name'] ?? 'No Name',
+            designation: userData['member_heading'] ?? 'No designation',
+            image: userData['logo'] ?? '',
           );
-          
-          // Extract member_type
-          final extractedMemberType = userData['member_type'];
-          memberType = extractedMemberType;
-          
+
+          memberType = userData['member_type'];
+
           setState(() => isLoading = false);
-        } else {
+        }else {
           isLoading = false;
         }
       } else {

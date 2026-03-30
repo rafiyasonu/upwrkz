@@ -206,8 +206,8 @@ class _ChatListScreenState extends State<ChatListScreen>
 
   Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(15, 45, 15, 22),
-      color: const Color(0xFF71BF54),
+      padding: const EdgeInsets.fromLTRB(15, 45, 15, 25),
+      color: AppColors.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -227,15 +227,42 @@ class _ChatListScreenState extends State<ChatListScreen>
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) => const NotificationScreen()),
+                      builder: (_) => const NotificationScreen(),
+                    ),
                   );
                 },
-                child: const Icon(Icons.notifications,
-                    size: 20, color: Colors.white),
+                child: Stack(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.20),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.notifications_none,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    Positioned(
+                      right: 2,
+                      top: 0,
+                      child: Container(
+                        height: 8,
+                        width: 8,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF73CA1D),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 15),
           TextField(
             decoration: InputDecoration(
               hintText: "Search message....",

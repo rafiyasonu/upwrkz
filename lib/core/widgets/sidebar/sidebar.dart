@@ -61,23 +61,22 @@ class _SidebarState extends State<Sidebar> {
       
       if (memberDataString != null && memberDataString.isNotEmpty) {
         final memberData = jsonDecode(memberDataString);
-        
-        // Your structure: {status: 1, response: {data: {...}}}
-        if (memberData["status"] == 1 && 
-            memberData["response"] != null && 
-            memberData["response"]["data"] != null) {
-          
-          final userData = memberData["response"]["data"];
+
+        if (memberData["status"] == 1 && memberData["response"] != null) {
+
+          final userData = memberData["response"]; // ✅ FIXED
+
           print('Loaded user data from storage: $userData');
 
           setState(() {
             profile = SidebarProfileModel(
-                name: userData['profile_name'] ?? 'No Name',
-                designation: userData['member_heading'] ?? '', // ✅ FIX HERE
-                image: userData['logo'] ?? ''
+              name: userData['member_name'] ?? 'No Name',
+              designation: userData['member_heading'] ?? 'No designation',
+              image: userData['logo'] ?? '',
             );
             isProfileLoading = false;
           });
+
         } else {
           isProfileLoading = false;
         }
@@ -113,8 +112,8 @@ class _SidebarState extends State<Sidebar> {
         if (memberData["status"] == 1 && 
             memberData["response"] != null && 
             memberData["response"]["data"] != null) {
-          
-          extractedMemberType = memberData["response"]["data"]["member_type"];
+
+          extractedMemberType = memberData["response"]["member_type"];
           print('Extracted member_type from data: $extractedMemberType');
         }
         
