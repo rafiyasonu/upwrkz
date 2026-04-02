@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
 import '../../services/offer_detail_employer_servuces.dart';
@@ -41,57 +42,28 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
     });
   }
 
+  Future<void> _openAttachment(String url) async {
+    final Uri uri = Uri.parse(url);
+
+    if (!await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication, // opens in browser
+    )) {
+      throw 'Could not launch $url';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       body: SafeArea(
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
             : offerDetails == null
-                ? const Center(child: Text("Failed to load offer details"))
-                : _buildContent(),
+            ? const Center(child: Text("Failed to load offer details"))
+            : _buildContent(),
       ),
-    );
-  }
-
-  // ================= HEADER =================
-
-  Widget _header() {
-    return Row(
-      children: [
-        GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: const Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(7, 0, 0, 0),
-              child: Icon(Icons.arrow_back_ios, size: 18),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            offerDetails!.projectTitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
     );
   }
 
@@ -99,33 +71,106 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
 
   Widget _buildContent() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(15, 20, 15, 0),
+      padding: const EdgeInsets.fromLTRB(15, 5, 15, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _header(),
-          const SizedBox(height: 15),
+          Row(
+            children: [
+              /// Back
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(context);
+                },
+                child: const Icon(
+                  Icons.arrow_back,
+                  size: 24,
+                  color: Colors.black,
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              /// Title
+              Text(
+                offerDetails!.projectTitle,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              //
+              // const Spacer(),
+              //
+              // /// Notification icon
+              // GestureDetector(
+              //   onTap: () {
+              //     Navigator.push(
+              //       context,
+              //       MaterialPageRoute(
+              //         builder: (context) => const NotificationScreen(),
+              //       ),
+              //     );
+              //   },
+              //   child: Stack(
+              //     clipBehavior: Clip.none,
+              //     children: [
+              //       Container(
+              //         height: 38,
+              //         width: 38,
+              //         decoration: const BoxDecoration(
+              //           shape: BoxShape.circle,
+              //           color: Color(0xFF1F5F1A),
+              //         ),
+              //         child: const Icon(
+              //           Icons.notifications_none,
+              //           color: Colors.white,
+              //           size: 22,
+              //         ),
+              //       ),
+              //       Positioned(
+              //         top: -2,
+              //         right: -2,
+              //         child: Container(
+              //           height: 13,
+              //           width: 13,
+              //           decoration: BoxDecoration(
+              //             color: const Color(0xFF7ED321),
+              //             shape: BoxShape.circle,
+              //             border: Border.all(
+              //               color: Colors.white,
+              //               width: 2,
+              //             ),
+              //           ),
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // )
+            ],
+          ),
+          const SizedBox(height: 18),
           Expanded(
             child: SingleChildScrollView(
               child: Column(
                 children: [
                   _detailsCard(),
                   const SizedBox(height: 15),
-                  
+
                   // Milestones before profile
                   if (offerDetails!.milestones.isNotEmpty) _milestoneCard(),
                   if (offerDetails!.milestones.isNotEmpty)
                     const SizedBox(height: 15),
-                  
+
                   // Profile card after milestones
                   _profileCard(),
                   const SizedBox(height: 15),
-                  
+
                   // Attachments
                   if (offerDetails!.attachments.isNotEmpty) _attachmentCard(),
                   if (offerDetails!.attachments.isNotEmpty)
                     const SizedBox(height: 15),
-                  
+
                   // Terms
                   _termCard(),
                   const SizedBox(height: 20),
@@ -151,7 +196,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                
+
                 const SizedBox(height: 8),
                 Text(
                   offerDetails!.contractDetails,
@@ -183,7 +228,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                       title: "Contract Type",
                       value: offerDetails!.isHourly ? "Hourly" : "Fixed Price",
                       valueColor:
-                          offerDetails!.isHourly ? Colors.orange : Colors.green,
+                      offerDetails!.isHourly ? Colors.orange : Colors.green,
                     ),
                     _infoItem(
                       title: "Amount",
@@ -345,7 +390,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
     );
   }
 
-  // ================= PROFILE CARD (MOVED BELOW MILESTONES) =================
+  // ================= PROFILE CARD (DYNAMIC) =================
 
   Widget _profileCard() {
     return _card(
@@ -371,7 +416,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                   children: [
                     Flexible(
                       child: Text(
-                        "Asim Patra",
+                        offerDetails?.contractorName ?? "Freelancer Name", // Dynamic name
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -390,28 +435,30 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "Mobile App Developer",
+                  offerDetails?.contractorHeading ?? "Professional", // Dynamic designation/title
                   style: const TextStyle(color: Colors.black54, fontSize: 14),
                   overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
+                  maxLines: 2, // Allow 2 lines for longer headings
                 ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
                     const Icon(Icons.star, color: Colors.orange, size: 16),
                     const SizedBox(width: 4),
-                    const Text("4.9"),
+                    Text(
+                      (offerDetails?.contractorAvgRating ?? 0).toString(),
+                    ),
                     const SizedBox(width: 8),
                     Container(
                       padding:
-                          const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
                         color: Colors.grey.shade100,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Text(
-                        "79 Reviews",
-                        style: TextStyle(fontSize: 12),
+                      child: Text(
+                        "${offerDetails?.contractorAvgRating ?? "0"} Reviews",
+                        style: const TextStyle(fontSize: 12),
                       ),
                     ),
                   ],
@@ -463,9 +510,9 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.download, size: 20),
+                  icon: const Icon(Icons.download, size: 20, color: Colors.green,),
                   onPressed: () {
-                    // Handle download
+                    _openAttachment(attachment.url); // ✅ correct field
                   },
                 ),
               ],

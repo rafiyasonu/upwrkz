@@ -36,35 +36,35 @@ class _EndContractScreenState extends State<EndContractScreen> {
   void initState() {
     super.initState();
     // Fetch freelancer data when screen loads
-    _fetchContractData();
+    // _fetchContractData();
   }
 
-  Future<void> _fetchContractData() async {
-    setState(() => isLoadingFreelancer = true);
-    
-    try {
-      final res = await AuthUser().callApi(
-        method: "GET",
-        api: "/contract/details/${widget.contractId}",
-        requireAuth: true,
-      );
-
-      if (res["status"] == 1 && res["data"] != null) {
-        setState(() {
-          freelancerData = res["data"];
-        });
-      } else {
-        // Handle error or show default data
-        _showErrorSnackbar(res["message"] ?? "Failed to load contract data");
-      }
-    } catch (e) {
-      _showErrorSnackbar("Error loading contract data: $e");
-    } finally {
-      if (mounted) {
-        setState(() => isLoadingFreelancer = false);
-      }
-    }
-  }
+  // Future<void> _fetchContractData() async {
+  //   setState(() => isLoadingFreelancer = true);
+  //
+  //   try {
+  //     final res = await AuthUser().callApi(
+  //       method: "GET",
+  //       api: "/contract/details/${widget.contractId}",
+  //       requireAuth: true,
+  //     );
+  //
+  //     if (res["status"] == 1 && res["data"] != null) {
+  //       setState(() {
+  //         freelancerData = res["data"];
+  //       });
+  //     } else {
+  //       // Handle error or show default data
+  //       _showErrorSnackbar(res["message"] ?? "Failed to load contract data");
+  //     }
+  //   } catch (e) {
+  //     _showErrorSnackbar("Error loading contract data: $e");
+  //   } finally {
+  //     if (mounted) {
+  //       setState(() => isLoadingFreelancer = false);
+  //     }
+  //   }
+  // }
 
   void _showErrorSnackbar(String message) {
     if (mounted) {
@@ -316,23 +316,86 @@ class _EndContractScreenState extends State<EndContractScreen> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: const Color(0xFFF6F4F1),
       drawer: const Sidebar(),
       body: Column(
         children: [
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer();
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
+          Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 35, 15, 0),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "End Contract",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                //
+                // const Spacer(),
+                //
+                // /// Notification icon
+                // GestureDetector(
+                //   onTap: () {
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (context) => const NotificationScreen(),
+                //       ),
+                //     );
+                //   },
+                //   child: Stack(
+                //     clipBehavior: Clip.none,
+                //     children: [
+                //       Container(
+                //         height: 38,
+                //         width: 38,
+                //         decoration: const BoxDecoration(
+                //           shape: BoxShape.circle,
+                //           color: Color(0xFF1F5F1A),
+                //         ),
+                //         child: const Icon(
+                //           Icons.notifications_none,
+                //           color: Colors.white,
+                //           size: 22,
+                //         ),
+                //       ),
+                //       Positioned(
+                //         top: -2,
+                //         right: -2,
+                //         child: Container(
+                //           height: 13,
+                //           width: 13,
+                //           decoration: BoxDecoration(
+                //             color: const Color(0xFF7ED321),
+                //             shape: BoxShape.circle,
+                //             border: Border.all(
+                //               color: Colors.white,
+                //               width: 2,
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // )
+              ],
+            ),
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -344,27 +407,12 @@ class _EndContractScreenState extends State<EndContractScreen> {
                   const Text(
                     "Leave Feedback",
                     style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  
-                  // Freelancer Info Card
-                  _buildFreelancerInfoCard(),
-                  
-                  const SizedBox(height: 25),
-                  Text(
-                    "Give feedback to $freelancerName",
-                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: Colors.black87,
                     ),
                   ),
-                  
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
                   
                   // Ratings Table
                   Container(
@@ -467,13 +515,13 @@ class _EndContractScreenState extends State<EndContractScreen> {
                     ),
                   ),
                   
-                  const SizedBox(height: 25),
+                  const SizedBox(height: 20),
                   
                   // Share Experience Section
                   const Text(
                     "Share your experience",
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: Colors.black87,
                     ),
@@ -519,11 +567,11 @@ class _EndContractScreenState extends State<EndContractScreen> {
                     child: ElevatedButton(
                       onPressed: isLoading ? null : _submitFeedback,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: Color(0xFF64BE43),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(30),
                         ),
                         elevation: 0,
                       ),

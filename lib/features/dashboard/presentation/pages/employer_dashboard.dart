@@ -378,67 +378,68 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                                 MaterialPageRoute(
                                   builder: (_) => MilestoneContract(
                                     isHourly: c["is_hourly"] == "1",
-                                    contractId: c["contract_id"]!.toString(),
+                                    contractId: c["contract_id"]?.toString() ?? "",
+                                    contractName: c["contract_title"] ?? "Contract Details", // ✅ ADD THIS
                                   ),
                                 ),
                               );
                             },
                           );
                         }).toList(),
-
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start, // 👈 Align column children to left
-                          children: [
-                            const SizedBox(height: 25),
-
-                            // Big Heading
-                            RichText(
-                              textAlign: TextAlign.left, // 👈 Align text inside RichText
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: 'Made With ',
-                                    style: TextStyle(
-                                      fontSize: 36,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.grey.shade400,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                  const TextSpan(
-                                    text: '❤️',
-                                    style: TextStyle(fontSize: 30),
-                                  ),
-                                  TextSpan(
-                                    text: '\nfrom Upwrkz.',
-                                    style: TextStyle(
-                                      fontSize: 36,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.grey.shade400,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            const SizedBox(height: 8),
-
-                            // App Version
-                            Text(
-                              'App Version v1.01',
-                              textAlign: TextAlign.left,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey.shade400,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-
-                            const SizedBox(height: 60),
-                          ],
-                        )
+                        const SizedBox(height: 30),
+                        // Column(
+                        //   mainAxisSize: MainAxisSize.min,
+                        //   crossAxisAlignment: CrossAxisAlignment.start, // 👈 Align column children to left
+                        //   children: [
+                        //     const SizedBox(height: 25),
+                        //
+                        //     // Big Heading
+                        //     RichText(
+                        //       textAlign: TextAlign.left, // 👈 Align text inside RichText
+                        //       text: TextSpan(
+                        //         children: [
+                        //           TextSpan(
+                        //             text: 'Made With ',
+                        //             style: TextStyle(
+                        //               fontSize: 36,
+                        //               fontWeight: FontWeight.w800,
+                        //               color: Colors.grey.shade400,
+                        //               height: 1.2,
+                        //             ),
+                        //           ),
+                        //           const TextSpan(
+                        //             text: '❤️',
+                        //             style: TextStyle(fontSize: 30),
+                        //           ),
+                        //           TextSpan(
+                        //             text: '\nfrom Upwrkz.',
+                        //             style: TextStyle(
+                        //               fontSize: 36,
+                        //               fontWeight: FontWeight.w800,
+                        //               color: Colors.grey.shade400,
+                        //               height: 1.2,
+                        //             ),
+                        //           ),
+                        //         ],
+                        //       ),
+                        //     ),
+                        //
+                        //     const SizedBox(height: 8),
+                        //
+                        //     // App Version
+                        //     Text(
+                        //       'App Version v1.01',
+                        //       textAlign: TextAlign.left,
+                        //       style: TextStyle(
+                        //         fontSize: 14,
+                        //         color: Colors.grey.shade400,
+                        //         fontWeight: FontWeight.w600,
+                        //       ),
+                        //     ),
+                        //
+                        //     const SizedBox(height: 60),
+                        //   ],
+                        // )
                       ],
                     ],
                   ),
@@ -715,29 +716,25 @@ class _EmployerDashboardState extends State<EmployerDashboard>
   }
 
   Widget _recentApplications() {
-    // Take only first 5 proposals or all if less than 5
-    final recentProposals = proposals.length > 5 ? proposals.sublist(0, 5) : proposals;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionTitle(
           "Recent Applications (${proposals.length})",
-          onTap: () {
-            // TODO: Navigate to full list of applications
-          },
         ),
         const SizedBox(height: 12),
 
         SizedBox(
-          height: 200, // Slightly increased height to accommodate all content
+          height: 200,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            itemCount: recentProposals.length,
+            itemCount: proposals.length, // ✅ ALL proposals
             itemBuilder: (context, index) {
-              final proposal = recentProposals[index];
+              final proposal = proposals[index];
               return Padding(
-                padding: EdgeInsets.only(right: index < recentProposals.length - 1 ? 12 : 0),
+                padding: EdgeInsets.only(
+                  right: index < proposals.length - 1 ? 12 : 0,
+                ),
                 child: _buildApplicationCard(proposal),
               );
             },

@@ -1,3 +1,4 @@
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
@@ -34,21 +35,40 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
 
     final authUser = AuthUser();
 
-    final response = await authUser.callApi(
-      method: "GET",
-      api: "/project/myproject",
-      extraQuery: {
-        "project_status": 2, // backend requirement
-      },
-    );
+    int page = 1;
+    int totalPages = 1;
 
-    if (response != null && response["status"] == 1) {
-      final list = response["response"]?["data"]?["list"] as List<dynamic>?;
+    List<AllPostingModel> allProjects = [];
 
-      projects = list != null
-          ? list.map((e) => AllPostingModel.fromJson(e)).toList()
-          : [];
-    }
+    do {
+      final response = await authUser.callApi(
+        method: "GET",
+        api: "/project/myproject",
+        extraQuery: {
+          "project_status": 2,
+          "page": page,
+        },
+      );
+
+      if (response != null && response["status"] == 1) {
+        final data = response["response"]?["data"];
+
+        final list = data?["list"] as List<dynamic>?;
+
+        if (list != null) {
+          allProjects.addAll(
+            list.map((e) => AllPostingModel.fromJson(e)).toList(),
+          );
+        }
+
+        totalPages = data?["total_page"] ?? 1;
+        page++;
+      } else {
+        break;
+      }
+    } while (page <= totalPages);
+
+    projects = allProjects;
 
     setState(() => isLoading = false);
   }
@@ -159,34 +179,84 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
 
   /// ENHANCED DROPDOWN - USING OnboardingDropdownField
   Widget _projectDropdown() {
-    if (isLoading) {
-      return _loadingBox();
-    }
+    if (isLoading) return _loadingBox();
+    if (projects.isEmpty) return _emptyBox();
 
-    if (projects.isEmpty) {
-      return _emptyBox();
-    }
+    return DropdownButtonFormField2<String>(
+      value: selectedProject?.id,
+      isExpanded: true,
+      alignment: Alignment.centerLeft,
 
-    return DropdownButtonFormField<String>(
-      value: selectedProject?.id, // ✅ use unique ID
+      hint: const Text(
+        'Choose a project',
+        style: TextStyle(fontSize: 14, height: 1.2),
+      ),
+
       decoration: InputDecoration(
-        hintText: 'Choose a project',
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        contentPadding: const EdgeInsets.fromLTRB(4, 10, 10, 10),
+
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.grey.shade300),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+        ),
       ),
+
+      iconStyleData: const IconStyleData(
+        icon: Icon(Icons.keyboard_arrow_down),
+        iconSize: 22,
+        iconEnabledColor: Colors.grey,
+      ),
+
+      dropdownStyleData: DropdownStyleData(
+        maxHeight: 250,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        offset: const Offset(0, 0),
+      ),
+
+      menuItemStyleData: const MenuItemStyleData(
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      ),
+
       items: projects.map((project) {
+        final isSelected = selectedProject?.id == project.id;
+
         return DropdownMenuItem<String>(
-          value: project.id, // ✅ unique value
-          child: Text(project.title ?? ''),
+          value: project.id,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  project.title ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight:
+                    isSelected ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ),
+              if (isSelected)
+                const Icon(Icons.check, size: 18, color: AppColors.primary),
+            ],
+          ),
         );
       }).toList(),
+
       onChanged: (value) {
         setState(() {
-          selectedProject = projects.firstWhere(
-                (e) => e.id == value,
-          );
+          selectedProject =
+              projects.firstWhere((e) => e.id == value);
         });
       },
     );
@@ -219,58 +289,6 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
         "No projects available",
         style: TextStyle(color: Colors.grey),
       ),
-    );
-  }
-
-  /// ACTION BUTTONS
-  Widget _actionButtons(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedButton(
-            onPressed: () => Navigator.pop(context),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              side: BorderSide(color: Colors.grey.shade300),
-            ),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(
-                color: Color(0xFF6B7280),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: ElevatedButton(
-            onPressed: selectedProject == null ? null : () {
-              // Handle hire action
-              Navigator.pop(context, selectedProject);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              elevation: 0,
-              disabledBackgroundColor: Colors.grey.shade300,
-            ),
-            child: const Text(
-              'Hire Now',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 

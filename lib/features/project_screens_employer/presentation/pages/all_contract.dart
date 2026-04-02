@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/core/widgets/cards/contract_card.dart';
 import 'package:upwrkz/core/widgets/cards/my_contract_card.dart';
 
 import '../../../../Utils/date_formatter.dart';
@@ -90,7 +88,7 @@ class _AllContractState extends State<AllContract> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(15, 25, 15, 25),
+            padding: const EdgeInsets.fromLTRB(15, 35, 15, 25),
             child: Row(
               children: [
                 /// Back
@@ -115,54 +113,54 @@ class _AllContractState extends State<AllContract> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-
-                const Spacer(),
-
-                /// Notification icon
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const NotificationScreen(),
-                      ),
-                    );
-                  },
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        height: 40,
-                        width: 40,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0xFF1F5F1A),
-                        ),
-                        child: const Icon(
-                          Icons.notifications_none,
-                          color: Colors.white,
-                          size: 22,
-                        ),
-                      ),
-                      Positioned(
-                        top: -2,
-                        right: -2,
-                        child: Container(
-                          height: 14,
-                          width: 14,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF7ED321),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
+                //
+                // const Spacer(),
+                //
+                // /// Notification icon
+                // GestureDetector(
+                //   onTap: () {
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (context) => const NotificationScreen(),
+                //       ),
+                //     );
+                //   },
+                //   child: Stack(
+                //     clipBehavior: Clip.none,
+                //     children: [
+                //       Container(
+                //         height: 38,
+                //         width: 38,
+                //         decoration: const BoxDecoration(
+                //           shape: BoxShape.circle,
+                //           color: Color(0xFF1F5F1A),
+                //         ),
+                //         child: const Icon(
+                //           Icons.notifications_none,
+                //           color: Colors.white,
+                //           size: 22,
+                //         ),
+                //       ),
+                //       Positioned(
+                //         top: -2,
+                //         right: -2,
+                //         child: Container(
+                //           height: 13,
+                //           width: 13,
+                //           decoration: BoxDecoration(
+                //             color: const Color(0xFF7ED321),
+                //             shape: BoxShape.circle,
+                //             border: Border.all(
+                //               color: Colors.white,
+                //               width: 2,
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // )
               ],
             ),
           ),
@@ -174,7 +172,7 @@ class _AllContractState extends State<AllContract> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildTabs(),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 25),
                   _buildTabContent(),
                 ],
               ),
@@ -254,7 +252,7 @@ class _AllContractState extends State<AllContract> {
           final isCompleted = c.progressStatus == "Completed";
 
           return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 0),
             child: MyContractCard(
               title: c.title,
               budget: c.isHourly
@@ -283,6 +281,7 @@ class _AllContractState extends State<AllContract> {
                     builder: (_) => MilestoneContract(
                       isHourly: c.isHourly,
                       contractId: c.contractId,
+                      contractName: c.title,
                     ),
                   ),
                 );

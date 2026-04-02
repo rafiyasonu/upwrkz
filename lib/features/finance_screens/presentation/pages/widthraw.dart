@@ -145,25 +145,41 @@ class _WithdrawState extends State<Withdraw> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer();
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
+          Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 10),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
                 ),
-              );
-            },
-            onLanguageTap: () {},
+
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "Withdraw Amount",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+              ],
+            ),
           ),
 
           Expanded(
@@ -239,113 +255,133 @@ class _WithdrawState extends State<Withdraw> {
             ),
           ),
 
-          Row(
-            children: [
-              // BACK BUTTON
-              Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    _showAddPaymentMethodPopup();
-                  },
-                  child: Container(
-                    height: 50,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                    ),
-                    alignment: Alignment.center,
-                    child: const Text(
-                      "+ Add More",
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(15, 0, 15, 10),
+              child: Row(
+                children: [
+                  /// ADD MORE
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: _showAddPaymentMethodPopup,
+                      child: Container(
+                        height: 52,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppColors.primary),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.add, color: AppColors.primary, size: 18),
+                            SizedBox(width: 6),
+                            Text(
+                              "Add More",
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
 
-              // CONTINUE BUTTON
-              Expanded(
-                child: GestureDetector(
-                  onTap: isWithdrawing
-                      ? null
-                      : () async {
-                    if (_amountCtrl.text.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Please enter amount")),
-                      );
-                      return;
-                    }
+                  const SizedBox(width: 12),
 
-                    if (selectedAccountId == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Please select a payment method")),
-                      );
-                      return;
-                    }
+                  /// WITHDRAW BUTTON
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: isWithdrawing
+                          ? null
+                          : () async {
+                        if (_amountCtrl.text.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Please enter amount")),
+                          );
+                          return;
+                        }
 
-                    setState(() => isWithdrawing = true);
+                        if (selectedAccountId == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Please select a payment method")),
+                          );
+                          return;
+                        }
 
-                    final success = await _withdrawService.processWithdraw(
-                      memberId: 1, // later from auth user
-                      amount: _amountCtrl.text.trim(),
-                      paymentType: selectedPaymentType!,
-                      accountId: selectedAccountId!,
-                    );
+                        setState(() => isWithdrawing = true);
 
-                    setState(() => isWithdrawing = false);
+                        final success = await _withdrawService.processWithdraw(
+                          memberId: 1,
+                          amount: _amountCtrl.text.trim(),
+                          paymentType: selectedPaymentType!,
+                          accountId: selectedAccountId!,
+                        );
 
-                    if (success) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Withdrawal successful")),
-                      );
+                        setState(() => isWithdrawing = false);
 
-                      _amountCtrl.clear();
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Withdrawal failed")),
-                      );
-                    }
-                  },
-                  child: Container(
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(0),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Text(
-                      "Withdraw Now",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              success ? "Withdrawal successful" : "Withdrawal failed",
+                            ),
+                          ),
+                        );
+
+                        if (success) _amountCtrl.clear();
+                      },
+                      child: Container(
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF64BE43),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF64BE43).withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: isWithdrawing
+                            ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                            : const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.account_balance_wallet,
+                                color: Colors.white, size: 18),
+                            SizedBox(width: 6),
+                            Text(
+                              "Withdraw Now",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           )
 
-          // TwoActionButtons(
-          //   leftText: "+ Add More",
-          //   rightText: "Withdraw Now",
-          //   onLeftTap: () {
-          //     _showAddPaymentMethodPopup();
-          //   },
-          //
-          //   onRightTap: () {
-          //     // Navigator.push(
-          //     //   context,
-          //     //   MaterialPageRoute(
-          //     //     builder: (_) => PersonalDetails(),
-          //     //     settings: const RouteSettings(name: '/personal_details'),
-          //     //   ),
-          //     // );
-          //   },
-          // ),
         ],
       ),
     );
@@ -374,7 +410,7 @@ class _WithdrawState extends State<Withdraw> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? AppColors.primary : Colors.transparent,
             width: 2,
@@ -413,14 +449,14 @@ Widget _sectionTitle(String normal, String bold) {
     text: TextSpan(
       text: normal,
       style: const TextStyle(
-        fontSize: 22,
-        color: Colors.black,
+        fontSize: 14,
+        color: Colors.black87,
         fontWeight: FontWeight.w600,
       ),
       children: [
         TextSpan(
           text: bold,
-          style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
+          style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.w600),
         )
       ],
     ),

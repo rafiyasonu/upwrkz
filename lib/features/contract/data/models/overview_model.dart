@@ -161,7 +161,7 @@ class Owner {
   final String memberId;
   final String organizationName;
   final String memberName;
-  final OwnerStatistics statistics;
+  final OwnerStatistics? statistics;
 
   Owner({
     required this.organizationId,
@@ -177,7 +177,9 @@ class Owner {
       memberId: json['member_id'] ?? '',
       organizationName: json['organization_name'] ?? '',
       memberName: json['member_name'] ?? '',
-      statistics: OwnerStatistics.fromJson(json['statistics']),
+      statistics: json['statistics'] != null
+          ? OwnerStatistics.fromJson(json['statistics'])
+          : null,
     );
   }
 }

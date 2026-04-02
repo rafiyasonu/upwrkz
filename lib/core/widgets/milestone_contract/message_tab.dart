@@ -205,101 +205,18 @@ class _MessagesTabState extends State<MessagesTab> {
     if (_loading || chatResponse == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 6,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// PROFILE IMAGE
-              const Padding(
-                padding: EdgeInsets.fromLTRB(15, 15, 0, 0),
-                child: CircleAvatar(
-                  radius: 22.5,
-                  backgroundImage: AssetImage("assets/images/profileimg.png"),
-                ),
-              ),
 
-              const SizedBox(width: 12),
-
-              /// MAIN CONTENT
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    /// NAME + FLAG + STATUS BADGE
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 15, 10, 0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              const Text(
-                                "Rafiya Parween",
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black87,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Image.asset(
-                                "assets/images/flag.png",
-                                width: 20,
-                                height: 20,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
-                      child: Text(
-                        "Mobile App Developer",
-                        style: const TextStyle(
-                          color: Colors.black54,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 15),
-                  ],
-                ),
-              ),
-            ],
-          ),
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.78, // 👈 give height
+      decoration: BoxDecoration(
+        color: const Color(0xffF4F6FA),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Colors.grey.shade300,
+          width: 1.5,
         ),
-
-        const SizedBox(height: 2),
-
-        SizedBox(
-          height: 500,
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xffF4F6FA), // light chat background
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: _messagesView(),
-          ),
-        ),
-      ],
+      ),
+      child: _messagesView(),
     );
   }
 
@@ -315,7 +232,7 @@ class _MessagesTabState extends State<MessagesTab> {
             border: const Border(
               bottom: BorderSide(color: Color(0xffE5E7EB)),
             ),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             children: [
@@ -376,7 +293,7 @@ class _MessagesTabState extends State<MessagesTab> {
           padding: const EdgeInsets.only(top: 0),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: ChatInputField(
             controller: _controller,

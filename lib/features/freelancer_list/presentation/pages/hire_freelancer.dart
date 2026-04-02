@@ -58,7 +58,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
     super.initState();
     // Set default contract title
     contractTitleController.text = widget.projectTitle;
-    
+
   }
 
   Future<void> _pickDate(int milestoneIndex) async {
@@ -209,8 +209,8 @@ class _HireFreelancerState extends State<HireFreelancer> {
       _showError("Please agree to terms and conditions");
       return;
     }
-     print('seleceted freelnacer in hire :${ widget.memberId}');
-     print('seleceted freelnacer in hire :${ widget.projectId}');
+    print('seleceted freelnacer in hire :${ widget.memberId}');
+    print('seleceted freelnacer in hire :${ widget.projectId}');
     // Prepare data for API
     final Map<String, dynamic> hireData = {
       "pid": widget.projectId,
@@ -380,6 +380,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
   Widget _milestoneSection() {
     return Container(
       padding: const EdgeInsets.all(15),
+      margin: const EdgeInsetsGeometry.fromSTEB(0, 15, 0, 0),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -442,7 +443,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
 
       final fileSize = await file.length();
       const maxSize = 10 * 1024 * 1024; // 10MB limit
-      
+
       if (fileSize > maxSize) {
         _showError("File size exceeds limit (${(maxSize / 1024 / 1024).toStringAsFixed(0)}MB)");
         return false;
@@ -465,12 +466,12 @@ class _HireFreelancerState extends State<HireFreelancer> {
           "fileinput": file,
         },
       );
-      
+
       print('upload file resp ${response}');
-      
+
       if (response is Map<String, dynamic> && response["status"] == 1) {
         final uploadResponse = response["response"]?["upload_response"];
-        
+
         if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
           setState(() {
             uploadedFiles.add(uploadResponse);
@@ -478,7 +479,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
           setState(() {
             attachments.removeWhere((f) => f.path == file.path);
           });
-          
+
           return true;
         } else {
           _showError("Invalid upload response format");
@@ -504,7 +505,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
 
     int successCount = 0;
     int totalCount = files.length;
-    
+
     // Show initial progress
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -512,11 +513,11 @@ class _HireFreelancerState extends State<HireFreelancer> {
         duration: const Duration(seconds: 3),
       ),
     );
-    
+
     // Upload files sequentially to avoid overwhelming the server
     for (int i = 0; i < files.length; i++) {
       final file = files[i];
-      
+
       // Show progress for each file
       if (files.length > 1) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -526,7 +527,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
           ),
         );
       }
-      
+
       final success = await _uploadAttachment(file);
       if (success) successCount++;
     }
@@ -598,17 +599,17 @@ class _HireFreelancerState extends State<HireFreelancer> {
       allowMultiple: true,
       type: FileType.any,
     );
-    
+
     if (result != null && result.files.isNotEmpty) {
       final files = result.paths.where((path) => path != null).map((path) => File(path!)).toList();
-      
+
       if (files.isNotEmpty) {
         // Clear any previously selected files that weren't uploaded yet
         setState(() {
           attachments.clear();
           attachments.addAll(files);
         });
-        
+
         // Auto upload all selected files
         await _autoUploadSelectedFiles(files);
       }
@@ -679,11 +680,11 @@ class _HireFreelancerState extends State<HireFreelancer> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: const Color(0xFFF6F4F1),
       appBar: AppBar(
         elevation: 0,
         toolbarHeight: 40,
-        backgroundColor: AppColors.backgroundColor,
+        backgroundColor: const Color(0xFFF6F4F1),
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black),
@@ -755,10 +756,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
                   ),
                 ] else ...[
                   _fixedPriceSection(),
-                  const SizedBox(height: 15),
 
                   // Show milestone section only when "Deposit a lesser amount" is selected
-                  if (!depositFull) _milestoneSection(),
+                  if (!depositFull)
+                    _milestoneSection(),
                 ],
 
                 const SizedBox(height: 15),
@@ -774,7 +775,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
                   onTap: isUploading ? null : _pickFiles,
                   child: _uploadBox(),
                 ),
-                
+
                 // Show retry button if there are failed uploads
                 if (attachments.isNotEmpty && !isUploading)
                   Padding(
@@ -801,7 +802,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
                       ),
                     ),
                   ),
-                
+
                 const SizedBox(height: 10),
                 _uploadedFilesList(),
 
@@ -833,7 +834,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -936,15 +937,15 @@ class _HireFreelancerState extends State<HireFreelancer> {
                   ),
                   child: active
                       ? Center(
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        )
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  )
                       : null,
                 ),
                 const SizedBox(width: 8),

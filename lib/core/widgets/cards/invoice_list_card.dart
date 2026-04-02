@@ -39,16 +39,16 @@ class InvoiceListCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-
+                const Icon(Icons.keyboard_arrow_right, color: AppColors.primary),
                 /// Triple dot when PENDING
-                status.toLowerCase() == "pending"
-                    ? GestureDetector(
-                  onTapDown: (TapDownDetails details) {
-                    _showInvoiceMenu(context, details.globalPosition);
-                  },
-                  child: const Icon(Icons.more_vert, color: AppColors.primary),
-                )
-                    : const Icon(Icons.keyboard_arrow_right, color: AppColors.primary),
+                // status.toLowerCase() == "pending"
+                //     ? GestureDetector(
+                //   onTapDown: (TapDownDetails details) {
+                //     _showInvoiceMenu(context, details.globalPosition);
+                //   },
+                //   child: const Icon(Icons.more_vert, color: AppColors.primary),
+                // )
+                //     : const Icon(Icons.keyboard_arrow_right, color: AppColors.primary),
               ],
             ),
 

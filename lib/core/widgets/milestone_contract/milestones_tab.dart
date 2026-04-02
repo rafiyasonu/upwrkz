@@ -346,7 +346,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => EndContractScreen(contractId: widget.contractId),
+                              builder: (_) => EndContractScreen(
+                                contractId: widget.contractId,
+                              ),
                             ),
                           );
                         },
@@ -378,8 +380,8 @@ class _MilestonesTabState extends State<MilestonesTab> {
     }
 
     return Container(
-      padding: const EdgeInsets.all(10),
-      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsetsGeometry.fromSTEB(12, 12, 12, 18),
+      margin: const EdgeInsets.only(bottom: 15),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -395,14 +397,17 @@ class _MilestonesTabState extends State<MilestonesTab> {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const Divider(),
-
+          SizedBox(height: 8),
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
             itemCount: contract!.milestones.length,
             itemBuilder: (context, index) {
+              final isLast = index == contract!.milestones.length - 1;
+
               return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
                 child: _milestoneCard(context, contract!.milestones[index]),
               );
             },
@@ -431,7 +436,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
         );
       },
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: milestone.isEscrow
               ? const Color(0xFFEFFCE9)
@@ -531,10 +536,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => DisputeDetailsScreen(
-                                    disputeId:
-                                        disputed.contractMilestoneId,
-                                        contractId:widget.contractId ,
-                                        isApproved :milestone.isApproved
+                                    disputeId: disputed.contractMilestoneId,
+                                    contractId: widget.contractId,
+                                    isApproved: milestone.isApproved,
                                   ),
                                 ),
                               );

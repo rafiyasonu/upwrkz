@@ -15,7 +15,8 @@ import 'add_hour_page.dart';
 
 class MilestoneContract extends StatefulWidget {
   final String contractId;
-  const MilestoneContract({Key? key, this.isHourly, required this.contractId})
+  final String contractName;
+  const MilestoneContract({Key? key, this.isHourly, required this.contractId,  required this.contractName,})
     : super(key: key);
 
   final bool? isHourly;
@@ -115,23 +116,41 @@ class _MilestoneContractState extends State<MilestoneContract>
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
       body: Column(
         children: [
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer();
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 40, 15, 15),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                /// Title (FIXED)
+                Expanded(
+                  child: Text(
+                    widget.contractName,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    softWrap: true,
+                  ),
+                ),
+              ],
+            ),
           ),
           Expanded(
             child: Column(
@@ -143,17 +162,8 @@ class _MilestoneContractState extends State<MilestoneContract>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Contract Details', // You might want to update this with actual title
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                              height: 1.3,
-                            ),
-                          ),
-                          const SizedBox(height: 15),
                           _buildTabs(),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 15),
                           _getTabContent(),
                         ],
                       ),
@@ -216,30 +226,33 @@ class _MilestoneContractState extends State<MilestoneContract>
           ),
         ],
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _bottomButton(
-              text: "Add Fund",
-              icon: Icons.add_circle_outline,
-              onPressed: () {
-                print("Add Fund pressed");
-                // Add Fund functionality
-              },
+      child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(0, 0, 0, 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: _bottomButton(
+                text: "Add Fund",
+                icon: Icons.add_circle_outline,
+                onPressed: () {
+                  print("Add Fund pressed");
+                  // Add Fund functionality
+                },
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _bottomButton(
-              text: "New Contract",
-              icon: Icons.assignment_outlined,
-              onPressed: () {
-                print("New Contract pressed");
-                // New Contract functionality
-              },
+            const SizedBox(width: 10),
+            Expanded(
+              child: _bottomButton(
+                text: "New Contract",
+                icon: Icons.assignment_outlined,
+                onPressed: () {
+                  print("New Contract pressed");
+                  // New Contract functionality
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Utils/amount_formatter.dart';
 import '../../../../Utils/date_formatter.dart';
@@ -66,25 +67,53 @@ class _InvoiceState extends State<Invoice> {
     return allInvoices.where((e) => e.invoiceStatus == "2").toList();
   }
 
+  Future<void> _openInvoice(String url) async {
+    final Uri uri = Uri.parse(url);
+
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw 'Could not launch $url';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
 
       body: Column(
         children: [
-          /// ---------- HEADER ----------
-          AppHeader(
-            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {},
+
+          Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 30),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "Invoice List",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+              ],
+            ),
           ),
 
           Expanded(
@@ -93,11 +122,6 @@ class _InvoiceState extends State<Invoice> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 25),
-
-                  const SectionTitle(normalText: "Invoice ", boldText: "List"),
-
-                  const SizedBox(height: 15),
 
                   /// ---------- TAB BAR ----------
                   _buildTabs(),
@@ -177,13 +201,16 @@ class _InvoiceState extends State<Invoice> {
     return Column(
       children: [
         ...filteredInvoices.map((invoice) {
-          return InvoiceListCard(
-            title: "Invoice #${invoice.invoiceNumber}",
-            budget: AmountFormatter.withCurrency(invoice.total),
-            date: DateFormatter.formatDateTime(invoice.invoiceDate),
-            status: invoice.statusText,
-            statusBg: _statusBg(invoice.statusText),
-            statusColor: _statusColor(invoice.statusText),
+          return GestureDetector(
+            onTap: () => _openInvoice(invoice.invoiceUrl),
+            child: InvoiceListCard(
+              title: "Invoice #${invoice.invoiceNumber}",
+              budget: AmountFormatter.withCurrency(invoice.total),
+              date: DateFormatter.formatDateTime(invoice.invoiceDate),
+              status: invoice.statusText,
+              statusBg: _statusBg(invoice.statusText),
+              statusColor: _statusColor(invoice.statusText),
+            ),
           );
         }).toList(),
 

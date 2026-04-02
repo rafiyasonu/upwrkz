@@ -10,6 +10,9 @@ class OfferDetailEmployerModel {
   final bool isHourly; // Added this field
   final List<Milestone> milestones;
   final List<Attachment> attachments;
+  final String contractorName;
+  final String contractorHeading;
+  final double contractorAvgRating;
   
 
   OfferDetailEmployerModel({
@@ -24,26 +27,35 @@ class OfferDetailEmployerModel {
     required this.isHourly, // Added this
     required this.milestones,
     required this.attachments,
-    
+    required this.contractorName,
+    required this.contractorHeading,
+    required this.contractorAvgRating,
   });
 
   factory OfferDetailEmployerModel.fromJson(Map<String, dynamic> json) {
     final data = json['contractDetails'];
+    final contractor = data['contractor'] ?? {};
 
     return OfferDetailEmployerModel(
       contractId: data['contract_id']?.toString() ?? '',
       projectTitle: data['project_title']?.toString() ?? '',
       contractDetails: data['contract_details']?.toString() ?? '',
       contractAmount:
-          double.tryParse(data['contract_amount']?.toString() ?? '0') ?? 0,
+      double.tryParse(data['contract_amount']?.toString() ?? '0') ?? 0,
       maxHourLimit:
-          double.tryParse(data['max_hour_limit']?.toString() ?? '0') ?? 0,
+      double.tryParse(data['max_hour_limit']?.toString() ?? '0') ?? 0,
       contractDate: data['contract_date']?.toString() ?? '',
       contractStatus:
-          int.tryParse(data['contract_status']?.toString() ?? '0') ?? 0,
+      int.tryParse(data['contract_status']?.toString() ?? '0') ?? 0,
       allowManualHour:
-          int.tryParse(data['allow_manual_hour']?.toString() ?? '0') ?? 0,
-      isHourly: data['is_hourly'] == "1", // Convert "1"/"0" to boolean
+      int.tryParse(data['allow_manual_hour']?.toString() ?? '0') ?? 0,
+      isHourly: data['is_hourly'] == "1",
+
+      contractorName: contractor['member_name']?.toString() ?? '',
+      contractorHeading: contractor['member_heading']?.toString() ?? '',
+      contractorAvgRating:
+      double.tryParse(contractor['avg_rating']?.toString() ?? '0') ?? 0,
+
       milestones: (data['milestone'] as List? ?? [])
           .map((e) => Milestone.fromJson(e))
           .toList(),

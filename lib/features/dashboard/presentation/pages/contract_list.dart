@@ -139,7 +139,9 @@ class _ActivityFeedListState extends State<ContractList> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => MilestoneContract(
-                                isHourly: isHourly, contractId: widget.contractId,
+                                isHourly: c["is_hourly"] == "1", // ✅ safer if exists
+                                contractId: c["contract_id"].toString(), // ✅ correct ID
+                                contractName: c["contract_title"] ?? "Contract Details", // ✅ pass name
                               ),
                             ),
                           );

@@ -294,11 +294,12 @@ class _DisputeListState extends State<DisputeList> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundColor,
+        backgroundColor: Color(0xFFF6F4F1),
         elevation: 0,
         scrolledUnderElevation: 0,
+        toolbarHeight: 40,
         title: Text(
           'Dispute List',
           style: TextStyle(
@@ -312,11 +313,11 @@ class _DisputeListState extends State<DisputeList> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(15),
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(30),
                 border: Border.all(color: Colors.grey.shade300),
               ),
               child: TextField(
@@ -332,7 +333,7 @@ class _DisputeListState extends State<DisputeList> {
             ),
           ),
 
-          const SizedBox(height: 8),
+          const SizedBox(height: 0),
 
           // Dispute List
           Expanded(

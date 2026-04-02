@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
 import '../../data/models/offer_details_model.dart';
@@ -78,10 +79,30 @@ class _OfferDetailsState extends State<OfferDetails> {
     });
   }
 
+  Future<void> _openAttachment(String url) async {
+    if (url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Invalid file URL")),
+      );
+      return;
+    }
+
+    final Uri uri = Uri.parse(url);
+
+    if (!await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    )) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Could not open file")),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       body: SafeArea(
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
@@ -94,11 +115,40 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   Widget _buildContent() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(15, 20, 15, 0),
+      padding: const EdgeInsets.fromLTRB(15, 10, 15, 0),
       child: Column(
         children: [
-          _header(),
-          const SizedBox(height: 15),
+          Row(
+            children: [
+              /// Back
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(context);
+                },
+                child: const Icon(
+                  Icons.arrow_back,
+                  size: 24,
+                  color: Colors.black,
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              /// Title (FIXED)
+              Expanded(
+                child: Text(
+                  offerDetails!.projectTitle,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  softWrap: true,
+                  overflow: TextOverflow.visible,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
           Expanded(
             child: SingleChildScrollView(
               child: Column(
@@ -136,29 +186,6 @@ class _OfferDetailsState extends State<OfferDetails> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _header() {
-    return Row(
-      children: [
-        GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: const Icon(Icons.arrow_back_ios, size: 18),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            offerDetails!.projectTitle,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-          ),
-        ),
-      ],
     );
   }
 
@@ -472,7 +499,7 @@ class _OfferDetailsState extends State<OfferDetails> {
             children: offerDetails!.attachments.map((attachment) {
               return GestureDetector(
                 onTap: () {
-                  print("Opening: ${attachment.url}");
+                  _openAttachment(attachment.url);
                 },
                 child: Container(
                   width: 100,

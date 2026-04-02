@@ -65,7 +65,7 @@ class MyOfferCard extends StatelessWidget {
                       ),
                     ),
 
-                    if (isFreelancer)
+                    if (isFreelancer && status == "Pending")
                       PopupMenuButton<String>(
                         color: Colors.white,
                         icon: const Icon(Icons.more_vert, size: 20),

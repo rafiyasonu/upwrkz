@@ -521,20 +521,20 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   },
                                 ),
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: 10),
                             ],
 
                             if (bidInvites.isNotEmpty) ...[
                               _sectionTitle(
                                 "Invitation for bids",
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const BidList(),
-                                    ),
-                                  );
-                                },
+                                // onTap: () {
+                                //   Navigator.push(
+                                //     context,
+                                //     MaterialPageRoute(
+                                //       builder: (_) => const BidList(),
+                                //     ),
+                                //   );
+                                // },
                               ),
                               const SizedBox(height: 12),
 
@@ -542,9 +542,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                 height: 190,
                                 child: ListView.builder(
                                   scrollDirection: Axis.horizontal,
-                                  itemCount: bidInvites.length > 3
-                                      ? 3
-                                      : bidInvites.length,
+                                  itemCount: bidInvites.length,
                                   itemBuilder: (context, index) {
                                     final b = bidInvites[index];
 
@@ -624,7 +622,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   },
                                 ),
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: 10),
                             ],
 
                             if (notifications.isNotEmpty) ...[
@@ -634,7 +632,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) => const ActivityFeedList(),
+                                      builder: (_) => const NotificationScreen(),
                                     ),
                                   );
                                 },
@@ -651,21 +649,21 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                     item["sent_date"],
                                   ),
                                   timeAgo: item["time_ago"] ?? "",
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            const ActivityFeedScreen(
-                                              projectId: '',
-                                            ),
-                                      ),
-                                    );
-                                  },
+                                  // onTap: () {
+                                  //   Navigator.push(
+                                  //     context,
+                                  //     MaterialPageRoute(
+                                  //       builder: (_) =>
+                                  //           const ActivityFeedScreen(
+                                  //             projectId: '',
+                                  //           ),
+                                  //     ),
+                                  //   );
+                                  // },
                                 );
                               }).toList(),
 
-                              const SizedBox(height: 20),
+                              const SizedBox(height: 10),
                             ],
 
                             if (contracts.isNotEmpty) ...[
@@ -708,69 +706,71 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                       context,
                                       MaterialPageRoute(
                                         builder: (_) => MilestoneContract(
-                                          contractId: widget.contractId
-                                              .toString(),
+                                          isHourly: c["is_hourly"] == "1", // ✅ correct source
+                                          contractId: c["contract_id"]?.toString() ?? "", // ✅ correct ID
+                                          contractName: c["contract_title"] ?? "Contract Details", // ✅ ADD THIS
                                         ),
                                       ),
                                     );
                                   },
                                 );
                               }).toList(),
+                              const SizedBox(height: 30),
                             ],
                             // Made With Love Section - Added at the bottom
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start, // 👈 Align column children to left
-                              children: [
-                                const SizedBox(height: 25),
-
-                                // Big Heading
-                                RichText(
-                                  textAlign: TextAlign.left, // 👈 Align text inside RichText
-                                  text: TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: 'Made With ',
-                                        style: TextStyle(
-                                          fontSize: 36,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.grey.shade400,
-                                          height: 1.2,
-                                        ),
-                                      ),
-                                      const TextSpan(
-                                        text: '❤️',
-                                        style: TextStyle(fontSize: 30),
-                                      ),
-                                      TextSpan(
-                                        text: '\nfrom Upwrkz.',
-                                        style: TextStyle(
-                                          fontSize: 36,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.grey.shade400,
-                                          height: 1.2,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
-                                const SizedBox(height: 8),
-
-                                // App Version
-                                Text(
-                                  'App Version v1.01',
-                                  textAlign: TextAlign.left,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.grey.shade400,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-
-                                const SizedBox(height: 60),
-                              ],
-                            )
+                            // Column(
+                            //   mainAxisSize: MainAxisSize.min,
+                            //   crossAxisAlignment: CrossAxisAlignment.start, // 👈 Align column children to left
+                            //   children: [
+                            //     const SizedBox(height: 25),
+                            //
+                            //     // Big Heading
+                            //     RichText(
+                            //       textAlign: TextAlign.left, // 👈 Align text inside RichText
+                            //       text: TextSpan(
+                            //         children: [
+                            //           TextSpan(
+                            //             text: 'Made With ',
+                            //             style: TextStyle(
+                            //               fontSize: 36,
+                            //               fontWeight: FontWeight.w800,
+                            //               color: Colors.grey.shade400,
+                            //               height: 1.2,
+                            //             ),
+                            //           ),
+                            //           const TextSpan(
+                            //             text: '❤️',
+                            //             style: TextStyle(fontSize: 30),
+                            //           ),
+                            //           TextSpan(
+                            //             text: '\nfrom Upwrkz.',
+                            //             style: TextStyle(
+                            //               fontSize: 36,
+                            //               fontWeight: FontWeight.w800,
+                            //               color: Colors.grey.shade400,
+                            //               height: 1.2,
+                            //             ),
+                            //           ),
+                            //         ],
+                            //       ),
+                            //     ),
+                            //
+                            //     const SizedBox(height: 8),
+                            //
+                            //     // App Version
+                            //     Text(
+                            //       'App Version v1.01',
+                            //       textAlign: TextAlign.left,
+                            //       style: TextStyle(
+                            //         fontSize: 14,
+                            //         color: Colors.grey.shade400,
+                            //         fontWeight: FontWeight.w600,
+                            //       ),
+                            //     ),
+                            //
+                            //     const SizedBox(height: 60),
+                            //   ],
+                            // )
                           ],
                         ),
                       ),

@@ -170,7 +170,7 @@ class _MyProposalsState extends State<MyProposals>
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 25, 15, 25),
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 35, 15, 22),
             child: Row(
               children: [
                 /// Back
@@ -212,8 +212,8 @@ class _MyProposalsState extends State<MyProposals>
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        height: 40,
-                        width: 40,
+                        height: 38,
+                        width: 38,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           color: Color(0xFF1F5F1A), // dark green background
@@ -230,8 +230,8 @@ class _MyProposalsState extends State<MyProposals>
                         top: -2,
                         right: -2,
                         child: Container(
-                          height: 14,
-                          width: 14,
+                          height: 13,
+                          width: 13,
                           decoration: BoxDecoration(
                             color: const Color(0xFF7ED321), // light green
                             shape: BoxShape.circle,

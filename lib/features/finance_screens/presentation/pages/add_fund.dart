@@ -488,7 +488,7 @@ class _AddFundState extends State<AddFund> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
       body: Stack(
         children: [
@@ -497,37 +497,49 @@ class _AddFundState extends State<AddFund> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppHeader(
-                  onMenuTap: () {
-                    _scaffoldKey.currentState!.openDrawer();
-                  },
-                  onNotificationTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const NotificationScreen()),
-                    );
-                  },
-                  onLanguageTap: () {
-                    // Open language selection popup
-                  },
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(15, 38, 15, 15),
+                  child: Row(
+                    children: [
+                      /// Back
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: const Icon(
+                          Icons.arrow_back,
+                          size: 24,
+                          color: Colors.black,
+                        ),
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      /// Title
+                      const Text(
+                        "Add fund to your wallet",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+
+                    ],
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.all(15),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 10),
-                      _sectionTitle("Add Fund to your ", "wallet"),
-                      const SizedBox(height: 10),
-
                       // Amount field with currency prefix
                       Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(25),
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Colors.grey.shade300),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
                         child: Row(
                           children: [
                             const Text(
@@ -596,11 +608,11 @@ class _AddFundState extends State<AddFund> {
                               ? null
                               : _handleAddFunds,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: Color(0xFF64BE43),
                             disabledBackgroundColor: Colors.grey.shade400,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(30),
                             ),
                           ),
                           child: _isLoading
@@ -624,73 +636,73 @@ class _AddFundState extends State<AddFund> {
                       ),
 
                       // Connection status (for debugging - remove in production)
-                      const SizedBox(height: 20),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Pusher Status:',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey.shade700,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: _isPusherConnected ? Colors.green : Colors.red,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _isPusherConnected ? 'Connected' : 'Disconnected',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: _isPusherConnected ? Colors.green : Colors.red,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (_isPusherSubscribed) ...[
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: const BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'Subscribed to payment channel',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 100),
+                      // const SizedBox(height: 20),
+                      // Container(
+                      //   padding: const EdgeInsets.all(12),
+                      //   decoration: BoxDecoration(
+                      //     color: Colors.grey.shade100,
+                      //     borderRadius: BorderRadius.circular(8),
+                      //   ),
+                      //   child: Column(
+                      //     crossAxisAlignment: CrossAxisAlignment.start,
+                      //     children: [
+                      //       Text(
+                      //         'Pusher Status:',
+                      //         style: TextStyle(
+                      //           fontSize: 12,
+                      //           color: Colors.grey.shade700,
+                      //           fontWeight: FontWeight.w600,
+                      //         ),
+                      //       ),
+                      //       const SizedBox(height: 4),
+                      //       Row(
+                      //         children: [
+                      //           Container(
+                      //             width: 10,
+                      //             height: 10,
+                      //             decoration: BoxDecoration(
+                      //               shape: BoxShape.circle,
+                      //               color: _isPusherConnected ? Colors.green : Colors.red,
+                      //             ),
+                      //           ),
+                      //           const SizedBox(width: 8),
+                      //           Text(
+                      //             _isPusherConnected ? 'Connected' : 'Disconnected',
+                      //             style: TextStyle(
+                      //               fontSize: 12,
+                      //               color: _isPusherConnected ? Colors.green : Colors.red,
+                      //             ),
+                      //           ),
+                      //         ],
+                      //       ),
+                      //       if (_isPusherSubscribed) ...[
+                      //         const SizedBox(height: 4),
+                      //         Row(
+                      //           children: [
+                      //             Container(
+                      //               width: 10,
+                      //               height: 10,
+                      //               decoration: const BoxDecoration(
+                      //                 shape: BoxShape.circle,
+                      //                 color: AppColors.primary,
+                      //               ),
+                      //             ),
+                      //             const SizedBox(width: 8),
+                      //             Text(
+                      //               'Subscribed to payment channel',
+                      //               style: TextStyle(
+                      //                 fontSize: 12,
+                      //                 color: AppColors.primary,
+                      //               ),
+                      //             ),
+                      //           ],
+                      //         ),
+                      //       ],
+                      //     ],
+                      //   ),
+                      // ),
+                      //
+                      // const SizedBox(height: 100),
                     ],
                   ),
                 ),

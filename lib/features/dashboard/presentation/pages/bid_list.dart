@@ -71,24 +71,86 @@ class _ActivityFeedListState extends State<BidList> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor, // green background
+      backgroundColor: Color(0xFFF6F4F1), // green background
       drawer: const Sidebar(),
       body: Column(
         children: [
-          // --- REUSABLE HEADER ---
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 35, 15, 20),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "My Bid List",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                //
+                // const Spacer(),
+                //
+                // /// Notification icon
+                // GestureDetector(
+                //   onTap: () {
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (context) => const NotificationScreen(),
+                //       ),
+                //     );
+                //   },
+                //   child: Stack(
+                //     clipBehavior: Clip.none,
+                //     children: [
+                //       Container(
+                //         height: 38,
+                //         width: 38,
+                //         decoration: const BoxDecoration(
+                //           shape: BoxShape.circle,
+                //           color: Color(0xFF1F5F1A),
+                //         ),
+                //         child: const Icon(
+                //           Icons.notifications_none,
+                //           color: Colors.white,
+                //           size: 22,
+                //         ),
+                //       ),
+                //       Positioned(
+                //         top: -2,
+                //         right: -2,
+                //         child: Container(
+                //           height: 13,
+                //           width: 13,
+                //           decoration: BoxDecoration(
+                //             color: const Color(0xFF7ED321),
+                //             shape: BoxShape.circle,
+                //             border: Border.all(
+                //               color: Colors.white,
+                //               width: 2,
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // )
+              ],
+            ),
           ),
 
           Expanded(
@@ -97,11 +159,6 @@ class _ActivityFeedListState extends State<BidList> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 25),
-
-                  // Invitation for Bids
-                  _sectionTitle("Invitation for ", "Bids"),
-                  const SizedBox(height: 10),
 
                   if (isLoading)
                     const Center(

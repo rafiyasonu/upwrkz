@@ -43,7 +43,7 @@ class _TransactionState extends State<Transaction> {
           text,
           style: const TextStyle(
             fontWeight: FontWeight.w600,
-            fontSize: 13,
+            fontSize: 14,
             color: Colors.black87,
           ),
         ),
@@ -114,20 +114,40 @@ class _TransactionState extends State<Transaction> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor, // Light Green Background
+      backgroundColor: Color(0xFFF6F4F1), // Light Green Background
       drawer: const Sidebar(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppHeader(
-            onMenuTap: () => _scaffoldKey.currentState!.openDrawer(),
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {},
+          Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 10),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "Transaction History",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+              ],
+            ),
           ),
           // ---------------- PAGE TITLE ----------------
           Expanded(
@@ -137,12 +157,6 @@ class _TransactionState extends State<Transaction> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SectionTitle(
-                      normalText: "Transaction ",
-                      boldText: "History",
-                    ),
-
-                    const SizedBox(height: 12),
 
                     // ---------------- DATE FILTER LABEL ----------------
                     _label("Select duration"),
@@ -243,7 +257,7 @@ class _TransactionState extends State<Transaction> {
                       },
                     ),
 
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
 
                     // ---------------- DOWNLOAD CSV DISABLED ----------------
                     _mainButton(

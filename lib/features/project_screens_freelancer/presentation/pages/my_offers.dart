@@ -252,7 +252,7 @@ class _MyOffersState extends State<MyOffers> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 25, 15, 25),
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 35, 15, 20   ),
             child: Row(
               children: [
                 /// Back
@@ -294,8 +294,8 @@ class _MyOffersState extends State<MyOffers> {
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        height: 40,
-                        width: 40,
+                        height: 38,
+                        width: 38,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           color: Color(0xFF1F5F1A), // dark green background
@@ -312,8 +312,8 @@ class _MyOffersState extends State<MyOffers> {
                         top: -2,
                         right: -2,
                         child: Container(
-                          height: 14,
-                          width: 14,
+                          height: 13,
+                          width: 13,
                           decoration: BoxDecoration(
                             color: const Color(0xFF7ED321), // light green
                             shape: BoxShape.circle,
@@ -395,7 +395,7 @@ class _MyOffersState extends State<MyOffers> {
                                 DateTime.tryParse(item.contractDate) ?? DateTime.now();
 
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
+                              padding: const EdgeInsets.only(bottom: 2),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: () {

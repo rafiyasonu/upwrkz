@@ -10,14 +10,14 @@ import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
-class Favorite extends StatefulWidget {
-  const Favorite({Key? key}) : super(key: key);
+class FavoriteJobs extends StatefulWidget {
+  const FavoriteJobs({Key? key}) : super(key: key);
 
   @override
-  State<Favorite> createState() => _FavoriteState();
+  State<FavoriteJobs> createState() => _FavoriteJobsState();
 }
 
-class _FavoriteState extends State<Favorite>
+class _FavoriteJobsState extends State<FavoriteJobs>
     with SingleTickerProviderStateMixin {
   int selectedIndex = 0; // Profile tab active by default
   final navItems = buildNavItems();
@@ -28,24 +28,40 @@ class _FavoriteState extends State<Favorite>
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor, // green background
+      backgroundColor: Color(0xFFF6F4F1), // green background
       drawer: const Sidebar(),
       body: Column(
         children: [
-          // --- REUSABLE HEADER ---
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
+
+          Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 35, 15, 80),
+            child: Row(
+              children: [
+                /// Back
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: Colors.black,
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                /// Title
+                const Text(
+                  "My Favorite Jobs",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+              ],
+            ),
           ),
 
           Expanded(
@@ -54,11 +70,6 @@ class _FavoriteState extends State<Favorite>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 25),
-
-                  // Invitation for Bids
-                  _sectionTitle("My Favorite ", "Projects"),
-                  const SizedBox(height: 50),
                   Center(
                     child: Image.asset(
                       "assets/images/empty-box.png",

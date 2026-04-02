@@ -13,7 +13,7 @@ import 'package:upwrkz/features/finance_screens/presentation/pages/widthraw.dart
 import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_contract.dart';
 import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_offers.dart';
 import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_posting.dart';
-import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/favorite.dart';
+import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/favorite_freelancer.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/settings.dart';
 
@@ -28,6 +28,7 @@ import '../../../features/profile/presentation/pages/edit_profile.dart';
 import '../../../features/project_screens_freelancer/presentation/pages/my_contracts.dart';
 import '../../../features/project_screens_freelancer/presentation/pages/my_offers.dart';
 import '../../../features/project_screens_freelancer/presentation/pages/my_proposals.dart';
+import '../../../features/sidebar_menu_screens/presentation/pages/favorite_jobs.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/reviews.dart';
 
 class Sidebar extends StatefulWidget {
@@ -273,12 +274,24 @@ class _SidebarState extends State<Sidebar> {
                             onTap: () {
                               activeSidebarItem.value = "Favorite";
                               Navigator.pop(context);
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const Favorite(),
-                                ),
-                              );
+
+                              if (memberType == 'F') {
+                                // 👩‍💻 Freelancer → Favorite Jobs
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const FavoriteJobs(),
+                                  ),
+                                );
+                              } else {
+                                // 🏢 Employer → Favorite Freelancer
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const FavoriteFreelancer(),
+                                  ),
+                                );
+                              }
                             },
                           ),
                           Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),

@@ -213,7 +213,7 @@ class _AllOffersState extends State<AllOffers> {
         children: [
           /// Header
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 25, 15, 20),
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 5),
             child: Row(
               children: [
                 /// Back
@@ -239,55 +239,6 @@ class _AllOffersState extends State<AllOffers> {
                   ),
                 ),
 
-                const Spacer(),
-
-                /// Notification icon
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const NotificationScreen(),
-                      ),
-                    );
-                  },
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        height: 40,
-                        width: 40,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0xFF1F5F1A), // dark green background
-                        ),
-                        child: const Icon(
-                          Icons.notifications_none,
-                          color: Colors.white,
-                          size: 22,
-                        ),
-                      ),
-
-                      /// Notification Dot
-                      Positioned(
-                        top: -2,
-                        right: -2,
-                        child: Container(
-                          height: 14,
-                          width: 14,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF7ED321), // light green
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
               ],
             ),
           ),
@@ -359,7 +310,7 @@ class _AllOffersState extends State<AllOffers> {
                                 DateTime.tryParse(offer.contractDate) ?? DateTime.now();
 
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
+                              padding: const EdgeInsets.only(bottom: 2),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: () {

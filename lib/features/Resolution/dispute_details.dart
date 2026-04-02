@@ -117,13 +117,13 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Color(0xFFF6F4F1),
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundColor,
-        elevation: 0.25,
-        centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.black),
-        title: const Text(
+        backgroundColor: Color(0xFFF6F4F1),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 40,
+        title: Text(
           'Resolution Center',
           style: TextStyle(
             fontSize: 20,
@@ -131,6 +131,7 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
             color: Colors.black,
           ),
         ),
+        iconTheme: IconThemeData(color: Colors.black),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

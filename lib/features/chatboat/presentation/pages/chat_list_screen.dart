@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,7 +22,10 @@ class ChatListScreen extends StatefulWidget {
 }
 
 class _ChatListScreenState extends State<ChatListScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, AutomaticKeepAliveClientMixin {
+
+  @override
+  bool get wantKeepAlive => true;
 
   final PusherService _pusherService = PusherService(); // ✅ Use global service
 
@@ -92,7 +96,9 @@ class _ChatListScreenState extends State<ChatListScreen>
     if (loadMore) {
       _isLoadingMore = true;
     } else {
-      loading = true;
+      if (!loadMore) {
+        loading = conversations.isEmpty; // only show loader first time
+      }
       _currentPage = 1;
     }
 
@@ -157,6 +163,93 @@ class _ChatListScreenState extends State<ChatListScreen>
     await loadConversations();
   }
 
+  // void _onSearchChanged(String query) {
+  //   final text = query.trim().toLowerCase();
+  //
+  //   if (text.isEmpty) {
+  //     setState(() {
+  //       _isSearching = false;
+  //       filteredConversations = List.from(conversations);
+  //     });
+  //     return;
+  //   }
+  //
+  //   setState(() {
+  //     _isSearching = true;
+  //
+  //     filteredConversations = conversations.where((c) {
+  //       final name = (c.otherUserName ?? '')
+  //           .toString()
+  //           .toLowerCase()
+  //           .trim();
+  //
+  //       final project = (c.projectName ?? '')
+  //           .toString()
+  //           .toLowerCase()
+  //           .trim();
+  //
+  //       final message = (c.lastMessage ?? '')
+  //           .toString()
+  //           .toLowerCase()
+  //           .trim();
+  //
+  //       final date = DateFormatter
+  //           .formatDateTime(c.lastMessageTime)
+  //           .toString()
+  //           .toLowerCase()
+  //           .trim();
+  //
+  //       return name.contains(text) ||
+  //           project.contains(text) ||
+  //           message.contains(text) ||
+  //           date.contains(text);
+  //     }).toList();
+  //
+  //     // 🔥 WhatsApp-like ranking
+  //     filteredConversations.sort((a, b) {
+  //       final aScore = _getMatchScore(a, text);
+  //       final bScore = _getMatchScore(b, text);
+  //       return bScore.compareTo(aScore);
+  //     });
+  //   });
+  // }
+  //
+  // int _getMatchScore(Conversation c, String text) {
+  //   int score = 0;
+  //
+  //   final name = (c.otherUserName ?? '')
+  //       .toString()
+  //       .toLowerCase()
+  //       .trim();
+  //
+  //   final project = (c.projectName ?? '')
+  //       .toString()
+  //       .toLowerCase()
+  //       .trim();
+  //
+  //   final message = (c.lastMessage ?? '')
+  //       .toString()
+  //       .toLowerCase()
+  //       .trim();
+  //
+  //   final date = DateFormatter
+  //       .formatDateTime(c.lastMessageTime)
+  //       .toString()
+  //       .toLowerCase()
+  //       .trim();
+  //
+  //   if (name.startsWith(text)) score += 100;
+  //   if (name.contains(text)) score += 80;
+  //
+  //   if (project.contains(text)) score += 60;
+  //
+  //   if (message.contains(text)) score += 40;
+  //
+  //   if (date.contains(text)) score += 20;
+  //
+  //   return score;
+  // }
+
   void _onSearchChanged(String query) {
     final text = query.trim().toLowerCase();
 
@@ -170,11 +263,62 @@ class _ChatListScreenState extends State<ChatListScreen>
 
     setState(() {
       _isSearching = true;
-      filteredConversations = conversations
-          .where((c) =>
-          c.otherUserName.toLowerCase().contains(text))
-          .toList();
+
+      filteredConversations = conversations.where((c) {
+        final name = (c.otherUserName ?? '')
+            .toString()
+            .toLowerCase()
+            .trim();
+
+        final project = (c.projectName ?? '')
+            .toString()
+            .toLowerCase()
+            .trim();
+
+        final message = (c.lastMessage ?? '')
+            .toString()
+            .toLowerCase()
+            .trim();
+
+        return name.contains(text) ||
+            project.contains(text) ||
+            message.contains(text);
+      }).toList();
+
+      filteredConversations.sort((a, b) {
+        final aScore = _getMatchScore(a, text);
+        final bScore = _getMatchScore(b, text);
+        return bScore.compareTo(aScore);
+      });
     });
+  }
+
+  int _getMatchScore(Conversation c, String text) {
+    int score = 0;
+
+    final name = (c.otherUserName ?? '')
+        .toString()
+        .toLowerCase()
+        .trim();
+
+    final project = (c.projectName ?? '')
+        .toString()
+        .toLowerCase()
+        .trim();
+
+    final message = (c.lastMessage ?? '')
+        .toString()
+        .toLowerCase()
+        .trim();
+
+    if (name.startsWith(text)) score += 100;
+    if (name.contains(text)) score += 80;
+
+    if (project.contains(text)) score += 60;
+
+    if (message.contains(text)) score += 40;
+
+    return score;
   }
 
   // ================= UI =================
@@ -182,12 +326,17 @@ class _ChatListScreenState extends State<ChatListScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.primary,
       body: Column(
         children: [
           _buildHeader(),
           const SizedBox(height: 5),
-          Expanded(child: _buildChatList()),
+          Expanded(
+            child: Container(
+              color: Colors.white,
+              child: _buildChatList(),
+            ),
+          ),
           const SizedBox(height: 5),
         ],
       ),
@@ -214,13 +363,28 @@ class _ChatListScreenState extends State<ChatListScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Messages",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(context); // 🔙 Back navigation
+                    },
+                    child: const Icon(
+                      Icons.arrow_back,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text(
+                    "Messages",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
               ),
               GestureDetector(
                 onTap: () {
@@ -357,7 +521,7 @@ class _ChatListScreenState extends State<ChatListScreen>
 
             await Navigator.push(
               context,
-              MaterialPageRoute(
+              CupertinoPageRoute(
                 builder: (_) => ChatScreen(
                   name: c.otherUserName,
                   profileUrl: c.otherUserLogo,
@@ -369,7 +533,9 @@ class _ChatListScreenState extends State<ChatListScreen>
             );
 
             // ✅ Refresh from backend after returning
-            await loadConversations();
+            Future.delayed(const Duration(milliseconds: 150), () {
+              loadConversations();
+            });
           },
         );
       },

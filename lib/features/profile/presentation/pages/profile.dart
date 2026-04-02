@@ -70,6 +70,7 @@ class _PublicProfileState extends State<PublicProfile>
   }
 
   Future<void> fetchProfileDetails() async {
+    debugPrint("Fetching profile for memberId: ${widget.memberId}, profileId: ${widget.profileId}");
     final response = await authUser.callApi(
       method: "GET",
       api: "/user/details",
@@ -78,10 +79,14 @@ class _PublicProfileState extends State<PublicProfile>
         "profile_id": widget.profileId,
         "originatesoft_lang": "en",
       },
+      requireAuth: false,
     );
-
+    debugPrint("Response: $response");
     if (response != null && response["status"] == 1) {
       final data = response["response"]["data"];
+      final fetchedMemberInfo = data["memberInfo"];
+
+      debugPrint("Fetched member name: ${fetchedMemberInfo?["member_name"]}");
       setState(() {
         profileData = data;
         memberInfo = data["memberInfo"];
@@ -123,7 +128,7 @@ class _PublicProfileState extends State<PublicProfile>
         isLoading = false;
       });
     } else {
-      debugPrint("❌ Failed to load public profile");
+      debugPrint("❌ Failed to load public profile. Response: $response");
       setState(() => isLoading = false);
     }
   }
@@ -177,7 +182,20 @@ class _PublicProfileState extends State<PublicProfile>
     }
     return lang["language_name"] ?? "Unknown";
   }
-
+  Widget _getSelectedTab() {
+    switch (_tabController.index) {
+      case 0:
+        return _educationTab();
+      case 1:
+        return _skillsTab();
+      case 2:
+        return _experienceTab();
+      case 3:
+        return _languageTab();
+      default:
+        return const SizedBox();
+    }
+  }
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context).size;
@@ -202,40 +220,82 @@ class _PublicProfileState extends State<PublicProfile>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: const Padding(
-                          padding: EdgeInsetsDirectional.fromSTEB(6, 0, 0, 0),
-                          child: Icon(
-                            Icons.arrow_back_ios,
-                            size: 18,
+                    Row(
+                      children: [
+                        /// Back
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                          child: const Icon(
+                            Icons.arrow_back,
+                            size: 24,
                             color: Colors.black,
                           ),
                         ),
-                      ),
+
+                        const SizedBox(width: 12),
+
+                        /// Title
+                        const Text(
+                          "Profile",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        //
+                        // const Spacer(),
+                        //
+                        // /// Notification icon
+                        // GestureDetector(
+                        //   onTap: () {
+                        //     Navigator.push(
+                        //       context,
+                        //       MaterialPageRoute(
+                        //         builder: (context) => const NotificationScreen(),
+                        //       ),
+                        //     );
+                        //   },
+                        //   child: Stack(
+                        //     clipBehavior: Clip.none,
+                        //     children: [
+                        //       Container(
+                        //         height: 40,
+                        //         width: 40,
+                        //         decoration: const BoxDecoration(
+                        //           shape: BoxShape.circle,
+                        //           color: Color(0xFF1F5F1A), // dark green background
+                        //         ),
+                        //         child: const Icon(
+                        //           Icons.notifications_none,
+                        //           color: Colors.white,
+                        //           size: 22,
+                        //         ),
+                        //       ),
+                        //
+                        //       /// Notification Dot
+                        //       Positioned(
+                        //         top: -2,
+                        //         right: -2,
+                        //         child: Container(
+                        //           height: 14,
+                        //           width: 14,
+                        //           decoration: BoxDecoration(
+                        //             color: const Color(0xFF7ED321), // light green
+                        //             shape: BoxShape.circle,
+                        //             border: Border.all(
+                        //               color: Colors.white,
+                        //               width: 2,
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ],
+                        //   ),
+                        // )
+                      ],
                     ),
-                    const Text(
-                      'Profile',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(width: 30), // Spacer for alignment
                   ],
                 ),
               ),
@@ -279,16 +339,12 @@ class _PublicProfileState extends State<PublicProfile>
                       _segmentedTabs(),
 
                       // Tab Content
-                      SizedBox(
-                        height: 400, // Slightly taller to accommodate content
-                        child: TabBarView(
-                          controller: _tabController,
-                          children: [
-                            _educationTab(),
-                            _skillsTab(),
-                            _experienceTab(),
-                            _languageTab(),
-                          ],
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: _getSelectedTab(),
                         ),
                       ),
 

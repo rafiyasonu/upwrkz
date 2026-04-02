@@ -32,15 +32,19 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final memberDataString = prefs.getString('member_data');
-      
+
+      print('🔵 Raw member_data string: $memberDataString');
+
       if (memberDataString != null && memberDataString.isNotEmpty) {
         final memberData = jsonDecode(memberDataString);
 
+        print('🟡 Decoded memberData: $memberData');
+
         if (memberData["status"] == 1 && memberData["response"] != null) {
 
-          final userData = memberData["response"]; // ✅ correct
+          final userData = memberData["response"];
 
-          print('Loaded user data from storage in profile sheet: $userData');
+          print('🟢 Response object: $userData');
 
           profile = SidebarProfileModel(
             name: userData['member_name'] ?? 'No Name',
@@ -48,17 +52,29 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
             image: userData['logo'] ?? '',
           );
 
-          memberType = userData['member_type'];
+          final isEmployer = userData['is_employer']?.toString() ?? '0';
+
+          print('🟢 is_employer from API: $isEmployer');
+
+// Store locally if you still want
+          memberType = isEmployer;
+
+// 🔥 MOST IMPORTANT — Sync with session
+          userSession.isFreelancer.value = isEmployer == '0';
+
+          print('✅ isFreelancer (session): ${userSession.isFreelancer.value}');
 
           setState(() => isLoading = false);
-        }else {
+        } else {
+          print('❌ Status not 1 or response null');
           isLoading = false;
         }
       } else {
+        print('❌ member_data is empty or null');
         isLoading = false;
       }
     } catch (e) {
-      print('Error loading profile from storage in profile sheet: $e');
+      print('❌ Error loading profile: $e');
       setState(() {
         isLoading = false;
       });
@@ -89,29 +105,36 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
           const SizedBox(height: 6),
 
           _menuItem(icon: Icons.settings, title: "Settings",
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const Settings(),
-                ),
-              );
-            },
+            // onTap: () {
+            //   Navigator.pop(context);
+            //   Navigator.push(
+            //     context,
+            //     MaterialPageRoute(
+            //       builder: (_) => const Settings(),
+            //     ),
+            //   );
+            // },
           ),
+
           _menuItem(
             icon: Icons.description_outlined,
             title: "Projects",
             onTap: () {
+              print('🟣 Projects tapped');
+              print('🟣 memberType at click: $memberType');
+
               Navigator.pop(context);
 
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) =>
-                  memberType == 'F'
-                      ? const MyProposals()
-                      : const AllPosting(),
+                  builder: (_) {
+                    print('🟣 isFreelancer at click: ${userSession.isFreelancer.value}');
+
+                    return userSession.isFreelancer.value
+                        ? const MyProposals()   // ✅ Freelancer
+                        : const AllPosting();  // ✅ Employer
+                  },
                 ),
               );
             },
@@ -140,7 +163,7 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
       ),
     );
   }
-  
+
   Widget _menuItem({
     required IconData icon,
     required String title,
@@ -159,7 +182,7 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
       onTap: onTap,
     );
   }
-  
+
   /// PROFILE UI
   Widget _buildProfileRow() {
     return Row(

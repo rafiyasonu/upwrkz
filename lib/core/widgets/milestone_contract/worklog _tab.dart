@@ -570,6 +570,17 @@ class _WorklogsContentState extends State<WorklogsContent> {
       child: TabBar(
         isScrollable: true,
         dividerColor: Colors.transparent,
+        labelColor: Colors.green,
+        unselectedLabelColor: Colors.grey,
+        labelStyle: const TextStyle(
+          fontWeight: FontWeight.w700, // bold active tab
+        ),
+        indicator: const UnderlineTabIndicator(
+          borderSide: BorderSide(
+            color: Colors.green, // ✅ underline color
+            width: 2,            // thickness
+          ),
+        ),
         labelPadding: EdgeInsets.symmetric(horizontal: 8),
         onTap: (index) {
           setState(() {

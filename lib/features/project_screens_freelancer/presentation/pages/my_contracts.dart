@@ -101,7 +101,7 @@ class _MyContractsState extends State<MyContracts> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 25, 15, 25),
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 35, 15, 25),
             child: Row(
               children: [
                 /// Back
@@ -143,8 +143,8 @@ class _MyContractsState extends State<MyContracts> {
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        height: 40,
-                        width: 40,
+                        height: 38,
+                        width: 38,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           color: Color(0xFF1F5F1A), // dark green background
@@ -161,8 +161,8 @@ class _MyContractsState extends State<MyContracts> {
                         top: -2,
                         right: -2,
                         child: Container(
-                          height: 14,
-                          width: 14,
+                          height: 13,
+                          width: 13,
                           decoration: BoxDecoration(
                             color: const Color(0xFF7ED321), // light green
                             shape: BoxShape.circle,
@@ -187,7 +187,7 @@ class _MyContractsState extends State<MyContracts> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildTabs(),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 18),
                   _buildTabContent(),
                 ],
               ),
@@ -220,7 +220,7 @@ class _MyContractsState extends State<MyContracts> {
         _loadContracts(reset: true);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
         decoration: BoxDecoration(
           color: isActive ? const Color(0xFF64BE43) : Colors.transparent,
           borderRadius: BorderRadius.circular(25),
@@ -231,7 +231,7 @@ class _MyContractsState extends State<MyContracts> {
         child: Text(
           title,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: isActive ? Colors.white : Colors.black87,
           ),
@@ -273,7 +273,7 @@ class _MyContractsState extends State<MyContracts> {
           isCompleted ? "Completed" : "In Progress";
 
           return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 0),
             child: MyContractCard(
               title: item.projectTitle,
               budget: item.isHourly
@@ -302,6 +302,7 @@ class _MyContractsState extends State<MyContracts> {
                     builder: (_) => MilestoneContract(
                       isHourly: item.isHourly,
                       contractId: item.contractId,
+                      contractName: item.projectTitle,
                     ),
                   ),
                 );

@@ -36,7 +36,7 @@ class TwoActionButtons extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: Colors.green,
+                  color: AppColors.primary,
                 ),
               ),
             ),
