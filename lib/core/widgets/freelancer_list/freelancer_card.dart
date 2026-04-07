@@ -3,6 +3,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../features/freelancer_list/data/models/freelancer_model.dart';
 import '../../../features/profile/presentation/pages/profile.dart';
+import '../../routes/smooth_route.dart';
 import 'hire_freelancer_dialog.dart';
 
 class FreelancerCard extends StatelessWidget {
@@ -16,12 +17,11 @@ class FreelancerCard extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => PublicProfile(
-              memberId: freelancer.id,
-              profileId: freelancer.id,  // ✅ required
-            ),
-          ),
+          smoothRoute(PublicProfile(
+            memberId: freelancer.id,
+            profileId: freelancer.id,  // ✅ required
+          ),),
+
         );
       },
       child: Card(

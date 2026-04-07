@@ -12,6 +12,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_sheets/add_education_sheet.dart';
 import '../../../../core/widgets/bottom_sheets/add_experience_sheet.dart';
@@ -51,6 +52,7 @@ class _EditProfileState extends State<EditProfile>
 
   bool isLoading = true;
   bool _isInitialized = false;
+  bool _isFirstLoad = true; // Flag to track first load
 
   final AuthUser authUser = AuthUser();
 
@@ -98,17 +100,16 @@ class _EditProfileState extends State<EditProfile>
       }
     });
 
-    // Initialize and load data
-    _initializeProfile();
+    // Initialize after first frame to avoid unnecessary rebuilds
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializeProfile();
+    });
   }
 
   Future<void> _initializeProfile() async {
     if (_isInitialized) return;
 
-    setState(() {
-      isLoading = true;
-    });
-
+    // Keep isLoading true for first load, don't setState again
     try {
       // Make sure session is initialized
       await userSession.init();
@@ -125,19 +126,29 @@ class _EditProfileState extends State<EditProfile>
         return;
       }
 
-      // Load profile data
-      await fetchProfileDetails();
-      await fetchReviews();
+      // Load profile data and reviews in parallel
+      await Future.wait([
+        fetchProfileDetails(),
+        fetchReviews(),
+      ]);
 
-      setState(() {
-        _isInitialized = true;
-        isLoading = false;
-      });
+      // Single setState after all data is loaded
+      if (mounted) {
+        setState(() {
+          _isInitialized = true;
+          isLoading = false;
+          _isFirstLoad = false;
+        });
+      }
     } catch (e) {
       debugPrint('❌ Error initializing profile: $e');
-      setState(() {
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+          _isInitialized = true;
+          _isFirstLoad = false;
+        });
+      }
     }
   }
 
@@ -354,7 +365,6 @@ class _EditProfileState extends State<EditProfile>
     try {
       if (userSession.memberId == null || userSession.memberId!.isEmpty) {
         debugPrint('❌ Cannot fetch reviews: No member ID');
-        setState(() => isReviewsLoading = false);
         return;
       }
 
@@ -371,16 +381,12 @@ class _EditProfileState extends State<EditProfile>
       if (!mounted) return;
 
       if (res != null && res["status"] == 1) {
-        setState(() {
-          reviews = res["response"]["data"]["list"] ?? [];
-          isReviewsLoading = false;
-        });
-      } else {
-        setState(() => isReviewsLoading = false);
+        reviews = res["response"]["data"]["list"] ?? [];
       }
+      isReviewsLoading = false;
     } catch (e) {
       debugPrint("❌ Reviews error: $e");
-      if (mounted) setState(() => isReviewsLoading = false);
+      isReviewsLoading = false;
     }
   }
 
@@ -499,9 +505,6 @@ class _EditProfileState extends State<EditProfile>
       // Check if we have a valid member ID
       if (userSession.memberId == null || userSession.memberId!.isEmpty) {
         debugPrint('❌ Cannot fetch profile: No member ID');
-        setState(() {
-          isLoading = false;
-        });
         return;
       }
 
@@ -533,78 +536,96 @@ class _EditProfileState extends State<EditProfile>
 
         debugPrint('✅ Profile data received successfully');
 
-        setState(() {
-          profileCountryCode = data["memberInfo"]?["country"];
-          profileData = data;
-          memberInfo = data["memberInfo"];
-          loadLanguagesFromDetails(response);
-          prefillSelectedLanguage(data);
-          displayCountryCode = memberInfo?["country_code_short"];
-          displayCountryName = memberInfo?["country_name"];
+        // Get all skills from options for ID mapping
+        final allSkillsList = response["response"]?["options"]?["all_skills"] ?? [];
 
-          hourlyRate = memberInfo?["member_hourly_rate"]?.toString() ?? "0";
-
-          final perWeek = memberInfo?["available_per_week"]?.toString();
-          final until = memberInfo?["not_available_until"];
-          final isAvailable = memberInfo?["is_available"]?.toString() != "0";
-
-          if (!isAvailable && until != null && until.toString().isNotEmpty) {
-            availabilityText = "Offline till ${DateFormat('dd MMM yyyy').format(DateTime.parse(until))}";
-          } else {
-            availabilityText = _mapAvailability(perWeek ?? "");
+        // Create a map for quick lookup: skill_name -> skill_id
+        Map<String, String> skillNameToIdMap = {};
+        for (var skill in allSkillsList) {
+          String name = skill["skill_name"]?.toString() ?? "";
+          String id = skill["skill_id"]?.toString() ?? "";
+          if (name.isNotEmpty && id.isNotEmpty) {
+            skillNameToIdMap[name] = id;
           }
+        }
 
-          profileImageUrl = memberInfo?["logo"];
+        debugPrint('🔍 Created skill mapping for ${skillNameToIdMap.length} skills');
 
-          // Parse educations
-          final serverEducations = List<Map<String, dynamic>>.from(
-            memberInfo?["education"] ?? [],
-          );
+        // Update all data without calling setState multiple times
+        profileCountryCode = data["memberInfo"]?["country"];
+        profileData = data;
+        memberInfo = data["memberInfo"];
+        loadLanguagesFromDetails(response);
+        prefillSelectedLanguage(data);
+        displayCountryCode = memberInfo?["country_code_short"];
+        displayCountryName = memberInfo?["country_name"];
 
-          educations = serverEducations.where((edu) {
-            final id = edu["education_id"]?.toString();
-            return id != null && !_deletedEducationIds.contains(id);
+        hourlyRate = memberInfo?["member_hourly_rate"]?.toString() ?? "0";
+
+        final perWeek = memberInfo?["available_per_week"]?.toString();
+        final until = memberInfo?["not_available_until"];
+        final isAvailable = memberInfo?["is_available"]?.toString() != "0";
+
+        if (!isAvailable && until != null && until.toString().isNotEmpty) {
+          availabilityText = "Offline till ${DateFormat('dd MMM yyyy').format(DateTime.parse(until))}";
+        } else {
+          availabilityText = _mapAvailability(perWeek ?? "");
+        }
+
+        profileImageUrl = memberInfo?["logo"];
+
+        // Parse educations
+        final serverEducations = List<Map<String, dynamic>>.from(
+          memberInfo?["education"] ?? [],
+        );
+
+        educations = serverEducations.where((edu) {
+          final id = edu["education_id"]?.toString();
+          return id != null && !_deletedEducationIds.contains(id);
+        }).toList();
+
+        // Parse experiences
+        experiences = List<Map<String, dynamic>>.from(
+          memberInfo?["employment"] ?? [],
+        );
+
+        // Parse skills with IDs from the mapping
+        final apiSkills = memberInfo?["skills"] ?? [];
+
+        if (apiSkills.isNotEmpty) {
+          skills = apiSkills.map((skill) {
+            String skillName = skill["skill_name"]?.toString() ?? "";
+
+            // Get the skill ID from our map
+            String skillId = skillNameToIdMap[skillName] ?? "";
+
+            if (skillId.isEmpty) {
+              debugPrint('⚠️ Warning: Could not find ID for skill: $skillName');
+            }
+
+            return {
+              "skill_name": skillName,
+              "skill_id": skillId,
+            };
           }).toList();
 
-          // Parse experiences
-          experiences = List<Map<String, dynamic>>.from(
-            memberInfo?["employment"] ?? [],
-          );
+          debugPrint('🔍 Loaded ${skills.length} skills from API with IDs: ${skills.map((s) => "${s["skill_name"]}(${s["skill_id"]})").toList()}');
+        } else {
+          skills = [];
+          debugPrint('🔍 No skills found in API response');
+        }
 
-          // Parse skills - ALWAYS use API data, don't try to preserve local state
-          final apiSkills = memberInfo?["skills"] ?? [];
+        // Parse languages
+        languages = List<Map<String, dynamic>>.from(
+          memberInfo?["language"] ?? [],
+        );
 
-          if (apiSkills.isNotEmpty) {
-            skills = apiSkills.map((skill) {
-              if (skill is Map) {
-                return Map<String, dynamic>.from(skill);
-              }
-              return {'skill_name': skill.toString()};
-            }).toList();
-            debugPrint('🔍 Loaded ${skills.length} skills from API');
-          } else {
-            skills = [];
-            debugPrint('🔍 No skills found in API response');
-          }
-
-          // Parse languages
-          languages = List<Map<String, dynamic>>.from(
-            memberInfo?["language"] ?? [],
-          );
-
-          // Parse portfolios
-          portfolios = List<Map<String, dynamic>>.from(
-            memberInfo?["portfolio"] ?? [],
-          );
-
-          isLoading = false;
-        });
+        // Parse portfolios
+        portfolios = List<Map<String, dynamic>>.from(
+          memberInfo?["portfolio"] ?? [],
+        );
       } else {
         debugPrint("❌ Failed to load profile: ${response?["message"]}");
-        setState(() {
-          isLoading = false;
-        });
-
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -616,11 +637,6 @@ class _EditProfileState extends State<EditProfile>
       }
     } catch (e) {
       debugPrint("❌ Error fetching profile: $e");
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
-      }
     }
   }
 
@@ -725,10 +741,15 @@ class _EditProfileState extends State<EditProfile>
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context).size;
 
-    if (isLoading) {
+    // Show loading indicator only on first load
+    if (isLoading && _isFirstLoad) {
       return Scaffold(
         backgroundColor: const Color(0xFFF6F4F1),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF64BE43)),
+          ),
+        ),
       );
     }
 
@@ -738,7 +759,11 @@ class _EditProfileState extends State<EditProfile>
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
             backgroundColor: const Color(0xFFF6F4F1),
-            body: const Center(child: CircularProgressIndicator()),
+            body: const Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF64BE43)),
+              ),
+            ),
           );
         }
 
@@ -793,9 +818,7 @@ class _EditProfileState extends State<EditProfile>
                           onTap: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(
-                                builder: (context) => const NotificationScreen(),
-                              ),
+                              smoothRoute(const NotificationScreen()),
                             );
                           },
                           child: Stack(
@@ -841,6 +864,9 @@ class _EditProfileState extends State<EditProfile>
                       onRefresh: () async {
                         await fetchProfileDetails();
                         await fetchReviews();
+                        if (mounted) {
+                          setState(() {});
+                        }
                       },
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -863,19 +889,12 @@ class _EditProfileState extends State<EditProfile>
                                 ),
                               ),
                             ),
-
                             const SizedBox(height: 12),
-
                             earningsSummaryCard(),
-
                             const SizedBox(height: 12),
-
                             _memberOverviewCard(),
-
                             const SizedBox(height: 15),
-
                             _segmentedTabs(),
-
                             AnimatedSize(
                               duration: const Duration(milliseconds: 300),
                               curve: Curves.easeInOut,
@@ -889,9 +908,7 @@ class _EditProfileState extends State<EditProfile>
                                 ),
                               ),
                             ),
-
                             const SizedBox(height: 20),
-
                             if (!isReviewsLoading && reviews.isNotEmpty) ...[
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
@@ -900,9 +917,7 @@ class _EditProfileState extends State<EditProfile>
                                   onTap: () {
                                     Navigator.push(
                                       context,
-                                      MaterialPageRoute(
-                                        builder: (_) => const Reviews(),
-                                      ),
+                                      smoothRoute(const Reviews()),
                                     );
                                   },
                                 ),
@@ -988,11 +1003,9 @@ class _EditProfileState extends State<EditProfile>
                               const SizedBox(height: 10),
                             ],
                             const SizedBox(height: 10),
-
                             if (portfolios.isNotEmpty) ...[
                               _sectionTitle(
                                 "Portfolio",
-                                onTap: () {},
                               ),
                               const SizedBox(height: 10),
                               _portfolioSlider(),
@@ -1529,6 +1542,7 @@ class _EditProfileState extends State<EditProfile>
                         ),
                         if (edu["education_area_of_study"] != null)
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
                                 "Area of study:",
@@ -1539,11 +1553,15 @@ class _EditProfileState extends State<EditProfile>
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              Text(
-                                "${edu["education_area_of_study"]}",
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.black54,
+                              Expanded(
+                                child: Text(
+                                  "${edu["education_area_of_study"]}",
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.black54,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
                                 ),
                               ),
                             ],
@@ -1614,6 +1632,9 @@ class _EditProfileState extends State<EditProfile>
 
     if (result != null) {
       await fetchProfileDetails();
+      if (mounted) {
+        setState(() {});
+      }
     }
   }
 
@@ -1629,6 +1650,9 @@ class _EditProfileState extends State<EditProfile>
 
     if (result == true) {
       await fetchProfileDetails();
+      if (mounted) {
+        setState(() {});
+      }
     }
   }
 
@@ -1643,6 +1667,7 @@ class _EditProfileState extends State<EditProfile>
     if (result == true) {
       await fetchProfileDetails();
       if (mounted) {
+        setState(() {});
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Experience updated successfully"),
@@ -1663,6 +1688,9 @@ class _EditProfileState extends State<EditProfile>
 
     if (result != null) {
       await fetchProfileDetails();
+      if (mounted) {
+        setState(() {});
+      }
     }
   }
 
@@ -1673,6 +1701,7 @@ class _EditProfileState extends State<EditProfile>
       backgroundColor: Colors.transparent,
       builder: (context) => AddSkillSheet(
         profileData: profileData,
+        existingSkills: skills,
       ),
     );
 
@@ -1682,16 +1711,26 @@ class _EditProfileState extends State<EditProfile>
       });
 
       try {
-        List skillIds = result["skill_ids"];
-        List skillNames = result["skills"];
+        // Get existing skill IDs from current skills list
+        List<String> existingSkillIds = skills.map((skill) {
+          return skill["skill_id"]?.toString() ?? "";
+        }).where((id) => id.isNotEmpty).toList();
 
-        debugPrint('📤 Sending skill IDs: $skillIds');
-        debugPrint('📤 Skill names: $skillNames');
+        // Get new skill IDs from the result
+        List<String> newSkillIds = List<String>.from(result["skill_ids"]);
 
-        Map<String, dynamic> formData = {};
-        for (int i = 0; i < skillIds.length; i++) {
-          formData["skills[$i]"] = skillIds[i].toString();
-        }
+        // Combine existing and new skill IDs
+        List<String> allSkillIds = [...existingSkillIds, ...newSkillIds];
+        allSkillIds = allSkillIds.toSet().toList();
+
+        debugPrint('📤 Existing skill IDs: $existingSkillIds');
+        debugPrint('📤 New skill IDs: $newSkillIds');
+        debugPrint('📤 All skill IDs to send: $allSkillIds');
+
+        // CRITICAL FIX: Send as comma-separated string like the screenshot shows
+        Map<String, dynamic> formData = {
+          "skills": allSkillIds.join(',')  // This creates "6,2,13,7" format
+        };
 
         final response = await authUser.callApi(
           method: "POST",
@@ -1701,19 +1740,23 @@ class _EditProfileState extends State<EditProfile>
             "member_id": userSession.memberId,
             "for": "skills",
           },
-          data: formData,
+          data: formData,  // Now sends: skills: "6,2,13,7"
         );
 
         debugPrint('📥 Response: $response');
 
         if (response != null && response["status"] == 1) {
-          // Refresh profile to get updated skills
+          // Wait a moment before refreshing (backend might need time)
+          await Future.delayed(const Duration(milliseconds: 500));
           await fetchProfileDetails();
 
           if (mounted) {
+            setState(() {
+              isLoading = false;
+            });
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text("${skillNames.length} skill(s) added successfully"),
+                content: Text("${newSkillIds.length} skill(s) added successfully"),
                 backgroundColor: Colors.green,
               ),
             );
@@ -1734,12 +1777,10 @@ class _EditProfileState extends State<EditProfile>
         }
       } catch (e) {
         debugPrint("❌ Error adding skills: $e");
-
         if (mounted) {
           setState(() {
             isLoading = false;
           });
-
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text("Error adding skills: ${e.toString()}"),
@@ -1788,6 +1829,9 @@ class _EditProfileState extends State<EditProfile>
           await fetchProfileDetails();
 
           if (mounted) {
+            setState(() {
+              isLoading = false;
+            });
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text("${result["language"]} added successfully"),
@@ -1797,6 +1841,9 @@ class _EditProfileState extends State<EditProfile>
           }
         } else {
           if (mounted) {
+            setState(() {
+              isLoading = false;
+            });
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text("Failed to add language"),
@@ -1808,18 +1855,15 @@ class _EditProfileState extends State<EditProfile>
       } catch (e) {
         debugPrint("❌ Error adding language: $e");
         if (mounted) {
+          setState(() {
+            isLoading = false;
+          });
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("Error adding language"),
               backgroundColor: Colors.red,
             ),
           );
-        }
-      } finally {
-        if (mounted) {
-          setState(() {
-            isLoading = false;
-          });
         }
       }
     }
@@ -1910,6 +1954,18 @@ class _EditProfileState extends State<EditProfile>
                           ),
                         ),
                         const SizedBox(height: 4),
+                        // Role
+                        if (_getExperienceRole(exp).isNotEmpty)
+                          Text(
+                            _getExperienceRole(exp),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.black54,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        const SizedBox(height: 2),
+                        // Date duration
                         Text(
                           _formatExperienceDuration(exp),
                           style: const TextStyle(
@@ -1918,24 +1974,44 @@ class _EditProfileState extends State<EditProfile>
                           ),
                         ),
                         const SizedBox(height: 2),
+                        // FIXED: Location (City & Country in one line)
                         if (_getExperienceLocation(exp).isNotEmpty)
-                          Text(
-                            _getExperienceLocation(exp),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.black54,
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.location_on_outlined,
+                                  size: 12,
+                                  color: Colors.black54,
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    _getExperienceLocation(exp),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.black54,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        // const SizedBox(height: 4),
-                        // if (exp["employment_description"] != null &&
-                        //     exp["employment_description"].toString().isNotEmpty)
-                        //   Text(
-                        //     exp["employment_description"],
-                        //     style: const TextStyle(
-                        //       fontSize: 12,
-                        //       color: Colors.black87,
-                        //     ),
-                        //   ),
+                        // Description
+                        if (exp["employment_description"] != null &&
+                            exp["employment_description"].toString().isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              _truncateDescription(exp["employment_description"].toString(), 100),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -1982,6 +2058,69 @@ class _EditProfileState extends State<EditProfile>
         ],
       ),
     );
+  }
+
+  String _getExperienceLocation(Map<String, dynamic> exp) {
+    // Try to get city from various possible field names
+    String? city = exp["employment_city"]?.toString();
+    if (city == null || city.isEmpty) {
+      city = exp["city"]?.toString();
+    }
+    if (city == null || city.isEmpty) {
+      city = exp["member_city"]?.toString();
+    }
+
+    // Try to get country from various possible field names
+    String? country = exp["country_name"]?.toString();
+    if (country == null || country.isEmpty) {
+      country = exp["country"]?.toString();
+    }
+    if (country == null || country.isEmpty) {
+      country = exp["employment_country"]?.toString();
+    }
+
+    // Build the location string
+    List<String> locationParts = [];
+
+    if (city != null && city.isNotEmpty && city != "null") {
+      locationParts.add(city);
+    }
+
+    if (country != null && country.isNotEmpty && country != "null") {
+      locationParts.add(country);
+    }
+
+    // Join with comma if we have both, or just return what we have
+    if (locationParts.isNotEmpty) {
+      return locationParts.join(', ');
+    }
+
+    return "";
+  }
+
+  String _getExperienceRole(Map<String, dynamic> exp) {
+    final role = exp["employment_role"]?.toString() ?? exp["role"]?.toString();
+    if (role != null && role.isNotEmpty) {
+      return _mapRoleToText(role);
+    }
+    return "";
+  }
+
+  String _mapRoleToText(String role) {
+    const roleMap = {
+      "1": "Intern",
+      "2": "Individual Contributor",
+      "3": "Lead",
+      "4": "Manager",
+      "5": "Executive",
+      "6": "Owner",
+    };
+    return roleMap[role] ?? role;
+  }
+
+  String _truncateDescription(String description, int maxLength) {
+    if (description.length <= maxLength) return description;
+    return "${description.substring(0, maxLength)}...";
   }
 
   String _formatExperienceDuration(Map<String, dynamic> exp) {
@@ -2072,21 +2211,6 @@ class _EditProfileState extends State<EditProfile>
       // Return the original string if parsing fails
       return dateStr;
     }
-    return "";
-  }
-
-  String _getExperienceLocation(Map<String, dynamic> exp) {
-    final String? city = exp["employment_city"]?.toString();
-    final String? country = exp["country_name"]?.toString();
-
-    if (city != null && city.isNotEmpty && country != null && country.isNotEmpty) {
-      return "$city, $country";
-    } else if (city != null && city.isNotEmpty) {
-      return city;
-    } else if (country != null && country.isNotEmpty) {
-      return country;
-    }
-
     return "";
   }
 
@@ -2451,19 +2575,77 @@ class _EditProfileState extends State<EditProfile>
 
   Future<void> _deleteSkill(Map<String, dynamic> skill) async {
     setState(() {
-      skills.removeWhere((s) =>
-      s["skill_name"] == skill["skill_name"] ||
-          s["skill_id"]?.toString() == skill["skill_id"]?.toString());
+      isLoading = true;
     });
 
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("${skill["skill_name"]} removed from list"),
-          backgroundColor: Colors.green,
-          duration: const Duration(seconds: 2),
-        ),
+    try {
+      String skillIdToDelete = skill["skill_id"]?.toString() ?? "";
+
+      List<String> remainingSkillIds = skills
+          .where((s) => s["skill_id"]?.toString() != skillIdToDelete)
+          .map((s) => s["skill_id"]?.toString() ?? "")
+          .where((id) => id.isNotEmpty)
+          .toList();
+
+      debugPrint('📤 Remaining skill IDs after delete: $remainingSkillIds');
+
+      // CRITICAL FIX: Send as comma-separated string
+      Map<String, dynamic> formData = {
+        "skills": remainingSkillIds.join(',')
+      };
+
+      final response = await authUser.callApi(
+        method: "POST",
+        api: "/user/save_profile",
+        extraQuery: {
+          "originatesoft_lang": "en",
+          "member_id": userSession.memberId,
+          "for": "skills",
+        },
+        data: formData,
       );
+
+      if (response != null && response["status"] == 1) {
+        await Future.delayed(const Duration(milliseconds: 500));
+        await fetchProfileDetails();
+
+        if (mounted) {
+          setState(() {
+            isLoading = false;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("${skill["skill_name"]} deleted successfully"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } else {
+        if (mounted) {
+          setState(() {
+            isLoading = false;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Failed to delete skill"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint("❌ Error deleting skill: $e");
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Error deleting skill"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 

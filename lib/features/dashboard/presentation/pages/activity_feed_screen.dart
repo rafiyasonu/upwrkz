@@ -5,6 +5,8 @@ import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dar
 import 'package:upwrkz/features/freelancer_list/presentation/pages/hire_freelancer.dart';
 import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
 
+import '../../../../core/routes/smooth_route.dart';
+
 class ActivityFeedScreen extends StatefulWidget {
   final String projectId;
 
@@ -84,9 +86,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
     if (actionKey == "hire") {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => HireFreelancer(projectId: widget.projectId, bidId: bidId, projectTitle: '',memberId:memberId),
-        ),
+        smoothRoute( HireFreelancer(projectId: widget.projectId, bidId: bidId, projectTitle: '',memberId:memberId)),
       );
       return;
     }
@@ -94,10 +94,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
     if (actionKey == "messages") {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) =>
-              ChatListScreen(),
-        ),
+        smoothRoute(const ChatListScreen()),
       );
       return;
     }
@@ -316,12 +313,10 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => PublicProfile(
-                        memberId: bid["member_id"].toString(),
-                        profileId: bid["member_id"].toString(),
-                      ),
-                    ),
+                    smoothRoute(PublicProfile(
+                      memberId: bid["member_id"].toString(),
+                      profileId: bid["member_id"].toString(),
+                    ),),
                   );
                 },
                 child: CircleAvatar(
@@ -364,12 +359,11 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => PublicProfile(
-                                memberId: bid["member_id"].toString(),
-                                profileId: bid["member_id"].toString(),
-                              ),
-                            ),
+                            smoothRoute(PublicProfile(
+                              memberId: bid["member_id"].toString(),
+                              profileId: bid["member_id"].toString(),
+                            ),),
+
                           );
                         },
                         child: Text(

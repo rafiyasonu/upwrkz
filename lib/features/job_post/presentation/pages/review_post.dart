@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_one.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_three.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_two.dart';
@@ -316,7 +317,7 @@ class _ReviewPostState extends State<ReviewPost> {
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const AllPosting()),
+        smoothRoute(const AllPosting()),
       );
     } else {
       debugPrint("❌ JOB POST FAILED");

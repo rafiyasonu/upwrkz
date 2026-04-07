@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/cards/my_offer_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -285,9 +286,7 @@ class _MyOffersState extends State<MyOffers> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const NotificationScreen(),
-                      ),
+                      smoothRoute(const NotificationScreen()),
                     );
                   },
                   child: Stack(
@@ -401,9 +400,7 @@ class _MyOffersState extends State<MyOffers> {
                                 onTap: () {
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (_) => OfferDetails(offer: item),
-                                    ),
+                                    smoothRoute(OfferDetails(offer: item)),
                                   );
                                 },
                                 child: MyOfferCard(

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../../Utils/auth_user.dart'; // 👈 ADD THIS IMPORT
+import '../../../Utils/auth_user.dart';
 import '../../constants/colors.dart';
 import '../../session/session.dart';
 import '../buttons/full_width_button.dart';
 import '../textfields/pill_text_field.dart';
 import '../textfields/pill_half_text_field.dart';
 import '../textfields/pill_dropdown_field.dart';
+import '../textfields/pill_description_field.dart';
 
 class AddExperienceSheet extends StatefulWidget {
   const AddExperienceSheet({Key? key}) : super(key: key);
@@ -19,10 +20,15 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
   final _jobTitleCtrl = TextEditingController();
   final _companyCtrl = TextEditingController();
   final _locationCtrl = TextEditingController();
+  final _descriptionCtrl = TextEditingController();
 
   // Dropdown Values
   String? jobType = "Select";
   String? workMode = "Select";
+  String? selectedRole;
+  bool currentlyWorking = false;
+
+  // Date fields
   String? startMonth;
   String? startYear;
   String? endMonth;
@@ -45,14 +51,22 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
     "Hybrid",
   ];
 
+  final List<String> roleList = [
+    "Intern",
+    "Individual Contributor",
+    "Lead",
+    "Manager",
+    "Executive",
+    "Owner",
+  ];
+
   final List<String> months = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
   ];
 
-  final List<String> years = List.generate(30, (i) => "${2025 - i}");
+  final List<String> years = List.generate(50, (i) => "${1970 + i}");
 
-  // 👈 ADD THIS METHOD - SAME AS AddEducationSheet
   Future<void> _saveExperience() async {
     final authUser = AuthUser();
 
@@ -96,25 +110,31 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
           country = locationParts[1].trim();
         } else {
           city = _locationCtrl.text.trim();
-          // You might want to add a country dropdown instead
-          country = "Unknown"; // Or make this a required field
+          country = "Unknown";
         }
       }
 
-      // Use the field names that the backend expects
+      // Format dates for backend
+      String fromDate = _formatDateForBackend(startMonth, startYear);
+      String toDate = currentlyWorking ? "0000-00-00" : _formatDateForBackend(endMonth, endYear);
+
+      // Prepare payload
       final payload = {
-        "title": _jobTitleCtrl.text.trim(),           // Changed from employment_title
-        "company": _companyCtrl.text.trim(),          // Changed from employment_company
-        "city": city,                                  // New field
-        "country": country,                            // New field
-        "role": _jobTitleCtrl.text.trim(),             // New field - might be same as title
+        "title": _jobTitleCtrl.text.trim(),
+        "company": _companyCtrl.text.trim(),
+        "city": city,
+        "country": country,
+        "role": selectedRole,
         "job_type": jobType == "Select" ? null : jobType,
         "work_mode": workMode == "Select" ? null : workMode,
-        "frommonth": startMonth,                       // Changed from employment_from_month
-        "fromyear": startYear,                          // Changed from employment_from_year
-        "tomonth": endMonth,                            // Changed from employment_to_month
-        "toyear": endYear,                               // Changed from employment_to_year
-        "is_working": endMonth == null && endYear == null ? "1" : "0", // Changed from employment_is_working_on
+        "frommonth": startMonth?.toLowerCase(),
+        "fromyear": startYear,
+        "tomonth": endMonth?.toLowerCase(),
+        "toyear": endYear,
+        "employment_is_working_on": currentlyWorking ? "1" : "0",
+        "description": _descriptionCtrl.text.trim().isNotEmpty
+            ? _descriptionCtrl.text.trim()
+            : null,
       };
 
       // Remove null/empty values
@@ -154,7 +174,6 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
         if (mounted) {
           String errorMessage = response?["message"] ?? "Failed to save experience";
 
-          // If there are field-specific errors, show them
           if (response?["response"]?["errors"] != null) {
             final errors = response["response"]["errors"] as List;
             if (errors.isNotEmpty) {
@@ -187,11 +206,31 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
     }
   }
 
+  String _formatDateForBackend(String? month, String? year) {
+    if (month == null || year == null || year.isEmpty) {
+      return "0000-00-00";
+    }
+
+    int monthNumber = _monthNameToNumber(month);
+    return "$year-${monthNumber.toString().padLeft(2, '0')}-01";
+  }
+
+  int _monthNameToNumber(String monthName) {
+    const monthNames = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+
+    int index = monthNames.indexOf(monthName);
+    return index + 1;
+  }
+
   @override
   void dispose() {
     _jobTitleCtrl.dispose();
     _companyCtrl.dispose();
     _locationCtrl.dispose();
+    _descriptionCtrl.dispose();
     super.dispose();
   }
 
@@ -216,7 +255,7 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Color(0xFFF6F4F1),
+        color: const Color(0xFFF6F4F1),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(20),
           topRight: Radius.circular(20),
@@ -225,7 +264,7 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // ---------- HEADER ----------
+          // Header
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
@@ -242,7 +281,7 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
             ),
           ),
 
-          // ----------- SCROLLABLE FORM ----------
+          // Scrollable Form
           Flexible(
             child: SingleChildScrollView(
               padding: EdgeInsets.only(
@@ -254,19 +293,32 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _label("Job title"),
+                  _label("Job title *"),
                   const SizedBox(height: 8),
                   PillTextField(
                       controller: _jobTitleCtrl,
-                      hintText: "Job title"
+                      hintText: "Enter job title"
                   ),
                   const SizedBox(height: 18),
 
-                  _label("Company name"),
+                  _label("Company name *"),
                   const SizedBox(height: 8),
                   PillTextField(
                       controller: _companyCtrl,
-                      hintText: "Company name"
+                      hintText: "Enter company name"
+                  ),
+                  const SizedBox(height: 18),
+
+                  _label("Role"),
+                  const SizedBox(height: 8),
+                  PillDropdownField(
+                    value: selectedRole ?? "Select",
+                    options: ["Select", ...roleList],
+                    onChanged: (v) {
+                      if (v != "Select") {
+                        setState(() => selectedRole = v);
+                      }
+                    },
                   ),
                   const SizedBox(height: 18),
 
@@ -279,11 +331,11 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
                   ),
                   const SizedBox(height: 18),
 
-                  _label("Location"),
+                  _label("Location (City, Country)"),
                   const SizedBox(height: 8),
                   PillTextField(
                       controller: _locationCtrl,
-                      hintText: "Location"
+                      hintText: "e.g., New York, USA"
                   ),
                   const SizedBox(height: 18),
 
@@ -296,10 +348,9 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
                   ),
                   const SizedBox(height: 18),
 
-                  // -------- START DATE --------
-                  _label("Start Date"),
+                  // Start Date
+                  _label("Start Date *"),
                   const SizedBox(height: 8),
-
                   Row(
                     children: [
                       Expanded(
@@ -324,38 +375,75 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
 
                   const SizedBox(height: 18),
 
-                  // -------- END DATE --------
-                  _label("End Date"),
-                  const SizedBox(height: 8),
+                  // End Date (only show if not currently working)
+                  if (!currentlyWorking) ...[
+                    _label("End Date *"),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: PillHalfTextField(
+                            value: endMonth,
+                            hintText: "Month",
+                            items: months,
+                            onChanged: (v) => setState(() => endMonth = v),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: PillHalfTextField(
+                            value: endYear,
+                            hintText: "Year",
+                            items: years,
+                            onChanged: (v) => setState(() => endYear = v),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                  ],
 
+                  // Currently Working Checkbox
                   Row(
                     children: [
-                      Expanded(
-                        child: PillHalfTextField(
-                          value: endMonth,
-                          hintText: "Month",
-                          items: months,
-                          onChanged: (v) => setState(() => endMonth = v),
-                        ),
+                      Checkbox(
+                        value: currentlyWorking,
+                        activeColor: AppColors.primary,
+                        onChanged: (v) {
+                          setState(() {
+                            currentlyWorking = v ?? false;
+                            if (currentlyWorking) {
+                              endMonth = null;
+                              endYear = null;
+                            }
+                          });
+                        },
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: PillHalfTextField(
-                          value: endYear,
-                          hintText: "Year",
-                          items: years,
-                          onChanged: (v) => setState(() => endYear = v),
+                      const Expanded(
+                        child: Text(
+                          "I am currently working here",
+                          style: TextStyle(fontSize: 14),
                         ),
                       ),
                     ],
                   ),
 
+                  const SizedBox(height: 10),
+
+                  // Description
+                  _label("Description (Optional)"),
+                  const SizedBox(height: 8),
+                  PillDescriptionField(
+                    controller: _descriptionCtrl,
+                    hintText: "Describe your responsibilities and achievements...",
+                  ),
+
                   const SizedBox(height: 30),
 
-                  // ------------ SAVE BTN -------------
+                  // Save Button
                   FullWidthButton(
                     title: "Add Experience",
-                    onTap: _saveExperience, // 👈 CHANGE THIS - NOW CALLS API DIRECTLY
+                    onTap: _saveExperience,
                   ),
                   const SizedBox(height: 10),
                 ],

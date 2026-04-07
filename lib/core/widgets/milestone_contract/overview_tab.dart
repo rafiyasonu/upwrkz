@@ -5,6 +5,7 @@ import 'package:upwrkz/features/dashboard/presentation/pages/make_dispute.dart';
 import 'package:upwrkz/features/freelancer_list/presentation/pages/hire_freelancer.dart';
 import '../../../Utils/auth_user.dart';
 import '../../../features/contract/data/models/overview_model.dart';
+import '../../routes/smooth_route.dart';
 import '../buttons/full_width_button.dart';
 
 class OverviewTab extends StatefulWidget {
@@ -399,9 +400,7 @@ class _OverviewTabState extends State<OverviewTab> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) => EndContractScreen(contractId: widget.contractId,),
-                      ),
+                      smoothRoute(EndContractScreen(contractId: widget.contractId,)),
                     );
                   },
                 ),
@@ -596,13 +595,12 @@ class _OverviewTabState extends State<OverviewTab> {
 
      Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) =>  HireFreelancer(
-        projectId: contract!.projectId, // Use projectId from contract
-        projectTitle: contract!.projectTitle, // Use projectTitle from contract
-        bidId: '', // Empty since this is a new contract
-        memberId: contract!.contractor.memberId, // Use contractor memberId
-      ),
-      ),
+       smoothRoute(HireFreelancer(
+         projectId: contract!.projectId, // Use projectId from contract
+         projectTitle: contract!.projectTitle, // Use projectTitle from contract
+         bidId: '', // Empty since this is a new contract
+         memberId: contract!.contractor.memberId, // Use contractor memberId
+       ),),
       );
    }
 }

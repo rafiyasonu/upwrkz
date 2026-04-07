@@ -4,6 +4,7 @@ import 'package:upwrkz/features/profile_onboarding/presentation/pages/add_educat
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/education.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
 import 'add_experience.dart';
@@ -120,11 +121,9 @@ class _ExperienceState extends State<Experience> {
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => Education(
-                            profileData: widget.profileData,
-                          ),
-                        ),
+                        smoothRoute(Education(
+                          profileData: widget.profileData,
+                        ),),
                       );
                     },
                     child: Container(
@@ -262,10 +261,7 @@ class _ExperienceState extends State<Experience> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          AddExperience(profileData: widget.profileData),
-                    ),
+                    smoothRoute(AddExperience(profileData: widget.profileData),)
                   );
                 },
                 child: Container(
@@ -336,12 +332,10 @@ class _ExperienceState extends State<Experience> {
                       onEdit: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => AddExperience(
+                            smoothRoute(AddExperience(
                               profileData: widget.profileData,
                               experienceData: exp,
-                            ),
-                          ),
+                            ),)
                         );
                       },
                       onDelete: () => _confirmDelete(experienceId, index),
@@ -366,10 +360,7 @@ class _ExperienceState extends State<Experience> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      Education(profileData: widget.profileData),
-                ),
+                smoothRoute(Education(profileData: widget.profileData)),
               );
             },
           ),

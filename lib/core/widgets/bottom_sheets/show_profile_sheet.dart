@@ -5,6 +5,7 @@ import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/project_screens_freelancer/presentation/pages/my_proposals.dart';
 import '../../../features/project_screens_employer/presentation/pages/all_posting.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/settings.dart';
+import '../../routes/smooth_route.dart';
 import '../../session/session.dart';
 import '../../../Utils/auth_user.dart';
 import '../sidebar/sidebar.dart';
@@ -125,17 +126,15 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
 
               Navigator.pop(context);
 
+              print('🟣 isFreelancer aat click: ${userSession.isFreelancer.value}');
+
+              final targetPage = userSession.isFreelancer.value
+                  ? const MyProposals()
+                  : const AllPosting();
+
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) {
-                    print('🟣 isFreelancer at click: ${userSession.isFreelancer.value}');
-
-                    return userSession.isFreelancer.value
-                        ? const MyProposals()   // ✅ Freelancer
-                        : const AllPosting();  // ✅ Employer
-                  },
-                ),
+                smoothRoute(targetPage),
               );
             },
           ),
@@ -154,7 +153,7 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
 
               Navigator.pop(context);
               Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(builder: (_) => const Login()),
+                smoothRoute(const Login()),
                     (_) => false,
               );
             },

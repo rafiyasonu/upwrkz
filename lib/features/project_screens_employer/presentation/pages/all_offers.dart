@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/cards/my_offer_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -316,11 +317,9 @@ class _AllOffersState extends State<AllOffers> {
                                 onTap: () {
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (_) => OfferDetailEmployer(
-                                        contractId: offer.contractId,
-                                      ),
-                                    ),
+                                    smoothRoute(OfferDetailEmployer(
+                                      contractId: offer.contractId,
+                                    ),),
                                   );
                                 },
                                 child: MyOfferCard(

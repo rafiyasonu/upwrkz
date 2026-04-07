@@ -55,7 +55,30 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
   bool isDropdownOpen = false;
   bool hasCountries = true;
 
+  // Role mapping between numeric API values and display names
+  // IMPORTANT: Include "0" as "Not Specified" or similar
+  final Map<String, String> roleValueToName = {
+    "0": "Not Specified",  // Add this for role value "0"
+    "1": "Intern",
+    "2": "Individual Contributor",
+    "3": "Lead",
+    "4": "Manager",
+    "5": "Executive",
+    "6": "Owner",
+  };
+
+  final Map<String, String> roleNameToValue = {
+    "Not Specified": "0",  // Add this for the default option
+    "Intern": "1",
+    "Individual Contributor": "2",
+    "Lead": "3",
+    "Manager": "4",
+    "Executive": "5",
+    "Owner": "6",
+  };
+
   final List<String> roleList = [
+    "Not Specified",  // Add this as first option
     "Intern",
     "Individual Contributor",
     "Lead",
@@ -69,8 +92,13 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
     "Jul","Aug","Sep","Oct","Nov","Dec"
   ];
 
-  final List<String> years =
-  List.generate(50, (i) => "${1970 + i}");
+  final List<String> years = [
+    "Year",
+    ...List.generate(
+      DateTime.now().year - 1970,
+          (i) => (1970 + i).toString(),
+    ).reversed
+  ];
 
   @override
   void initState() {
@@ -98,49 +126,77 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         exp["employment_location"]?.toString() ??
         "";
 
-    // Country - check both possible field names
-    countryCtrl.text = exp["country_name"]?.toString() ??
+    // Country - Try multiple possible field names
+    // The API returns country_name as null, so try to get from other sources
+    String? countryValue = exp["country_name"]?.toString() ??
         exp["country"]?.toString() ??
+        exp["employment_country"]?.toString() ??
         "";
 
-    // Role - FIX: Only set if it exactly matches one of our roleList items
-    String? rawRole = exp["employment_role"]?.toString() ?? exp["role"]?.toString();
-    selectedRole = _validateRole(rawRole);
+    // If country is null/empty, try to get from memberInfo or default
+    if (countryValue.isEmpty) {
+      // You might want to set a default or leave empty
+      countryValue = "";
+    }
+
+    countryCtrl.text = countryValue;
+
+    // Store country name for pre-selection in dropdown
+    if (countryValue.isNotEmpty) {
+      selectedCountryName = countryValue;
+      debugPrint('📝 Country prefilled: "$countryValue"');
+    } else {
+      debugPrint('📝 No country data available for this experience');
+    }
+
+    // Role - Map numeric values to display names
+    String? rawRole = exp["employment_role"]?.toString() ??
+        exp["role"]?.toString() ??
+        "";
+
+    debugPrint('📝 Raw role value from API: "$rawRole"');
+
+    if (rawRole.isNotEmpty) {
+      // Try to map numeric role to display name
+      if (roleValueToName.containsKey(rawRole)) {
+        selectedRole = roleValueToName[rawRole];
+        debugPrint('✅ Mapped role value "$rawRole" to "${selectedRole}"');
+      }
+      // If it's already a display name, use it directly
+      else if (roleList.contains(rawRole)) {
+        selectedRole = rawRole;
+        debugPrint('✅ Using direct role name "$selectedRole"');
+      }
+      // Try to parse as integer (1-6)
+      else {
+        final index = int.tryParse(rawRole);
+        if (index != null && index >= 0 && index <= 6) {
+          selectedRole = roleValueToName[rawRole] ?? roleList[0];
+          debugPrint('✅ Converted numeric role "$rawRole" to "${selectedRole}"');
+        } else {
+          selectedRole = roleList[0]; // Default to "Not Specified"
+          debugPrint('⚠️ Unknown role value: "$rawRole", defaulting to "${selectedRole}"');
+        }
+      }
+    } else {
+      selectedRole = roleList[0]; // Default to "Not Specified"
+      debugPrint('⚠️ No role value found, defaulting to "${selectedRole}"');
+    }
 
     // Description
     descriptionCtrl.text = exp["employment_description"]?.toString() ??
         exp["description"]?.toString() ??
         "";
 
-    // Currently working
+    // Currently working - handle null case
     currentlyWorking = exp["employment_is_working_on"]?.toString() == "1";
 
     // Parse dates
     _parseDates(exp);
 
-    debugPrint('✅ Prefilled - selectedRole: "$selectedRole", rawRole: "$rawRole"');
-    debugPrint('✅ Parsed dates - startMonth: $startMonth, startYear: $startYear, endMonth: $endMonth, endYear: $endYear');
-  }
-
-// Add this helper method to validate role against our list
-  String? _validateRole(String? rawRole) {
-    if (rawRole == null || rawRole.isEmpty) return null;
-
-    // Check exact match first
-    if (roleList.contains(rawRole)) {
-      return rawRole;
-    }
-
-    // Try to handle numeric values (like "6") by mapping to roleList index
-    final index = int.tryParse(rawRole);
-    if (index != null && index > 0 && index <= roleList.length) {
-      debugPrint('⚠️  Converting numeric role "$rawRole" to "${roleList[index - 1]}"');
-      return roleList[index - 1];
-    }
-
-    // Log unknown role but don't crash
-    debugPrint('⚠️  Unknown role value: "$rawRole", available roles: $roleList');
-    return null; // Default to null (will show hint)
+    debugPrint('✅ Prefilled - selectedRole: "$selectedRole"');
+    debugPrint('✅ Prefilled - country: "$countryValue"');
+    debugPrint('✅ Currently working: $currentlyWorking');
   }
 
   void _parseDates(Map<String, dynamic> exp) {
@@ -153,11 +209,13 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         DateTime date = DateTime.parse(fromDate);
         startMonth = _monthNumberToName(date.month.toString());
         startYear = date.year.toString();
+        debugPrint('📅 Parsed from date: $startMonth $startYear');
       } catch (e) {
-        // If parsing fails, try individual month/year fields
+        debugPrint('❌ Error parsing from date: $e');
         _parseIndividualDates(exp);
       }
     } else {
+      debugPrint('📅 No valid from date, checking individual fields');
       _parseIndividualDates(exp);
     }
 
@@ -168,14 +226,11 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
           DateTime date = DateTime.parse(toDate);
           endMonth = _monthNumberToName(date.month.toString());
           endYear = date.year.toString();
+          debugPrint('📅 Parsed to date: $endMonth $endYear');
         } catch (e) {
-          // If parsing fails, try individual month/year fields
-          endMonth = exp["employment_to_month"]?.toString() ??
-              exp["to_month"]?.toString() ??
-              "Month";
-          endYear = exp["employment_to_year"]?.toString() ??
-              exp["to_year"]?.toString() ??
-              years.first;
+          debugPrint('❌ Error parsing to date: $e');
+          endMonth = "Month";
+          endYear = years.first;
         }
       } else {
         endMonth = "Month";
@@ -195,9 +250,10 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
 
     // Ensure month is in correct format
     if (startMonth != "Month" && startMonth?.length == 2) {
-      // Convert "01" to "Jan", etc.
       startMonth = _monthNumberToName(startMonth);
     }
+
+    debugPrint('📅 Individual dates - start: $startMonth $startYear');
   }
 
   String? _monthNumberToName(String? monthNum) {
@@ -248,7 +304,7 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
           filteredCountries = List.from(countries);
           hasCountries = countries.isNotEmpty;
 
-          // ✅ Prefill selected country
+          // Prefill selected country from experience data
           if (countryCtrl.text.isNotEmpty) {
             final found = countries.firstWhere(
                   (c) => c["name"].toLowerCase() == countryCtrl.text.toLowerCase(),
@@ -256,9 +312,17 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
             );
 
             if (found.isNotEmpty) {
-              selectedCountryCode = found["code"];
-              selectedCountryName = found["name"];
+              setState(() {
+                selectedCountryCode = found["code"];
+                selectedCountryName = found["name"];
+              });
+              debugPrint('✅ Pre-selected country: ${found["name"]} (${found["code"]})');
+            } else {
+              debugPrint('⚠️ Could not find country match for: ${countryCtrl.text}');
+              // Don't set selectedCountryName if not found in list
             }
+          } else {
+            debugPrint('📝 No country to pre-select');
           }
         } else {
           hasCountries = false;
@@ -306,10 +370,6 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
     );
 
     try {
-      // Prepare dates in the format backend expects (YYYY-MM-DD)
-      String fromDate = _formatDateForBackend(startMonth, startYear);
-      String toDate = currentlyWorking ? "0000-00-00" : _formatDateForBackend(endMonth, endYear);
-
       // Get employment ID
       String employmentId = widget.experienceData["employment_id"]?.toString() ??
           widget.experienceData["id"]?.toString() ??
@@ -320,7 +380,7 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         "id": employmentId,
       };
 
-// ✅ Only send if NOT empty
+      // Only send if NOT empty
       if (jobTitleCtrl.text.trim().isNotEmpty) {
         formData["title"] = jobTitleCtrl.text.trim();
       }
@@ -333,20 +393,24 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         formData["city"] = cityCtrl.text.trim();
       }
 
+      // Send country name, not code
       if (countryCtrl.text.trim().isNotEmpty) {
         formData["country"] = countryCtrl.text.trim();
       }
 
+      // Convert role display name to numeric value for API
       if (selectedRole != null && selectedRole!.isNotEmpty) {
-        formData["role"] = selectedRole;
+        String roleValue = roleNameToValue[selectedRole] ?? "0";
+        formData["role"] = roleValue;
+        debugPrint('📤 Sending role: "$selectedRole" -> "$roleValue"');
       }
 
-// ✅ Month validation (VERY IMPORTANT)
+      // Month validation
       if (startMonth != null && startMonth != "Month") {
         formData["frommonth"] = startMonth!.toLowerCase();
       }
 
-      if (startYear != null && startYear!.isNotEmpty) {
+      if (startYear != null && startYear != "Year") {
         formData["fromyear"] = startYear;
       }
 
@@ -355,12 +419,12 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
           formData["tomonth"] = endMonth!.toLowerCase();
         }
 
-        if (endYear != null && endYear!.isNotEmpty) {
+        if (endYear != null && endYear != "Year") {
           formData["toyear"] = endYear;
         }
       }
 
-// ✅ Always send working status
+      // Always send working status
       formData["employment_is_working_on"] = currentlyWorking ? "1" : "0";
 
       if (descriptionCtrl.text.trim().isNotEmpty) {
@@ -392,8 +456,6 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
               backgroundColor: Colors.green,
             ),
           );
-
-          // Return true to indicate success
           Navigator.pop(context, true);
         }
       } else {
@@ -419,28 +481,6 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         );
       }
     }
-  }
-
-  String _formatDateForBackend(String? month, String? year) {
-    if (month == null || month == "Month" || year == null || year.isEmpty) {
-      return "0000-00-00";
-    }
-
-    // Convert month name to number
-    int monthNumber = _monthNameToNumber(month);
-
-    // Format as YYYY-MM-DD (using first day of month)
-    return "$year-${monthNumber.toString().padLeft(2, '0')}-01";
-  }
-
-  int _monthNameToNumber(String monthName) {
-    const monthNames = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-
-    int index = monthNames.indexOf(monthName);
-    return index + 1; // Return 1-12
   }
 
   @override
@@ -482,9 +522,9 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ),
-        
+
               const SizedBox(height: 20),
-        
+
               // Form Fields
               Expanded(
                 child: SingleChildScrollView(
@@ -496,30 +536,30 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
                         label: "Job title *",
                       ),
                       const SizedBox(height: 15),
-        
+
                       OnboardingTextField(
                         controller: companyCtrl,
                         label: "Company name *",
                       ),
                       const SizedBox(height: 15),
-        
+
                       _countryDropdown(),
                       const SizedBox(height: 15),
-        
+
                       OnboardingTextField(
                         controller: cityCtrl,
                         label: "City",
                       ),
                       const SizedBox(height: 15),
-        
+
                       OnboardingDropdownField(
-                        value: selectedRole, // This can now be null safely
-                        hintText: "Role",
+                        value: selectedRole,
+                        hintText: "Select Role",
                         items: roleList,
                         onChanged: (v) => setState(() => selectedRole = v),
                       ),
                       const SizedBox(height: 15),
-        
+
                       // Start Date
                       const Align(
                         alignment: Alignment.centerLeft,
@@ -548,7 +588,7 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
                           ),
                         ],
                       ),
-        
+
                       if (!currentlyWorking) ...[
                         const SizedBox(height: 15),
                         const Align(
@@ -579,7 +619,7 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
                           ],
                         ),
                       ],
-        
+
                       // Currently Working Checkbox
                       Row(
                         children: [
@@ -601,21 +641,21 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
                           ),
                         ],
                       ),
-        
+
                       const SizedBox(height: 15),
-        
+
                       // Description
                       PillDescriptionField(
                         controller: descriptionCtrl,
                         hintText: "Write description here...",
                       ),
-        
+
                       const SizedBox(height: 30),
                     ],
                   ),
                 ),
               ),
-        
+
               // Save Button
               Padding(
                 padding: const EdgeInsets.all(18),
@@ -633,7 +673,7 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
 
   Widget _countryDropdown() {
     if (isLoadingCountries) {
-      return const CircularProgressIndicator();
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (!hasCountries) {
@@ -654,54 +694,61 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         GestureDetector(
           onTap: _toggleDropdown,
           child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: Colors.black12),
-            ),
-            child: Row(
-              children: [
-                if (selectedCountryCode != null)
-                  SizedBox(
-                    width: 24,
-                    height: 16,
-                    child: CountryFlag.fromCountryCode(
-                      selectedCountryCode!.toUpperCase(),
-                    ),
-                  )
-                else
-                  const SizedBox(width: 24, height: 16),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: Colors.black12),
+              ),
+              child: Row(
+                children: [
+                  // Prefix Icon (Flag or Default Icon)
+                  Container(
+                    width: 28,
+                    alignment: Alignment.center,
+                    child: selectedCountryCode != null
+                        ? SizedBox(
+                      height: 16,
+                      width: 24,
+                      child: CountryFlag.fromCountryCode(
+                        selectedCountryCode!.toUpperCase(),
+                      ),
+                    )
+                        : const Icon(Icons.public, size: 20, color: Colors.black45),
+                  ),
 
-                const SizedBox(width: 12),
+                  const SizedBox(width: 10),
 
-                Expanded(
-                  child: isDropdownOpen
-                      ? TextField(
-                    controller: _searchCtrl,
-                    focusNode: _searchFocusNode,
-                    decoration: const InputDecoration(
-                      hintText: "Search country...",
-                      border: InputBorder.none,
-                    ),
-                  )
-                      : Text(
-                    selectedCountryName ?? "Select Country",
-                    style: TextStyle(
-                      color: selectedCountryName != null
-                          ? Colors.black
-                          : Colors.grey,
+                  Expanded(
+                    child: isDropdownOpen
+                        ? TextField(
+                      controller: _searchCtrl,
+                      focusNode: _searchFocusNode,
+                      decoration: const InputDecoration(
+                        hintText: "Search country...",
+                        hintStyle: TextStyle(color: Colors.black87, fontSize: 14),
+                        border: InputBorder.none,
+                        isDense: true,
+                      ),
+                    )
+                        : Text(
+                      selectedCountryName ?? "Select Country",
+                      style: TextStyle(
+                          color: selectedCountryName != null
+                              ? Colors.black87
+                              : Colors.black87,
+                          fontSize: 14
+                      ),
                     ),
                   ),
-                ),
 
-                Icon(
-                  isDropdownOpen
-                      ? Icons.arrow_drop_up
-                      : Icons.arrow_drop_down,
-                ),
-              ],
-            ),
+                  Icon(
+                    isDropdownOpen
+                        ? Icons.arrow_drop_up
+                        : Icons.arrow_drop_down,
+                  ),
+                ],
+              )
           ),
         ),
 
@@ -744,9 +791,8 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
       return name.contains(query.toLowerCase());
     }).toList();
 
-    setState(() {}); // 🔥 IMPORTANT (UI refresh)
+    setState(() {});
   }
-
 
   void _onSearchChanged() {
     _filterCountries(_searchCtrl.text);
@@ -781,5 +827,4 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
       }
     });
   }
-
 }

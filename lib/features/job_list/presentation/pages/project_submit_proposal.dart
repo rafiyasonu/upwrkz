@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/widgets/textfields/pill_dropdown_field.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/popups/success.dart';
@@ -54,9 +55,7 @@ class _SubmitProposalState extends State<SubmitProposal> {
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationScreen(),
-                ),
+                smoothRoute(const NotificationScreen()),
               );
             },
             onLanguageTap: () {

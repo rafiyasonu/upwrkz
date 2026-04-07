@@ -30,6 +30,7 @@ import '../../../features/project_screens_freelancer/presentation/pages/my_offer
 import '../../../features/project_screens_freelancer/presentation/pages/my_proposals.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/favorite_jobs.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/reviews.dart';
+import '../../routes/smooth_route.dart';
 
 class Sidebar extends StatefulWidget {
   const Sidebar({super.key});
@@ -147,7 +148,7 @@ class _SidebarState extends State<Sidebar> {
     activeSidebarItem.value = "";
     Navigator.of(context).pop();
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const Login()),
+      smoothRoute(const Login()),
       (route) => false,
     );
   }
@@ -218,9 +219,7 @@ class _SidebarState extends State<Sidebar> {
                               Navigator.pop(context);
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (_) => const BaseNavScreen(initialIndex: 0),
-                                ),
+                                smoothRoute(const BaseNavScreen(initialIndex: 0)),
                               );
                             },
                           ),
@@ -235,9 +234,7 @@ class _SidebarState extends State<Sidebar> {
                               Navigator.pop(context);
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (_) => const ChatListScreen(),
-                                ),
+                                smoothRoute(const ChatListScreen()),
                               );
                             },
                           ),
@@ -256,10 +253,7 @@ class _SidebarState extends State<Sidebar> {
                                   Navigator.pop(context);
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          const NotificationScreen(),
-                                    ),
+                                    smoothRoute(const NotificationScreen()),
                                   );
                                 },
                               );
@@ -279,17 +273,13 @@ class _SidebarState extends State<Sidebar> {
                                 // 👩‍💻 Freelancer → Favorite Jobs
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const FavoriteJobs(),
-                                  ),
+                                  smoothRoute(const FavoriteJobs()),
                                 );
                               } else {
                                 // 🏢 Employer → Favorite Freelancer
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const FavoriteFreelancer(),
-                                  ),
+                                  smoothRoute(const FavoriteFreelancer()),
                                 );
                               }
                             },
@@ -305,9 +295,7 @@ class _SidebarState extends State<Sidebar> {
                               Navigator.pop(context);
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (_) => const DisputeList(),
-                                ),
+                                smoothRoute(const DisputeList()),
                               );
                             },
                           ),
@@ -326,9 +314,7 @@ class _SidebarState extends State<Sidebar> {
                                   Navigator.pop(context);
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const Reviews(),
-                                    ),
+                                    smoothRoute(const Reviews()),
                                   );
                                 },
                               );
@@ -358,8 +344,8 @@ class _SidebarState extends State<Sidebar> {
                                 Navigator.pop(context);
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute(
-                                    builder: (_) => {
+                                  smoothRoute(
+                                    {
                                       "Add Fund": const AddFund(),
                                       "Transaction": const Transaction(),
                                       "Withdraw": const Withdraw(),
@@ -394,8 +380,8 @@ class _SidebarState extends State<Sidebar> {
                                       Navigator.pop(context);
                                       Navigator.push(
                                         context,
-                                        MaterialPageRoute(
-                                          builder: (_) => {
+                                        smoothRoute(
+                                          {
                                             "My Proposals": const MyProposals(),
                                             "My Offers": const MyOffers(),
                                             "My Contracts": const MyContracts(),
@@ -417,16 +403,12 @@ class _SidebarState extends State<Sidebar> {
                                       Navigator.pop(context);
                                       Navigator.push(
                                         context,
-                                        MaterialPageRoute(
-                                          builder: (_) => {
-                                            "All Posting":
-                                                const AllPosting(), // 👈 adjust if needed
-                                            "All Offers":
-                                                const AllOffers(), // employer version if exists
-                                            "All Contracts":
-                                                const AllContract(), // employer version if exists
-                                            "Post a Job":
-                                                const JobPostStepOne(), // 🚫 no bottom nav
+                                        smoothRoute(
+                                          {
+                                            "All Posting": const AllPosting(),
+                                            "All Offers": const AllOffers(),
+                                            "All Contracts": const AllContract(),
+                                            "Post a Job": const JobPostStepOne(),
                                           }[item]!,
                                         ),
                                       );
@@ -559,9 +541,7 @@ class _SidebarState extends State<Sidebar> {
         if (memberType == "F") {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const EditProfile(),
-            ),
+            smoothRoute(const EditProfile()),
           );
         } else {
           // ❌ Prevent navigation for employer

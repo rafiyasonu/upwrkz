@@ -8,6 +8,7 @@ import 'package:upwrkz/features/dashboard/presentation/pages/milestone_details.d
 import '../../../Utils/auth_user.dart';
 import '../../../features/contract/data/models/overview_model.dart';
 import '../../../features/dashboard/presentation/pages/end_contract_screen.dart';
+import '../../routes/smooth_route.dart';
 import '../buttons/full_width_button.dart';
 
 class MilestonesTab extends StatefulWidget {
@@ -345,11 +346,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => EndContractScreen(
-                                contractId: widget.contractId,
-                              ),
-                            ),
+                            smoothRoute(EndContractScreen(
+                              contractId: widget.contractId,
+                            ),),
                           );
                         },
                       ),
@@ -428,11 +427,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
         debugPrint("👉 Milestone tapped: ${milestone.id}");
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => MilestoneDetailsScreen(
-              contract_milestone_id: int.parse(milestone.id),
-            ),
-          ),
+          smoothRoute(MilestoneDetailsScreen(
+            contract_milestone_id: int.parse(milestone.id),
+          ),),
         );
       },
       child: Container(
@@ -491,12 +488,10 @@ class _MilestonesTabState extends State<MilestonesTab> {
                           );
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => MakeDispute(
-                                milestoneId: milestone.id,
-                                contractId: widget.contractId,
-                              ),
-                            ),
+                            smoothRoute(MakeDispute(
+                              milestoneId: milestone.id,
+                              contractId: widget.contractId,
+                            ),),
                           );
                         },
                         style: OutlinedButton.styleFrom(
@@ -534,13 +529,11 @@ class _MilestonesTabState extends State<MilestonesTab> {
                               );
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (_) => DisputeDetailsScreen(
-                                    disputeId: disputed.contractMilestoneId,
-                                    contractId: widget.contractId,
-                                    isApproved: milestone.isApproved,
-                                  ),
-                                ),
+                                smoothRoute(DisputeDetailsScreen(
+                                  disputeId: disputed.contractMilestoneId,
+                                  contractId: widget.contractId,
+                                  isApproved: milestone.isApproved,
+                                ),),
                               );
                               return;
                             }

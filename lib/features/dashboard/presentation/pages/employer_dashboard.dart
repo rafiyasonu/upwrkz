@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
 import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/application_details.dart';
 import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_contract.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../../core/widgets/cards/activity_card.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../finance_screens/presentation/pages/add_fund.dart';
 import '../../../job_post/presentation/pages/job_post_step_one.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
-import 'activity_feed_list.dart';
-import 'contract_list.dart';
+
 
 class EmployerDashboard extends StatefulWidget {
   final String? contractId;
@@ -166,9 +163,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => const NotificationScreen(),
-                          ),
+                          smoothRoute(NotificationScreen()),
                         );
                       },
                       child: Stack(
@@ -267,9 +262,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => const AddFund(), // make sure this screen is imported
-                            ),
+                            smoothRoute(const AddFund()),
                           );
                         },
                         child: Container(
@@ -339,9 +332,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                           onTap: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(
-                                builder: (_) => AllContract(),
-                              ),
+                              smoothRoute(AllContract()),
                             );
                           },
                         ),
@@ -375,13 +366,11 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                             onTap: () {
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (_) => MilestoneContract(
-                                    isHourly: c["is_hourly"] == "1",
-                                    contractId: c["contract_id"]?.toString() ?? "",
-                                    contractName: c["contract_title"] ?? "Contract Details", // ✅ ADD THIS
-                                  ),
-                                ),
+                                smoothRoute(MilestoneContract(
+                                  isHourly: c["is_hourly"] == "1",
+                                  contractId: c["contract_id"]?.toString() ?? "",
+                                  contractName: c["contract_title"] ?? "Contract Details", // ✅ ADD THIS
+                                ),),
                               );
                             },
                           );
@@ -692,8 +681,8 @@ class _EmployerDashboardState extends State<EmployerDashboard>
         ),
         onPressed: () {
           Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => JobPostStepOne()),
+              context,
+              smoothRoute(const JobPostStepOne())
           );
         },
         child: const Row(
@@ -915,7 +904,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
           /// PROJECT TITLE
           const SizedBox(height: 4),
           Text(
-           projectTitle,
+            projectTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
@@ -943,12 +932,10 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
                 print("🟢 Bid ID: $bidId");
                 Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ApplicationDetailsScreen(
+                    context,
+                    smoothRoute(ApplicationDetailsScreen(
                       bidId: bidId,
-                    ),
-                  ),
+                    ),)
                 );
               },
               child: const Row(

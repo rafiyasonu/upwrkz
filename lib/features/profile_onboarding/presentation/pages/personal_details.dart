@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
@@ -485,9 +486,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
             if (response != null && response["status"] == 1) {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => EditProfile(),
-                ),
+                smoothRoute(EditProfile()),
               );
             } else {
               ScaffoldMessenger.of(context).showSnackBar(

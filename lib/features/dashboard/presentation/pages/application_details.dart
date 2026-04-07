@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../chatboat/presentation/pages/chat_list_screen.dart';
 import '../../../freelancer_list/presentation/pages/hire_freelancer.dart';
 import '../../../profile/presentation/pages/profile.dart';
@@ -120,14 +121,12 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
 
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => HireFreelancer(
-            projectId: projectId.toString(),
-            bidId: bidId,
-            projectTitle: '',
-            memberId: memberId,
-          ),
-        ),
+        smoothRoute(HireFreelancer(
+          projectId: projectId.toString(),
+          bidId: bidId,
+          projectTitle: '',
+          memberId: memberId,
+        ),),
       );
       return;
     }
@@ -135,9 +134,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
     if (actionKey == "messages") {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => ChatListScreen(),
-        ),
+        smoothRoute(ChatListScreen()),
       );
       return;
     }
@@ -438,12 +435,10 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => PublicProfile(
-              memberId: memberId.toString(),
-              profileId: profileId.toString(),
-            ),
-          ),
+          smoothRoute(PublicProfile(
+            memberId: memberId.toString(),
+            profileId: profileId.toString(),
+          ),),
         );
       },
       child: Container(

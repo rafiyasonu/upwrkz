@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/freelancer_list/freelancer_card.dart';
 import '../../../../core/widgets/freelancer_list/freelancer_filter_bottomsheet.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
@@ -165,9 +166,7 @@ class _FreelancerListState extends State<FreelancerList> {
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (context) => const NotificationScreen(),
-                          ),
+                          smoothRoute(const NotificationScreen()),
                         );
                       },
                       child: Stack(

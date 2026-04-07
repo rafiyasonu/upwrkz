@@ -4,6 +4,7 @@ import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'Utils/auth_user.dart';
+import 'core/routes/smooth_route.dart';
 import 'core/services/pusher_service.dart';
 import 'core/session/session.dart';
 import 'core/theme/theme.dart';
@@ -156,8 +157,8 @@ Future<void> _handleNotificationNavigation(Map<String, dynamic>? data) async {
 
       Future.delayed(const Duration(milliseconds: 500), () {
         navigatorKey.currentState?.push(
-          MaterialPageRoute(
-            builder: (_) => ChatScreen(
+          smoothRoute(
+            ChatScreen(
               chatroomId: channelId,
               name: name,
               profileUrl: profileUrl,

@@ -4,6 +4,7 @@ import 'package:upwrkz/features/job_list/data/models/job_model.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/milestone_submit_proposal.dart';
 
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
@@ -114,9 +115,7 @@ class _JobDetailsState extends State<JobDetails> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const NotificationScreen(),
-                        ),
+                        smoothRoute(const NotificationScreen()),
                       );
                     },
                     child: Stack(
@@ -379,12 +378,10 @@ class _JobDetailsState extends State<JobDetails> {
               // means button text = "Send Proposal"
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => SendProposal(
-                    projectId: details?.projectId,
-                    isHourly: details?.isHourly,
-                  ),
-                ),
+                smoothRoute(SendProposal(
+                  projectId: details?.projectId,
+                  isHourly: details?.isHourly,
+                ),),
               );
             } else {
               // Revised Proposal → Do nothing for now

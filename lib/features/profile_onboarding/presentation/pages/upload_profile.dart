@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/about.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -392,14 +393,12 @@ class _UploadProfileState extends State<UploadProfile> {
             // Always allow continuing, even without photo
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => About(
-                  profileData: {
-                    "logo_url": uploadedLogoUrl,
-                    "logo_base64": croppedBase64,
-                  },
-                ),
-              ),
+              smoothRoute(About(
+                profileData: {
+                  "logo_url": uploadedLogoUrl,
+                  "logo_base64": croppedBase64,
+                },
+              ),),
             );
           },
         ),

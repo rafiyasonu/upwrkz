@@ -4,6 +4,7 @@ import 'package:upwrkz/features/profile_onboarding/presentation/pages/education.
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/personal_details.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/textfields/onboarding_half_dropdown.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
@@ -176,9 +177,7 @@ class _AddEducationState extends State<AddEducation> {
 
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => Education(profileData: widget.profileData),
-        ),
+        smoothRoute(Education(profileData: widget.profileData)),
       );
 
     } else {

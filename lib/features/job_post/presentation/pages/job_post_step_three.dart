@@ -4,6 +4,7 @@ import 'package:upwrkz/features/job_post/presentation/pages/review_post.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/back_continue_button.dart';
 import '../../../../core/widgets/buttons/job_post_dropdown_field.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -495,36 +496,34 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
               // ✅ NAVIGATE
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => ReviewPost(
-                    // STEP 1
-                    title: widget.title,
-                    description: widget.description,
+                smoothRoute(ReviewPost(
+                  // STEP 1
+                  title: widget.title,
+                  description: widget.description,
 
-                    categoryId: widget.categoryId,
-                    subCategoryId: widget.subCategoryId,
+                  categoryId: widget.categoryId,
+                  subCategoryId: widget.subCategoryId,
 
-                    categoryName: widget.categoryName,
-                    subCategoryName: widget.subCategoryName,
+                  categoryName: widget.categoryName,
+                  subCategoryName: widget.subCategoryName,
 
-                    // STEP 2
-                    projectType: widget.projectType,
-                    skills: widget.skills,
-                    screeningQuestions: widget.screeningQuestions,
-                    coverLetterRequired: widget.coverLetterRequired,
-                    attachmentOriginalName: widget.attachmentOriginalName,
+                  // STEP 2
+                  projectType: widget.projectType,
+                  skills: widget.skills,
+                  screeningQuestions: widget.screeningQuestions,
+                  coverLetterRequired: widget.coverLetterRequired,
+                  attachmentOriginalName: widget.attachmentOriginalName,
 
-                    // STEP 3
-                    visibility: selectedVisibility!,
-                    freelancerType: selectedFreelancer!,
-                    freelancerCount: freelancerController.text,
-                    paymentType: selectedPaymenttype!,
-                    experienceLevelKey: selectedExperienceKey!,
-                    durationKey: selectedDurationKey,
-                    timeRequiredKey: selectedTimeRequiredKey,
-                    budget: budgetController.text,
-                  ),
-                ),
+                  // STEP 3
+                  visibility: selectedVisibility!,
+                  freelancerType: selectedFreelancer!,
+                  freelancerCount: freelancerController.text,
+                  paymentType: selectedPaymenttype!,
+                  experienceLevelKey: selectedExperienceKey!,
+                  durationKey: selectedDurationKey,
+                  timeRequiredKey: selectedTimeRequiredKey,
+                  budget: budgetController.text,
+                ),),
               );
             }
         ),

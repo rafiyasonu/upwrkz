@@ -3,6 +3,7 @@ import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../bottom_navigation/base_nav_screen.dart';
@@ -168,9 +169,7 @@ class _AllPostingState extends State<AllPosting> {
       onWillPop: () async {
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(
-            builder: (context) => const BaseNavScreen(initialIndex: 0),
-          ),
+          smoothRoute(const BaseNavScreen(initialIndex: 0)),
               (route) => false,
         );
         return false; // ❗ prevent default back
@@ -190,9 +189,7 @@ class _AllPostingState extends State<AllPosting> {
                     onTap: () {
                       Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const BaseNavScreen(initialIndex: 0),
-                        ),
+                        smoothRoute(const BaseNavScreen(initialIndex: 0)),
                             (route) => false,
                       );
                     },
@@ -386,11 +383,9 @@ class _AllPostingState extends State<AllPosting> {
                   Navigator.pop(context);
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => ProjectDetailsEmployer(
+                    smoothRoute(ProjectDetailsEmployer(
                         projectId: project.id
-                      ),
-                    ),
+                    ),),
                   );
                 },
               ),
@@ -402,11 +397,9 @@ class _AllPostingState extends State<AllPosting> {
                   Navigator.pop(context);
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => ActivityFeedScreen(
-                        projectId: project.id,
-                      ),
-                    ),
+                    smoothRoute(ActivityFeedScreen(
+                      projectId: project.id,
+                    ),),
                   );
                 },
               ),
@@ -427,11 +420,9 @@ class _AllPostingState extends State<AllPosting> {
                   // );
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => EditProject(
-                        projectId: project.id, // 🔥 THIS IS dataid
-                      ),
-                    ),
+                    smoothRoute(EditProject(
+                      projectId: project.id, // 🔥 THIS IS dataid
+                    ),),
                   );
                 },
               ),

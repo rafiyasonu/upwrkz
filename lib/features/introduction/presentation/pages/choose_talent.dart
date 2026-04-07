@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/next_button.dart';
 
 class ChooseTalent extends StatelessWidget {
@@ -126,9 +127,7 @@ class ChooseTalent extends StatelessWidget {
                       await prefs.setBool('onboarding_done', true);
                       Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const Login(),
-                        ),
+                        smoothRoute(const Login()),
                             (route) => false,
                       );
                     },

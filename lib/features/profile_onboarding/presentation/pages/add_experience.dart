@@ -4,6 +4,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/experience.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
 import '../../../../core/widgets/textfields/onboarding_half_dropdown.dart';
@@ -181,9 +182,7 @@ class _AddExperienceState extends State<AddExperience>{
 
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => Experience(profileData: widget.profileData),
-        ),
+        smoothRoute(Experience(profileData: widget.profileData)),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/reset_password.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 
 import 'dart:async';
@@ -61,13 +62,12 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ResetPassword(
-          email: widget.email,
-          memberId: widget.memberId,
-          otp: otp, // ✅ PASS OTP HERE
-        ),
-      ),
+      smoothRoute(ResetPassword(
+        email: widget.email,
+        memberId: widget.memberId,
+        otp: otp, // ✅ PASS OTP HERE
+      ),),
+
     );
   }
 

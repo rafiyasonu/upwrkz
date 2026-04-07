@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
@@ -37,7 +38,7 @@ class _SettingsState extends State<Settings> {
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
+                smoothRoute(const NotificationScreen()),
               );
             },
             onLanguageTap: () {

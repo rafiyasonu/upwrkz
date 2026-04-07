@@ -4,6 +4,7 @@ import 'package:country_flags/country_flags.dart';
 import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../sidebar_menu_screens/presentation/pages/reviews.dart';
 
 class PublicProfile extends StatefulWidget {
@@ -360,11 +361,9 @@ class _PublicProfileState extends State<PublicProfile>
                                 ? () {
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (_) => Reviews(
-                                    memberId: widget.memberId,
-                                  ),
-                                ),
+                                smoothRoute(Reviews(
+                                  memberId: widget.memberId,
+                                )),
                               );
                             }
                                 : null,

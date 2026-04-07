@@ -3,6 +3,8 @@ import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/routes/smooth_route.dart';
+import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
 import '../../../../core/widgets/cards/proposal_card.dart';
@@ -37,7 +39,7 @@ class MyProposals extends StatefulWidget {
 class _MyProposalsState extends State<MyProposals>
     with SingleTickerProviderStateMixin {
   int selectedIndex = 0;
-  final navItems = buildNavItems();
+  late Future<List<BottomNavItem>> navItems;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   
   // Auth user for API calls
@@ -95,6 +97,7 @@ class _MyProposalsState extends State<MyProposals>
     
     // Add scroll listener for pagination
     _scrollController.addListener(_scrollListener);
+    navItems = buildNavItems();
   }
 
   @override
@@ -166,6 +169,7 @@ class _MyProposalsState extends State<MyProposals>
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Color(0xFFF6F4F1),
+      extendBody: true,
       drawer: const Sidebar(),
       body: Column(
         children: [
@@ -203,9 +207,7 @@ class _MyProposalsState extends State<MyProposals>
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const NotificationScreen(),
-                      ),
+                      smoothRoute(const NotificationScreen()),
                     );
                   },
                   child: Stack(
@@ -320,9 +322,7 @@ class _MyProposalsState extends State<MyProposals>
                                     final job = JobModel.fromProposal(item);
                                     Navigator.push(
                                       context,
-                                      MaterialPageRoute(
-                                        builder: (_) => JobDetails(job: job),
-                                      ),
+                                      smoothRoute(JobDetails(job: job)),
                                     );
                                   },
 
@@ -330,9 +330,7 @@ class _MyProposalsState extends State<MyProposals>
                                     final job = JobModel.fromProposal(item);
                                     Navigator.push(
                                       context,
-                                      MaterialPageRoute(
-                                        builder: (_) => JobDetails(job: job),
-                                      ),
+                                      smoothRoute(JobDetails(job: job)),
                                     );
                                   },
                                 );

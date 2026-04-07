@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/introduction/presentation/pages/choose_talent.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/next_button.dart';
 import '../../../authentication/presentation/pages/login.dart';
+import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class EvaluateBids extends StatelessWidget {
   const EvaluateBids({super.key});
@@ -64,9 +66,7 @@ class EvaluateBids extends StatelessWidget {
                         await prefs.setBool('onboarding_done', true);
                         Navigator.pushAndRemoveUntil(
                           context,
-                          MaterialPageRoute(
-                            builder: (context) => const Login(),
-                          ),
+                          smoothRoute(const Login()),
                               (route) => false,
                         );
                       },
@@ -148,9 +148,7 @@ class EvaluateBids extends StatelessWidget {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const ChooseTalent(),
-                        ),
+                        smoothRoute(const ChooseTalent()),
                       );
                     },
                   ),

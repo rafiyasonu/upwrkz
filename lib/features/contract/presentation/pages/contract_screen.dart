@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/widgets/milestone_contract/invoice_tab.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/milestone_contract/message_tab.dart';
@@ -10,7 +11,6 @@ import '../../../../core/widgets/milestone_contract/overview_tab.dart';
 import '../../../../core/widgets/milestone_contract/term_tab.dart';
 import '../../../../core/widgets/milestone_contract/worklog _tab.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import 'add_hour_page.dart';
 
 class MilestoneContract extends StatefulWidget {
@@ -87,9 +87,7 @@ class _MilestoneContractState extends State<MilestoneContract>
   Future<void> _navigateToAddHourPage() async {
     final result = await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => AddHourPage(contractId: widget.contractId),
-      ),
+      smoothRoute(AddHourPage(contractId: widget.contractId)),
     );
 
     // Check if hours were added successfully
@@ -118,68 +116,70 @@ class _MilestoneContractState extends State<MilestoneContract>
       key: _scaffoldKey,
       backgroundColor: Color(0xFFF6F4F1),
       drawer: const Sidebar(),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(15, 40, 15, 15),
-            child: Row(
-              children: [
-                /// Back
-                GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(
-                    Icons.arrow_back,
-                    size: 24,
-                    color: Colors.black,
-                  ),
-                ),
-
-                const SizedBox(width: 12),
-
-                /// Title (FIXED)
-                Expanded(
-                  child: Text(
-                    widget.contractName,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15, 10, 15, 15),
+              child: Row(
+                children: [
+                  /// Back
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Icon(
+                      Icons.arrow_back,
+                      size: 24,
+                      color: Colors.black,
                     ),
-                    softWrap: true,
                   ),
-                ),
-              ],
+        
+                  const SizedBox(width: 12),
+        
+                  /// Title (FIXED)
+                  Expanded(
+                    child: Text(
+                      widget.contractName,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      softWrap: true,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(15),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildTabs(),
-                          const SizedBox(height: 15),
-                          _getTabContent(),
-                        ],
+            Expanded(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.all(15),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildTabs(),
+                            const SizedBox(height: 15),
+                            _getTabContent(),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-
-                // BOTTOM BUTTONS - Only show on Work Logs tab
-                if (isHourly && tabIndex == 1)
-                  memberType == 'F'
-                      ? _buildFreelancerBottomButton() // Changed this line
-                      : _buildBottomButtons(),
-              ],
+        
+                  // BOTTOM BUTTONS - Only show on Work Logs tab
+                  if (isHourly && tabIndex == 1)
+                    memberType == 'F'
+                        ? _buildFreelancerBottomButton() // Changed this line
+                        : _buildBottomButtons(),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

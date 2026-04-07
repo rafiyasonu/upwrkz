@@ -3,6 +3,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
 import 'forgot_password_otp.dart';
@@ -52,12 +53,11 @@ class _LoginState extends State<ForgotPassword> {
       // Navigate to OTP verification screen for password reset
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => ForgotPasswordOtp(
-            email: emailController.text.trim(),
-            memberId: memberId!,
-          ),
-        ),
+        smoothRoute(ForgotPasswordOtp(
+          email: emailController.text.trim(),
+          memberId: memberId!,
+        ),),
+
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

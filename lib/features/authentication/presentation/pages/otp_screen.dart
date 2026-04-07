@@ -7,6 +7,7 @@ import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_one.da
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/upload_profile.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 
@@ -111,12 +112,13 @@ class _OtpScreenState extends State<OtpScreen> {
       );
 
       // 5️⃣ NAVIGATE
+      final targetPage = widget.isFreelancer
+          ? UploadProfile()
+          : const JobPostStepOne(projectId: '');
+
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(
-          builder: (_) =>
-          widget.isFreelancer ? UploadProfile() : const JobPostStepOne(projectId: '',),
-        ),
+        smoothRoute(targetPage),
             (_) => false,
       );
     }

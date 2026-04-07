@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../features/job_list/data/models/job_model.dart';
 import '../../../features/job_list/presentation/pages/project_details.dart';
+import '../../routes/smooth_route.dart';
 
 class JobCard extends StatelessWidget {
   final JobModel job;
@@ -122,9 +123,7 @@ class JobCard extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => JobDetails(job: job),
-          ),
+          smoothRoute(JobDetails(job: job)),
         );
       },
       child: Container(

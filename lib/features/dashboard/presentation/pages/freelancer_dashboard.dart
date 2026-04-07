@@ -11,6 +11,7 @@ import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notifica
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
@@ -198,9 +199,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => const NotificationScreen(),
-                          ),
+                          smoothRoute(const NotificationScreen()),
                         );
                       },
                       child: Stack(
@@ -361,9 +360,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => const EditProfile(),
-                            ),
+                            smoothRoute(const EditProfile()),
                           );
                         },
                         child: Container(
@@ -426,9 +423,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                 onTap: () {
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const MyOffers(),
-                                    ),
+                                    smoothRoute(const MyOffers()),
                                   );
                                 },
                               ),
@@ -454,11 +449,9 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                         onTap: () {
                                           Navigator.push(
                                             context,
-                                            MaterialPageRoute(
-                                              builder: (_) => OfferDetails(
-                                                offer: offerModel,
-                                              ),
-                                            ),
+                                            smoothRoute(OfferDetails(
+                                              offer: offerModel,
+                                            ),),
                                           );
                                         },
                                         child: OfferCard(
@@ -592,10 +585,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                                             Navigator.push(
                                               context,
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    JobDetails(job: job),
-                                              ),
+                                              smoothRoute(JobDetails(job: job)),
                                             );
                                           },
                                           onSendProposal: () {
@@ -608,12 +598,10 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                                             Navigator.push(
                                               context,
-                                              MaterialPageRoute(
-                                                builder: (_) => SendProposal(
-                                                  projectId: projectId,
-                                                  isHourly: isHourly,
-                                                ),
-                                              ),
+                                              smoothRoute(SendProposal(
+                                                projectId: projectId,
+                                                isHourly: isHourly,
+                                              ),),
                                             );
                                           },
                                         ),
@@ -631,9 +619,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                 onTap: () {
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const NotificationScreen(),
-                                    ),
+                                    smoothRoute(const NotificationScreen()),
                                   );
                                 },
                               ),
@@ -672,11 +658,9 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                 onTap: () {
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (_) => MyContracts(
-                                        contractId: widget.contractId,
-                                      ),
-                                    ),
+                                    smoothRoute(MyContracts(
+                                      contractId: widget.contractId,
+                                    ),),
                                   );
                                 },
                               ),
@@ -704,13 +688,11 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   onTap: () {
                                     Navigator.push(
                                       context,
-                                      MaterialPageRoute(
-                                        builder: (_) => MilestoneContract(
-                                          isHourly: c["is_hourly"] == "1", // ✅ correct source
-                                          contractId: c["contract_id"]?.toString() ?? "", // ✅ correct ID
-                                          contractName: c["contract_title"] ?? "Contract Details", // ✅ ADD THIS
-                                        ),
-                                      ),
+                                      smoothRoute(MilestoneContract(
+                                        isHourly: c["is_hourly"] == "1", // ✅ correct source
+                                        contractId: c["contract_id"]?.toString() ?? "", // ✅ correct ID
+                                        contractName: c["contract_title"] ?? "Contract Details", // ✅ ADD THIS
+                                      ),),
                                     );
                                   },
                                 );

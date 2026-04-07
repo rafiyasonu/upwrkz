@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/widgets/cards/my_contract_card.dart';
 
-import '../../../../Utils/date_formatter.dart';
-import '../../../../core/widgets/cards/contract_card.dart';
-import '../../../../core/widgets/cards/offer_card.dart';
-import '../../../../core/widgets/header/header.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../contract/presentation/pages/contract_screen.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/all_contract_model.dart';
 import '../../services/all_contract_services.dart';
 
@@ -85,100 +81,102 @@ class _AllContractState extends State<AllContract> {
       key: _scaffoldKey,
       backgroundColor: const Color(0xFFF6F4F1),
       drawer: const Sidebar(),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(15, 35, 15, 25),
-            child: Row(
-              children: [
-                /// Back
-                GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(
-                    Icons.arrow_back,
-                    size: 24,
-                    color: Colors.black,
-                  ),
-                ),
-
-                const SizedBox(width: 12),
-
-                /// Title
-                const Text(
-                  "All Contracts",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                //
-                // const Spacer(),
-                //
-                // /// Notification icon
-                // GestureDetector(
-                //   onTap: () {
-                //     Navigator.push(
-                //       context,
-                //       MaterialPageRoute(
-                //         builder: (context) => const NotificationScreen(),
-                //       ),
-                //     );
-                //   },
-                //   child: Stack(
-                //     clipBehavior: Clip.none,
-                //     children: [
-                //       Container(
-                //         height: 38,
-                //         width: 38,
-                //         decoration: const BoxDecoration(
-                //           shape: BoxShape.circle,
-                //           color: Color(0xFF1F5F1A),
-                //         ),
-                //         child: const Icon(
-                //           Icons.notifications_none,
-                //           color: Colors.white,
-                //           size: 22,
-                //         ),
-                //       ),
-                //       Positioned(
-                //         top: -2,
-                //         right: -2,
-                //         child: Container(
-                //           height: 13,
-                //           width: 13,
-                //           decoration: BoxDecoration(
-                //             color: const Color(0xFF7ED321),
-                //             shape: BoxShape.circle,
-                //             border: Border.all(
-                //               color: Colors.white,
-                //               width: 2,
-                //             ),
-                //           ),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // )
-              ],
-            ),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              controller: _scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15, 8, 15, 25),
+              child: Row(
                 children: [
-                  _buildTabs(),
-                  const SizedBox(height: 25),
-                  _buildTabContent(),
+                  /// Back
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Icon(
+                      Icons.arrow_back,
+                      size: 24,
+                      color: Colors.black,
+                    ),
+                  ),
+        
+                  const SizedBox(width: 12),
+        
+                  /// Title
+                  const Text(
+                    "All Contracts",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  //
+                  // const Spacer(),
+                  //
+                  // /// Notification icon
+                  // GestureDetector(
+                  //   onTap: () {
+                  //     Navigator.push(
+                  //       context,
+                  //       MaterialPageRoute(
+                  //         builder: (context) => const NotificationScreen(),
+                  //       ),
+                  //     );
+                  //   },
+                  //   child: Stack(
+                  //     clipBehavior: Clip.none,
+                  //     children: [
+                  //       Container(
+                  //         height: 38,
+                  //         width: 38,
+                  //         decoration: const BoxDecoration(
+                  //           shape: BoxShape.circle,
+                  //           color: Color(0xFF1F5F1A),
+                  //         ),
+                  //         child: const Icon(
+                  //           Icons.notifications_none,
+                  //           color: Colors.white,
+                  //           size: 22,
+                  //         ),
+                  //       ),
+                  //       Positioned(
+                  //         top: -2,
+                  //         right: -2,
+                  //         child: Container(
+                  //           height: 13,
+                  //           width: 13,
+                  //           decoration: BoxDecoration(
+                  //             color: const Color(0xFF7ED321),
+                  //             shape: BoxShape.circle,
+                  //             border: Border.all(
+                  //               color: Colors.white,
+                  //               width: 2,
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // )
                 ],
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildTabs(),
+                    const SizedBox(height: 25),
+                    _buildTabContent(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -230,7 +228,9 @@ class _AllContractState extends State<AllContract> {
     if (isLoading) {
       return const Padding(
         padding: EdgeInsets.only(top: 40),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(
+          child: CircularProgressIndicator(),
+        ),
       );
     }
 
@@ -277,13 +277,11 @@ class _AllContractState extends State<AllContract> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => MilestoneContract(
-                      isHourly: c.isHourly,
-                      contractId: c.contractId,
-                      contractName: c.title,
-                    ),
-                  ),
+                  smoothRoute(MilestoneContract(
+                    isHourly: c.isHourly,
+                    contractId: c.contractId,
+                    contractName: c.title,
+                  ),),
                 );
               },
             ),

@@ -4,6 +4,7 @@ import 'package:upwrkz/features/profile_onboarding/presentation/pages/add_educat
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/personal_details.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/buttons/two_action_button.dart';
 
@@ -120,10 +121,7 @@ class _EducationState extends State<Education> {
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              PersonalDetails(profileData: widget.profileData),
-                        ),
+                        smoothRoute(PersonalDetails(profileData: widget.profileData)),
                       );
                     },
                     child: Container(
@@ -261,10 +259,7 @@ class _EducationState extends State<Education> {
                 onTap: () async {
                   final newEdu = await Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          AddEducation(profileData: widget.profileData),
-                    ),
+                    smoothRoute(AddEducation(profileData: widget.profileData)),
                   );
 
                   if (newEdu != null) {
@@ -325,11 +320,9 @@ class _EducationState extends State<Education> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => PersonalDetails(
-                    profileData: widget.profileData,
-                  ),
-                ),
+                smoothRoute(PersonalDetails(
+                  profileData: widget.profileData,
+                ),),
               );
             },
           ),
@@ -445,12 +438,10 @@ class _EducationState extends State<Education> {
                 onTap: () async {
                   final updatedEdu = await Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => AddEducation(
-                        profileData: widget.profileData,
-                        educationData: educationList[index],
-                      ),
-                    ),
+                    smoothRoute(AddEducation(
+                      profileData: widget.profileData,
+                      educationData: educationList[index],
+                    ),),
                   );
 
                   if (updatedEdu != null) {

@@ -152,6 +152,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Color(0xFFF6F4F1), // Light green background
+      extendBody: true,
       drawer: const Sidebar(),
       body: SafeArea(
         child: Column(
@@ -366,7 +367,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
           title: "Continue",
-          onTap: () {
+          onTap: () async {
 
             if (titleController.text.isEmpty ||
                 selectedCategory == null ||
@@ -395,23 +396,47 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
 
             debugPrint("=======================================");
 
-            Navigator.push(
+            await Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => JobPostStepTwo(
+              PageRouteBuilder(
+                transitionDuration: const Duration(milliseconds: 250),
+                reverseTransitionDuration: const Duration(milliseconds: 120),
+                pageBuilder: (_, __, ___) => JobPostStepTwo(
                   title: titleController.text,
                   description: descriptionController.text,
-
                   categoryId: selectedCategoryId!,
                   subCategoryId: selectedSubCategoryId!,
-
                   categoryName: selectedCategory!.name,
                   subCategoryName: selectedSubCategory!.name,
-
                   attachmentOriginalName: attachmentOriginalName,
                 ),
+                transitionsBuilder: (_, animation, secondaryAnimation, child) {
+                  final isReverse = animation.status == AnimationStatus.reverse;
+
+                  if (isReverse) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: child,
+                    );
+                  }
+
+                  const begin = Offset(1.0, 0.0);
+                  const end = Offset.zero;
+
+                  final slideTween = Tween(begin: begin, end: end)
+                      .chain(CurveTween(curve: Curves.easeOut));
+
+                  return SlideTransition(
+                    position: animation.drive(slideTween),
+                    child: FadeTransition(
+                      opacity: animation,
+                      child: child,
+                    ),
+                  );
+                },
               ),
             );
+
           },
         ),
       ),

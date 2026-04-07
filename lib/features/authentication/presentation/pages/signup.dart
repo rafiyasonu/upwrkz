@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/otp_screen.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
@@ -204,15 +205,13 @@ class _SignupState extends State<Signup> {
 
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => OtpScreen(
-            memberId: memberId,
-            isFreelancer: isFreelancer,
-            name: nameController.text.trim(),
-            countryCode: selectedCountry?["country_code"] ?? "",
-            countryName: selectedCountry?["country_name"] ?? "",
-          ),
-        ),
+        smoothRoute(OtpScreen(
+          memberId: memberId,
+          isFreelancer: isFreelancer,
+          name: nameController.text.trim(),
+          countryCode: selectedCountry?["country_code"] ?? "",
+          countryName: selectedCountry?["country_name"] ?? "",
+        ),),
       );
     } else {
       String errorMessage = "Signup failed. Try again";
@@ -478,7 +477,7 @@ class _SignupState extends State<Signup> {
           onTap: () {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (context) => const Login()),
+              smoothRoute(const Login()),
             );
           },
           child: const Text(

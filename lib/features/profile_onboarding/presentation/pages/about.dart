@@ -4,6 +4,7 @@ import 'package:upwrkz/features/profile_onboarding/presentation/pages/skills.dar
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
 import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
@@ -78,9 +79,7 @@ class _AboutState extends State<About> {
 
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => Skills(profileData: updatedProfileData),
-        ),
+        smoothRoute(Skills(profileData: updatedProfileData)),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

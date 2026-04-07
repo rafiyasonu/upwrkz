@@ -8,6 +8,7 @@ import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
@@ -318,9 +319,7 @@ class _LoginState extends State<Login> {
         if (mounted) {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(
-              builder: (_) => const BaseNavScreen(initialIndex: 0),
-            ),
+            smoothRoute(const BaseNavScreen(initialIndex: 0)),
           );
         }
       } else {
@@ -353,14 +352,14 @@ class _LoginState extends State<Login> {
   void _navigateToForgotPassword() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const ForgotPassword()),
+      smoothRoute(const ForgotPassword()),
     );
   }
 
   void _navigateToSignUp() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const Signup()),
+      smoothRoute(const Signup()),
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dart';
@@ -7,6 +8,7 @@ import 'package:upwrkz/features/freelancer_list/presentation/pages/freelancer_li
 import 'package:upwrkz/features/job_list/presentation/pages/job_list.dart';
 import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_one.dart';
 import 'package:upwrkz/features/project_screens_freelancer/presentation/pages/my_proposals.dart';
+import '../../routes/smooth_route.dart';
 import '../bottom_sheets/show_profile_sheet.dart';
 import 'bottom_navigation bar.dart';
 
@@ -49,25 +51,87 @@ Future<List<BottomNavItem>> buildNavItems() async {
       BottomNavItem(
         label: "Chats",
         icon: Icons.chat_bubble_outline,
-        onTap: (context) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const ChatListScreen(),
-            ),
-          );
-        },
+          onTap: (context) async {
+            final screen = const ChatListScreen();
+
+            await Navigator.push(
+              context,
+              PageRouteBuilder(
+                transitionDuration: const Duration(milliseconds: 250),
+                reverseTransitionDuration: const Duration(milliseconds: 120), // 👈 faster back
+                pageBuilder: (_, __, ___) => const ChatListScreen(),
+                transitionsBuilder: (_, animation, secondaryAnimation, child) {
+
+                  // 👉 Detect if it's reverse (back navigation)
+                  final isReverse = animation.status == AnimationStatus.reverse;
+
+                  if (isReverse) {
+                    // 🔥 BACK: no slide, just fade out quickly
+                    return FadeTransition(
+                      opacity: animation,
+                      child: child,
+                    );
+                  }
+
+                  // 👉 FORWARD: smooth slide + fade
+                  const begin = Offset(1.0, 0.0);
+                  const end = Offset.zero;
+
+                  final slideTween = Tween(begin: begin, end: end)
+                      .chain(CurveTween(curve: Curves.easeOut));
+
+                  return SlideTransition(
+                    position: animation.drive(slideTween),
+                    child: FadeTransition(
+                      opacity: animation,
+                      child: child,
+                    ),
+                  );
+                },
+              ),
+            );
+          }
       ),
 
       BottomNavItem(
         label: "Proposals",
         icon: Icons.code,
-        onTap: (context) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => MyProposals()),
-          );
-        },
+          onTap: (context) async {
+            await Navigator.push(
+              context,
+              PageRouteBuilder(
+                transitionDuration: const Duration(milliseconds: 250),
+                reverseTransitionDuration: const Duration(milliseconds: 120),
+                pageBuilder: (_, __, ___) => const MyProposals(),
+                transitionsBuilder: (_, animation, secondaryAnimation, child) {
+                  final isReverse = animation.status == AnimationStatus.reverse;
+
+                  if (isReverse) {
+                    // 🔥 Smooth back (no flash)
+                    return FadeTransition(
+                      opacity: animation,
+                      child: child,
+                    );
+                  }
+
+                  // 👉 Forward (same as chat)
+                  const begin = Offset(1.0, 0.0);
+                  const end = Offset.zero;
+
+                  final slideTween = Tween(begin: begin, end: end)
+                      .chain(CurveTween(curve: Curves.easeOut));
+
+                  return SlideTransition(
+                    position: animation.drive(slideTween),
+                    child: FadeTransition(
+                      opacity: animation,
+                      child: child,
+                    ),
+                  );
+                },
+              ),
+            );
+          }
       ),
       BottomNavItem(
         label: "Jobs",
@@ -75,9 +139,7 @@ Future<List<BottomNavItem>> buildNavItems() async {
         onTap: (context) {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const JobList(),
-            ),
+            smoothRoute(const JobList(),),
           );
         },
       ),
@@ -95,25 +157,85 @@ Future<List<BottomNavItem>> buildNavItems() async {
         screen: EmployerDashboard(),
       ),
       BottomNavItem(
-        label: "Chats",
-        icon: Icons.chat_bubble_outline,
-        onTap: (context) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const ChatListScreen(),
-            ),
-          );
-        },
+          label: "Chats",
+          icon: Icons.chat_bubble_outline,
+          onTap: (context) async {
+            final screen = const ChatListScreen();
+
+            await Navigator.push(
+              context,
+              PageRouteBuilder(
+                transitionDuration: const Duration(milliseconds: 250),
+                reverseTransitionDuration: const Duration(milliseconds: 120), // 👈 faster back
+                pageBuilder: (_, __, ___) => const ChatListScreen(),
+                transitionsBuilder: (_, animation, secondaryAnimation, child) {
+
+                  // 👉 Detect if it's reverse (back navigation)
+                  final isReverse = animation.status == AnimationStatus.reverse;
+
+                  if (isReverse) {
+                    // 🔥 BACK: no slide, just fade out quickly
+                    return FadeTransition(
+                      opacity: animation,
+                      child: child,
+                    );
+                  }
+
+                  // 👉 FORWARD: smooth slide + fade
+                  const begin = Offset(1.0, 0.0);
+                  const end = Offset.zero;
+
+                  final slideTween = Tween(begin: begin, end: end)
+                      .chain(CurveTween(curve: Curves.easeOut));
+
+                  return SlideTransition(
+                    position: animation.drive(slideTween),
+                    child: FadeTransition(
+                      opacity: animation,
+                      child: child,
+                    ),
+                  );
+                },
+              ),
+            );
+          }
       ),
 
       BottomNavItem(
         label: "Add Post",
         icon: Icons.add,
-        onTap: (context) {
-          Navigator.push(
+        onTap: (context) async {
+          await Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => JobPostStepOne()),
+            PageRouteBuilder(
+              transitionDuration: const Duration(milliseconds: 250),
+              reverseTransitionDuration: const Duration(milliseconds: 120),
+              pageBuilder: (_, __, ___) => const JobPostStepOne(),
+              transitionsBuilder: (_, animation, secondaryAnimation, child) {
+                final isReverse = animation.status == AnimationStatus.reverse;
+
+                if (isReverse) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: child,
+                  );
+                }
+
+                const begin = Offset(1.0, 0.0);
+                const end = Offset.zero;
+
+                final slideTween = Tween(begin: begin, end: end)
+                    .chain(CurveTween(curve: Curves.easeOut));
+
+                return SlideTransition(
+                  position: animation.drive(slideTween),
+                  child: FadeTransition(
+                    opacity: animation,
+                    child: child,
+                  ),
+                );
+              },
+            ),
           );
         },
       ),
@@ -123,9 +245,7 @@ Future<List<BottomNavItem>> buildNavItems() async {
         onTap: (context) {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const FreelancerList(),
-            ),
+            smoothRoute(const FreelancerList()),
           );
         },
       ),

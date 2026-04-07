@@ -6,6 +6,7 @@ import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/experience.dart';
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../freelancer_list/data/models/freelancer_filter_model.dart';
 import 'add_experience.dart';
@@ -40,9 +41,7 @@ class _SkillsState extends State<Skills> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => Experience(profileData: updatedProfileData),
-      ),
+      smoothRoute(Experience(profileData: updatedProfileData)),
     );
   }
 
@@ -112,9 +111,7 @@ class _SkillsState extends State<Skills> {
 
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => Experience(profileData: updatedProfileData),
-        ),
+        smoothRoute(Experience(profileData: updatedProfileData)),
       );
     }
   }

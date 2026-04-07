@@ -3,6 +3,8 @@ import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/Resolution/dispute_details.dart';
 
+import '../../core/routes/smooth_route.dart';
+
 class DisputeList extends StatefulWidget {
   const DisputeList({Key? key}) : super(key: key);
 
@@ -24,7 +26,8 @@ class _DisputeListState extends State<DisputeList> {
     {
       'id': '123-456-789',
       'title': 'Website Development Payment Issue',
-      'description': 'Client hasn\'t paid for the completed website development project',
+      'description':
+          'Client hasn\'t paid for the completed website development project',
       'status': 'New',
       'date': 'Jan 21, 2026 • 05:45 AM',
       'amount': '\$12.00',
@@ -44,7 +47,8 @@ class _DisputeListState extends State<DisputeList> {
     {
       'id': '456-789-123',
       'title': 'Logo Design Revision',
-      'description': 'Client requesting additional revisions beyond agreed scope',
+      'description':
+          'Client requesting additional revisions beyond agreed scope',
       'status': 'In Progress',
       'date': 'Jan 19, 2026 • 11:15 AM',
       'amount': '\$8.75',
@@ -131,7 +135,7 @@ class _DisputeListState extends State<DisputeList> {
 
       if (response is Map<String, dynamic> && response["status"] == 1) {
         final List<dynamic> disputeList = response["data"] ?? [];
-        
+
         setState(() {
           useStaticData = false;
           disputes = disputeList.map((item) {
@@ -171,18 +175,31 @@ class _DisputeListState extends State<DisputeList> {
 
   String _formatDate(String? dateString) {
     if (dateString == null || dateString.isEmpty) return 'Date not available';
-    
+
     try {
       final date = DateTime.parse(dateString);
-      final monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      
+      final monthNames = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
+
       final month = monthNames[date.month - 1];
       final day = date.day;
       final year = date.year;
       final hour = date.hour.toString().padLeft(2, '0');
       final minute = date.minute.toString().padLeft(2, '0');
       final amPm = date.hour < 12 ? 'AM' : 'PM';
-      
+
       return '$month $day, $year • $hour:$minute $amPm';
     } catch (e) {
       return dateString;
@@ -191,22 +208,22 @@ class _DisputeListState extends State<DisputeList> {
 
   String _formatAmount(dynamic amount) {
     if (amount == null) return '\$0.00';
-    
+
     if (amount is String) {
       if (amount.startsWith('\$')) return amount;
       return '\$$amount';
     }
-    
+
     if (amount is num) {
       return '\$${amount.toStringAsFixed(2)}';
     }
-    
+
     return '\$0.00';
   }
 
   void _onSearchChanged() {
     final query = _searchController.text.toLowerCase().trim();
-    
+
     if (query.isEmpty) {
       setState(() {
         filteredDisputes = List.from(disputes);
@@ -217,12 +234,13 @@ class _DisputeListState extends State<DisputeList> {
     setState(() {
       filteredDisputes = disputes.where((dispute) {
         final title = dispute['title']?.toString().toLowerCase() ?? '';
-        final description = dispute['description']?.toString().toLowerCase() ?? '';
+        final description =
+            dispute['description']?.toString().toLowerCase() ?? '';
         final id = dispute['id']?.toString().toLowerCase() ?? '';
-        
-        return title.contains(query) || 
-               description.contains(query) || 
-               id.contains(query);
+
+        return title.contains(query) ||
+            description.contains(query) ||
+            id.contains(query);
       }).toList();
     });
   }
@@ -327,7 +345,10 @@ class _DisputeListState extends State<DisputeList> {
                   hintStyle: TextStyle(color: Colors.grey.shade500),
                   prefixIcon: Icon(Icons.search, color: Colors.grey.shade500),
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                 ),
               ),
             ),
@@ -343,62 +364,62 @@ class _DisputeListState extends State<DisputeList> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.primary,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           'Loading disputes...',
-                          style: TextStyle(
-                            color: Colors.black
-                          ),
+                          style: TextStyle(color: Colors.black),
                         ),
                       ],
                     ),
                   )
                 : filteredDisputes.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.inbox_outlined,
-                              color: Colors.grey.shade400,
-                              size: 64,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              _searchController.text.isEmpty
-                                  ? 'No disputes found'
-                                  : 'No disputes match your search',
-                              style: TextStyle(
-                                color: Colors.grey.shade600,
-                                fontSize: 16,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            ElevatedButton(
-                              onPressed: _refreshData,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
-                              ),
-                              child: const Text('Refresh'),
-                            ),
-                          ],
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.inbox_outlined,
+                          color: Colors.grey.shade400,
+                          size: 64,
                         ),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _loadDisputes,
-                        color: AppColors.primary,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.all(8),
-                          itemCount: filteredDisputes.length,
-                          itemBuilder: (context, index) {
-                            final dispute = filteredDisputes[index];
-                            return _buildDisputeCard(dispute);
-                          },
+                        const SizedBox(height: 16),
+                        Text(
+                          _searchController.text.isEmpty
+                              ? 'No disputes found'
+                              : 'No disputes match your search',
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 16,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: _refreshData,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: const Text('Refresh'),
+                        ),
+                      ],
+                    ),
+                  )
+                : RefreshIndicator(
+                    onRefresh: _loadDisputes,
+                    color: AppColors.primary,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(8),
+                      itemCount: filteredDisputes.length,
+                      itemBuilder: (context, index) {
+                        final dispute = filteredDisputes[index];
+                        return _buildDisputeCard(dispute);
+                      },
+                    ),
+                  ),
           ),
         ],
       ),
@@ -409,15 +430,20 @@ class _DisputeListState extends State<DisputeList> {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       color: Colors.white, // White card background
       child: InkWell(
         onTap: () {
-          Navigator.push(context, MaterialPageRoute(
-            builder: (context) => DisputeDetailsScreen(disputeId: dispute['id'], contractId: '', isApproved: false,),
-          ));
+          Navigator.push(
+            context,
+            smoothRoute(
+              DisputeDetailsScreen(
+                disputeId: dispute['id'],
+                contractId: '',
+                isApproved: false,
+              ),
+            ),
+          );
         },
         borderRadius: BorderRadius.circular(12),
         child: Padding(
@@ -437,7 +463,10 @@ class _DisputeListState extends State<DisputeList> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  _buildStatusBadge(dispute['status'], dispute['is_new'] ?? false),
+                  _buildStatusBadge(
+                    dispute['status'],
+                    dispute['is_new'] ?? false,
+                  ),
                 ],
               ),
 
@@ -475,13 +504,13 @@ class _DisputeListState extends State<DisputeList> {
                 children: [
                   Text(
                     dispute['date'],
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(6),
@@ -503,10 +532,7 @@ class _DisputeListState extends State<DisputeList> {
                 const SizedBox(height: 8),
                 Text(
                   dispute['description'],
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade700,
-                  ),
+                  style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),

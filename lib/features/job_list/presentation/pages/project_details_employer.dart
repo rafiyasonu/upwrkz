@@ -4,6 +4,7 @@ import 'package:upwrkz/features/job_list/presentation/pages/milestone_submit_pro
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../data/models/job_details_model.dart';
@@ -102,9 +103,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const NotificationScreen(),
-                        ),
+                        smoothRoute(const NotificationScreen()),
                       );
                     },
                     child: Stack(

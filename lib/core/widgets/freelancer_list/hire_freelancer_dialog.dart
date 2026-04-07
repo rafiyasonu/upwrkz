@@ -5,6 +5,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import '../../../Utils/auth_user.dart';
 import '../../../features/freelancer_list/presentation/pages/hire_freelancer.dart';
 import '../../../features/project_screens_employer/data/models/all_posting_model.dart';
+import '../../routes/smooth_route.dart';
 import '../buttons/two_action_button.dart';
 import '../textfields/onboarding_dropdown_field.dart';
 
@@ -114,14 +115,12 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
                     // Navigate to Offer Screen
                     final result = await Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) => HireFreelancer(
-                          projectId: selectedProject!.id,
-                          projectTitle: selectedProject!.title,
-                          bidId: widget.memberId, // ✅ FIX
-                          memberId: widget.memberId,
-                        ),
-                      ),
+                      smoothRoute(HireFreelancer(
+                        projectId: selectedProject!.id,
+                        projectTitle: selectedProject!.title,
+                        bidId: widget.memberId, // ✅ FIX
+                        memberId: widget.memberId,
+                      ),),
                     );
 
                     // Optional: handle returned result from OfferScreen

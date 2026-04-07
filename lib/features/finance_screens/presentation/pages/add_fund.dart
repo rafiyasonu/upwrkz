@@ -7,6 +7,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/widgets/bottom_navigation/nav_item.dart';
 import 'package:upwrkz/core/widgets/header/header.dart';
 import 'package:upwrkz/core/widgets/sidebar/sidebar.dart';
+import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -21,7 +22,7 @@ class _AddFundState extends State<AddFund> {
   String? selectedMethod;
   final TextEditingController _amountController = TextEditingController();
   int selectedIndex = 0;
-  final navItems = buildNavItems();
+  late Future<List<BottomNavItem>> navItems;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   
   // State variables for payment flow
@@ -39,6 +40,7 @@ class _AddFundState extends State<AddFund> {
   @override
   void initState() {
     super.initState();
+    navItems = buildNavItems();
     // Enable hybrid composition if needed for Android
     // WebView.platform = SurfaceAndroidWebView();
     _initializeCurrentUser();
@@ -489,6 +491,7 @@ class _AddFundState extends State<AddFund> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Color(0xFFF6F4F1),
+      extendBody: true,
       drawer: const Sidebar(),
       body: Stack(
         children: [
@@ -719,7 +722,7 @@ class _AddFundState extends State<AddFund> {
                   children: [
                     // Top spacing
                     SizedBox(height: MediaQuery.of(context).padding.top),
-                    
+
                     // WebView Container - Takes full width
                     Expanded(
                       child: Container(
@@ -768,7 +771,7 @@ class _AddFundState extends State<AddFund> {
                                 ],
                               ),
                             ),
-                            
+
                             // WebView with loading indicator
                             Expanded(
                               child: Stack(
@@ -777,7 +780,7 @@ class _AddFundState extends State<AddFund> {
                                     WebViewWidget(
                                       controller: _webViewController!,
                                     ),
-                                  
+
                                   // Loading overlay
                                   if (_isWebViewLoading)
                                     Container(
@@ -804,7 +807,7 @@ class _AddFundState extends State<AddFund> {
                                 ],
                               ),
                             ),
-                            
+
                             // Bottom navigation for WebView (optional)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

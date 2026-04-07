@@ -5,6 +5,8 @@ import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/bottom_navigation/base_nav_screen.dart';
 import 'package:upwrkz/features/introduction/presentation/pages/post_job.dart';
 
+import '../../../../core/routes/smooth_route.dart';
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
 
@@ -50,17 +52,17 @@ class _SplashScreenState extends State<SplashScreen>
     if (!onboardingDone) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const PostJob()),
+        smoothRoute(const PostJob()),
       );
     } else if (memberData != null) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const BaseNavScreen(initialIndex: 0)),
+        smoothRoute(const BaseNavScreen(initialIndex: 0)),
       );
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const Login()),
+        smoothRoute(const Login()),
       );
     }
   }

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/introduction/presentation/pages/evaluate_bids.dart';
 
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/next_button.dart';
 
 class PostJob extends StatelessWidget {
@@ -28,10 +29,7 @@ class PostJob extends StatelessWidget {
                     await prefs.setBool('onboarding_done', true);
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const Login(),
-
-                      ),
+                      smoothRoute(const Login()),
                           (route) => false, // removes all previous routes
 
                     );
@@ -111,9 +109,7 @@ class PostJob extends StatelessWidget {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const EvaluateBids(),
-                        ),
+                        smoothRoute(const EvaluateBids()),
                       );
                     },
                   ),

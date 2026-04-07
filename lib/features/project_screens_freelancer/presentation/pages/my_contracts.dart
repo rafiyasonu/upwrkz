@@ -3,6 +3,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart';
 
 import '../../../../Utils/date_formatter.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/cards/contract_card.dart';
 import '../../../../core/widgets/cards/my_contract_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
@@ -134,9 +135,7 @@ class _MyContractsState extends State<MyContracts> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const NotificationScreen(),
-                      ),
+                      smoothRoute(const NotificationScreen()),
                     );
                   },
                   child: Stack(
@@ -298,13 +297,11 @@ class _MyContractsState extends State<MyContracts> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => MilestoneContract(
-                      isHourly: item.isHourly,
-                      contractId: item.contractId,
-                      contractName: item.projectTitle,
-                    ),
-                  ),
+                  smoothRoute(MilestoneContract(
+                    isHourly: item.isHourly,
+                    contractId: item.contractId,
+                    contractName: item.projectTitle,
+                  ),),
                 );
               },
             ),

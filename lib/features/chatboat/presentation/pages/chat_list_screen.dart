@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/services/pusher_service.dart'; // ✅ Import global pusher service
 import '../../../../core/widgets/chatboat/chat_list_item.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
@@ -48,7 +49,10 @@ class _ChatListScreenState extends State<ChatListScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    _init();
+    // ✅ Delay heavy work until AFTER first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _init();
+    });
 
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
@@ -327,18 +331,19 @@ class _ChatListScreenState extends State<ChatListScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primary,
-      body: Column(
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 5),
-          Expanded(
-            child: Container(
-              color: Colors.white,
-              child: _buildChatList(),
+      body: DecoratedBox(
+        decoration: BoxDecoration(color: AppColors.primary),
+        child: Column(
+          children: [
+            _buildHeader(),
+            Expanded(
+              child: ColoredBox(
+                color: Colors.white,
+                child: _buildChatList(),
+              ),
             ),
-          ),
-          const SizedBox(height: 5),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -390,9 +395,7 @@ class _ChatListScreenState extends State<ChatListScreen>
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const NotificationScreen(),
-                    ),
+                    smoothRoute(const NotificationScreen()),
                   );
                 },
                 child: Stack(

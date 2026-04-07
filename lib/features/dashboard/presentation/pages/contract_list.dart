@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
@@ -83,7 +84,7 @@ class _ActivityFeedListState extends State<ContractList> {
             onNotificationTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const NotificationScreen()),
+                smoothRoute(const NotificationScreen()),
               );
             },
             onLanguageTap: () {
@@ -137,13 +138,11 @@ class _ActivityFeedListState extends State<ContractList> {
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => MilestoneContract(
-                                isHourly: c["is_hourly"] == "1", // ✅ safer if exists
-                                contractId: c["contract_id"].toString(), // ✅ correct ID
-                                contractName: c["contract_title"] ?? "Contract Details", // ✅ pass name
-                              ),
-                            ),
+                            smoothRoute(MilestoneContract(
+                              isHourly: c["is_hourly"] == "1", // ✅ safer if exists
+                              contractId: c["contract_id"].toString(), // ✅ correct ID
+                              contractName: c["contract_title"] ?? "Contract Details", // ✅ pass name
+                            ),),
                           );
                         },
                       );

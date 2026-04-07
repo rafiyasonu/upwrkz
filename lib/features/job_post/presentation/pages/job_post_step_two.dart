@@ -8,6 +8,7 @@ import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_three.
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/back_continue_button.dart';
 import '../../../../core/widgets/buttons/job_post_dropdown_field.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -771,24 +772,22 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
 
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => JobPostStepThree(
-                  title: widget.title,
-                  description: widget.description,
+              smoothRoute(JobPostStepThree(
+                title: widget.title,
+                description: widget.description,
 
-                  categoryId: widget.categoryId,
-                  subCategoryId: widget.subCategoryId,
+                categoryId: widget.categoryId,
+                subCategoryId: widget.subCategoryId,
 
-                  categoryName: widget.categoryName,
-                  subCategoryName: widget.subCategoryName,
+                categoryName: widget.categoryName,
+                subCategoryName: widget.subCategoryName,
 
-                  projectType: selectedProjectTypeKey!,
-                  skills: selectedSkills,
-                  screeningQuestions: screeningQuestions,
-                  coverLetterRequired: isCoverLetterRequired,
-                  attachmentOriginalName: widget.attachmentOriginalName,
-                ),
-              ),
+                projectType: selectedProjectTypeKey!,
+                skills: selectedSkills,
+                screeningQuestions: screeningQuestions,
+                coverLetterRequired: isCoverLetterRequired,
+                attachmentOriginalName: widget.attachmentOriginalName,
+              ),),
             );
           },
         ),

@@ -7,10 +7,12 @@ import '../buttons/full_width_button.dart';
 
 class AddSkillSheet extends StatefulWidget {
   final Map<String, dynamic>? profileData;
+  final List<dynamic>? existingSkills; // Add this parameter
 
   const AddSkillSheet({
     Key? key,
     this.profileData,
+    this.existingSkills, // Add this
   }) : super(key: key);
 
   @override
@@ -34,6 +36,18 @@ class _AddSkillSheetState extends State<AddSkillSheet> {
   final TextEditingController skillController = TextEditingController();
 
   final AuthUser authUser = AuthUser();
+
+  // Get IDs of existing skills to exclude them from suggestions
+  Set<String> get _existingSkillIds {
+    Set<String> existingIds = {};
+    if (widget.existingSkills != null) {
+      existingIds = widget.existingSkills!
+          .map((skill) => skill["skill_id"]?.toString() ?? "")
+          .where((id) => id.isNotEmpty)
+          .toSet();
+    }
+    return existingIds;
+  }
 
   @override
   void initState() {
@@ -118,8 +132,11 @@ class _AddSkillSheetState extends State<AddSkillSheet> {
   }
 
   List<Map<String, String>> get _suggestedSkills {
+    // Exclude both already selected skills AND existing skills from the profile
     return skillOptions
-        .where((skill) => !selectedSkillIds.contains(skill["id"]))
+        .where((skill) =>
+    !selectedSkillIds.contains(skill["id"]) &&
+        !_existingSkillIds.contains(skill["id"]))
         .toList();
   }
 
@@ -360,17 +377,19 @@ class _AddSkillSheetState extends State<AddSkillSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              /// 🔍 TYPEAHEAD SKILLS - EXACTLY LIKE THE SKILLS SCREEN
+                              /// 🔍 TYPEAHEAD SKILLS
                               TypeAheadField<Map<String, String>>(
                                 controller: skillController,
                                 suggestionsCallback: (pattern) {
+                                  // Exclude both selected skills AND existing skills from the profile
                                   return skillOptions
                                       .where(
                                         (skill) =>
                                     skill["name"]!
                                         .toLowerCase()
                                         .contains(pattern.toLowerCase()) &&
-                                        !selectedSkillIds.contains(skill["id"]),
+                                        !selectedSkillIds.contains(skill["id"]) &&
+                                        !_existingSkillIds.contains(skill["id"]),
                                   )
                                       .toList();
                                 },

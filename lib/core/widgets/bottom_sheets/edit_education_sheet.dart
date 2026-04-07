@@ -132,113 +132,119 @@ class _EditEducationSheetState extends State<EditEducationSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.only(bottom: 20),
-        decoration: BoxDecoration(
-          color: Color(0xFFF6F4F1),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Header
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
-                ),
-              ),
-              child: const Text(
-                'Edit Education',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
+    return Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,),
+      child: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.only(bottom: 20),
+          decoration: BoxDecoration(
+            color: Color(0xFFF6F4F1),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
             ),
-
-            const SizedBox(height: 20),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Column(
-                children: [
-                  _label("School / University"),
-                  const SizedBox(height: 8),
-                  PillTextField(controller: _schoolCtrl, hintText: "Enter University"),
-                  const SizedBox(height: 15),
-
-                  _label("Degree / Course"),
-                  const SizedBox(height: 8),
-                  PillTextField(controller: _degreeCtrl, hintText: "Enter Degree"),
-                  const SizedBox(height: 15),
-
-                  Row(
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(20),
+                      topRight: Radius.circular(20),
+                    ),
+                  ),
+                  child: const Text(
+                    'Edit Education',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                ),
+            
+                const SizedBox(height: 20),
+            
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _label("Start Year"),
-                            const SizedBox(height: 8),
-                            PillHalfTextField(
-                              value: selectedStartYear,
-                              hintText: "Year",
-                              items: years,
-                              onChanged: (v) => setState(() => selectedStartYear = v),
+                      _label("School / University"),
+                      const SizedBox(height: 8),
+                      PillTextField(controller: _schoolCtrl, hintText: "Enter University"),
+                      const SizedBox(height: 15),
+            
+                      _label("Degree / Course"),
+                      const SizedBox(height: 8),
+                      PillTextField(controller: _degreeCtrl, hintText: "Enter Degree"),
+                      const SizedBox(height: 15),
+            
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _label("Start Year"),
+                                const SizedBox(height: 8),
+                                PillHalfTextField(
+                                  value: selectedStartYear,
+                                  hintText: "Year",
+                                  items: years,
+                                  onChanged: (v) => setState(() => selectedStartYear = v),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _label("End Year"),
-                            const SizedBox(height: 8),
-                            PillHalfTextField(
-                              value: selectedEndYear,
-                              hintText: "Year",
-                              items: years,
-                              onChanged: (v) => setState(() => selectedEndYear = v),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _label("End Year"),
+                                const SizedBox(height: 8),
+                                PillHalfTextField(
+                                  value: selectedEndYear,
+                                  hintText: "Year",
+                                  items: years,
+                                  onChanged: (v) => setState(() => selectedEndYear = v),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
+            
+                      const SizedBox(height: 15),
+                      _label("Area of Study (Optional)"),
+                      const SizedBox(height: 8),
+                      PillTextField(
+                        controller: _areaCtrl,
+                        hintText: "Enter area of study",
+                      ),
+                      const SizedBox(height: 15),
+                      _label("Description (Optional)"),
+                      const SizedBox(height: 8),
+                      PillDescriptionField(
+                        controller: _descriptionCtrl,
+                        hintText: "Write description",
+                      ),
+                      const SizedBox(height: 30),
+            
+                      FullWidthButton(
+                        title: isSaving ? "Saving..." : "Save",
+                        onTap: isSaving ? null : _saveEducation,
+                      )
+            
                     ],
                   ),
-
-                  const SizedBox(height: 15),
-                  _label("Area of Study (Optional)"),
-                  const SizedBox(height: 8),
-                  PillTextField(
-                    controller: _areaCtrl,
-                    hintText: "Enter area of study",
-                  ),
-                  const SizedBox(height: 15),
-                  _label("Description (Optional)"),
-                  const SizedBox(height: 8),
-                  PillDescriptionField(
-                    controller: _descriptionCtrl,
-                    hintText: "Write description",
-                  ),
-                  const SizedBox(height: 30),
-
-                  FullWidthButton(
-                    title: isSaving ? "Saving..." : "Save",
-                    onTap: isSaving ? null : _saveEducation,
-                  )
-
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
