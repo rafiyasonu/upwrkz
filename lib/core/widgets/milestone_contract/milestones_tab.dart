@@ -8,6 +8,7 @@ import 'package:upwrkz/features/dashboard/presentation/pages/milestone_details.d
 import '../../../Utils/auth_user.dart';
 import '../../../features/contract/data/models/overview_model.dart';
 import '../../../features/dashboard/presentation/pages/end_contract_screen.dart';
+import '../../../features/freelancer_list/presentation/pages/hire_freelancer.dart';
 import '../../routes/smooth_route.dart';
 import '../buttons/full_width_button.dart';
 
@@ -209,11 +210,16 @@ class _MilestonesTabState extends State<MilestonesTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               /// PROFILE IMAGE
-              const Padding(
-                padding: EdgeInsets.fromLTRB(15, 15, 0, 0),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15, 15, 0, 0),
                 child: CircleAvatar(
                   radius: 22.5,
-                  backgroundImage: AssetImage("assets/images/profileimg.png"),
+                  backgroundColor: Colors.grey[200],
+                  backgroundImage: (contract?.contractor.logo != null &&
+                      contract!.contractor.logo!.isNotEmpty)
+                      ? NetworkImage(contract!.contractor.logo!)
+                      : const AssetImage("assets/images/profileimg.png")
+                  as ImageProvider,
                 ),
               ),
 
@@ -243,15 +249,16 @@ class _MilestonesTabState extends State<MilestonesTab> {
                           ),
 
                           /// MENU BUTTON
-                          GestureDetector(
-                            onTapDown: (TapDownDetails details) {
-                              _showInvoiceMenu(context, details.globalPosition);
-                            },
-                            child: const Icon(
-                              Icons.more_vert,
-                              color: Colors.black54,
+                          if (memberType != 'F')
+                            GestureDetector(
+                              onTapDown: (TapDownDetails details) {
+                                _showInvoiceMenu(context, details.globalPosition);
+                              },
+                              child: const Icon(
+                                Icons.more_vert,
+                                color: Colors.black54,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -482,17 +489,23 @@ class _MilestonesTabState extends State<MilestonesTab> {
                     SizedBox(
                       height: 32,
                       child: OutlinedButton(
-                        onPressed: () {
+                        onPressed: () async {
                           debugPrint(
                             "🚨 Make Dispute clicked for milestone ${milestone.id}",
                           );
-                          Navigator.push(
+                          final result = await Navigator.push(
                             context,
-                            smoothRoute(MakeDispute(
-                              milestoneId: milestone.id,
-                              contractId: widget.contractId,
-                            ),),
+                            smoothRoute(
+                              MakeDispute(
+                                milestoneId: milestone.id,
+                                contractId: widget.contractId,
+                              ),
+                            ),
                           );
+
+                          if (result == true) {
+                            _fetchOverview(); // 🔥 refresh after returning
+                          }
                         },
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: Colors.red),
@@ -718,6 +731,18 @@ class _MilestonesTabState extends State<MilestonesTab> {
 
       case "new":
         debugPrint("New Contract");
+
+        Navigator.push(
+          context,
+          smoothRoute(
+            HireFreelancer(
+              projectId: contract?.projectId ?? '',
+              projectTitle: contract?.projectTitle ?? '',
+              bidId: '',
+              memberId: contract?.contractor.memberId ?? '',
+            ),
+          ),
+        );
         break;
     }
   }

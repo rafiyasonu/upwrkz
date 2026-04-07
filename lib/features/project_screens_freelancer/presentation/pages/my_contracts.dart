@@ -301,6 +301,7 @@ class _MyContractsState extends State<MyContracts> {
                     isHourly: item.isHourly,
                     contractId: item.contractId,
                     contractName: item.projectTitle,
+                    contractStatus: item.contractStatus,
                   ),),
                 );
               },

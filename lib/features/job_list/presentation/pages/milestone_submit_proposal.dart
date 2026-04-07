@@ -1520,6 +1520,7 @@ class _SendProposalState extends State<SendProposal> {
   }
 
   // ---------------- SUBMIT ----------------
+// ---------------- SUBMIT ----------------
   Future<void> submitProposal() async {
     // Don't allow submission if hired
     if (isHired) {
@@ -1527,12 +1528,19 @@ class _SendProposalState extends State<SendProposal> {
       return;
     }
 
+    print("=== SUBMIT PROPOSAL STARTED ===");
+    print("Project ID: ${widget.projectId}");
+    print("Is Hourly: ${widget.isHourly}");
+    print("Is Editing Existing Bid: $isEditingExistingBid");
+    print("Is By Milestone: $isByMilestone");
+
     // For hourly projects, we only need to validate bid amount
     if (widget.isHourly == true) {
       if (bidAmountCtrl.text.isEmpty) {
         _showError("Please enter your hourly rate");
         return;
       }
+      print("Hourly Rate: ${bidAmountCtrl.text}");
     } else {
       // Non-hourly projects
       if (isByMilestone) {
@@ -1555,12 +1563,21 @@ class _SendProposalState extends State<SendProposal> {
           _showError("Please fill all milestone details");
           return;
         }
+
+        print("Number of Milestones: ${milestones.length}");
+        for (var i = 0; i < milestones.length; i++) {
+          print("Milestone ${i+1}:");
+          print("  - Title: ${milestones[i]["desc"].text}");
+          print("  - Amount: ${milestones[i]["amount"].text}");
+          print("  - Date: ${milestones[i]["date"]}");
+        }
       } else {
         // By Project
         if (bidAmountCtrl.text.isEmpty) {
           _showError("Please enter bid amount");
           return;
         }
+        print("Bid Amount: ${bidAmountCtrl.text}");
       }
     }
 
@@ -1568,11 +1585,14 @@ class _SendProposalState extends State<SendProposal> {
       _showError("Please select a timeline");
       return;
     }
+    print("Timeline Key: $timelineKey");
+    print("Timeline Value: $timelineValue");
 
     if ((projectOptions?["project_is_cover_required"] == "1") && coverCtrl.text.isEmpty) {
       _showError("Cover letter is required");
       return;
     }
+    print("Cover Letter Length: ${coverCtrl.text.length}");
 
     if (isUploading) {
       _showError("Please wait for files to finish uploading");
@@ -1592,6 +1612,7 @@ class _SendProposalState extends State<SendProposal> {
         });
       }
     }
+    print("Questions Data: ${json.encode(questionDataJson)}");
 
     // Prepare milestone data (not applicable for hourly projects or By Project)
     List<Map<String, dynamic>> milestoneDataJson = [];
@@ -1615,6 +1636,7 @@ class _SendProposalState extends State<SendProposal> {
         }
       }
     }
+    print("Milestone Data JSON: ${json.encode(milestoneDataJson)}");
 
     List<Map<String, dynamic>> projectfileData = [];
 
@@ -1631,6 +1653,8 @@ class _SendProposalState extends State<SendProposal> {
         });
       }
     }
+    print("Project Files Data: ${json.encode(projectfileData)}");
+    print("Number of Files: ${projectfileData.length}");
 
     // Prepare payload
     final payload = {
@@ -1668,16 +1692,37 @@ class _SendProposalState extends State<SendProposal> {
 
     if (isEditingExistingBid && bidDetails != null && bidDetails!["bid_id"] != null) {
       payload["bid_id"] = bidDetails!["bid_id"].toString();
+      print("Bid ID: ${bidDetails!["bid_id"]}");
     }
 
     if (timelineKey == "0" && bidDetails != null && bidDetails!["bid_duration"] != null && widget.isHourly != true) {
       payload["bid_duration"] = bidDetails!["bid_duration"].toString();
     }
 
+    print("=== FINAL PAYLOAD ===");
+    payload.forEach((key, value) {
+      if (key == "projectfile" || key == "milestone_data_json" || key == "question_data_json") {
+        print("$key: $value");
+        // Try to parse to validate JSON
+        try {
+          final parsed = json.decode(value as String);
+          print("  ✓ Valid JSON: $parsed");
+        } catch (e) {
+          print("  ✗ Invalid JSON: $e");
+        }
+      } else {
+        print("$key: $value");
+      }
+    });
+
     try {
       setState(() {
         isLoading = true;
       });
+
+      print("=== MAKING API CALL ===");
+      print("API: /projectdetails/applybid");
+      print("Method: CUSTOM_POST");
 
       final response = await AuthUser().callApi(
         method: "CUSTOM_POST",
@@ -1685,9 +1730,16 @@ class _SendProposalState extends State<SendProposal> {
         requireAuth: true,
         data: payload,
       );
+
       setState(() {
         isLoading = false;
       });
+
+      print("=== API RESPONSE ===");
+      print("Full response: $response");
+      print("Response status: ${response?["status"]}");
+      print("Response message: ${response?["message"]}");
+      print("Response response: ${response?["response"]}");
 
       if (response is Map<String, dynamic> && response["status"] == 1) {
         // Show success modal instead of just snackbar
@@ -1698,12 +1750,34 @@ class _SendProposalState extends State<SendProposal> {
               : "Your proposal has been successfully submitted to the client.",
         );
       } else {
-        _showError(response?["message"]?.toString() ?? "Failed to submit proposal");
+        // Get error message from different possible locations
+        String errorMessage = response["message"]?.toString() ??
+            response["error"]?.toString() ??
+            response["response"]?["message"]?.toString() ??
+            response["response"]?["errors"]?.toString() ??
+            "Failed to submit proposal";
+
+        // Parse errors array if present
+        if (response["response"]?["errors"] != null && response["response"]["errors"] is List) {
+          final errors = response["response"]["errors"] as List;
+          if (errors.isNotEmpty) {
+            errorMessage = errors.map((e) => e["message"]?.toString() ?? "Invalid").join(", ");
+          }
+        }
+
+        print("Error details: $errorMessage");
+        print("Full error response: ${response["response"]}");
+
+        // Show more detailed error message
+        _showError("Submission Failed: $errorMessage");
       }
+
     } catch (e) {
       setState(() {
         isLoading = false;
       });
+      print("Exception in submitProposal: $e");
+      print("Stack trace: ${StackTrace.current}");
       _showError("Error submitting proposal: $e");
     }
   }

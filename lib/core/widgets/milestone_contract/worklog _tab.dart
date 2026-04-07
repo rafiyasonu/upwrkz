@@ -452,7 +452,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
         DefaultTabController(
           length: 4,
           child: SizedBox(
-            height: 600,
+            height: 560,
             child: Column(
               children: [
                 // Add refresh indicator

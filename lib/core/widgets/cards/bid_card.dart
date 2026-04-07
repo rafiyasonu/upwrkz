@@ -104,15 +104,26 @@ class BidCard extends StatelessWidget {
                     children: [
                       const Icon(Icons.send, color: Colors.green, size: 18),
                       const SizedBox(width: 6),
+                      // Text(
+                      //   hasSubmittedProposal
+                      //       ? "Revised Proposal"
+                      //       : "Send Proposal",
+                      //   style: const TextStyle(
+                      //     color: Colors.green,
+                      //     fontWeight: FontWeight.w600,
+                      //   ),
+                      // ),
+
                       Text(
                         hasSubmittedProposal
-                            ? "Revised Proposal"
-                            : "Send Proposal",
+                            ? "Already Bid"
+                            : "Send Bid",
                         style: const TextStyle(
                           color: Colors.green,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+
                     ],
                   ),
                 ),

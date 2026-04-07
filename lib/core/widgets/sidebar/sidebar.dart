@@ -72,9 +72,11 @@ class _SidebarState extends State<Sidebar> {
 
           setState(() {
             profile = SidebarProfileModel(
-              name: userData['member_name'] ?? 'No Name',
-              designation: userData['member_heading'] ?? 'No designation',
-              image: userData['logo'] ?? '',
+              name: userData['member_name'] ?? userData['data']['profile_name'] ?? 'No Name',
+              designation: (userData['data']?['member_type'] == 'C')
+                  ? 'Client'
+                  : (userData['member_heading'] ?? 'No designation'),
+              image: userData['logo'] ?? userData['data']['logo']  ?? '',
             );
             isProfileLoading = false;
           });

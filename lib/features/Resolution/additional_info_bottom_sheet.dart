@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
@@ -33,12 +34,17 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
   void initState() {
     super.initState();
     _textController.addListener(_updateCharacterCount);
+    debugPrint('========== AdditionalInfoBottomSheet INITIALIZED ==========');
+    debugPrint('Milestone ID: ${widget.milestoneId}');
+    debugPrint('Contract ID: ${widget.contractId}');
+    debugPrint('==========================================================');
   }
 
   @override
   void dispose() {
     _textController.removeListener(_updateCharacterCount);
     _textController.dispose();
+    debugPrint('========== AdditionalInfoBottomSheet DISPOSED ==========');
     super.dispose();
   }
 
@@ -50,71 +56,131 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
 
   // ---------------- ATTACHMENT UPLOAD FUNCTION ----------------
   Future<bool> _uploadAttachment(File file) async {
+    debugPrint('========== UPLOAD ATTACHMENT START ==========');
+    debugPrint('File path: ${file.path}');
+    debugPrint('File size: ${await file.length()} bytes');
+    debugPrint('File exists: ${await file.exists()}');
+
     try {
+      final requestData = {
+        "from": "bid",
+        "fileinput": file,
+      };
+      debugPrint('Request data keys: ${requestData.keys}');
+      debugPrint('Calling API: /upload_attachment');
+
       final response = await AuthUser().callApi(
         method: "CUSTOM_POST",
         api: "/upload_attachment",
         requireAuth: true,
-        data: {
-          "from": "bid",
-          "fileinput": file,
-        },
+        data: requestData,
       );
 
-      if (response is Map<String, dynamic> && response["status"] == 1) {
-        final uploadResponse = response["response"]?["upload_response"];
-        
-        if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
-          setState(() {
-            uploadedFiles.add(uploadResponse);
-          });
-          
-          _showSuccess("File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}");
-          return true;
+      debugPrint('Upload API Response Type: ${response.runtimeType}');
+      debugPrint('Upload API Response: $response');
+
+      if (response is Map<String, dynamic>) {
+        debugPrint('Response status: ${response["status"]}');
+        debugPrint('Response keys: ${response.keys}');
+
+        if (response["status"] == 1) {
+          final uploadResponse = response["response"]?["upload_response"];
+          debugPrint('Upload response data: $uploadResponse');
+
+          if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
+            debugPrint('File uploaded successfully: ${uploadResponse["original_name"]}');
+            debugPrint('File ID: ${uploadResponse["id"]}');
+            debugPrint('File URL: ${uploadResponse["file_url"]}');
+
+            setState(() {
+              uploadedFiles.add(uploadResponse);
+            });
+
+            debugPrint('Total uploaded files count: ${uploadedFiles.length}');
+            _showSuccess("File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}");
+            debugPrint('========== UPLOAD ATTACHMENT SUCCESS ==========');
+            return true;
+          } else {
+            debugPrint('ERROR: Invalid upload response format - uploadResponse is null or wrong type');
+            _showError("Invalid upload response format");
+            debugPrint('========== UPLOAD ATTACHMENT FAILED ==========');
+            return false;
+          }
         } else {
-          _showError("Invalid upload response format");
+          final errorMsg = response["message"] ?? "Unknown error";
+          debugPrint('ERROR: Upload failed with status ${response["status"]}: $errorMsg');
+          _showError("Upload failed: $errorMsg");
+          debugPrint('========== UPLOAD ATTACHMENT FAILED ==========');
           return false;
         }
       } else {
-        _showError("Upload failed: ${response?["message"] ?? "Unknown error"}");
+        debugPrint('ERROR: Response is not a Map: ${response.runtimeType}');
+        _showError("Invalid response format");
+        debugPrint('========== UPLOAD ATTACHMENT FAILED ==========');
         return false;
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('========== UPLOAD ATTACHMENT EXCEPTION ==========');
+      debugPrint('Exception: $e');
+      debugPrint('Stack trace: $stackTrace');
       _showError("Upload error: $e");
+      debugPrint('========== UPLOAD ATTACHMENT FAILED ==========');
       return false;
     }
   }
 
   // ---------------- AUTO UPLOAD WHEN FILES ARE SELECTED ----------------
   Future<void> _autoUploadSelectedFiles(List<File> files) async {
-    if (files.isEmpty) return;
-    
+    debugPrint('========== AUTO UPLOAD SELECTED FILES START ==========');
+    debugPrint('Number of files to upload: ${files.length}');
+
+    if (files.isEmpty) {
+      debugPrint('No files to upload');
+      return;
+    }
+
     setState(() {
       isUploading = true;
     });
-    
+
     int successCount = 0;
-    for (var file in files) {
-      final success = await _uploadAttachment(file);
-      if (success) successCount++;
+    for (int i = 0; i < files.length; i++) {
+      debugPrint('Uploading file ${i + 1}/${files.length}');
+      final success = await _uploadAttachment(files[i]);
+      if (success) {
+        successCount++;
+        debugPrint('File ${i + 1} uploaded successfully');
+      } else {
+        debugPrint('File ${i + 1} upload failed');
+      }
     }
-    
+
     setState(() {
       isUploading = false;
     });
-    
+
+    debugPrint('Upload summary: $successCount/${files.length} files uploaded successfully');
+
     if (successCount > 0) {
       _showSuccess("$successCount file(s) uploaded successfully!");
     }
+    debugPrint('========== AUTO UPLOAD SELECTED FILES END ==========');
   }
 
   // ---------------- DELETE UPLOADED FILE ----------------
   void _deleteUploadedFile(int index) {
+    debugPrint('========== DELETE UPLOADED FILE ==========');
+    debugPrint('Deleting file at index: $index');
+
     if (index >= 0 && index < uploadedFiles.length) {
       final file = uploadedFiles[index];
+      debugPrint('File to delete: ${file["original_name"]}');
+      debugPrint('Is existing file: ${file["is_new"] == "0"}');
+
       final isExistingFile = file["is_new"] == "0";
-      
+
       if (isExistingFile) {
+        debugPrint('Showing confirmation dialog for existing file');
         // For existing files, show confirmation dialog
         showDialog(
           context: context,
@@ -123,16 +189,21 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
             content: Text("Are you sure you want to remove ${file["original_name"]} from this proposal?"),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () {
+                  debugPrint('User cancelled deletion');
+                  Navigator.pop(context);
+                },
                 child: const Text("Cancel"),
               ),
               TextButton(
                 onPressed: () {
+                  debugPrint('User confirmed deletion');
                   setState(() {
                     uploadedFiles.removeAt(index);
                   });
                   Navigator.pop(context);
                   _showSuccess("File removed from proposal");
+                  debugPrint('File removed, remaining files: ${uploadedFiles.length}');
                 },
                 child: const Text("Remove", style: TextStyle(color: Colors.red)),
               ),
@@ -141,52 +212,102 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
         );
       } else {
         // For new files, just remove
+        debugPrint('Removing new file without confirmation');
         setState(() {
           uploadedFiles.removeAt(index);
         });
         _showSuccess("File removed");
+        debugPrint('File removed, remaining files: ${uploadedFiles.length}');
       }
     }
+    debugPrint('========== DELETE UPLOADED FILE END ==========');
   }
 
   // ---------------- FILE PICKER ----------------
   Future<void> _pickFiles() async {
-    final result = await FilePicker.platform.pickFiles(
-      allowMultiple: true,
-      type: FileType.any,
-    );
-    if (result != null) {
-      final files = result.paths.map((e) => File(e!)).toList();
-      await _autoUploadSelectedFiles(files);
+    debugPrint('========== PICK FILES START ==========');
+    debugPrint('Current file count: ${uploadedFiles.length}/5');
+
+    if (uploadedFiles.length >= 5) {
+      debugPrint('Maximum files reached, cannot add more');
+      _showError("Maximum 5 files allowed");
+      return;
     }
+
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        type: FileType.any,
+      );
+
+      if (result != null) {
+        debugPrint('Files picked: ${result.files.length}');
+        for (int i = 0; i < result.files.length; i++) {
+          debugPrint('File ${i + 1}: ${result.files[i].name}, Size: ${result.files[i].size} bytes');
+        }
+
+        final files = result.paths.map((e) => File(e!)).toList();
+        await _autoUploadSelectedFiles(files);
+      } else {
+        debugPrint('User cancelled file picker');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('ERROR picking files: $e');
+      debugPrint('Stack trace: $stackTrace');
+      _showError("Error picking files: $e");
+    }
+    debugPrint('========== PICK FILES END ==========');
   }
 
   // ---------------- CHECK IF SUBMIT IS ENABLED ----------------
   bool _isSubmitEnabled() {
     final description = _textController.text.trim();
-    return description.isNotEmpty && 
-           description.length >= 10 && 
-           !isUploading && 
-           !_isSubmitting;
+    final isEnabled = description.isNotEmpty &&
+        description.length >= 10 &&
+        !isUploading &&
+        !_isSubmitting;
+
+    debugPrint('Submit enabled check:');
+    debugPrint('  - Description: "$description" (length: ${description.length})');
+    debugPrint('  - Description not empty: ${description.isNotEmpty}');
+    debugPrint('  - Description length >= 10: ${description.length >= 10}');
+    debugPrint('  - Not uploading: ${!isUploading}');
+    debugPrint('  - Not submitting: ${!_isSubmitting}');
+    debugPrint('  - Result: $isEnabled');
+
+    return isEnabled;
   }
 
   // ---------------- SEND ADDITIONAL INFORMATION ----------------
   Future<void> _sendAdditionalInformation() async {
-    if (!_isSubmitEnabled()) return;
-    
+    debugPrint('========== SEND ADDITIONAL INFORMATION START ==========');
+
+    if (!_isSubmitEnabled()) {
+      debugPrint('Submit not enabled, returning early');
+      return;
+    }
+
     final description = _textController.text.trim();
-    
+    debugPrint('Description: "$description" (length: ${description.length})');
+    debugPrint('Milestone ID: ${widget.milestoneId}');
+    debugPrint('Contract ID: ${widget.contractId}');
+    debugPrint('Uploaded files count: ${uploadedFiles.length}');
+    debugPrint('Uploaded files data: ${json.encode(uploadedFiles)}');
+
     if (description.isEmpty) {
+      debugPrint('ERROR: Description is empty');
       _showError("Please enter additional information");
       return;
     }
 
     if (description.length < 10) {
+      debugPrint('ERROR: Description too short (${description.length} chars, need 10)');
       _showError("Please provide more detailed information (minimum 10 characters)");
       return;
     }
 
     if (isUploading) {
+      debugPrint('ERROR: Still uploading files');
       _showError("Please wait for file uploads to complete");
       return;
     }
@@ -197,42 +318,74 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
     });
 
     try {
+      final requestData = {
+        'milestone_id': widget.milestoneId,
+        'contract_id': widget.contractId,
+        'details': description,
+        'projectfile': json.encode(uploadedFiles),
+        'is_additional': '1',
+      };
 
+      debugPrint('Request data:');
+      debugPrint('  - milestone_id: ${requestData['milestone_id']}');
+      debugPrint('  - contract_id: ${requestData['contract_id']}');
+      debugPrint('  - details length: ${(requestData['details'] as String).length}');
+      debugPrint('  - projectfile (encoded): ${requestData['projectfile']}');
+      debugPrint('  - is_additional: ${requestData['is_additional']}');
+
+      debugPrint('Calling API: /workroom/negotiation_send_request');
       final response = await AuthUser().callApi(
         method: "CUSTOM_POST",
         api: "/workroom/negotiation_send_request",
         requireAuth: true,
-        data: {
-          'milestone_id': widget.milestoneId,
-          'contract_id': widget.contractId,
-          'details': description,
-          'projectfile': json.encode(uploadedFiles),
-          'is_additional': '1',
-        },
+        data: requestData,
       );
-      
-      print('API Response: $response');
-      
-      if (response is Map<String, dynamic> && response["status"] == 1) {
-        _showSuccess("Additional information submitted successfully!");
-        await Future.delayed(const Duration(milliseconds: 500));
-        Navigator.pop(context, true); // Return true to indicate success
+
+      debugPrint('API Response Type: ${response.runtimeType}');
+      debugPrint('API Response: $response');
+
+      if (response is Map<String, dynamic>) {
+        debugPrint('Response status: ${response["status"]}');
+        debugPrint('Response message: ${response["message"]}');
+        debugPrint('All response keys: ${response.keys}');
+
+        if (response["status"] == 1) {
+          debugPrint('SUCCESS: Additional information submitted successfully');
+          _showSuccess("Additional information submitted successfully!");
+          await Future.delayed(const Duration(milliseconds: 500));
+          debugPrint('Closing bottom sheet with success');
+          Navigator.pop(context, true); // Return true to indicate success
+        } else {
+          debugPrint('ERROR: API returned status ${response["status"]}');
+          final errorMsg = response["message"] ?? 'Failed to submit additional information';
+          debugPrint('Error message: $errorMsg');
+          setState(() {
+            _errorMessage = errorMsg;
+            _isSubmitting = false;
+          });
+        }
       } else {
+        debugPrint('ERROR: Response is not a Map, type: ${response.runtimeType}');
         setState(() {
-          _errorMessage = response["message"] ?? 'Failed to submit additional information';
+          _errorMessage = 'Invalid response format from server';
           _isSubmitting = false;
         });
       }
-    } catch (e) {
-      print("Error submitting additional information: $e");
+    } catch (e, stackTrace) {
+      debugPrint('========== EXCEPTION IN SEND ADDITIONAL INFORMATION ==========');
+      debugPrint('Exception type: ${e.runtimeType}');
+      debugPrint('Exception: $e');
+      debugPrint('Stack trace: $stackTrace');
       setState(() {
         _errorMessage = 'Network error. Please try again.';
         _isSubmitting = false;
       });
     }
+    debugPrint('========== SEND ADDITIONAL INFORMATION END ==========');
   }
 
   void _showError(String message) {
+    debugPrint('Showing error snackbar: $message');
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -244,6 +397,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
   }
 
   void _showSuccess(String message) {
+    debugPrint('Showing success snackbar: $message');
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -256,8 +410,10 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('========== BUILDING ADDITIONAL INFO BOTTOM SHEET ==========');
     final screenHeight = MediaQuery.of(context).size.height;
     final maxHeight = screenHeight * 0.85;
+    debugPrint('Screen height: $screenHeight, Max height: $maxHeight');
 
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -288,14 +444,17 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () {
+                      debugPrint('Close button pressed');
+                      Navigator.pop(context);
+                    },
                     icon: const Icon(Icons.close, size: 24),
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 12),
-              
+
               // Error message
               if (_errorMessage.isNotEmpty)
                 Container(
@@ -320,7 +479,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     ],
                   ),
                 ),
-              
+
               // Description
               Text(
                 'Provide any additional information, evidence, or clarifications that support your case. This information will be reviewed and added to the case file.',
@@ -330,9 +489,9 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   height: 1.5,
                 ),
               ),
-              
+
               const SizedBox(height: 20),
-              
+
               // Text Field with character count
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -354,6 +513,9 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                       ),
                       contentPadding: const EdgeInsets.all(16),
                     ),
+                    onChanged: (value) {
+                      debugPrint('Text field changed: length ${value.length}');
+                    },
                   ),
                   Align(
                     alignment: Alignment.centerRight,
@@ -367,9 +529,9 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 20),
-              
+
               // Attachments Section
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -391,9 +553,9 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 8),
-              
+
               // Upload button and loading indicator
               if (isUploading)
                 Padding(
@@ -418,7 +580,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     ],
                   ),
                 ),
-              
+
               // Attachments Grid
               if (uploadedFiles.isNotEmpty)
                 GridView.builder(
@@ -435,7 +597,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     final file = uploadedFiles[index];
                     final fileName = file["original_name"] ?? "file_$index";
                     final fileType = file["file_type"] ?? "";
-                    
+
                     return Stack(
                       children: [
                         Container(
@@ -492,7 +654,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     );
                   },
                 ),
-              
+
               // Add Attachment Button
               if (uploadedFiles.length < 5)
                 GestureDetector(
@@ -501,8 +663,8 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     margin: const EdgeInsets.only(top: 8),
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: isUploading || _isSubmitting 
-                          ? Colors.grey.shade200 
+                      color: isUploading || _isSubmitting
+                          ? Colors.grey.shade200
                           : Colors.grey.shade50,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
@@ -513,19 +675,19 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.attach_file, 
-                          size: 20, 
-                          color: isUploading || _isSubmitting 
-                              ? Colors.grey.shade400 
-                              : Colors.grey.shade600
+                            Icons.attach_file,
+                            size: 20,
+                            color: isUploading || _isSubmitting
+                                ? Colors.grey.shade400
+                                : Colors.grey.shade600
                         ),
                         const SizedBox(width: 8),
                         Text(
                           'Add Attachment (${uploadedFiles.length}/5)',
                           style: TextStyle(
                             fontSize: 14,
-                            color: isUploading || _isSubmitting 
-                                ? Colors.grey.shade400 
+                            color: isUploading || _isSubmitting
+                                ? Colors.grey.shade400
                                 : Colors.grey.shade600,
                           ),
                         ),
@@ -533,15 +695,18 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     ),
                   ),
                 ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Buttons
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                      onPressed: _isSubmitting ? null : () {
+                        debugPrint('Cancel button pressed');
+                        Navigator.pop(context);
+                      },
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         side: BorderSide(color: Colors.grey.shade400),
@@ -562,12 +727,12 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: _isSubmitEnabled() && !_isSubmitting 
-                          ? _sendAdditionalInformation 
+                      onPressed: _isSubmitEnabled() && !_isSubmitting
+                          ? _sendAdditionalInformation
                           : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _isSubmitEnabled() && !_isSubmitting 
-                            ? AppColors.primary 
+                        backgroundColor: _isSubmitEnabled() && !_isSubmitting
+                            ? AppColors.primary
                             : AppColors.primary.withOpacity(0.5),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
@@ -576,26 +741,26 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                       ),
                       child: _isSubmitting
                           ? SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
                           : const Text(
-                              'Submit',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
+                        'Submit',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
-              
+
               // Bottom padding for safe area
               const SizedBox(height: 20),
             ],
@@ -606,6 +771,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
   }
 
   IconData _getFileIcon(String fileType) {
+    debugPrint('Getting icon for file type: $fileType');
     if (fileType.contains('image')) {
       return Icons.image;
     } else if (fileType.contains('pdf')) {
@@ -629,7 +795,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
     if (fileName.length <= 15) return fileName;
     final extension = fileName.split('.').last;
     final nameWithoutExtension = fileName.substring(0, fileName.lastIndexOf('.'));
-    final truncatedName = nameWithoutExtension.length > 12 
+    final truncatedName = nameWithoutExtension.length > 12
         ? '${nameWithoutExtension.substring(0, 12)}...'
         : nameWithoutExtension;
     return '$truncatedName.$extension';

@@ -93,11 +93,13 @@ class Contractor {
   final String memberName;
   final String heading;
   final String avgRating;
+  final String? logo;
 
   Contractor({
     required this.memberName,
     required this.heading,
     required this.avgRating,
+    this.logo,
   });
 
   factory Contractor.fromJson(Map<String, dynamic> json) {
@@ -105,6 +107,7 @@ class Contractor {
       memberName: json['member_name'] ?? '',
       heading: json['member_heading'] ?? '',
       avgRating: json['avg_rating'] ?? '',
+      logo: json['logo'],
     );
   }
 }

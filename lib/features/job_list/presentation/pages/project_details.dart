@@ -369,22 +369,28 @@ class _JobDetailsState extends State<JobDetails> {
       ),
       // ----------- BOTTOM BUTTONS -----------
 
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+      bottomNavigationBar: (isLoading || details == null)
+          ? const SizedBox() // ❌ Hide during loading
+          : (details?.alreadyBid?.isHired == true)
+          ? const SizedBox() // ❌ Hide if hired
+          : Padding(
+        padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: hasSubmittedProposal ? "Revised Proposal" : "Send Proposals",
+          title: hasSubmittedProposal
+              ? "Revised Proposal"
+              : "Send Proposals",
           onTap: () {
             if (!hasSubmittedProposal) {
-              // means button text = "Send Proposal"
               Navigator.push(
                 context,
-                smoothRoute(SendProposal(
-                  projectId: details?.projectId,
-                  isHourly: details?.isHourly,
-                ),),
+                smoothRoute(
+                  SendProposal(
+                    projectId: details?.projectId,
+                    isHourly: details?.isHourly,
+                  ),
+                ),
               );
             } else {
-              // Revised Proposal → Do nothing for now
               print("Revised Proposal clicked");
             }
           },

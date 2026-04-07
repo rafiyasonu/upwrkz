@@ -7,6 +7,7 @@ class ProposalModel {
   final String bidAmount;
   final String bidDate;
   final bool isHired;
+  final bool isFixed;
 
   ProposalModel({
     required this.projectId,
@@ -17,6 +18,7 @@ class ProposalModel {
     required this.bidAmount,
     required this.bidDate,
     required this.isHired,
+    required this.isFixed,
   });
 
   factory ProposalModel.fromJson(Map<String, dynamic> json) {
@@ -25,6 +27,7 @@ class ProposalModel {
       title: json['project_title']?.toString() ?? '',
       postedDate: json['project_posted_date']?.toString() ?? '',
       isHourly: json['is_hourly']?.toString() == "1",
+      isFixed: json['is_fixed']?.toString() == "1",
       budget: json['budget']?.toString(),
       bidAmount: json['bid_amount']?.toString() ?? '',
       bidDate: json['bid_date']?.toString() ?? '',

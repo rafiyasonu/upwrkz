@@ -207,8 +207,8 @@ class _MakeDisputeState extends State<MakeDispute> {
               actions: [
                 TextButton(
                   onPressed: () {
-                    Navigator.pop(context); // Close dialog
-                    Navigator.pop(context); // Go back to previous screen
+                    Navigator.pop(context); // close dialog
+                    Navigator.pop(context, true); // 🔥 send success back
                   },
                   child: Text('OK', style: TextStyle(color: AppColors.primary)),
                 ),

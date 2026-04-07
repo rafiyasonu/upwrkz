@@ -379,10 +379,11 @@ class _AddHourPageState extends State<AddHourPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: const Color(0xFFF6F4F1),
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundColor,
-        elevation: 1,
+        backgroundColor: const Color(0xFFF6F4F1),
+        elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
@@ -395,7 +396,7 @@ class _AddHourPageState extends State<AddHourPage> {
             color: Colors.black87,
           ),
         ),
-        centerTitle: true,
+        centerTitle: false,
       ),
       body: SafeArea(
         child: _isLoading
@@ -600,7 +601,7 @@ class _AddHourPageState extends State<AddHourPage> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Colors.transparent,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: Colors.grey.shade300),
             ),
@@ -642,7 +643,7 @@ class _AddHourPageState extends State<AddHourPage> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Colors.grey.shade300),
           ),
@@ -669,9 +670,9 @@ class _AddHourPageState extends State<AddHourPage> {
   }) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: Colors.grey.shade300),
         ),
@@ -706,9 +707,9 @@ class _AddHourPageState extends State<AddHourPage> {
       onTap: pickFiles,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 30),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         decoration: BoxDecoration(
-          color: Colors.grey.shade50,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: Colors.grey.shade300, width: 2),
         ),
@@ -716,19 +717,20 @@ class _AddHourPageState extends State<AddHourPage> {
           children: [
             Icon(
               Icons.cloud_upload,
-              size: 50,
+              size: 30,
               color: Colors.grey.shade400,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             const Text(
               "Click to select files",
               style: TextStyle(fontSize: 14, color: Colors.black54),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 2),
             Text(
               "Max 10 files (Images, PDF, Docs)",
               style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
             ),
+            const SizedBox(height: 4),
           ],
         ),
       ),

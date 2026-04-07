@@ -61,10 +61,44 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   String get totalHours => stats?["total_working_hour"]?.toString() ?? "0";
 
-  String get memberName => dashboardData?["member_name"]?.toString() ?? "";
+  String get memberName {
+    try {
+      if (dashboardData == null) {
+        print("Dashboard data is null");
+        return "User";
+      }
 
-  String get memberHeading =>
-      dashboardData?["member_heading"]?.toString() ?? "";
+      final rawName = dashboardData!["member_name"];
+      print("Raw member name from dashboardData: '$rawName'");
+
+      if (rawName == null || rawName.toString().isEmpty) {
+        print("Member name is null or empty");
+        return "User";
+      }
+
+      String name = rawName.toString();
+      // Remove " New" suffix if present
+      if (name.endsWith(" New")) {
+        name = name.substring(0, name.length - 4);
+      }
+
+      print("Processed member name: '$name'");
+      return name;
+    } catch (e) {
+      print("Error getting member name: $e");
+      return "User";
+    }
+  }
+
+  String get memberHeading {
+    try {
+      final heading = dashboardData?["member_heading"]?.toString() ?? "";
+      print("Member heading: '$heading'");
+      return heading;
+    } catch (e) {
+      return "";
+    }
+  }
 
   String get successRate => dashboardData?["success_rate"]?.toString() ?? "0";
 
@@ -80,12 +114,19 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   Future<void> fetchDashboard() async {
     try {
+      print("Fetching dashboard...");
       final res = await AuthUser().callApi(method: "GET", api: "/dashboard");
+
+      print("API Response status: ${res["status"]}");
+      print("Full API Response: $res");
 
       if (!mounted) return;
 
       if (res["status"] == 1) {
         final data = res["response"];
+        print("Response data: $data");
+        print("Member name from response: ${data["member_name"]}");
+        print("Member heading from response: ${data["member_heading"]}");
 
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(
@@ -95,6 +136,8 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
         setState(() {
           dashboardData = data;
+          print("Dashboard data set in state: $dashboardData");
+          print("Member name in state: ${data["member_name"]}");
 
           notifications = List<Map<String, dynamic>>.from(
             data["notification_list"] ?? [],
@@ -118,15 +161,19 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
           isLoading = false;
         });
       } else {
+        print("API returned status != 1: ${res["status"]}");
         setState(() => isLoading = false);
       }
     } catch (e) {
+      print("Error fetching dashboard: $e");
       if (mounted) setState(() => isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    print("Building FreelancerDashboard, memberName: $memberName, isLoading: $isLoading");
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.backgroundColor, // Match header color
@@ -291,10 +338,10 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                 : null,
                             child: profileImage.isEmpty
                                 ? const Icon(
-                                    Icons.person,
-                                    size: 24,
-                                    color: Colors.grey,
-                                  )
+                              Icons.person,
+                              size: 24,
+                              color: Colors.grey,
+                            )
                                 : null,
                           ),
                         ],
@@ -400,362 +447,308 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                 ),
                 child: isLoading
                     ? const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                        ),
-                      )
+                  child: CircularProgressIndicator(
+                    color: AppColors.primary,
+                  ),
+                )
                     : SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _statsGrid(),
+
+                      const SizedBox(height: 20),
+
+                      if (offerInvites.isNotEmpty) ...[
+                        _sectionTitle(
+                          "Invitation for offer",
+                          showNew: true,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              smoothRoute(const MyOffers()),
+                            );
+                          },
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _statsGrid(),
+                        const SizedBox(height: 12),
 
-                            const SizedBox(height: 20),
+                        // Horizontal slider for offers
+                        SizedBox(
+                          height: 215,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: offerInvites.length,
+                            itemBuilder: (context, index) {
+                              final o = offerInvites[index];
+                              final offerModel = OfferModel.fromJson(o);
 
-                            if (offerInvites.isNotEmpty) ...[
-                              _sectionTitle(
-                                "Invitation for offer",
-                                showNew: true,
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    smoothRoute(const MyOffers()),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 12),
+                              final String status =
+                                  o["contract_status"]?.toString() ?? "0";
 
-                              // Horizontal slider for offers
-                              SizedBox(
-                                height: 215,
-                                child: ListView.builder(
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: offerInvites.length,
-                                  itemBuilder: (context, index) {
-                                    final o = offerInvites[index];
-                                    final offerModel = OfferModel.fromJson(o);
-
-                                    final String status =
-                                        o["contract_status"]?.toString() ?? "0";
-
-                                    return Container(
-                                      width: 280,
-                                      margin: const EdgeInsets.only(right: 13),
-                                      child: InkWell(
-                                        onTap: () {
-                                          Navigator.push(
-                                            context,
-                                            smoothRoute(OfferDetails(
-                                              offer: offerModel,
-                                            ),),
-                                          );
-                                        },
-                                        child: OfferCard(
-                                          title:
-                                              o["project_title"] ?? "Project",
-                                          contractAmount: o["is_hourly"] == "1"
-                                              ? "\$${o["contract_amount"] ?? '0'}/hr"
-                                              : "\$${o["contract_amount"] ?? '0'}",
-                                          date: DateFormatter.formatDateTime(
-                                            o["contract_date"],
-                                          ),
-                                          status: _statusText(status),
-                                          statusBg: _statusBg(status),
-                                          statusColor: _statusColor(status),
-                                          onAccept: () async {
-                                            final success =
-                                                await _offerActionService
-                                                    .acceptOffer(
-                                                      offerId:
-                                                          offerModel.offerId!,
-                                                    );
-
-                                            if (success) {
-                                              ScaffoldMessenger.of(
-                                                context,
-                                              ).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text(
-                                                    "Offer accepted successfully 🎉",
-                                                  ),
-                                                ),
-                                              );
-                                              fetchDashboard();
-                                            }
-                                          },
-                                          onReject: () async {
-                                            final success =
-                                                await _offerActionService
-                                                    .rejectOffer(
-                                                      offerId:
-                                                          offerModel.offerId!,
-                                                    );
-
-                                            if (success) {
-                                              ScaffoldMessenger.of(
-                                                context,
-                                              ).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text(
-                                                    "Offer rejected successfully",
-                                                  ),
-                                                ),
-                                              );
-                                              fetchDashboard();
-                                            }
-                                          },
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                            ],
-
-                            if (bidInvites.isNotEmpty) ...[
-                              _sectionTitle(
-                                "Invitation for bids",
-                                // onTap: () {
-                                //   Navigator.push(
-                                //     context,
-                                //     MaterialPageRoute(
-                                //       builder: (_) => const BidList(),
-                                //     ),
-                                //   );
-                                // },
-                              ),
-                              const SizedBox(height: 12),
-
-                              SizedBox(
-                                height: 190,
-                                child: ListView.builder(
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: bidInvites.length,
-                                  itemBuilder: (context, index) {
-                                    final b = bidInvites[index];
-
-                                    final bidId = b["bid_id"];
-                                    final hasBid =
-                                        bidId != null &&
-                                        bidId.toString().isNotEmpty &&
-                                        bidId.toString() != "0";
-
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 13),
-                                      child: SizedBox(
-                                        width:
-                                            MediaQuery.of(context).size.width *
-                                            0.79,
-                                        child: BidCard(
-                                          title: b["project_title"] ?? "",
-                                          posted: yearsAgoFromDate(
-                                            b["project_posted_date"] ?? "",
-                                          ),
-                                          date: DateFormatter.formatDateTime(
-                                            b["invite_date"],
-                                          ),
-                                          tag1: b["is_hourly"] == "1"
-                                              ? "Hourly"
-                                              : b["is_fixed"] == "1"
-                                              ? "Fixed"
-                                              : "",
-                                          tag1Bg: const Color(0xFFFDE6BF),
-                                          tag1Color: const Color(0xFFFFA91D),
-                                          tag2: hasBid
-                                              ? "Already Bid"
-                                              : "Pending",
-                                          tag2Bg: hasBid
-                                              ? const Color(0xFFD7EECE)
-                                              : const Color(0xFFFDE6BF),
-                                          tag2Color: hasBid
-                                              ? const Color(0xFF64BE43)
-                                              : const Color(0xFFFFA91D),
-                                          hasSubmittedProposal: hasBid,
-                                          onTap: () {
-                                            final proposal =
-                                                ProposalModel.fromJson(b);
-                                            final job = JobModel.fromProposal(
-                                              proposal,
-                                            );
-
-                                            Navigator.push(
-                                              context,
-                                              smoothRoute(JobDetails(job: job)),
-                                            );
-                                          },
-                                          onSendProposal: () {
-                                            final projectId =
-                                                b["project_id"]?.toString() ??
-                                                "";
-                                            final isHourly =
-                                                b["is_hourly"]?.toString() ==
-                                                "1";
-
-                                            Navigator.push(
-                                              context,
-                                              smoothRoute(SendProposal(
-                                                projectId: projectId,
-                                                isHourly: isHourly,
-                                              ),),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                            ],
-
-                            if (notifications.isNotEmpty) ...[
-                              _sectionTitle(
-                                "Activity Feed",
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    smoothRoute(const NotificationScreen()),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 12),
-
-                              ...notifications.take(3).map((item) {
-                                return ActivityCard(
-                                  title: item["notification"] ?? "",
-                                  senderName:
-                                      item["template_data"]?["SENDER_NAME"] ??
-                                      "",
-                                  date: DateFormatter.formatDateTime(
-                                    item["sent_date"],
-                                  ),
-                                  timeAgo: item["time_ago"] ?? "",
-                                  // onTap: () {
-                                  //   Navigator.push(
-                                  //     context,
-                                  //     MaterialPageRoute(
-                                  //       builder: (_) =>
-                                  //           const ActivityFeedScreen(
-                                  //             projectId: '',
-                                  //           ),
-                                  //     ),
-                                  //   );
-                                  // },
-                                );
-                              }).toList(),
-
-                              const SizedBox(height: 10),
-                            ],
-
-                            if (contracts.isNotEmpty) ...[
-                              _sectionTitle(
-                                "Recent Contracts",
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    smoothRoute(MyContracts(
-                                      contractId: widget.contractId,
-                                    ),),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 12),
-
-                              ...contracts.take(3).map((c) {
-                                final bool completed =
-                                    c["is_contract_ended"] == "1";
-
-                                return FreelancerContractCard(
-                                  title: c["contract_title"] ?? "",
-                                  budget: "\$${c["contract_amount"]}",
-                                  date: DateFormatter.formatDateTime(
-                                    c["contract_date"],
-                                  ),
-                                  progressStatus: completed
-                                      ? "Completed"
-                                      : "In Process",
-                                  progressBg: completed
-                                      ? const Color(0xFFBDE9F8)
-                                      : const Color(0xFFD7EECE),
-                                  progressText: completed
-                                      ? const Color(0xFF02A9E5)
-                                      : const Color(0xFF64BE43),
+                              return Container(
+                                width: 280,
+                                margin: const EdgeInsets.only(right: 13),
+                                child: InkWell(
                                   onTap: () {
                                     Navigator.push(
                                       context,
-                                      smoothRoute(MilestoneContract(
-                                        isHourly: c["is_hourly"] == "1", // ✅ correct source
-                                        contractId: c["contract_id"]?.toString() ?? "", // ✅ correct ID
-                                        contractName: c["contract_title"] ?? "Contract Details", // ✅ ADD THIS
+                                      smoothRoute(OfferDetails(
+                                        offer: offerModel,
                                       ),),
                                     );
                                   },
-                                );
-                              }).toList(),
-                              const SizedBox(height: 30),
-                            ],
-                            // Made With Love Section - Added at the bottom
-                            // Column(
-                            //   mainAxisSize: MainAxisSize.min,
-                            //   crossAxisAlignment: CrossAxisAlignment.start, // 👈 Align column children to left
-                            //   children: [
-                            //     const SizedBox(height: 25),
-                            //
-                            //     // Big Heading
-                            //     RichText(
-                            //       textAlign: TextAlign.left, // 👈 Align text inside RichText
-                            //       text: TextSpan(
-                            //         children: [
-                            //           TextSpan(
-                            //             text: 'Made With ',
-                            //             style: TextStyle(
-                            //               fontSize: 36,
-                            //               fontWeight: FontWeight.w800,
-                            //               color: Colors.grey.shade400,
-                            //               height: 1.2,
-                            //             ),
-                            //           ),
-                            //           const TextSpan(
-                            //             text: '❤️',
-                            //             style: TextStyle(fontSize: 30),
-                            //           ),
-                            //           TextSpan(
-                            //             text: '\nfrom Upwrkz.',
-                            //             style: TextStyle(
-                            //               fontSize: 36,
-                            //               fontWeight: FontWeight.w800,
-                            //               color: Colors.grey.shade400,
-                            //               height: 1.2,
-                            //             ),
-                            //           ),
-                            //         ],
-                            //       ),
-                            //     ),
-                            //
-                            //     const SizedBox(height: 8),
-                            //
-                            //     // App Version
-                            //     Text(
-                            //       'App Version v1.01',
-                            //       textAlign: TextAlign.left,
-                            //       style: TextStyle(
-                            //         fontSize: 14,
-                            //         color: Colors.grey.shade400,
-                            //         fontWeight: FontWeight.w600,
-                            //       ),
-                            //     ),
-                            //
-                            //     const SizedBox(height: 60),
-                            //   ],
-                            // )
-                          ],
+                                  child: OfferCard(
+                                    title:
+                                    o["project_title"] ?? "Project",
+                                    contractAmount: o["is_hourly"] == "1"
+                                        ? "\$${o["contract_amount"] ?? '0'}/hr"
+                                        : "\$${o["contract_amount"] ?? '0'}",
+                                    date: DateFormatter.formatDateTime(
+                                      o["contract_date"],
+                                    ),
+                                    status: _statusText(status),
+                                    statusBg: _statusBg(status),
+                                    statusColor: _statusColor(status),
+                                    onAccept: () async {
+                                      final success =
+                                      await _offerActionService
+                                          .acceptOffer(
+                                        offerId:
+                                        offerModel.offerId!,
+                                      );
+
+                                      if (success) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Offer accepted successfully 🎉",
+                                            ),
+                                          ),
+                                        );
+                                        fetchDashboard();
+                                      }
+                                    },
+                                    onReject: () async {
+                                      final success =
+                                      await _offerActionService
+                                          .rejectOffer(
+                                        offerId:
+                                        offerModel.offerId!,
+                                      );
+
+                                      if (success) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Offer rejected successfully",
+                                            ),
+                                          ),
+                                        );
+                                        fetchDashboard();
+                                      }
+                                    },
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 10),
+                      ],
+
+                      if (bidInvites.isNotEmpty) ...[
+                        _sectionTitle(
+                          "Invitation for bids",
+                          // onTap: () {
+                          //   Navigator.push(
+                          //     context,
+                          //     MaterialPageRoute(
+                          //       builder: (_) => const BidList(),
+                          //     ),
+                          //   );
+                          // },
+                        ),
+                        const SizedBox(height: 12),
+
+                        SizedBox(
+                          height: 190,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: bidInvites.length,
+                            itemBuilder: (context, index) {
+                              final b = bidInvites[index];
+
+                              final bidId = b["bid_id"];
+                              final hasBid =
+                                  bidId != null &&
+                                      bidId.toString().isNotEmpty &&
+                                      bidId.toString() != "0";
+
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 13),
+                                child: SizedBox(
+                                  width:
+                                  MediaQuery.of(context).size.width *
+                                      0.79,
+                                  child: BidCard(
+                                    title: b["project_title"] ?? "",
+                                    posted: yearsAgoFromDate(
+                                      b["project_posted_date"] ?? "",
+                                    ),
+                                    date: DateFormatter.formatDateTime(
+                                      b["invite_date"],
+                                    ),
+                                    tag1: b["is_hourly"] == "1"
+                                        ? "Hourly"
+                                        : b["is_fixed"] == "1"
+                                        ? "Fixed"
+                                        : "",
+                                    tag1Bg: const Color(0xFFFDE6BF),
+                                    tag1Color: const Color(0xFFFFA91D),
+                                    tag2: hasBid
+                                        ? "Already Bid"
+                                        : "Pending",
+                                    tag2Bg: hasBid
+                                        ? const Color(0xFFD7EECE)
+                                        : const Color(0xFFFDE6BF),
+                                    tag2Color: hasBid
+                                        ? const Color(0xFF64BE43)
+                                        : const Color(0xFFFFA91D),
+                                    hasSubmittedProposal: hasBid,
+                                    onTap: () {
+                                      final proposal =
+                                      ProposalModel.fromJson(b);
+                                      final job = JobModel.fromProposal(
+                                        proposal,
+                                      );
+
+                                      Navigator.push(
+                                        context,
+                                        smoothRoute(JobDetails(job: job)),
+                                      );
+                                    },
+                                    onSendProposal: () {
+                                      final projectId =
+                                          b["project_id"]?.toString() ??
+                                              "";
+                                      final isHourly =
+                                          b["is_hourly"]?.toString() ==
+                                              "1";
+
+                                      Navigator.push(
+                                        context,
+                                        smoothRoute(SendProposal(
+                                          projectId: projectId,
+                                          isHourly: isHourly,
+                                        ),),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+
+                      if (notifications.isNotEmpty) ...[
+                        _sectionTitle(
+                          "Activity Feed",
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              smoothRoute(const NotificationScreen()),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 12),
+
+                        ...notifications.take(3).map((item) {
+                          return ActivityCard(
+                            title: item["notification"] ?? "",
+                            senderName:
+                            item["template_data"]?["SENDER_NAME"] ??
+                                "",
+                            date: DateFormatter.formatDateTime(
+                              item["sent_date"],
+                            ),
+                            timeAgo: item["time_ago"] ?? "",
+                            // onTap: () {
+                            //   Navigator.push(
+                            //     context,
+                            //     MaterialPageRoute(
+                            //       builder: (_) =>
+                            //           const ActivityFeedScreen(
+                            //             projectId: '',
+                            //           ),
+                            //     ),
+                            //   );
+                            // },
+                          );
+                        }).toList(),
+
+                        const SizedBox(height: 10),
+                      ],
+
+                      if (contracts.isNotEmpty) ...[
+                        _sectionTitle(
+                          "Recent Contracts",
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              smoothRoute(MyContracts(
+                                contractId: widget.contractId,
+                              ),),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 12),
+
+                        ...contracts.take(3).map((c) {
+                          final bool completed =
+                              c["is_contract_ended"] == "1";
+
+                          return FreelancerContractCard(
+                            title: c["contract_title"] ?? "",
+                            budget: "\$${c["contract_amount"]}",
+                            date: DateFormatter.formatDateTime(
+                              c["contract_date"],
+                            ),
+                            progressStatus: completed
+                                ? "Completed"
+                                : "In Process",
+                            progressBg: completed
+                                ? const Color(0xFFBDE9F8)
+                                : const Color(0xFFD7EECE),
+                            progressText: completed
+                                ? const Color(0xFF02A9E5)
+                                : const Color(0xFF64BE43),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                smoothRoute(MilestoneContract(
+                                  isHourly: c["is_hourly"] == "1", // ✅ correct source
+                                  contractId: c["contract_id"]?.toString() ?? "", // ✅ correct ID
+                                  contractName: c["contract_title"] ?? "Contract Details", // ✅ ADD THIS
+                                ),),
+                              );
+                            },
+                          );
+                        }).toList(),
+                        const SizedBox(height: 30),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -862,10 +855,10 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
   }
 
   Widget _sectionTitle(
-    String title, {
-    bool showNew = false,
-    VoidCallback? onTap,
-  }) {
+      String title, {
+        bool showNew = false,
+        VoidCallback? onTap,
+      }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,

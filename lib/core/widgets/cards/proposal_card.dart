@@ -17,6 +17,7 @@ class ProposalCard extends StatelessWidget {
   final bool hasSubmittedProposal;
   final VoidCallback? onTap;
   final VoidCallback? onSendProposal;
+  final bool isHired;
 
   const ProposalCard({
     super.key,
@@ -32,20 +33,21 @@ class ProposalCard extends StatelessWidget {
     required this.hasSubmittedProposal,
     this.onTap,
     this.onSendProposal,
+    required this.isHired,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       child: RoundedCard(
         child: Stack(
           children: [
 
             /// MAIN CONTENT
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 0, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 0, 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -90,32 +92,33 @@ class ProposalCard extends StatelessWidget {
                       ),
               
                       /// Triple Dot Menu
-                      PopupMenuButton<int>(
-                        icon: const Icon(Icons.more_vert, size: 20),
-                        padding: EdgeInsets.zero,
-                        color: Colors.white,
-                        onSelected: (value) {
-                          if (value == 1) {
-                            onSendProposal?.call();
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          PopupMenuItem(
-                            value: 1,
-                            child: Row(
-                              children: [
-                                const Icon(Icons.send, size: 18),
-                                const SizedBox(width: 8),
-                                Text(
-                                  hasSubmittedProposal
-                                      ? "Revised Proposal"
-                                      : "Send Proposal",
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                      // if (!isHired)
+                      //   PopupMenuButton<int>(
+                      //     icon: const Icon(Icons.more_vert, size: 20),
+                      //     padding: EdgeInsets.zero,
+                      //     color: Colors.white,
+                      //     onSelected: (value) {
+                      //       if (value == 1) {
+                      //         onSendProposal?.call();
+                      //       }
+                      //     },
+                      //     itemBuilder: (context) => [
+                      //       PopupMenuItem(
+                      //         value: 1,
+                      //         child: Row(
+                      //           children: [
+                      //             const Icon(Icons.send, size: 18),
+                      //             const SizedBox(width: 8),
+                      //             Text(
+                      //               hasSubmittedProposal
+                      //                   ? "Revised Proposal"
+                      //                   : "Send Proposal",
+                      //             ),
+                      //           ],
+                      //         ),
+                      //       ),
+                      //     ],
+                      //   ),
                     ],
                   ),
                 ],

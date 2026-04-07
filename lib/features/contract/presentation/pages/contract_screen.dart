@@ -2,22 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/widgets/milestone_contract/invoice_tab.dart';
+import '../../../../Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/milestone_contract/message_tab.dart';
 import '../../../../core/widgets/milestone_contract/milestones_tab.dart';
 import '../../../../core/widgets/milestone_contract/overview_tab.dart';
 import '../../../../core/widgets/milestone_contract/term_tab.dart';
 import '../../../../core/widgets/milestone_contract/worklog _tab.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../freelancer_list/presentation/pages/hire_freelancer.dart';
 import 'add_hour_page.dart';
 
 class MilestoneContract extends StatefulWidget {
   final String contractId;
   final String contractName;
-  const MilestoneContract({Key? key, this.isHourly, required this.contractId,  required this.contractName,})
-    : super(key: key);
+  final String? projectId;
+  final String? projectTitle;
+  final String? memberId;
+  final String? contractStatus;
+
+  const MilestoneContract({
+    Key? key,
+    this.isHourly,
+    required this.contractId,
+    required this.contractName,
+    this.projectId,
+    this.projectTitle,
+    this.memberId,
+    this.contractStatus,
+  }) : super(key: key);
 
   final bool? isHourly;
 
@@ -36,6 +50,7 @@ class _MilestoneContractState extends State<MilestoneContract>
   bool get isHourly => widget.isHourly ?? false;
   String memberType = '';
   int _worklogsRefreshCounter = 0;
+
   // Define tabs based on contract type
   List<String> get tabs {
     if (isHourly) {
@@ -134,9 +149,9 @@ class _MilestoneContractState extends State<MilestoneContract>
                       color: Colors.black,
                     ),
                   ),
-        
+
                   const SizedBox(width: 12),
-        
+
                   /// Title (FIXED)
                   Expanded(
                     child: Text(
@@ -169,11 +184,13 @@ class _MilestoneContractState extends State<MilestoneContract>
                       ),
                     ),
                   ),
-        
+
                   // BOTTOM BUTTONS - Only show on Work Logs tab
-                  if (isHourly && tabIndex == 1)
+                  if (isHourly &&
+                      widget.contractStatus == "1" &&
+                      tabIndex == 1)
                     memberType == 'F'
-                        ? _buildFreelancerBottomButton() // Changed this line
+                        ? _buildFreelancerBottomButton()
                         : _buildBottomButtons(),
                 ],
               ),
@@ -200,12 +217,94 @@ class _MilestoneContractState extends State<MilestoneContract>
         ],
       ),
       child: SizedBox(
-        width: double.infinity, // Make it full width
+        width: double.infinity,
         child: _bottomButton(
           text: "Add Hour",
           icon: Icons.add_circle_outline,
-          onPressed: _navigateToAddHourPage, // Changed to navigate to new page
-          isFullWidth: true, // Pass this parameter
+          onPressed: _navigateToAddHourPage,
+          isFullWidth: true,
+        ),
+      ),
+    );
+  }
+
+  void _navigateToAddFund() {
+    final TextEditingController amountController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Add Fund"),
+          content: TextField(
+            controller: amountController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(hintText: "Enter amount"),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green, // button background
+                foregroundColor: Colors.white, // text color
+              ),
+              onPressed: () {
+                final amount = amountController.text.trim();
+                if (amount.isEmpty) return;
+
+                Navigator.pop(context);
+                _addFund(amount);
+              },
+              child: const Text("OK"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _addFund(String amount) async {
+    final auth = AuthUser();
+
+    final response = await auth.callApi(
+      method: "POST",
+      api: "/workroom/addfundtoescrow",
+      data: {
+        "cid": widget.contractId,
+        "amount": amount,
+      },
+      requireAuth: true,
+    );
+
+    if (response != null && response['status'] == 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Fund added successfully"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Failed to add fund"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  void _navigateToNewContract() {
+    Navigator.push(
+      context,
+      smoothRoute(
+        HireFreelancer(
+          projectId: widget.projectId ?? '',
+          projectTitle: widget.projectTitle ?? '',
+          bidId: '',
+          memberId: widget.memberId ?? '',
         ),
       ),
     );
@@ -218,26 +317,16 @@ class _MilestoneContractState extends State<MilestoneContract>
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: Colors.grey.shade300, width: 1)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
-          ),
-        ],
       ),
       child: Padding(
-        padding: const EdgeInsetsGeometry.fromSTEB(0, 0, 0, 10),
+        padding: const EdgeInsets.fromLTRB(0, 0, 0, 10),
         child: Row(
           children: [
             Expanded(
               child: _bottomButton(
                 text: "Add Fund",
                 icon: Icons.add_circle_outline,
-                onPressed: () {
-                  print("Add Fund pressed");
-                  // Add Fund functionality
-                },
+                onPressed: _navigateToAddFund,
               ),
             ),
             const SizedBox(width: 10),
@@ -245,10 +334,7 @@ class _MilestoneContractState extends State<MilestoneContract>
               child: _bottomButton(
                 text: "New Contract",
                 icon: Icons.assignment_outlined,
-                onPressed: () {
-                  print("New Contract pressed");
-                  // New Contract functionality
-                },
+                onPressed: _navigateToNewContract,
               ),
             ),
           ],
@@ -261,7 +347,7 @@ class _MilestoneContractState extends State<MilestoneContract>
     required String text,
     required IconData icon,
     required VoidCallback onPressed,
-    bool isFullWidth = false, // Add this parameter
+    bool isFullWidth = false,
   }) {
     return ElevatedButton(
       onPressed: onPressed,
@@ -273,9 +359,7 @@ class _MilestoneContractState extends State<MilestoneContract>
         elevation: 0,
       ),
       child: Row(
-        mainAxisAlignment: isFullWidth
-            ? MainAxisAlignment.center
-            : MainAxisAlignment.center,
+        mainAxisAlignment: isFullWidth ? MainAxisAlignment.center : MainAxisAlignment.center,
         children: [
           Icon(icon, size: 18),
           const SizedBox(width: 6),
@@ -317,11 +401,17 @@ class _MilestoneContractState extends State<MilestoneContract>
     if (isHourly) {
       switch (tabIndex) {
         case 0:
-          return OverviewTab(contractId: widget.contractId, isHourly: isHourly,);
+          return OverviewTab(
+            contractId: widget.contractId,
+            isHourly: isHourly,
+            projectId: widget.projectId,
+            projectTitle: widget.projectTitle,
+            memberId: widget.memberId,
+          );
         case 1:
           return WorklogsContent(
             contractId: widget.contractId,
-            key: ValueKey<int>(_worklogsRefreshCounter), // Add this key
+            key: ValueKey<int>(_worklogsRefreshCounter),
           );
         case 2:
           return MessagesTab(contractId: widget.contractId);

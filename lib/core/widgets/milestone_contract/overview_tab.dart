@@ -11,11 +11,17 @@ import '../buttons/full_width_button.dart';
 class OverviewTab extends StatefulWidget {
   final String contractId;
   final bool isHourly;
+  final String? projectId;
+  final String? projectTitle;
+  final String? memberId;
 
   const OverviewTab({
     super.key,
     required this.contractId,
     required this.isHourly,
+    this.projectId,
+    this.projectTitle,
+    this.memberId,
   });
 
   @override
@@ -70,15 +76,22 @@ class _OverviewTabState extends State<OverviewTab> {
     setState(() {
       isProcessing = true;
     });
-    print('pause :${widget.contractId}');
+
+    print("🚀 PAUSE CONTRACT CALLED");
+    print("📤 Sending data: cid=${widget.contractId}, action_type=pause");
+
     try {
       final response = await _auth.callApi(
-        method: "CUSTOM_POST",
+        method: "POST",
         api: "/workroom/pauseaction_hourly",
-        data: {"cid": widget.contractId.toString(), "action_type": "start"},
+        data: {
+          "cid": widget.contractId.toString(),
+          "action_type": "pause",
+        },
         requireAuth: true,
       );
-      print('pause :${response}');
+
+      print("🔥 Pause API FULL RESPONSE: $response");
 
       if (response != null && response['status'] == 1) {
         if (mounted) {
@@ -86,7 +99,6 @@ class _OverviewTabState extends State<OverviewTab> {
             const SnackBar(
               content: Text("Contract paused successfully"),
               backgroundColor: Colors.green,
-              duration: Duration(seconds: 2),
             ),
           );
 
@@ -95,25 +107,28 @@ class _OverviewTabState extends State<OverviewTab> {
       } else {
         final errorMessage =
             response?['response']?['message'] ??
-            response?['message'] ??
-            "Failed to pause contract";
+                response?['message'] ??
+                "Failed to pause contract";
+
+        print("❌ Pause failed: $errorMessage");
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(errorMessage),
               backgroundColor: Colors.red,
-              duration: const Duration(seconds: 2),
             ),
           );
         }
       }
     } catch (e) {
+      print("💥 Pause Exception: $e");
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Error: $e"),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -133,13 +148,21 @@ class _OverviewTabState extends State<OverviewTab> {
       isProcessing = true;
     });
 
+    print("🚀 START CONTRACT CALLED");
+    print("📤 Sending data: cid=${widget.contractId}, action_type=start");
+
     try {
       final response = await _auth.callApi(
         method: "POST",
         api: "/workroom/pauseaction_hourly",
-        data: {"cid": widget.contractId.toString(), "action_type": "pause"},
+        data: {
+          "cid": widget.contractId.toString(),
+          "action_type": "start",
+        },
         requireAuth: true,
       );
+
+      print("🔥 Start API FULL RESPONSE: $response");
 
       if (response != null && response['status'] == 1) {
         if (mounted) {
@@ -147,7 +170,6 @@ class _OverviewTabState extends State<OverviewTab> {
             const SnackBar(
               content: Text("Contract started successfully"),
               backgroundColor: Colors.green,
-              duration: Duration(seconds: 2),
             ),
           );
 
@@ -156,25 +178,28 @@ class _OverviewTabState extends State<OverviewTab> {
       } else {
         final errorMessage =
             response?['response']?['message'] ??
-            response?['message'] ??
-            "Failed to start contract";
+                response?['message'] ??
+                "Failed to start contract";
+
+        print("❌ Start failed: $errorMessage");
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(errorMessage),
               backgroundColor: Colors.red,
-              duration: const Duration(seconds: 2),
             ),
           );
         }
       }
     } catch (e) {
+      print("💥 Start Exception: $e");
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Error: $e"),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -252,10 +277,7 @@ class _OverviewTabState extends State<OverviewTab> {
 
   bool get isContractPaused {
     if (contract == null) return false;
-
-    if (contract!.isPause != null) {
-      return contract!.isPause == "1";
-    }
+    return contract!.isPause == "1";
   }
 
   @override
@@ -288,11 +310,16 @@ class _OverviewTabState extends State<OverviewTab> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(15, 15, 0, 0),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15, 15, 0, 0),
                 child: CircleAvatar(
                   radius: 22.5,
-                  backgroundImage: AssetImage("assets/images/profileimg.png"),
+                  backgroundColor: Colors.grey[200],
+                  backgroundImage: (contract?.contractor.logo != null &&
+                      contract!.contractor.logo!.isNotEmpty)
+                      ? NetworkImage(contract!.contractor.logo!)
+                      : const AssetImage("assets/images/profileimg.png")
+                  as ImageProvider,
                 ),
               ),
               const SizedBox(width: 12),
@@ -314,12 +341,13 @@ class _OverviewTabState extends State<OverviewTab> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          GestureDetector(
-                            onTapDown: (details) {
-                              _showInvoiceMenu(context, details.globalPosition);
-                            },
-                            child: const Icon(Icons.more_vert),
-                          ),
+                          if (memberType == 'C')
+                            GestureDetector(
+                              onTapDown: (details) {
+                                _showInvoiceMenu(context, details.globalPosition);
+                              },
+                              child: const Icon(Icons.more_vert),
+                            ),
                         ],
                       ),
                     ),
@@ -400,7 +428,7 @@ class _OverviewTabState extends State<OverviewTab> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      smoothRoute(EndContractScreen(contractId: widget.contractId,)),
+                      smoothRoute(EndContractScreen(contractId: widget.contractId)),
                     );
                   },
                 ),
@@ -437,7 +465,6 @@ class _OverviewTabState extends State<OverviewTab> {
             ],
           ),
         ),
-
         const PopupMenuItem<String>(
           value: "add_fund",
           child: Row(
@@ -509,28 +536,6 @@ class _OverviewTabState extends State<OverviewTab> {
           ),
         );
       }
-
-      // if (!widget.isHourly) {
-      //   menuItems.add(
-      //     const PopupMenuItem<String>(
-      //       value: "make_dispute",
-      //       child: Row(
-      //         children: [
-      //           Icon(Icons.warning, size: 20, color: Colors.orange),
-      //           SizedBox(width: 6),
-      //           Text(
-      //             "Make Dispute",
-      //             style: TextStyle(
-      //               color: Colors.orange,
-      //               fontWeight: FontWeight.w500,
-      //               fontSize: 16,
-      //             ),
-      //           ),
-      //         ],
-      //       ),
-      //     ),
-      //   );
-      // }
     }
 
     // Don't show menu if no items (memberType is not 'C')
@@ -555,52 +560,189 @@ class _OverviewTabState extends State<OverviewTab> {
       case "add_fund":
         _navigateToAddFund();
         break;
-
       case "new_contract":
         _navigateToNewContract();
         break;
-
       case "pause_contract":
         if (!isProcessing) {
           _showPauseConfirmationDialog();
         }
         break;
-
       case "start_contract":
         if (!isProcessing) {
           _showStartConfirmationDialog();
         }
         break;
-
-      // case "make_dispute":
-      //   _navigateToMakeDispute();
-      //   break;
     }
   }
 
   // Navigation methods
   void _navigateToAddFund() {
-    debugPrint("Navigate to Add Fund screen");
+    final TextEditingController amountController = TextEditingController();
+    final FocusNode focusNode = FocusNode();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Add Fund functionality - Implement this"),
-        duration: Duration(seconds: 2),
-      ),
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          title: const Text("Add Fund"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: 45,
+                child: TextField(
+                  controller: amountController,
+                  focusNode: focusNode,
+                  keyboardType: TextInputType.number,
+                  style: const TextStyle(fontSize: 14),
+                  decoration: InputDecoration(
+                    hintText: "Enter amount",
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Colors.grey),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Colors.grey),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(
+                        color: Colors.green,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () {
+                final amount = amountController.text.trim();
+
+                if (amount.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Enter amount")),
+                  );
+                  return;
+                }
+
+                Navigator.pop(context);
+                _addFund(amount);
+              },
+              child: const Text("OK"),
+            ),
+          ],
+        );
+      },
     );
+  }
+
+  Future<void> _addFund(String amount) async {
+    if (isProcessing) return;
+
+    setState(() {
+      isProcessing = true;
+    });
+
+    print("🚀 ADD FUND CALLED");
+    print("📤 Sending: cid=${widget.contractId}, amount=$amount");
+
+    try {
+      final response = await _auth.callApi(
+        method: "POST",
+        api: "/workroom/addfundtoescrow",
+        data: {
+          "cid": widget.contractId.toString(),
+          "amount": amount,
+        },
+        requireAuth: true,
+      );
+
+      print("🔥 Add Fund RESPONSE: $response");
+
+      if (response != null && response['status'] == 1) {
+        final message = "Fund added successfully";
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(message),
+              backgroundColor: Colors.green,
+            ),
+          );
+
+          await _fetchOverview();
+        }
+      } else {
+        final errorMessage =
+            response?['response']?['message'] ??
+                response?['message'] ??
+                "Failed to add fund";
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMessage),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("💥 Add Fund Exception: $e");
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isProcessing = false;
+        });
+      }
+    }
   }
 
   void _navigateToNewContract() {
     debugPrint("Navigate to New Contract screen");
 
-     Navigator.push(
+    Navigator.push(
       context,
-       smoothRoute(HireFreelancer(
-         projectId: contract!.projectId, // Use projectId from contract
-         projectTitle: contract!.projectTitle, // Use projectTitle from contract
-         bidId: '', // Empty since this is a new contract
-         memberId: contract!.contractor.memberId, // Use contractor memberId
-       ),),
-      );
-   }
+      smoothRoute(
+        HireFreelancer(
+          projectId: widget.projectId ?? contract?.projectId ?? '',
+          projectTitle: widget.projectTitle ?? contract?.projectTitle ?? '',
+          bidId: '',
+          memberId: widget.memberId ?? contract?.contractor.memberId ?? '',
+        ),
+      ),
+    );
+  }
 }

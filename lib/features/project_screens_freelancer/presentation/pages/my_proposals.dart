@@ -298,25 +298,39 @@ class _MyProposalsState extends State<MyProposals>
                             children: [
                               // Existing proposals
                               ...proposals.map((item) {
-                                // Determine if hourly or fixed based on API response
-                                final isHourly = item.isHourly == "1" || item.isHourly == 1;
-                                final isFixed = item.isHired == "1" || item.isHired == 1;
-                                final isHired = item.isHired == "1" || item.isHired == 1;
+
+                                final isHourly = item.isHourly;
+                                final isHired = item.isHired;
 
                                 return ProposalCard(
                                   title: item.title,
                                   posted: "Posted on ${DateFormatter.formatDateTime(item.postedDate)}",
                                   date: DateFormatter.formatDateTime(item.bidDate),
 
-                                  tag1: isHourly ? "Hourly" : "Fixed",
-                                  tag1Bg: isHourly ? Color(0xFFFDE6BF) : Color(0xFFD7EECE),
-                                  tag1Color: isHourly ? Color(0xFFFFA91D) : Color(0xFF64BE43),
+                                  tag1: item.isHourly
+                                      ? "Hourly"
+                                      : item.isFixed
+                                      ? "Fixed"
+                                      : "N/A",
+
+                                  tag1Bg: item.isHourly
+                                      ? Color(0xFFFDE6BF)
+                                      : item.isFixed
+                                      ? Color(0xFFD7EECE)
+                                      : Colors.grey.shade200,
+
+                                  tag1Color: item.isHourly
+                                      ? Color(0xFFFFA91D)
+                                      : item.isFixed
+                                      ? Color(0xFF64BE43)
+                                      : Colors.grey,
 
                                   tag2: isHired ? "Hired" : "Pending",
                                   tag2Bg: isHired ? Color(0xFFD7EECE) : Color(0xFFFDE6BF),
                                   tag2Color: isHired ? Color(0xFF64BE43) : Color(0xFFFFA91D),
 
                                   hasSubmittedProposal: true,
+                                  isHired: isHired, // ✅ ADD THIS
 
                                   onTap: () {
                                     final job = JobModel.fromProposal(item);

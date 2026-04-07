@@ -71,12 +71,16 @@ class _TermsTabState extends State<TermsTab> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(15, 15, 0, 0),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15, 15, 0, 0),
                 child: CircleAvatar(
                   radius: 22.5,
-                  backgroundImage:
-                  AssetImage("assets/images/profileimg.png"),
+                  backgroundColor: Colors.grey[200],
+                  backgroundImage: (details?.contractor.logo != null &&
+                      details!.contractor.logo!.isNotEmpty)
+                      ? NetworkImage(details!.contractor.logo!)
+                      : const AssetImage("assets/images/profileimg.png")
+                  as ImageProvider,
                 ),
               ),
               const SizedBox(width: 12),

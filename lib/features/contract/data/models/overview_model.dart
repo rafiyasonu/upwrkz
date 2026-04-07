@@ -36,7 +36,7 @@ class ContractOverviewData {
           ? ContractDetails.fromJson(json['contractDetails'])
           : null,
       isOwner: json['is_owner'] ?? 0,
-      reviews: json['reviews'] ?? [],
+      reviews: json['reviews'] is List ? json['reviews'] : [],
       pendingContract: json['pending_contract'] ?? 0,
     );
   }
@@ -146,12 +146,16 @@ class ContractDetails {
       totalApproved: json['total_approved']?.toString() ?? '0',
       totalPending: json['total_pending']?.toString() ?? '0',
       yetToBill: json['yet_to_bill']?.toString() ?? '0',
-      milestones: (json['milestone'] as List? ?? [])
+      milestones: json['milestone'] is List
+          ? (json['milestone'] as List)
           .map((e) => ContractMilestone.fromJson(e))
-          .toList(),
-      disputedMilestone: (json['disputed_milestone'] as List? ?? [])
+          .toList()
+          : [],
+      disputedMilestone: json['disputed_milestone'] is List
+          ? (json['disputed_milestone'] as List)
           .map((e) => DisputedMilestone.fromJson(e))
-          .toList(),
+          .toList()
+          : [],
     );
   }
 }
@@ -209,12 +213,14 @@ class Contractor {
   final String memberName;
   final String memberHeading;
   final String avgRating;
+  final String? logo;
 
   Contractor({
     required this.memberId,
     required this.memberName,
     required this.memberHeading,
     required this.avgRating,
+    this.logo,
   });
 
   factory Contractor.fromJson(Map<String, dynamic> json) {
@@ -223,6 +229,7 @@ class Contractor {
       memberName: json['member_name'] ?? '',
       memberHeading: json['member_heading'] ?? '',
       avgRating: json['avg_rating'] ?? '0',
+      logo: json['logo'],
     );
   }
 }
