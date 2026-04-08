@@ -351,7 +351,28 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
                     const SizedBox(height: 5),
 
                     if (availabilityStatus == AvailabilityStatus.available)
-                      OnboardingDropdownField(
+                      _isLoadingOptions
+                          ? Container(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(
+                            color: Colors.black12,
+                            width: 1,
+                          ),
+                        ),
+                        child: const Center(
+                          child: SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      )
+                          : OnboardingDropdownField(
                         value: availabilityOptions
                             .any((e) => e["name"] == selectedAvailabilityName)
                             ? selectedAvailabilityName
@@ -437,5 +458,4 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
       selectedAvailabilityName = match["name"]; // ❗ no need setState here
     }
   }
-
 }

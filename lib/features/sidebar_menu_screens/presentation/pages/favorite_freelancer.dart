@@ -1,121 +1,276 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
-
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
-import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../../core/widgets/cards/bid_card.dart';
-import '../../../../core/widgets/cards/offer_card.dart';
-import '../../../../core/widgets/header/header.dart';
-import '../../../../core/widgets/sidebar/sidebar.dart';
+import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
+import '../../../../Utils/auth_user.dart';
+import '../../../../core/constants/colors.dart';
+import '../../../../core/routes/smooth_route.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
+class Freelancer {
+  final String id;
+  final String name;
+  final String avatar;
+  final double rating;
+  final String country;
+  final int hourlyRate;
+
+  Freelancer({
+    required this.id,
+    required this.name,
+    required this.avatar,
+    required this.rating,
+    required this.country,
+    required this.hourlyRate,
+  });
+
+  factory Freelancer.fromJson(Map<String, dynamic> json) {
+    return Freelancer(
+      id: json['member_id']?.toString() ?? '',
+      name: json['member_name'] ?? 'Unknown',
+      avatar: json['user_logo'] ?? '',
+      rating: double.tryParse(json['avg_rating']?.toString() ?? '0') ?? 0,
+      country: json['country_name'] ?? 'Unknown',
+      hourlyRate:
+      int.tryParse(json['member_hourly_rate']?.toString() ?? '0') ?? 0,
+    );
+  }
+}
+
 class FavoriteFreelancer extends StatefulWidget {
-  const FavoriteFreelancer({Key? key}) : super(key: key);
+  const FavoriteFreelancer({super.key});
 
   @override
   State<FavoriteFreelancer> createState() => _FavoriteFreelancerState();
 }
 
-class _FavoriteFreelancerState extends State<FavoriteFreelancer>
-    with SingleTickerProviderStateMixin {
-  int selectedIndex = 0; // Profile tab active by default
-  final navItems = buildNavItems();
+class _FavoriteFreelancerState extends State<FavoriteFreelancer> {
+  final AuthUser _authUser = AuthUser();
 
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  List<Freelancer> freelancers = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchFreelancers();
+  }
+
+  Future<void> fetchFreelancers() async {
+    setState(() => isLoading = true);
+
+    final response = await _authUser.callApi(
+      method: "GET",
+      api: "/user/favorite_freelancer",
+      extraQuery: {
+        "page": "1",
+      },
+    );
+
+    if (response != null && response['status'] == 1) {
+      final list = response['response']?['data']?['list'] ?? [];
+
+      freelancers = (list as List)
+          .map((e) => Freelancer.fromJson(e))
+          .toList();
+    }
+
+    setState(() => isLoading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: Color(0xFFF6F4F1), // green background
-      drawer: const Sidebar(),
-      body: Column(
-        children: [
-
-          Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 35, 15, 80),
-            child: Row(
-              children: [
-                /// Back
-                GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(
-                    Icons.arrow_back,
-                    size: 24,
-                    color: Colors.black,
-                  ),
-                ),
-
-                const SizedBox(width: 12),
-
-                /// Title
-                const Text(
-                  "My Favorite Freelancers",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-
-              ],
-            ),
-          ),
-
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: const Color(0xFFF6F4F1),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
+          child: Column(
+            children: [
+              /// HEADER
+              Row(
                 children: [
-                  Center(
-                    child: Image.asset(
-                      "assets/images/empty-box.png",
-                      height: 120,
-                      width: 120,
-                      fit: BoxFit.contain,
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: const Icon(Icons.arrow_back),
+                  ),
+                  const SizedBox(width: 12),
+                  const Text(
+                    "My Favorite Freelancers",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: Text(
-                      "No record found at this moment",
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black54,
-                      ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        smoothRoute(const NotificationScreen()),
+                      );
+                    },
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          height: 40,
+                          width: 40,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xFF1F5F1A), // dark green background
+                          ),
+                          child: const Icon(
+                            Icons.notifications_none,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+
+                        /// Notification Dot
+                        Positioned(
+                          top: -2,
+                          right: -2,
+                          child: Container(
+                            height: 14,
+                            width: 14,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF7ED321), // light green
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                ],
+              ),
+
+              const SizedBox(height: 20),
+
+              /// BODY
+              Expanded(
+                child: isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : freelancers.isEmpty
+                    ? const Center(child: Text("No favorites found"))
+                    : RefreshIndicator(
+                  onRefresh: fetchFreelancers,
+                  child: ListView.builder(
+                    itemCount: freelancers.length,
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding:
+                        const EdgeInsets.only(bottom: 15),
+                        child: FreelancerCard(
+                          freelancer: freelancers[index],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Freelancer Card Widget
+class FreelancerCard extends StatelessWidget {
+  final Freelancer freelancer;
+
+  const FreelancerCard({super.key, required this.freelancer});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        Navigator.push(
+          context,
+          smoothRoute(PublicProfile( memberId: freelancer.id,
+            profileId: freelancer.id,)),
+        );
+      },
+      child: Card(
+        color: Colors.white,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// TOP ROW
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: Colors.grey.shade200,
+                    backgroundImage: freelancer.avatar.isNotEmpty
+                        ? NetworkImage(freelancer.avatar)
+                        : null,
+                    child: freelancer.avatar.isEmpty
+                        ? const Icon(Icons.person)
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
+
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          freelancer.name,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 4),
+
+                        /// Rating
+                        Row(
+                          children: [
+                            const Icon(Icons.star,
+                                size: 14, color: Colors.amber),
+                            const SizedBox(width: 4),
+                            Text(
+                              freelancer.rating.toString(),
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        )
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _sectionTitle(String normal, String bold) {
-    return RichText(
-      text: TextSpan(
-        text: normal,
-        style: const TextStyle(
-          fontSize: 22,
-          color: Colors.black,
-          fontWeight: FontWeight.w600,
-        ),
-        children: [
-          TextSpan(
-            text: bold,
-            style: const TextStyle(
-              color: Colors.green,
-              fontWeight: FontWeight.w800,
-            ),
+              const SizedBox(height: 12),
+
+              /// LOCATION + RATE
+              Row(
+                children: [
+                  const Icon(Icons.location_on,
+                      size: 14, color: Colors.black38),
+                  const SizedBox(width: 4),
+                  Text(freelancer.country),
+                  const Spacer(),
+                  Text(
+                    "\$${freelancer.hourlyRate}/hr",
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

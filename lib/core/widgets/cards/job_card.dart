@@ -1,3 +1,4 @@
+import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../features/job_list/data/models/job_model.dart';
@@ -201,17 +202,10 @@ class JobCard extends StatelessWidget {
 
                 const SizedBox(width: 4),
                 /// HEART BUTTON
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Color(0xFF4C9C2F)),
-                  ),
-                  child: const Icon(
-                    Icons.favorite_border,
-                    color: Color(0xFF4C9C2F),
-                    size: 20,
-                  ),
+                const Icon(
+                  Icons.favorite_border,
+                  color: Color(0xFF4C9C2F),
+                  size: 22,
                 )
               ],
             ),
@@ -338,10 +332,35 @@ class JobCard extends StatelessWidget {
                 Expanded(
                   child: Column(
                     children: [
-                      infoItem(
-                        icon: Icons.flag,
-                        text: job.location,
-                        iconColor: Colors.green,
+                      Row(
+                        children: [
+                          if (job.countryCode.isNotEmpty)
+                            Container(
+                              height: 18,
+                              width: 24,
+                              decoration: BoxDecoration(
+                                color: Colors.green.withOpacity(.15), // ✅ grey background
+                                borderRadius: BorderRadius.circular(0),
+                              ),
+                              alignment: Alignment.center,
+                              child: Padding(
+                                padding: const EdgeInsets.all(1.5),
+                                child: CountryFlag.fromCountryCode(
+                                  job.countryCode.toUpperCase(),
+                                ),
+                              ),
+                            ),
+
+                          if (job.countryCode.isNotEmpty)
+                            const SizedBox(width: 6),
+
+                          Expanded(
+                            child: Text(
+                              job.location,
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          ),
+                        ],
                       ),
 
                       const SizedBox(height: 10),

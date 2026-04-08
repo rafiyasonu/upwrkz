@@ -707,8 +707,9 @@ class _EditProfileState extends State<EditProfile>
           "country": countryCode,
         },
       );
-
+      print('ddd dddd $response');
       if (response != null && response["status"] == 1) {
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text("Profile updated successfully")),
@@ -2933,12 +2934,12 @@ class _EditProfileState extends State<EditProfile>
   String _mapAvailability(String? value) {
     if (value == null || value.isEmpty) return "Not sure";
 
-    switch (value.toLowerCase()) {
-      case "fulltime":
+    switch (value) {
+      case "FullTime":
         return "More than 30 hrs/week";
-      case "parttime":
+      case "PartTime":
         return "Less than 30 hrs/week";
-      case "notsure":
+      case "NotSure":
         return "Not sure";
       default:
         return "Not sure";
@@ -3057,14 +3058,14 @@ String? _mapAvailablePerWeekToKey(dynamic value) {
   if (value == null) return null;
 
   switch (value.toString()) {
-    case "fulltime":
+    case "FullTime":
     case "40":
-      return "fulltime";
-    case "parttime":
+      return "FullTime";
+    case "PartTime":
     case "20":
-      return "parttime";
-    case "notsure":
-      return "notsure";
+      return "PartTime";
+    case "NotSure":
+      return "NotSure";
     default:
       return null;
   }

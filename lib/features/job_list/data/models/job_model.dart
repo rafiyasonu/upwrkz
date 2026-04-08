@@ -9,6 +9,7 @@ class JobModel {
   final String budget;
   final String projectType;
   final String location;
+  final String countryCode;
   final int proposals;
   final String postedAgo;
   final bool isPaymentVerified;
@@ -24,6 +25,7 @@ class JobModel {
     required this.budget,
     required this.projectType,
     required this.location,
+    required this.countryCode,
     required this.proposals,
     required this.postedAgo,
     required this.isPaymentVerified,
@@ -51,6 +53,7 @@ class JobModel {
           ? 'Not sure'
           : json['project_type_name'],
       location: json['clientInfo']?['client_address']?['country'] ?? '',
+      countryCode: json['clientInfo']?['client_address']?['country_code_short'] ?? '',
       proposals: json['total_proposal'] ?? 0,
 
       // ✅ Derived / UI-friendly fields
@@ -89,6 +92,7 @@ class JobModel {
       projectType: "",
       location: "",
       proposals: 0,
+      countryCode: '',
       postedAgo: "",
       isPaymentVerified: true,
       price: "",

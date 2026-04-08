@@ -60,7 +60,7 @@ extension AllPostingToJobMapper on AllPostingModel {
 
       // ❗ Not available
       location: "",
-
+      countryCode: "",
       // Mapping closest meaning
       proposals: bids,
 

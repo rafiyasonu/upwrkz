@@ -48,7 +48,7 @@ class FreelancerService {
       method: "GET",
       api: "/findtalents",
       data: query,
-      requireAuth: false,
+      requireAuth: true,
     );
 
     final list = response?['response']?['data']?['list'];
@@ -56,4 +56,26 @@ class FreelancerService {
 
     return list.map((e) => Freelancer.fromJson(e)).toList();
   }
+
+  static Future<bool> toggleFavorite({
+    required String memberId,
+    required bool isCurrentlyFav,
+  }) async {
+    try {
+      final response = await AuthUser().callApi(
+        method: "POST",
+        api: "/user/favorite",
+        data: {
+          "favorite_member_id": memberId,
+          "action": isCurrentlyFav ? "remove" : "add",
+        },
+        requireAuth: true,
+      );
+
+      return response?['status'] == 1;
+    } catch (e) {
+      return false;
+    }
+  }
+
 }

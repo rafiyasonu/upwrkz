@@ -22,6 +22,8 @@ class Freelancer {
   });
 
   factory Freelancer.fromJson(Map<String, dynamic> json) {
+    print("RAW is_fav: ${json['is_fav']}");
+    print("PARSED isFav: ${json['is_fav'].toString() == "1"}");
     return Freelancer(
       id: json['member_id']?.toString() ?? '',
       name: json['member_name'] ?? '',
@@ -30,7 +32,10 @@ class Freelancer {
       avatar: json['user_logo'] ?? '',
       rating: double.tryParse(json['avg_rating']?.toString() ?? '0') ?? 0,
       successRate: int.tryParse(json['success_rate']?.toString() ?? '0') ?? 0,
-      isFav: json['is_fav'] == 1,
+
+      // ✅ FIXED LINE
+      isFav: json['is_fav'].toString() == "1",
+
       skills: (json['user_skill'] as List? ?? [])
           .map((e) => e['skill_name'].toString())
           .toList(),

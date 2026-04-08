@@ -7,11 +7,9 @@ import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/job_card.dart';
 import '../../../../core/widgets/job_list/filter_bottom_sheet.dart';
-import '../../../bottom_navigation/base_nav_screen.dart';
-import '../../../dashboard/presentation/pages/freelancer_dashboard.dart';
+
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/job_model.dart';
-import '../../services/job_filter_service.dart';
 import '../../services/job_service.dart';
 
 class JobList extends StatefulWidget {
