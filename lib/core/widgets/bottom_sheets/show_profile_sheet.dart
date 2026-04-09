@@ -23,6 +23,11 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
   SidebarProfileModel? profile;
   bool isLoading = true;
 
+  // Add a static cache to prevent multiple fetches
+  static SidebarProfileModel? _cachedProfile;
+  static String? _cachedMemberType;
+  static bool _isFetching = false;
+
   @override
   void initState() {
     super.initState();
@@ -30,6 +35,21 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
   }
 
   Future<void> _loadProfileFromStorage() async {
+    // Return cached data if available
+    if (_cachedProfile != null && _cachedMemberType != null) {
+      setState(() {
+        profile = _cachedProfile;
+        memberType = _cachedMemberType;
+        isLoading = false;
+      });
+      return;
+    }
+
+    // Prevent multiple simultaneous fetches
+    if (_isFetching) return;
+
+    _isFetching = true;
+
     try {
       final prefs = await SharedPreferences.getInstance();
       final memberDataString = prefs.getString('member_data');
@@ -43,44 +63,74 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
 
         if (memberData["status"] == 1 && memberData["response"] != null) {
 
-          final userData = memberData["response"];
+          // 🔥 FIX: Handle both response structures
+          final responseData = memberData["response"];
+          final userData = responseData.containsKey("data") ? responseData["data"] : responseData;
 
-          print('🟢 Response object: $userData');
+          print('🟢 Extracted userData: $userData');
 
-          profile = SidebarProfileModel(
-            name: userData['member_name'] ?? userData['data']['profile_name'] ?? 'No Name',
-            designation: (userData['data']?['member_type'] == 'C')
-                ? 'Client'
-                : (userData['member_heading'] ?? 'No designation'),
-            image: userData['logo'] ?? userData['data']['logo']  ?? '',
+          // 🔥 FIX: Get the correct fields based on structure
+          final String userName;
+          final String userImage;
+          final String memberTypeValue;
+
+          // Check if we have nested data structure (employer) or flat structure (freelancer)
+          if (responseData.containsKey("data")) {
+            // Employer structure (nested)
+            userName = userData['profile_name'] ?? 'No Name';
+            userImage = userData['logo'] ?? '';
+            memberTypeValue = userData['member_type'] ?? 'C';
+          } else {
+            // Freelancer structure (flat)
+            userName = userData['member_name'] ?? 'No Name';
+            userImage = userData['logo'] ?? '';
+            memberTypeValue = userData['member_heading']?.isNotEmpty == true ? 'F' : 'C';
+          }
+
+          final newProfile = SidebarProfileModel(
+            name: userName,
+            designation: memberTypeValue == 'C' ? 'Client' : (userData['member_heading'] ?? 'Freelancer'),
+            image: userImage,
           );
 
-          final isEmployer = userData['is_employer']?.toString() ?? '0';
+          // Get is_employer from the appropriate location
+          final isEmployer = userData['is_employer']?.toString() ??
+              (memberTypeValue == 'C' ? '1' : '0');
 
           print('🟢 is_employer from API: $isEmployer');
 
-// Store locally if you still want
           memberType = isEmployer;
-
-// 🔥 MOST IMPORTANT — Sync with session
           userSession.isFreelancer.value = isEmployer == '0';
 
           print('✅ isFreelancer (session): ${userSession.isFreelancer.value}');
 
-          setState(() => isLoading = false);
+          // Cache the data
+          _cachedProfile = newProfile;
+          _cachedMemberType = isEmployer;
+
+          if (mounted) {
+            setState(() {
+              profile = newProfile;
+              isLoading = false;
+            });
+          }
         } else {
           print('❌ Status not 1 or response null');
-          isLoading = false;
+          if (mounted) setState(() => isLoading = false);
         }
       } else {
         print('❌ member_data is empty or null');
-        isLoading = false;
+        if (mounted) setState(() => isLoading = false);
       }
     } catch (e) {
       print('❌ Error loading profile: $e');
-      setState(() {
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    } finally {
+      _isFetching = false;
     }
   }
 
@@ -150,6 +200,10 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
               await prefs.remove('member_data');
               await prefs.remove('member_type');
               await prefs.remove('profile_image');
+
+              // Clear cache on logout
+              _cachedProfile = null;
+              _cachedMemberType = null;
 
               userSession.isFreelancer.value = false;
 

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,8 +18,33 @@ Future<List<BottomNavItem>> buildNavItems() async {
   final prefs = await SharedPreferences.getInstance();
 
   final memberType = prefs.getString('member_type');
-  final profileImage = prefs.getString('logo'); // ✅ FIXED
-  final userName = prefs.getString('profile_name');
+
+  // 🔥 FIX: Get profile image from correct location
+  String? profileImage;
+  String? userName;
+
+  final memberDataString = prefs.getString('member_data');
+  if (memberDataString != null && memberDataString.isNotEmpty) {
+    final memberData = jsonDecode(memberDataString);
+    if (memberData["status"] == 1 && memberData["response"] != null) {
+      final responseData = memberData["response"];
+
+      // Handle both nested and flat structures
+      if (responseData.containsKey("data")) {
+        // Employer structure
+        profileImage = responseData["data"]["logo"];
+        userName = responseData["data"]["profile_name"];
+      } else {
+        // Freelancer structure
+        profileImage = responseData["logo"];
+        userName = responseData["member_name"];
+      }
+    }
+  }
+
+  // Fallback to direct prefs if needed
+  profileImage ??= prefs.getString('logo');
+  userName ??= prefs.getString('profile_name');
 
   String profileLabel = "Profile";
 

@@ -17,7 +17,9 @@ import '../../../../core/widgets/cards/activity_card.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
 import '../../../../core/widgets/cards/offer_card.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../authentication/presentation/pages/verify_profile.dart';
 import '../../../job_list/data/models/job_model.dart';
+import '../../../job_list/presentation/pages/job_list.dart';
 import '../../../job_list/presentation/pages/milestone_submit_proposal.dart';
 import '../../../job_list/presentation/pages/project_details.dart';
 import '../../../project_screens_freelancer/data/models/offer_model.dart';
@@ -61,6 +63,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   String get totalHours => stats?["total_working_hour"]?.toString() ?? "0";
 
+  // UPDATED: Returns raw name without any processing
   String get memberName {
     try {
       if (dashboardData == null) {
@@ -76,14 +79,8 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
         return "User";
       }
 
-      String name = rawName.toString();
-      // Remove " New" suffix if present
-      if (name.endsWith(" New")) {
-        name = name.substring(0, name.length - 4);
-      }
-
-      print("Processed member name: '$name'");
-      return name;
+      // Return the raw name as-is without removing " New" or any other processing
+      return rawName.toString();
     } catch (e) {
       print("Error getting member name: $e");
       return "User";
@@ -284,148 +281,218 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                 const SizedBox(height: 22),
 
                 // Search Bar
-                Container(
-                  height: 46,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.20),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.search, color: Colors.white70),
-                      SizedBox(width: 10),
-                      Text(
-                        "Search Jobs...",
-                        style: TextStyle(color: Colors.white70, fontSize: 15),
-                      ),
-                    ],
+                // Search Bar - Replace your existing search bar with this:
+                GestureDetector(
+                  onTap: () {
+                    // Navigate to Job List screen when tapped
+                    Navigator.push(
+                      context,
+                      smoothRoute(const JobList()),
+                    );
+                  },
+                  child: Container(
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.20),
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.search, color: Colors.white70),
+                        SizedBox(width: 10),
+                        Text(
+                          "Search Jobs...",
+                          style: TextStyle(color: Colors.white70, fontSize: 15),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
 
                 const SizedBox(height: 22),
 
-                // Profile Card
                 Container(
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  child: Row(
+                  child: Column(
                     children: [
-                      // Profile Image with Progress
-                      Stack(
-                        alignment: Alignment.center,
+                      // Top row with profile image, name, and edit button
+                      Row(
                         children: [
-                          SizedBox(
-                            height: 45,
-                            width: 45,
-                            child: CircularProgressIndicator(
-                              value: (double.tryParse(successRate) ?? 0) / 100,
-                              strokeWidth: 6,
-                              backgroundColor: const Color(0xFFC7FFB2),
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Color(0xFF64BE43),
-                              ),
-                            ),
-                          ),
-                          CircleAvatar(
-                            radius: 22,
-                            backgroundColor: Colors.grey.shade200,
-                            backgroundImage: profileImage.isNotEmpty
-                                ? NetworkImage(profileImage)
-                                : null,
-                            child: profileImage.isEmpty
-                                ? const Icon(
-                              Icons.person,
-                              size: 24,
-                              color: Colors.grey,
-                            )
-                                : null,
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(width: 10),
-
-                      // Name and Heading
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    memberName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 15,
-                                    ),
+                          // Profile Image with Progress
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              SizedBox(
+                                height: 45,
+                                width: 45,
+                                child: CircularProgressIndicator(
+                                  value: (double.tryParse(successRate) ?? 0) / 100,
+                                  strokeWidth: 6,
+                                  backgroundColor: const Color(0xFFC7FFB2),
+                                  valueColor: const AlwaysStoppedAnimation<Color>(
+                                    Color(0xFF64BE43),
                                   ),
                                 ),
-                                const SizedBox(width: 4),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFC7FFB2),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    "$successRate%",
-                                    style: const TextStyle(
-                                      color: Colors.green,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
+                              ),
+                              CircleAvatar(
+                                radius: 22,
+                                backgroundColor: Colors.grey.shade200,
+                                backgroundImage: profileImage.isNotEmpty
+                                    ? NetworkImage(profileImage)
+                                    : null,
+                                child: profileImage.isEmpty
+                                    ? const Icon(
+                                  Icons.person,
+                                  size: 24,
+                                  color: Colors.grey,
+                                )
+                                    : null,
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(width: 10),
+
+                          // Name and Heading
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        memberName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 15,
+                                        ),
+                                      ),
                                     ),
+                                    const SizedBox(width: 4),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFC7FFB2),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(
+                                        "$successRate%",
+                                        style: const TextStyle(
+                                          color: Colors.green,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  memberHeading,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.black54,
+                                    fontSize: 13,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 1),
-                            Text(
-                              memberHeading,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 13,
+                          ),
+
+                          // Edit Button
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                smoothRoute(const EditProfile()),
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade200,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.edit,
+                                size: 20,
+                                color: AppColors.primary,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
 
-                      // Edit Button
+                      const SizedBox(height: 14),
+
+                      // NEW: Verify Profile Button
                       GestureDetector(
                         onTap: () {
+                          // Navigate to Verify Profile screen
                           Navigator.push(
                             context,
-                            smoothRoute(const EditProfile()),
+                            smoothRoute(const VerifyProfile()),
                           );
                         },
                         child: Container(
-                          padding: const EdgeInsets.all(10),
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade200,
-                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color(0xFF833AB4), // reddish
+                                Color(0xFFFD1D1D), // orange
+                                Color(0xFFFCB045), // orange
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF4C9C2F).withOpacity(0.3),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
-                          child: const Icon(
-                            Icons.edit,
-                            size: 20,
-                            color: AppColors.primary,
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.verified_user,
+                                color: Colors.white,
+                                size: 16,
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                "Verify your Profile",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
+
               ],
             ),
           ),

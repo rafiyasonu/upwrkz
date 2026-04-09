@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/application_details.dart';
+import 'package:upwrkz/features/freelancer_list/presentation/pages/freelancer_list.dart';
 import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_contract.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -201,22 +202,31 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                 const SizedBox(height: 22),
 
                 // Search Bar
-                Container(
-                  height: 46,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.20),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.search, color: Colors.white70),
-                      SizedBox(width: 10),
-                      Text(
-                        "Search Freelancers...",
-                        style: TextStyle(color: Colors.white70, fontSize: 15),
-                      ),
-                    ],
+                GestureDetector(
+                  onTap: () {
+                    // Navigate to Job List screen when tapped
+                    Navigator.push(
+                      context,
+                      smoothRoute(const FreelancerList()),
+                    );
+                  },
+                  child: Container(
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.20),
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.search, color: Colors.white70),
+                        SizedBox(width: 10),
+                        Text(
+                          "Search Freelancers...",
+                          style: TextStyle(color: Colors.white70, fontSize: 15),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
 
