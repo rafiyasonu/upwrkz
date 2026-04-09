@@ -151,7 +151,8 @@ class AuthUser {
       }
 
       debugPrint('📥 API Response Status: ${response.statusCode}');
-
+      print("🟡 Status Code: ${response.statusCode}");
+      print("🟢 Response Body: ${response.body}");
       // Handle 401 Unauthorized - session expired
       if (response.statusCode == 401) {
         debugPrint('❌ Session expired - clearing session');
@@ -171,8 +172,9 @@ class AuthUser {
       final responseBody = jsonDecode(response.body);
       return responseBody;
 
-    } catch (e) {
-      debugPrint('❌ API Error: $e');
+    } catch (e, stack) {
+      print("❌ ERROR: $e");
+      print("📍 STACK: $stack");
       return {
         "status": 0,
         "message": "Unexpected error occurred: ${e.toString()}"

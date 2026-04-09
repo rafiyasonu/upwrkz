@@ -24,9 +24,7 @@ class SessionManager {
       countryName: data["country_name"],
       authToken: prefs.getString("member_token"),
     );
-
   }
-
 
   static Future<void> clearSession() async {
     final prefs = await SharedPreferences.getInstance();

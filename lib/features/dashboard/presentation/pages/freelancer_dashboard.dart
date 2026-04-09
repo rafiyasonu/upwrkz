@@ -3,9 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_list.dart';
-import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
-import 'package:upwrkz/features/dashboard/presentation/pages/bid_list.dart';
 import 'package:upwrkz/features/profile/presentation/pages/edit_profile.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
@@ -46,6 +43,10 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   Map<String, dynamic>? dashboardData;
+
+  bool isVerified = false;
+  bool isDocSubmitted = false;
+  bool isVerificationLoading = true;
 
   List notifications = [];
   List contracts = [];
@@ -103,10 +104,45 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   final OfferActionService _offerActionService = OfferActionService();
 
+  Future<void> fetchVerificationStatus() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final hasSubmitted = prefs.getBool("has_submitted_docs") ?? false;
+
+      final res = await AuthUser().callApi(
+        method: "GET",
+        api: "/user/profile_verification",
+        extraQuery: {
+          "member_id": "1",
+          "originatesoft_lang": "en",
+        },
+      );
+
+      if (res["status"] == 1) {
+        final data = res["response"]["data"];
+
+        setState(() {
+          isVerified = data["is_doc_verified"]?.toString() == "1";
+
+          /// ✅ CORRECT LOGIC
+          isDocSubmitted = hasSubmitted && !isVerified;
+
+          isVerificationLoading = false;
+        });
+      } else {
+        setState(() => isVerificationLoading = false);
+      }
+    } catch (e) {
+      print("Verification API error: $e");
+      setState(() => isVerificationLoading = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     fetchDashboard();
+    fetchVerificationStatus(); // ✅ ADD THIS
   }
 
   Future<void> fetchDashboard() async {
@@ -437,58 +473,75 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                       const SizedBox(height: 14),
 
-                      // NEW: Verify Profile Button
-                      GestureDetector(
-                        onTap: () {
-                          // Navigate to Verify Profile screen
-                          Navigator.push(
-                            context,
-                            smoothRoute(const VerifyProfile()),
-                          );
-                        },
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFF833AB4), // reddish
-                                Color(0xFFFD1D1D), // orange
-                                Color(0xFFFCB045), // orange
+                      if (isVerificationLoading)
+                        const SizedBox() // 👈 hide everything while loading
+
+                      else if (isVerified)
+                        const SizedBox()
+
+                      else if (isDocSubmitted)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.shade50,
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.access_time, color: Colors.orange, size: 18),
+                                SizedBox(width: 8),
+                                Text(
+                                  "Verification is under process",
+                                  style: TextStyle(
+                                    color: Colors.orange,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ],
                             ),
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF4C9C2F).withOpacity(0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.verified_user,
-                                color: Colors.white,
-                                size: 16,
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                "Verify your Profile",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                          )
+
+                        else
+                          GestureDetector(
+                            onTap: () async {
+                              await Navigator.push(
+                                context,
+                                smoothRoute(const VerifyProfile()),
+                              );
+                              fetchDashboard();
+                              fetchVerificationStatus(); // ✅ ALSO REFRESH THIS
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFF833AB4),
+                                    Color(0xFFFD1D1D),
+                                    Color(0xFFFCB045),
+                                  ],
                                 ),
+                                borderRadius: BorderRadius.circular(30),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
+                              child: const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.verified_user, color: Colors.white, size: 16),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    "Verify your Profile",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
                     ],
                   ),
                 ),

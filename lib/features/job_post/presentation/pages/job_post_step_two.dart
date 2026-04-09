@@ -140,7 +140,6 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Color(0xFFF6F4F1), // Light green background
-      drawer: const Sidebar(),
       body: SafeArea(
         child: Column(
           children: [

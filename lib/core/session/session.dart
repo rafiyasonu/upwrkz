@@ -47,7 +47,9 @@ class UserSession {
       final isFreelancerValue = prefs.getBool('is_freelancer') ?? true;
       isFreelancer.value = isFreelancerValue;
 
-      debugPrint('📱 Session initialized - Member ID: $_memberId, Logged In: ${_memberId != null}');
+      debugPrint(
+        '📱 Session initialized - Member ID: $_memberId, Logged In: ${_memberId != null}',
+      );
     } catch (e) {
       debugPrint('❌ Error initializing session: $e');
     }
@@ -74,8 +76,10 @@ class UserSession {
       if (name != null) await prefs.setString('name', name);
       if (username != null) await prefs.setString('username', username);
       if (email != null) await prefs.setString('email', email);
-      if (countryCode != null) await prefs.setString('country_code', countryCode);
-      if (countryName != null) await prefs.setString('country_name', countryName);
+      if (countryCode != null)
+        await prefs.setString('country_code', countryCode);
+      if (countryName != null)
+        await prefs.setString('country_name', countryName);
       if (authToken != null) await prefs.setString('auth_token', authToken);
       if (userType != null) await prefs.setString('user_type', userType);
 

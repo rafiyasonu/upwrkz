@@ -24,6 +24,7 @@ class PillDescriptionField extends StatelessWidget {
         ),
       ),
       child: TextField(
+        textCapitalization: TextCapitalization.sentences,
         controller: controller,
         maxLines: maxLines,
         decoration: InputDecoration(

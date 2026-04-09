@@ -9,24 +9,20 @@ Route smoothRoute(Widget page) {
       final isReverse = animation.status == AnimationStatus.reverse;
 
       if (isReverse) {
-        return FadeTransition(
-          opacity: animation,
-          child: child,
-        );
+        return FadeTransition(opacity: animation, child: child);
       }
 
       const begin = Offset(1.0, 0.0);
       const end = Offset.zero;
 
-      final slideTween = Tween(begin: begin, end: end)
-          .chain(CurveTween(curve: Curves.easeOut));
+      final slideTween = Tween(
+        begin: begin,
+        end: end,
+      ).chain(CurveTween(curve: Curves.easeOut));
 
       return SlideTransition(
         position: animation.drive(slideTween),
-        child: FadeTransition(
-          opacity: animation,
-          child: child,
-        ),
+        child: FadeTransition(opacity: animation, child: child),
       );
     },
   );

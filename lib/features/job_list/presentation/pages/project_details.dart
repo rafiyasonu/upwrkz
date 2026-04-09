@@ -193,18 +193,18 @@ class _JobDetailsState extends State<JobDetails> {
                               ],
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Color(0xFF4C9C2F)),
-                            ),
-                            child: const Icon(
-                              Icons.favorite_border,
-                              color: Color(0xFF4C9C2F),
-                              size: 20,
-                            ),
-                          )
+                          // Container(
+                          //   padding: const EdgeInsets.all(6),
+                          //   decoration: BoxDecoration(
+                          //     shape: BoxShape.circle,
+                          //     border: Border.all(color: Color(0xFF4C9C2F)),
+                          //   ),
+                          //   child: const Icon(
+                          //     Icons.favorite_border,
+                          //     color: Color(0xFF4C9C2F),
+                          //     size: 20,
+                          //   ),
+                          // )
                         ],
                       ),
                       const SizedBox(height: 4),

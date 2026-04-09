@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:dotted_border/dotted_border.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
@@ -229,7 +230,6 @@ class _VerifyProfileState extends State<VerifyProfile> {
                 final isSubmitted = await submitDocuments();
 
                 Navigator.pop(context); // remove loader
-
                 if (isSubmitted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -237,12 +237,10 @@ class _VerifyProfileState extends State<VerifyProfile> {
                       content: Text(
                         "✅ Documents submitted successfully!\nYour verification is under review.",
                       ),
-                      duration: Duration(seconds: 3),
                     ),
                   );
 
-                  /// BACK TO DASHBOARD
-                  Navigator.pop(context);
+                  Navigator.pop(context); // go back
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text("Submission failed. Try again.")),

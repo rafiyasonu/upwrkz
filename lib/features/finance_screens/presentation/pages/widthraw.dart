@@ -146,7 +146,6 @@ class _WithdrawState extends State<Withdraw> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Color(0xFFF6F4F1),
-      drawer: const Sidebar(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

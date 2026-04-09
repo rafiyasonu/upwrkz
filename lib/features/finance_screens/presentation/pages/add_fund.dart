@@ -238,7 +238,12 @@ class _AddFundState extends State<AddFund> {
       await _subscribeToPaymentChannel();
       
       // Show bottom modal with WebView
-      _showPaymentWebViewModal(url);
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PaymentWebViewScreen(url: url),
+        ),
+      );
       
     } catch (e) {
       print('Error processing payment: $e');
@@ -252,6 +257,8 @@ class _AddFundState extends State<AddFund> {
       }
     }
   }
+
+
 
   void _showPaymentWebViewModal(String url) {
     setState(() {
@@ -637,227 +644,12 @@ class _AddFundState extends State<AddFund> {
                                 ),
                         ),
                       ),
-
-                      // Connection status (for debugging - remove in production)
-                      // const SizedBox(height: 20),
-                      // Container(
-                      //   padding: const EdgeInsets.all(12),
-                      //   decoration: BoxDecoration(
-                      //     color: Colors.grey.shade100,
-                      //     borderRadius: BorderRadius.circular(8),
-                      //   ),
-                      //   child: Column(
-                      //     crossAxisAlignment: CrossAxisAlignment.start,
-                      //     children: [
-                      //       Text(
-                      //         'Pusher Status:',
-                      //         style: TextStyle(
-                      //           fontSize: 12,
-                      //           color: Colors.grey.shade700,
-                      //           fontWeight: FontWeight.w600,
-                      //         ),
-                      //       ),
-                      //       const SizedBox(height: 4),
-                      //       Row(
-                      //         children: [
-                      //           Container(
-                      //             width: 10,
-                      //             height: 10,
-                      //             decoration: BoxDecoration(
-                      //               shape: BoxShape.circle,
-                      //               color: _isPusherConnected ? Colors.green : Colors.red,
-                      //             ),
-                      //           ),
-                      //           const SizedBox(width: 8),
-                      //           Text(
-                      //             _isPusherConnected ? 'Connected' : 'Disconnected',
-                      //             style: TextStyle(
-                      //               fontSize: 12,
-                      //               color: _isPusherConnected ? Colors.green : Colors.red,
-                      //             ),
-                      //           ),
-                      //         ],
-                      //       ),
-                      //       if (_isPusherSubscribed) ...[
-                      //         const SizedBox(height: 4),
-                      //         Row(
-                      //           children: [
-                      //             Container(
-                      //               width: 10,
-                      //               height: 10,
-                      //               decoration: const BoxDecoration(
-                      //                 shape: BoxShape.circle,
-                      //                 color: AppColors.primary,
-                      //               ),
-                      //             ),
-                      //             const SizedBox(width: 8),
-                      //             Text(
-                      //               'Subscribed to payment channel',
-                      //               style: TextStyle(
-                      //                 fontSize: 12,
-                      //                 color: AppColors.primary,
-                      //               ),
-                      //             ),
-                      //           ],
-                      //         ),
-                      //       ],
-                      //     ],
-                      //   ),
-                      // ),
-                      //
-                      // const SizedBox(height: 100),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-
-          // Bottom Modal with WebView
-          if (_showWebViewModal)
-            Positioned.fill(
-              child: Container(
-                color: Colors.black.withOpacity(0.5),
-                child: Column(
-                  children: [
-                    // Top spacing
-                    SizedBox(height: MediaQuery.of(context).padding.top),
-
-                    // WebView Container - Takes full width
-                    Expanded(
-                      child: Container(
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(20),
-                            topRight: Radius.circular(20),
-                          ),
-                        ),
-                        child: Column(
-                          children: [
-                            // Modal Header
-                            Container(
-                              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(20),
-                                  topRight: Radius.circular(20),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text(
-                                    'Payment Gateway',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                  IconButton(
-                                    onPressed: _closeWebViewModal,
-                                    icon: const Icon(Icons.close, size: 24),
-                                    color: Colors.black54,
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // WebView with loading indicator
-                            Expanded(
-                              child: Stack(
-                                children: [
-                                  if (_webViewController != null)
-                                    WebViewWidget(
-                                      controller: _webViewController!,
-                                    ),
-
-                                  // Loading overlay
-                                  if (_isWebViewLoading)
-                                    Container(
-                                      color: Colors.white,
-                                      child: const Center(
-                                        child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            CircularProgressIndicator(
-                                              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-                                            ),
-                                            SizedBox(height: 16),
-                                            Text(
-                                              'Loading payment gateway...',
-                                              style: TextStyle(
-                                                color: Colors.black54,
-                                                fontSize: 16,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-
-                            // Bottom navigation for WebView (optional)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border(
-                                  top: BorderSide(
-                                    color: Colors.grey.shade300,
-                                    width: 1,
-                                  ),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  IconButton(
-                                    onPressed: () {
-                                      if (_webViewController != null) {
-                                        _webViewController!.goBack();
-                                      }
-                                    },
-                                    icon: const Icon(Icons.arrow_back),
-                                    tooltip: 'Go back',
-                                  ),
-                                  IconButton(
-                                    onPressed: () {
-                                      if (_webViewController != null) {
-                                        _webViewController!.reload();
-                                      }
-                                    },
-                                    icon: const Icon(Icons.refresh),
-                                    tooltip: 'Reload',
-                                  ),
-                                  IconButton(
-                                    onPressed: _closeWebViewModal,
-                                    icon: const Icon(Icons.cancel_outlined),
-                                    color: Colors.red,
-                                    tooltip: 'Cancel payment',
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -934,4 +726,58 @@ Widget _sectionTitle(String normal, String bold) {
       ],
     ),
   );
+}
+
+class PaymentWebViewScreen extends StatefulWidget {
+  final String url;
+
+  const PaymentWebViewScreen({super.key, required this.url});
+
+  @override
+  State<PaymentWebViewScreen> createState() => _PaymentWebViewScreenState();
+}
+
+class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
+  late final WebViewController controller;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+
+    controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) {
+            setState(() => isLoading = true);
+          },
+          onPageFinished: (_) {
+            setState(() => isLoading = false);
+          },
+        ),
+      )
+      ..loadRequest(Uri.parse(widget.url));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // ✅ Minimal UI (important!)
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: const Text("Secure Payment"),
+      ),
+      body: Stack(
+        children: [
+          WebViewWidget(controller: controller),
+
+          if (isLoading)
+            const Center(child: CircularProgressIndicator()),
+        ],
+      ),
+    );
+  }
 }

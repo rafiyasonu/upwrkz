@@ -177,7 +177,6 @@ class _AllPostingState extends State<AllPosting> {
       child: Scaffold(
         key: _scaffoldKey,
         backgroundColor: Color(0xFFF6F4F1),
-        drawer: const Sidebar(),
         body: Column(
           children: [
             Padding(

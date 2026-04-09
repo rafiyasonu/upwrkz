@@ -133,14 +133,17 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
       });
       print("upload name: $attachmentOriginalName");
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("File uploaded successfully")),
+        const SnackBar(
+          backgroundColor: Colors.green,
+            content: Text("File uploaded successfully")),
       );
     }
     else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            response?["response"]?["error"] ?? "File upload failed",
+            // response?["response"]?["error"] ?? "File upload failed",
+           "File upload failed",
           ),
         ),
       );

@@ -3,20 +3,20 @@ import 'package:flutter/material.dart';
 class AppColors {
   // Brand Colors (from your app & logo)
   // static const Color primary = Color(0xFF64BE43);
-  static const Color primary = Color(0xFF255812); // Pink accent (main brand)
-  static const Color secondary = Color(0xFFFFA91D); // Light pink tint
+  static const Color primary = Color(0xFF255812);
+  static const Color secondary = Color(0xFFFFA91D);
 
   // Backgrounds
-  static const Color backgroundColor = Color(0xFFF3FEF0); // Very light pinkish white
-  static const Color cardColor = Colors.white; // For white cards
+  static const Color backgroundColor = Color(0xFFF3FEF0);
+  static const Color cardColor = Colors.white;
 
   // Text Colors
-  static const Color textColor = Colors.black54; // Main dark text
-  static const Color subtitleColor = Color(0xFF757575); // Secondary text
+  static const Color textColor = Colors.black54;
+  static const Color subtitleColor = Color(0xFF757575);
 
   // Buttons
-  static const Color buttonPrimary = Color(0xFF64BE43); // Same as primary
-  static const Color buttonSecondaryColor = Color(0xFFFFFFFF); // Gray secondary button
+  static const Color buttonPrimary = Color(0xFF64BE43);
+  static const Color buttonSecondaryColor = Color(0xFFFFFFFF);
 
   // Status / System colors
   static const Color success = Color(0xFF4CAF50);

@@ -122,7 +122,6 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Color(0xFFF6F4F1),
-      drawer: const Sidebar(),
 
       body: SafeArea(
         child: Column(

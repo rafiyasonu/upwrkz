@@ -7,8 +7,7 @@ class PusherService {
   factory PusherService() => _instance;
   PusherService._internal();
 
-  final PusherChannelsFlutter _pusher =
-  PusherChannelsFlutter.getInstance();
+  final PusherChannelsFlutter _pusher = PusherChannelsFlutter.getInstance();
 
   bool _initialized = false;
 

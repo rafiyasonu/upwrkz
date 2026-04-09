@@ -35,6 +35,7 @@ class OnboardingTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextField(
+          textCapitalization: TextCapitalization.sentences,
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
