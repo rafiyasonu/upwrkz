@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../data/models/job_model.dart';
 
 class JobService {
@@ -11,10 +13,20 @@ class JobService {
     Map<String, dynamic>? filters,
   }) async {
 
+    // ---------- GET MEMBER ID ----------
+    final prefs = await SharedPreferences.getInstance();
+    final memberId = prefs.getString("member_id");
+
+    if (memberId == null || memberId.isEmpty) {
+      debugPrint("❌ No member_id found");
+      return [];
+    }
+
     // ---------- BASE PARAMS ----------
     final Map<String, String> queryParams = {
       "page": page.toString(),
       "originatesoft_lang": "en",
+      "order_by": "latest",
     };
 
     // ---------- APPLY FILTERS ----------
@@ -27,7 +39,7 @@ class JobService {
     }
 
     // ---------- FINAL URL ----------
-    final uri = Uri.parse("$_baseUrl/project/list")
+    final uri = Uri.parse("$_baseUrl/project/list/$memberId")
         .replace(queryParameters: queryParams);
 
     debugPrint("✅ FINAL JOB URL:");
@@ -35,6 +47,8 @@ class JobService {
 
     // ---------- API CALL ----------
     final response = await http.get(uri);
+
+    debugPrint("📦 RESPONSE: ${response.body}");
 
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
@@ -46,7 +60,10 @@ class JobService {
       final List list = data["list"] ?? [];
 
       return list
-          .map<JobModel>((e) => JobModel.fromJson(e))
+          .map<JobModel>((e) {
+        debugPrint("❤️ is_fav: ${e["is_fav"]}");
+        return JobModel.fromJson(e);
+      })
           .toList();
     } else {
       throw Exception(

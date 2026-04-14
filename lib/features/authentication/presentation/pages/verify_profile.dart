@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:dotted_border/dotted_border.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -40,64 +42,231 @@ class _VerifyProfileState extends State<VerifyProfile> {
   String? uploadedIdFile;
   String? uploadedAddressFile;
 
-  Future<void> pickFile({required bool isIdProof}) async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
+  // Track upload status for each file
+  bool isIdUploading = false;
+  bool isAddressUploading = false;
+  bool isIdUploaded = false;
+  bool isAddressUploaded = false;
 
-    if (result != null && result.files.single.path != null) {
-      File file = File(result.files.single.path!);
+  Future<void> pickFile({required bool isIdProof}) async {
+    debugPrint("📂 ========== PICK FILE STARTED ==========");
+    debugPrint("📂 Document type: ${isIdProof ? 'ID Proof' : 'Address Proof'}");
+
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+      );
+
+      if (result != null && result.files.single.path != null) {
+        File file = File(result.files.single.path!);
+
+        // Get file size
+        int fileSizeInBytes = await file.length();
+        double fileSizeInKB = fileSizeInBytes / 1024;
+        double fileSizeInMB = fileSizeInKB / 1024;
+
+        debugPrint("📂 File picked successfully:");
+        debugPrint("   - Name: ${result.files.single.name}");
+        debugPrint("   - Path: ${result.files.single.path}");
+        debugPrint("   - Size: ${fileSizeInBytes} bytes (${fileSizeInKB.toStringAsFixed(2)} KB / ${fileSizeInMB.toStringAsFixed(2)} MB)");
+        debugPrint("   - Extension: ${result.files.single.extension ?? 'unknown'}");
+
+        setState(() {
+          if (isIdProof) {
+            idProofFile = file;
+            idProofFileName = result.files.single.name;
+            isIdUploaded = false; // Reset upload status when new file picked
+            uploadedIdFile = null; // Clear previous upload
+            debugPrint("📂 ID Proof file stored in state");
+          } else {
+            addressProofFile = file;
+            addressProofFileName = result.files.single.name;
+            isAddressUploaded = false; // Reset upload status when new file picked
+            uploadedAddressFile = null; // Clear previous upload
+            debugPrint("📂 Address Proof file stored in state");
+          }
+        });
+
+        // Automatically upload the file after picking
+        await uploadFileAutomatically(isIdProof: isIdProof, file: file);
+      } else {
+        debugPrint("📂 No file selected or file picking cancelled");
+      }
+    } catch (e) {
+      debugPrint("❌ Error picking file: $e");
+      debugPrint("❌ Stack trace: ${StackTrace.current}");
+    }
+    debugPrint("📂 ========== PICK FILE ENDED ==========");
+  }
+
+  Future<void> uploadFileAutomatically({required bool isIdProof, required File file}) async {
+    setState(() {
+      if (isIdProof) {
+        isIdUploading = true;
+      } else {
+        isAddressUploading = true;
+      }
+    });
+
+    debugPrint("📤 Starting automatic upload for: ${isIdProof ? 'ID Proof' : 'Address Proof'}");
+
+    try {
+      String? uploadedFileName = await uploadDocument(file);
 
       setState(() {
         if (isIdProof) {
-          idProofFile = file;
-          idProofFileName = result.files.single.name;
+          isIdUploading = false;
+          if (uploadedFileName != null) {
+            uploadedIdFile = uploadedFileName;
+            isIdUploaded = true;
+            debugPrint("✅ ID Proof uploaded successfully: $uploadedFileName");
+            // Show success message for ID Proof
+            _showSuccessMessage("ID Proof file uploaded successfully!");
+          } else {
+            isIdUploaded = false;
+            debugPrint("❌ ID Proof upload failed");
+            _showErrorMessage("Failed to upload ID Proof file");
+          }
         } else {
-          addressProofFile = file;
-          addressProofFileName = result.files.single.name;
+          isAddressUploading = false;
+          if (uploadedFileName != null) {
+            uploadedAddressFile = uploadedFileName;
+            isAddressUploaded = true;
+            debugPrint("✅ Address Proof uploaded successfully: $uploadedFileName");
+            // Show success message for Address Proof
+            _showSuccessMessage("Address Proof file uploaded successfully!");
+          } else {
+            isAddressUploaded = false;
+            debugPrint("❌ Address Proof upload failed");
+            _showErrorMessage("Failed to upload Address Proof file");
+          }
         }
       });
+    } catch (e) {
+      setState(() {
+        if (isIdProof) {
+          isIdUploading = false;
+          isIdUploaded = false;
+        } else {
+          isAddressUploading = false;
+          isAddressUploaded = false;
+        }
+      });
+      _showErrorMessage("Error uploading file: $e");
+      debugPrint("❌ Upload error: $e");
     }
   }
 
-  Future<String?> uploadDocument(File file) async {
-    final response = await authUser.callApi(
-      method: "CUSTOM_POST",
-      api: "/upload_attachment",
-      data: {
-        "from": "verification_doc",
-        "fileinput[]": file, // ✅ FIXED HERE
-      },
+  void _showSuccessMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.green,
+        duration: const Duration(seconds: 2),
+      ),
     );
+  }
 
-    debugPrint("📤 Upload Response: $response");
+  void _showErrorMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
 
-    if (response != null && response["status"] == 1) {
-      final filename = response["response"]["data"]["filename"];
-      debugPrint("✅ Uploaded File Name: $filename");
-      return filename;
-    } else {
-      debugPrint("❌ Upload failed");
+  Future<String?> uploadDocument(File file) async {
+    debugPrint("📤 Upload started");
+
+    try {
+      var uri = Uri.parse("${authUser.baseURL}/upload_attachment");
+
+      var request = http.MultipartRequest("POST", uri);
+
+      /// Add text field
+      request.fields['from'] = 'verification_doc';
+
+      /// Add file (VERY IMPORTANT)
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'fileinput[]', // EXACT SAME KEY as Postman
+          file.path,
+        ),
+      );
+
+      /// Send request
+      var response = await request.send();
+
+      var responseData = await http.Response.fromStream(response);
+
+      debugPrint("📤 Response status: ${response.statusCode}");
+      debugPrint("📤 Response body: ${responseData.body}");
+
+      if (response.statusCode == 200) {
+        final json = jsonDecode(responseData.body);
+
+        if (json["status"] == 1) {
+          String filename = json["response"]["data"]["filename"];
+
+          debugPrint("✅ Upload success: $filename");
+
+          return filename;
+        }
+      }
+
+      return null;
+    } catch (e) {
+      debugPrint("❌ Upload error: $e");
       return null;
     }
   }
 
   Future<bool> submitDocuments() async {
-    final response = await authUser.callApi(
-      method: "POST",
-      api: "/user/send_document",
-      data: {
-        "id_proof_name": idTitleController.text,
-        "address_proof_name": addressTitleController.text,
-        "projectfile_uploadfile1": uploadedIdFile,
-        "projectfile_uploadfile2": uploadedAddressFile,
-      },
-    );
+    debugPrint("📝 ========== SUBMIT DOCUMENTS STARTED ==========");
+    debugPrint("📝 ID Proof Name: ${idTitleController.text}");
+    debugPrint("📝 Address Proof Name: ${addressTitleController.text}");
+    debugPrint("📝 Uploaded ID File: $uploadedIdFile");
+    debugPrint("📝 Uploaded Address File: $uploadedAddressFile");
 
-    debugPrint("📤 Submit Response: $response");
+    try {
+      debugPrint("📝 Preparing API call to: /user/send_document");
+      debugPrint("📝 Request payload:");
+      debugPrint("   - id_proof_name: ${idTitleController.text}");
+      debugPrint("   - address_proof_name: ${addressTitleController.text}");
+      debugPrint("   - projectfile_uploadfile1: $uploadedIdFile");
+      debugPrint("   - projectfile_uploadfile2: $uploadedAddressFile");
 
-    if (response != null && response["status"] == 1) {
-      return true;
-    } else {
-      debugPrint("❌ Submit failed");
+      final response = await authUser.callApi(
+        method: "POST",
+        api: "/user/send_document",
+        data: {
+          "id_proof_name": idTitleController.text,
+          "address_proof_name": addressTitleController.text,
+          "projectfile_uploadfile1": uploadedIdFile,
+          "projectfile_uploadfile2": uploadedAddressFile,
+        },
+      );
+
+      debugPrint("📝 Submit API Response: $response");
+      debugPrint("📝 Response status: ${response?["status"]}");
+      debugPrint("📝 Response message: ${response?["message"]}");
+
+      if (response != null && response["status"] == 1) {
+        debugPrint("✅ Documents submitted successfully!");
+        debugPrint("📝 ========== SUBMIT DOCUMENTS SUCCESS ==========");
+        return true;
+      } else {
+        debugPrint("❌ Submit failed - Status: ${response?["status"]}, Message: ${response?["message"]}");
+        debugPrint("📝 ========== SUBMIT DOCUMENTS FAILED ==========");
+        return false;
+      }
+    } catch (e, stackTrace) {
+      debugPrint("❌ Exception during document submission: $e");
+      debugPrint("❌ Stack trace: $stackTrace");
+      debugPrint("📝 ========== SUBMIT DOCUMENTS EXCEPTION ==========");
       return false;
     }
   }
@@ -117,7 +286,10 @@ class _VerifyProfileState extends State<VerifyProfile> {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.arrow_back),
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () {
+                      debugPrint("🔙 User tapped back button");
+                      Navigator.pop(context);
+                    },
                   ),
                   const SizedBox(width: 0),
                   const Text(
@@ -151,11 +323,16 @@ class _VerifyProfileState extends State<VerifyProfile> {
                       OnboardingTextField(
                         controller: idTitleController,
                         label: "Document Name*",
+                        onChanged: (value) {
+                          debugPrint("📝 ID Document name changed: $value");
+                        },
                       ),
                       const SizedBox(height: 15),
                       _attachmentBox(
                         isIdProof: true,
                         fileName: idProofFileName,
+                        isUploading: isIdUploading,
+                        isUploaded: isIdUploaded,
                       ),
 
                       const SizedBox(height: 18),
@@ -170,12 +347,17 @@ class _VerifyProfileState extends State<VerifyProfile> {
                       OnboardingTextField(
                         controller: addressTitleController,
                         label: "Document Name*",
+                        onChanged: (value) {
+                          debugPrint("📝 Address Document name changed: $value");
+                        },
                       ),
                       const SizedBox(height: 15),
 
                       _attachmentBox(
                         isIdProof: false,
                         fileName: addressProofFileName,
+                        isUploading: isAddressUploading,
+                        isUploaded: isAddressUploaded,
                       ),
                     ],
                   ),
@@ -188,11 +370,22 @@ class _VerifyProfileState extends State<VerifyProfile> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: "Submit",
+            title: "Submit",
             onTap: () async {
-              debugPrint("🪪 ID File: $uploadedIdFile");
-              debugPrint("🏠 Address File: $uploadedAddressFile");
+              debugPrint("🚀 ========== SUBMIT BUTTON TAPPED ==========");
+              debugPrint("🚀 Current state before submission:");
+              debugPrint("   - ID Document Name: ${idTitleController.text}");
+              debugPrint("   - Address Document Name: ${addressTitleController.text}");
+              debugPrint("   - ID File: ${idProofFile != null ? idProofFileName : 'null'}");
+              debugPrint("   - Address File: ${addressProofFile != null ? addressProofFileName : 'null'}");
+              debugPrint("   - Uploaded ID File: $uploadedIdFile");
+              debugPrint("   - Uploaded Address File: $uploadedAddressFile");
+              debugPrint("   - ID Upload Status: $isIdUploaded");
+              debugPrint("   - Address Upload Status: $isAddressUploaded");
+
+              // Validation
               if (idTitleController.text.isEmpty || addressTitleController.text.isEmpty) {
+                debugPrint("❌ Validation failed: Document name(s) missing");
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text("Please enter document name")),
                 );
@@ -200,11 +393,27 @@ class _VerifyProfileState extends State<VerifyProfile> {
               }
 
               if (idProofFile == null || addressProofFile == null) {
+                debugPrint("❌ Validation failed: One or both files not selected");
+                debugPrint("   - ID File selected: ${idProofFile != null}");
+                debugPrint("   - Address File selected: ${addressProofFile != null}");
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text("Please upload both documents")),
                 );
                 return;
               }
+
+              // Check if both files are uploaded
+              if (!isIdUploaded || !isAddressUploaded) {
+                debugPrint("❌ Validation failed: Files not uploaded yet");
+                debugPrint("   - ID Uploaded: $isIdUploaded");
+                debugPrint("   - Address Uploaded: $isAddressUploaded");
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Please wait for files to finish uploading")),
+                );
+                return;
+              }
+
+              debugPrint("✅ Validation passed! Proceeding with submission...");
 
               /// LOADER
               showDialog(
@@ -214,23 +423,13 @@ class _VerifyProfileState extends State<VerifyProfile> {
               );
 
               try {
-                /// STEP 1: Upload files
-                uploadedIdFile = await uploadDocument(idProofFile!);
-                uploadedAddressFile = await uploadDocument(addressProofFile!);
-
-                if (uploadedIdFile == null || uploadedAddressFile == null) {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("File upload failed")),
-                  );
-                  return;
-                }
-
-                /// STEP 2: Submit documents
+                /// Submit documents (files already uploaded)
                 final isSubmitted = await submitDocuments();
 
-                Navigator.pop(context); // remove loader
+                if (mounted) Navigator.pop(context); // remove loader
+
                 if (isSubmitted) {
+                  debugPrint("✅ Documents submitted successfully! Verification under review.");
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       backgroundColor: Colors.green,
@@ -240,20 +439,26 @@ class _VerifyProfileState extends State<VerifyProfile> {
                     ),
                   );
 
+                  debugPrint("🚀 Navigating back to previous screen");
                   Navigator.pop(context); // go back
                 } else {
+                  debugPrint("❌ Document submission failed");
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text("Submission failed. Try again.")),
                   );
                 }
-              } catch (e) {
-                Navigator.pop(context);
+              } catch (e, stackTrace) {
+                debugPrint("❌ Unexpected error during submission process: $e");
+                debugPrint("❌ Stack trace: $stackTrace");
+
+                if (mounted) Navigator.pop(context); // remove loader
 
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text("Error: $e")),
                 );
               }
 
+              debugPrint("🚀 ========== SUBMIT BUTTON PROCESS ENDED ==========");
             }
         ),
       ),
@@ -263,15 +468,24 @@ class _VerifyProfileState extends State<VerifyProfile> {
   Widget _attachmentBox({
     required bool isIdProof,
     required String? fileName,
+    required bool isUploading,
+    required bool isUploaded,
   }) {
     return InkWell(
-      onTap: () => pickFile(isIdProof: isIdProof),
+      onTap: () {
+        debugPrint("📎 Attachment box tapped for: ${isIdProof ? 'ID Proof' : 'Address Proof'}");
+        if (!isUploading) {
+          pickFile(isIdProof: isIdProof);
+        } else {
+          _showErrorMessage("Please wait, file is still uploading");
+        }
+      },
       borderRadius: BorderRadius.circular(16),
       child: DottedBorder(
         borderType: BorderType.RRect,
         radius: const Radius.circular(16),
         dashPattern: const [4, 4],
-        color: const Color(0xFFE0E0E0),
+        color: isUploaded ? Colors.green : const Color(0xFFE0E0E0),
         strokeWidth: 1,
         child: Container(
           height: 60,
@@ -283,23 +497,41 @@ class _VerifyProfileState extends State<VerifyProfile> {
           child: Row(
             children: [
               /// ICON CIRCLE
-              Image.asset(
-                "assets/images/dwnld.png",
-                height: 35,
-                width: 35,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    height: 35,
-                    width: 35,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.attach_file, size: 20),
-                  );
-                },
-              ),
+              if (isUploading)
+                const SizedBox(
+                  height: 35,
+                  width: 35,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.green,),
+                )
+              else if (isUploaded)
+                Container(
+                  height: 35,
+                  width: 35,
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.check, color: Colors.green, size: 20),
+                )
+              else
+                Image.asset(
+                  "assets/images/dwnld.png",
+                  height: 35,
+                  width: 35,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    debugPrint("⚠️ Could not load asset image: assets/images/dwnld.png");
+                    return Container(
+                      height: 35,
+                      width: 35,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.attach_file, size: 20),
+                    );
+                  },
+                ),
               const SizedBox(width: 12),
               /// TEXT
               Expanded(
@@ -307,9 +539,9 @@ class _VerifyProfileState extends State<VerifyProfile> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "Document File",
-                      style: TextStyle(
+                    Text(
+                      isIdProof ? "ID Proof Document" : "Address Proof Document",
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
                         color: Color(0xFF4A4A4A),
@@ -317,15 +549,20 @@ class _VerifyProfileState extends State<VerifyProfile> {
                     ),
                     const SizedBox(height: 1),
                     Text(
-                      fileName ?? "Upload File",
-                      style: const TextStyle(
+                      isUploading
+                          ? "Uploading..."
+                          : (fileName ?? "Tap to upload file"),
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF9E9E9E),
+                        color: isUploaded ? Colors.green : const Color(0xFF9E9E9E),
+                        fontWeight: isUploaded ? FontWeight.w500 : FontWeight.normal,
                       ),
                     ),
                   ],
                 ),
               ),
+              if (isUploaded)
+                const Icon(Icons.cloud_done, color: Colors.green, size: 20),
             ],
           ),
         ),

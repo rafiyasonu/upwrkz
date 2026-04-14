@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/end_contract_screen.dart';
-import 'package:upwrkz/features/dashboard/presentation/pages/make_dispute.dart';
 import 'package:upwrkz/features/freelancer_list/presentation/pages/hire_freelancer.dart';
 import '../../../Utils/auth_user.dart';
 import '../../../features/contract/data/models/overview_model.dart';
@@ -400,42 +399,45 @@ class _OverviewTabState extends State<OverviewTab> {
 
         const SizedBox(height: 12),
 
-        /// END CONTRACT
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 6,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 15, 10, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  "End Contract",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 10),
-                FullWidthButton(
-                  title: "End Contract",
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      smoothRoute(EndContractScreen(contractId: widget.contractId)),
-                    );
-                  },
-                ),
-              ],
+
+        /// END CONTRACT SECTION
+
+        if (contract!.isContractEnded == "1" && memberType != 'C')
+          Container(
+            child: FullWidthButton(
+              title: "Send Feedback",
+                onTap: () async {
+                  final result = await Navigator.push(
+                    context,
+                    smoothRoute(
+                      EndContractScreen(contractId: widget.contractId),
+                    ),
+                  );
+
+                  if (result == true) {
+                    _fetchOverview();
+                  }
+                }
             ),
-          ),
-        ),
+          )
+        else if (contract!.isContractEnded == "0")
+          Container(
+            child: FullWidthButton(
+              title: "End Contract",
+                onTap: () async {
+                  final result = await Navigator.push(
+                    context,
+                    smoothRoute(
+                      EndContractScreen(contractId: widget.contractId),
+                    ),
+                  );
+
+                  if (result == true) {
+                    _fetchOverview();
+                  }
+                }
+            ),
+          )
       ],
     );
   }
@@ -733,16 +735,22 @@ class _OverviewTabState extends State<OverviewTab> {
   void _navigateToNewContract() {
     debugPrint("Navigate to New Contract screen");
 
+    // Provide default empty strings for null values
+    final projectIdValue = widget.projectId ?? contract?.projectId ?? '';
+    final projectTitleValue = widget.projectTitle ?? contract?.projectTitle ?? '';
+    final memberIdValue = widget.memberId ?? contract?.contractor.memberId ?? '';
+
     Navigator.push(
       context,
       smoothRoute(
         HireFreelancer(
-          projectId: widget.projectId ?? contract?.projectId ?? '',
-          projectTitle: widget.projectTitle ?? contract?.projectTitle ?? '',
-          bidId: '',
-          memberId: widget.memberId ?? contract?.contractor.memberId ?? '',
+          projectId: projectIdValue,
+          projectTitle: projectTitleValue,
+          bidId: memberIdValue,
+          memberId: memberIdValue,
         ),
       ),
     );
   }
+
 }

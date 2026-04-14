@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/widgets/cards/my_contract_card.dart';
 
+import '../../../../Utils/date_formatter.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../contract/presentation/pages/contract_screen.dart';
@@ -258,8 +259,7 @@ class _AllContractState extends State<AllContract> {
               budget: c.isHourly
                   ? "\$${c.amount}/hr"
                   : "\$${c.amount}",
-              date: "${c.date.day}-${c.date.month}-${c.date.year}",
-
+              date: DateFormatter.formatDateTime(c.contractDate),
               /// Approval status
               approvalStatus: c.contractStatus,
               approvalBg: _approvalBg(c.contractStatus),

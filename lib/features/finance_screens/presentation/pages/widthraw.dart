@@ -1,15 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
+import '../../../../Utils/auth_user.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../../core/widgets/buttons/full_width_button.dart';
-import '../../../../core/widgets/buttons/two_action_button.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/popups/payment_method dialog.dart';
-import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../../core/widgets/textfields/pill_text_field.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/withdraw_account_model.dart';
 import '../../services/withdraw_service.dart';
 
@@ -21,21 +15,66 @@ class Withdraw extends StatefulWidget {
 }
 
 class _WithdrawState extends State<Withdraw> {
-  String selectedMethod = "paypal";
-  final TextEditingController amountController = TextEditingController();
-  final _amountCtrl = TextEditingController();
-  int selectedIndex = 0;
-  final navItems = buildNavItems();
+  final TextEditingController _amountCtrl = TextEditingController();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
   final WithdrawService _withdrawService = WithdrawService();
+  final AuthUser _authUser = AuthUser();
 
   List<WithdrawAccount> withdrawAccounts = [];
   bool isLoading = false;
+  bool isCheckingAuth = true;
+  bool isWithdrawing = false;
 
   String? selectedAccountId;
   String? selectedPaymentType;
-  bool isWithdrawing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAuthAndLoadData();
+  }
+
+  Future<void> _checkAuthAndLoadData() async {
+    final isAuthenticated = await _authUser.isAuthenticated();
+
+    setState(() {
+      isCheckingAuth = false;
+    });
+
+    if (isAuthenticated) {
+      await _loadPaymentMethods();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please login to view your payment methods"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _loadPaymentMethods() async {
+    setState(() => isLoading = true);
+
+    try {
+      final list = await _withdrawService.getWithdrawAccounts();
+
+      setState(() {
+        withdrawAccounts = list;
+        isLoading = false;
+      });
+
+      print("✅ Loaded ${list.length} payment methods");
+    } catch (e) {
+      print("❌ Error loading payment methods: $e");
+      setState(() {
+        isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error loading payment methods: $e")),
+      );
+    }
+  }
 
   void _showDeleteDialog(String accountId) {
     showDialog(
@@ -61,25 +100,24 @@ class _WithdrawState extends State<Withdraw> {
               onPressed: () async {
                 Navigator.pop(context);
 
-                // 🔥 1. Remove immediately
+                // Find the item to remove
                 final removedItem = withdrawAccounts.firstWhere(
                       (e) => e.accountId == accountId,
                 );
 
+                // Optimistic update
                 setState(() {
                   withdrawAccounts.removeWhere(
                         (e) => e.accountId == accountId,
                   );
                 });
 
-                // 🔥 2. Call API in background
-                final success =
-                await _withdrawService.removeWithdrawAccount(
-                  memberId: 1, // later auth user
+                // Call API
+                final success = await _withdrawService.removeWithdrawAccount(
                   accountId: accountId,
                 );
 
-                // 🔥 3. If API fails, rollback
+                // Rollback if failed
                 if (!success) {
                   setState(() {
                     withdrawAccounts.add(removedItem);
@@ -88,12 +126,14 @@ class _WithdrawState extends State<Withdraw> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text("Failed to delete account"),
+                      backgroundColor: Colors.red,
                     ),
                   );
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text("Account removed successfully"),
+                      backgroundColor: Colors.green,
                     ),
                   );
                 }
@@ -109,52 +149,30 @@ class _WithdrawState extends State<Withdraw> {
     );
   }
 
-
   Future<void> _showAddPaymentMethodPopup() async {
     final result = await showDialog<bool>(
       context: context,
-      barrierDismissible: true, // ✅ allow outside tap
+      barrierDismissible: true,
       builder: (_) => const PaymentMethodDialog(),
     );
 
     if (result == true) {
-      _loadPaymentMethods(); // 🔁 refresh list
+      await _loadPaymentMethods();
     }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _loadPaymentMethods();
-  }
-
-  Future<void> _loadPaymentMethods() async {
-    setState(() => isLoading = true);
-
-    final list = await _withdrawService.getWithdrawAccounts(
-      memberId: 1, // later from auth user
-    );
-
-    setState(() {
-      withdrawAccounts = list;
-      isLoading = false;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: Color(0xFFF6F4F1),
+      backgroundColor: const Color(0xFFF6F4F1),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Padding(
             padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 10),
             child: Row(
               children: [
-                /// Back
                 GestureDetector(
                   onTap: () {
                     Navigator.pop(context);
@@ -165,10 +183,7 @@ class _WithdrawState extends State<Withdraw> {
                     color: Colors.black,
                   ),
                 ),
-
                 const SizedBox(width: 12),
-
-                /// Title
                 const Text(
                   "Withdraw Amount",
                   style: TextStyle(
@@ -176,11 +191,9 @@ class _WithdrawState extends State<Withdraw> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-
               ],
             ),
           ),
-
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.vertical,
@@ -192,10 +205,11 @@ class _WithdrawState extends State<Withdraw> {
                     const SizedBox(height: 5),
                     _sectionTitle("Add ", "Amount"),
                     const SizedBox(height: 10),
-
-                    PillTextField(controller: _amountCtrl, hintText: "Amount"),
+                    PillTextField(
+                      controller: _amountCtrl,
+                      hintText: "Amount",
+                    ),
                     const SizedBox(height: 10),
-
                     const Row(
                       children: [
                         Text(
@@ -216,9 +230,7 @@ class _WithdrawState extends State<Withdraw> {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 20),
-
                     const Text(
                       "Payment options",
                       style: TextStyle(
@@ -226,40 +238,49 @@ class _WithdrawState extends State<Withdraw> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-
                     const SizedBox(height: 15),
-
-                    if (isLoading)
+                    if (isCheckingAuth)
                       const Center(child: CircularProgressIndicator())
-                    else if (withdrawAccounts.isEmpty)
-                      const Text("No payment methods found")
-                    else
-                      Column(
-                        children: withdrawAccounts.map((account) {
-                          return paymentOptionWidget(
-                            title: account.paymentType == 'paypal'
-                                ? account.accountHeading
-                                : "A/C: ${account.accountHeading}",
-                            img: account.paymentType == 'paypal'
-                                ? "assets/images/paypal.png"
-                                : "assets/images/bank.png",
-                            value: account.accountId,
-                            paymentType: account.paymentType,
-                          );
-                        }).toList(),
-                      ),
+                    else if (!isCheckingAuth && !isLoading && withdrawAccounts.isEmpty)
+                      const Column(
+                        children: [
+                          Icon(Icons.payment, size: 64, color: Colors.grey),
+                          SizedBox(height: 10),
+                          Text("No payment methods found"),
+                          SizedBox(height: 5),
+                          Text(
+                            "Tap 'Add More' to add a payment method",
+                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                          ),
+                        ],
+                      )
+                    else if (isLoading)
+                        const Center(child: CircularProgressIndicator())
+                      else
+                        Column(
+                          children: withdrawAccounts.map((account) {
+                            return _paymentOptionWidget(
+                              title: account.paymentType == 'paypal'
+                                  ? account.accountHeading
+                                  : "A/C: ${account.accountHeading}",
+                              img: account.paymentType == 'paypal'
+                                  ? "assets/images/paypal.png"
+                                  : "assets/images/bank.png",
+                              value: account.accountId,
+                              paymentType: account.paymentType,
+                            );
+                          }).toList(),
+                        ),
                   ],
                 ),
               ),
             ),
           ),
-
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(15, 0, 15, 10),
               child: Row(
                 children: [
-                  /// ADD MORE
                   Expanded(
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),
@@ -289,10 +310,7 @@ class _WithdrawState extends State<Withdraw> {
                       ),
                     ),
                   ),
-
                   const SizedBox(width: 12),
-
-                  /// WITHDRAW BUTTON
                   Expanded(
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),
@@ -316,7 +334,6 @@ class _WithdrawState extends State<Withdraw> {
                         setState(() => isWithdrawing = true);
 
                         final success = await _withdrawService.processWithdraw(
-                          memberId: 1,
                           amount: _amountCtrl.text.trim(),
                           paymentType: selectedPaymentType!,
                           accountId: selectedAccountId!,
@@ -324,15 +341,23 @@ class _WithdrawState extends State<Withdraw> {
 
                         setState(() => isWithdrawing = false);
 
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              success ? "Withdrawal successful" : "Withdrawal failed",
+                        if (success) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Withdrawal successful"),
+                              backgroundColor: Colors.green,
                             ),
-                          ),
-                        );
-
-                        if (success) _amountCtrl.clear();
+                          );
+                          _amountCtrl.clear();
+                          await _loadPaymentMethods();
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Withdrawal failed"),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
                       },
                       child: Container(
                         height: 52,
@@ -380,16 +405,12 @@ class _WithdrawState extends State<Withdraw> {
               ),
             ),
           )
-
         ],
       ),
     );
   }
 
-  // ------------------------------------------------------
-  // PAYMENT OPTION WIDGET WITH DELETE ICON
-  // ------------------------------------------------------
-  Widget paymentOptionWidget({
+  Widget _paymentOptionWidget({
     required String title,
     required String img,
     required String value,
@@ -440,7 +461,6 @@ class _WithdrawState extends State<Withdraw> {
       ),
     );
   }
-
 }
 
 Widget _sectionTitle(String normal, String bold) {
@@ -461,4 +481,3 @@ Widget _sectionTitle(String normal, String bold) {
     ),
   );
 }
-

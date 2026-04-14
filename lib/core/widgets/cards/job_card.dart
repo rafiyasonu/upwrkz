@@ -202,10 +202,9 @@ class JobCard extends StatelessWidget {
 
                 const SizedBox(width: 4),
                 /// HEART BUTTON
-                const Icon(
-                  Icons.favorite_border,
-                  color: Color(0xFF4C9C2F),
-                  size: 22,
+                Icon(
+                  job.isFav ? Icons.favorite : Icons.favorite_border,
+                  color: job.isFav ? Colors.red : Colors.green,
                 )
               ],
             ),

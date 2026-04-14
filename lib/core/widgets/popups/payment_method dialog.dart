@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
+import '../../../Utils/auth_user.dart';
 import '../../../features/finance_screens/services/withdraw_service.dart';
 import '../buttons/full_width_button.dart';
 import '../textfields/onboarding_dropdown_field.dart';
@@ -15,6 +16,7 @@ class PaymentMethodDialog extends StatefulWidget {
 
 class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
   String selectedMethod = 'Paypal';
+  bool isSaving = false;
 
   final TextEditingController paypalEmailCtrl = TextEditingController();
 
@@ -24,8 +26,15 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
   final TextEditingController ibanCtrl = TextEditingController();
 
   final WithdrawService _withdrawService = WithdrawService();
+  final AuthUser _authUser = AuthUser();
 
   Future<bool> savePaymentMethod() async {
+    final isAuthenticated = await _authUser.isAuthenticated();
+    if (!isAuthenticated) {
+      _showError("Please login to add payment method");
+      return false;
+    }
+
     try {
       if (selectedMethod == 'Paypal') {
         if (paypalEmailCtrl.text.trim().isEmpty) {
@@ -34,7 +43,6 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
         }
 
         return await _withdrawService.savePaypal(
-          memberId: 1,
           paypalEmail: paypalEmailCtrl.text.trim(),
         );
       } else {
@@ -47,7 +55,6 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
         }
 
         return await _withdrawService.saveBank(
-          memberId: 1,
           bankName: bankNameCtrl.text.trim(),
           accountNumber: accountNumberCtrl.text.trim(),
           swiftCode: swiftCodeCtrl.text.trim(),
@@ -55,13 +62,28 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
         );
       }
     } catch (e) {
+      print("❌ Error saving payment method: $e");
       _showError("Something went wrong");
       return false;
     }
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+
+  void _showSuccess(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: Colors.green,
+      ),
+    );
   }
 
   @override
@@ -86,15 +108,24 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
                   if (selectedMethod == 'Bank') _bankFields(),
                   const SizedBox(height: 20),
                   FullWidthButton(
-                    title: "Save",
-                    onTap: () async {
+                    title: isSaving ? "Saving..." : "Save",
+                    onTap: isSaving ? null : () async {
+                      setState(() => isSaving = true);
+
                       final success = await savePaymentMethod();
+
+                      setState(() => isSaving = false);
+
                       if (success) {
-                        Navigator.pop(context, true);
+                        _showSuccess("Payment method saved successfully");
+                        Future.delayed(const Duration(milliseconds: 500), () {
+                          if (mounted) {
+                            Navigator.pop(context, true);
+                          }
+                        });
                       }
                     },
                   ),
-
                 ],
               ),
             ),
@@ -104,7 +135,6 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
     );
   }
 
-  /// HEADER
   Widget _header(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -136,7 +166,6 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
     );
   }
 
-  /// DROPDOWN
   Widget _methodDropdown() {
     return OnboardingDropdownField(
       value: selectedMethod,
@@ -150,27 +179,26 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
     );
   }
 
-
-  /// PAYPAL FIELDS
   Widget _paypalFields() {
     return OnboardingTextField(
       controller: paypalEmailCtrl,
       label: "Account Email ID",
+      keyboardType: TextInputType.emailAddress,
     );
   }
 
-  /// BANK FIELDS
   Widget _bankFields() {
     return Column(
       children: [
-      OnboardingTextField(
-      controller: bankNameCtrl,
-      label: "Bank Name",
-    ),
+        OnboardingTextField(
+          controller: bankNameCtrl,
+          label: "Bank Name",
+        ),
         const SizedBox(height: 12),
         OnboardingTextField(
           controller: accountNumberCtrl,
           label: "Account Number",
+          keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 12),
         OnboardingTextField(
@@ -182,21 +210,17 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
           controller: ibanCtrl,
           label: "IBAN",
         ),
-
       ],
     );
   }
 
-  void _onSave() {
-    if (selectedMethod == 'Paypal') {
-      print('Paypal Email: ${paypalEmailCtrl.text}');
-    } else {
-      print('Bank Name: ${bankNameCtrl.text}');
-      print('Account No: ${accountNumberCtrl.text}');
-      print('Swift: ${swiftCodeCtrl.text}');
-      print('IBAN: ${ibanCtrl.text}');
-    }
-
-    Navigator.pop(context);
+  @override
+  void dispose() {
+    paypalEmailCtrl.dispose();
+    bankNameCtrl.dispose();
+    accountNumberCtrl.dispose();
+    swiftCodeCtrl.dispose();
+    ibanCtrl.dispose();
+    super.dispose();
   }
 }

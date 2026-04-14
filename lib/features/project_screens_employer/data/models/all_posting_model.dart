@@ -9,6 +9,7 @@ class AllPostingModel {
   final int bids;
   final int hired;
   final int messages;
+  final bool isFav;
 
   AllPostingModel({
     required this.id,
@@ -19,6 +20,7 @@ class AllPostingModel {
     required this.bids,
     required this.hired,
     required this.messages,
+    required this.isFav
   });
 
   factory AllPostingModel.fromJson(Map<String, dynamic> json) {
@@ -31,6 +33,7 @@ class AllPostingModel {
       bids: int.tryParse(json["bids"].toString()) ?? 0,
       hired: int.tryParse(json["hired"].toString()) ?? 0,
       messages: int.tryParse(json["message"].toString()) ?? 0,
+      isFav: json['is_fav']?.toString() == "1",
     );
   }
 
@@ -75,6 +78,7 @@ extension AllPostingToJobMapper on AllPostingModel {
 
       // ❗ Skills not provided in AllPosting API
       skills: const [],
+      isFav: false,
     );
   }
 

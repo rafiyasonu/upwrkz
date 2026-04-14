@@ -23,7 +23,7 @@ class AllPosting extends StatefulWidget {
 class _AllPostingState extends State<AllPosting> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   static final AuthUser _auth = AuthUser();
-  
+
   List<AllPostingModel> projects = [];
   bool isLoading = true;
   bool isLoadingMore = false;
@@ -48,7 +48,7 @@ class _AllPostingState extends State<AllPosting> {
   void _setupScrollListener() {
     _scrollController.addListener(() {
       // Trigger when user is near the bottom (about 100 pixels from bottom)
-      if (_scrollController.position.pixels >= 
+      if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent - 100) {
         if (hasMore && !isLoadingMore) {
           _loadMoreProjects();
@@ -77,14 +77,14 @@ class _AllPostingState extends State<AllPosting> {
         final data = response["response"]["data"];
         final list = data["list"] as List;
         final fetchedProjects = list.map((e) => AllPostingModel.fromJson(e)).toList();
-        
+
         // Get pagination info from API response
         final totalPage = data["total_page"] ?? 1;
         final apiCurrentPage = int.tryParse(data["current_page"].toString()) ?? 1;
-        
+
         totalPages = totalPage;
         currentPage = apiCurrentPage;
-        
+
         setState(() {
           if (page == 1) {
             projects = fetchedProjects;
@@ -113,7 +113,7 @@ class _AllPostingState extends State<AllPosting> {
 
   Future<void> _loadMoreProjects() async {
     if (!hasMore || isLoadingMore) return;
-    
+
     setState(() {
       isLoadingMore = true;
     });
@@ -132,12 +132,12 @@ class _AllPostingState extends State<AllPosting> {
       if (response != null && response["status"] == 1) {
         final data = response["response"]["data"];
         final list = data["list"] as List;
-        final newProjects = list.map((e) => AllPostingModel.fromJson(e)).toList();
-        
+        final newProjects = list.map((e) => AllPostingModel.fromJson(e)).toList(); // Changed: added .toList()
+
         // Get updated pagination info
         final totalPage = data["total_page"] ?? 1;
         final apiCurrentPage = int.tryParse(data["current_page"].toString()) ?? nextPage;
-        
+
         setState(() {
           projects.addAll(newProjects);
           currentPage = apiCurrentPage;
@@ -163,6 +163,85 @@ class _AllPostingState extends State<AllPosting> {
     await fetchMyProjects(page: 1);
   }
 
+  // Helper method to calculate time difference
+  String _getTimeAgo(String postedDate) {
+    try {
+      // Parse the posted date - adjust format based on your API response
+      // Common formats: "yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy", or DateTime string
+      DateTime postedDateTime;
+
+      // Try to parse as ISO format first
+      try {
+        postedDateTime = DateTime.parse(postedDate);
+      } catch (e) {
+        // If not ISO format, try to parse as dd/MM/yyyy or other formats
+        // Split by common separators
+        List<String> dateParts;
+        if (postedDate.contains('-')) {
+          dateParts = postedDate.split('-');
+          // Check if format is yyyy-MM-dd
+          if (dateParts[0].length == 4) {
+            postedDateTime = DateTime(
+              int.parse(dateParts[0]),
+              int.parse(dateParts[1]),
+              int.parse(dateParts[2]),
+            );
+          } else {
+            // Assume dd-MM-yyyy
+            postedDateTime = DateTime(
+              int.parse(dateParts[2]),
+              int.parse(dateParts[1]),
+              int.parse(dateParts[0]),
+            );
+          }
+        } else if (postedDate.contains('/')) {
+          dateParts = postedDate.split('/');
+          // Check if format is dd/MM/yyyy or MM/dd/yyyy
+          if (int.parse(dateParts[0]) > 12) {
+            // Likely dd/MM/yyyy
+            postedDateTime = DateTime(
+              int.parse(dateParts[2]),
+              int.parse(dateParts[1]),
+              int.parse(dateParts[0]),
+            );
+          } else {
+            // Likely MM/dd/yyyy
+            postedDateTime = DateTime(
+              int.parse(dateParts[2]),
+              int.parse(dateParts[0]),
+              int.parse(dateParts[1]),
+            );
+          }
+        } else {
+          // If all fails, return original string
+          return "Posted on $postedDate";
+        }
+      }
+
+      final now = DateTime.now();
+      final difference = now.difference(postedDateTime);
+
+      if (difference.inDays > 365) {
+        final years = (difference.inDays / 365).floor();
+        return "Posted about $years year${years > 1 ? 's' : ''} ago";
+      } else if (difference.inDays > 30) {
+        final months = (difference.inDays / 30).floor();
+        return "Posted about $months month${months > 1 ? 's' : ''} ago";
+      } else if (difference.inDays > 0) {
+        return "Posted about ${difference.inDays} day${difference.inDays > 1 ? 's' : ''} ago";
+      } else if (difference.inHours > 0) {
+        return "Posted about ${difference.inHours} hour${difference.inHours > 1 ? 's' : ''} ago";
+      } else if (difference.inMinutes > 0) {
+        return "Posted about ${difference.inMinutes} minute${difference.inMinutes > 1 ? 's' : ''} ago";
+      } else {
+        return "Posted just now";
+      }
+    } catch (e) {
+      debugPrint("Error parsing date: $e");
+      return "Posted on $postedDate";
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
@@ -175,7 +254,6 @@ class _AllPostingState extends State<AllPosting> {
         return false; // ❗ prevent default back
       },
       child: Scaffold(
-        key: _scaffoldKey,
         backgroundColor: Color(0xFFF6F4F1),
         body: Column(
           children: [
@@ -198,9 +276,9 @@ class _AllPostingState extends State<AllPosting> {
                       color: Colors.black,
                     ),
                   ),
-      
+
                   const SizedBox(width: 12),
-      
+
                   /// Title
                   const Text(
                     "My Posted Projects",
@@ -213,38 +291,38 @@ class _AllPostingState extends State<AllPosting> {
                 ],
               ),
             ),
-      
+
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _refreshProjects,
                 child: isLoading && projects.isEmpty
                     ? const Center(child: CircularProgressIndicator())
                     : projects.isEmpty
-                        ? const Center(
-                            child: Text(
-                              "No projects found",
-                              style: TextStyle(fontSize: 16, color: Colors.grey),
-                            ),
-                          )
-                        : ListView.builder(
-                            controller: _scrollController,
-                            padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
-                            itemCount: projects.length + (hasMore ? 1 : 0),
-                            itemBuilder: (context, index) {
-                              if (index >= projects.length) {
-                                // Loading more indicator
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 20),
-                                  child: Center(
-                                    child: isLoadingMore
-                                        ? const CircularProgressIndicator()
-                                        : const SizedBox(),
-                                  ),
-                                );
-                              }
-                              return _projectCard(context, projects[index]);
-                            },
-                          ),
+                    ? const Center(
+                  child: Text(
+                    "No projects found",
+                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                  ),
+                )
+                    : ListView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
+                  itemCount: projects.length + (hasMore ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index >= projects.length) {
+                      // Loading more indicator
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        child: Center(
+                          child: isLoadingMore
+                              ? const CircularProgressIndicator()
+                              : const SizedBox(),
+                        ),
+                      );
+                    }
+                    return _projectCard(context, projects[index]);
+                  },
+                ),
               ),
             ),
           ],
@@ -313,14 +391,14 @@ class _AllPostingState extends State<AllPosting> {
 
               const SizedBox(height: 6),
 
-              /// Posted Date
+              /// Posted Date with Time Ago Format
               Row(
                 children: [
                   const Icon(Icons.schedule,
                       size: 14, color: Colors.black54),
                   const SizedBox(width: 4),
                   Text(
-                    "Posted on ${project.postedDate}",
+                    _getTimeAgo(project.postedDate),
                     style: const TextStyle(
                         fontSize: 12, color: Colors.black45),
                   ),
@@ -405,26 +483,18 @@ class _AllPostingState extends State<AllPosting> {
               if (project.hired == 0)
 
                 _sheetItem(
-                icon: Icons.edit,
-                title: "Edit Project",
-                onTap: () {
-                  Navigator.pop(context);
-                  // Navigator.push(
-                  //   context,
-                  //   MaterialPageRoute(
-                  //     builder: (_) => JobPostStepOne(
-                  //       projectId: project.id, // 🔥 THIS IS dataid
-                  //     ),
-                  //   ),
-                  // );
-                  Navigator.push(
-                    context,
-                    smoothRoute(EditProject(
-                      projectId: project.id, // 🔥 THIS IS dataid
-                    ),),
-                  );
-                },
-              ),
+                  icon: Icons.edit,
+                  title: "Edit Project",
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      smoothRoute(EditProject(
+                        projectId: project.id,
+                      ),),
+                    );
+                  },
+                ),
             ],
           ),
         );

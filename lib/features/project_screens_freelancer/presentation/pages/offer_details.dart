@@ -27,10 +27,10 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   User? get otherUser {
     if (offerDetails == null || currentUserId == null) return null;
-    
+
     if (currentUserId == offerDetails!.owner?.id) {
       return offerDetails!.contractor;
-    } 
+    }
     else if (currentUserId == offerDetails!.contractor?.id) {
       return offerDetails!.owner;
     }
@@ -39,9 +39,9 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   bool get canAcceptReject {
     if (offerDetails == null || currentUserId == null) return false;
-    
-    return isPendingContract && 
-           currentUserId == offerDetails!.contractor?.id;
+
+    return isPendingContract &&
+        currentUserId == offerDetails!.contractor?.id;
   }
 
   @override
@@ -52,19 +52,16 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   Future<void> _loadCurrentUserId() async {
     try {
-      // Get member ID from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       final memberId = prefs.getString("member_id");
-      
+
       setState(() {
         currentUserId = memberId;
       });
-      
-      // Load offer details after getting user ID
+
       await _loadOfferDetails();
     } catch (e) {
       print("Error loading user ID: $e");
-      // If error, still try to load offer details
       await _loadOfferDetails();
     }
   }
@@ -107,8 +104,8 @@ class _OfferDetailsState extends State<OfferDetails> {
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
             : offerDetails == null
-                ? const Center(child: Text("Failed to load offer details"))
-                : _buildContent(),
+            ? const Center(child: Text("Failed to load offer details"))
+            : _buildContent(),
       ),
     );
   }
@@ -120,7 +117,6 @@ class _OfferDetailsState extends State<OfferDetails> {
         children: [
           Row(
             children: [
-              /// Back
               GestureDetector(
                 onTap: () {
                   Navigator.pop(context);
@@ -131,10 +127,7 @@ class _OfferDetailsState extends State<OfferDetails> {
                   color: Colors.black,
                 ),
               ),
-
               const SizedBox(width: 12),
-
-              /// Title (FIXED)
               Expanded(
                 child: Text(
                   offerDetails!.projectTitle,
@@ -155,30 +148,26 @@ class _OfferDetailsState extends State<OfferDetails> {
                 children: [
                   _detailsCard(),
                   const SizedBox(height: 15),
-                  
-                  // Show term card only for hourly contracts
-                  if (offerDetails!.isHourly && 
-                      offerDetails!.maxHourLimit != "0.00" && 
+
+                  if (offerDetails!.isHourly &&
+                      offerDetails!.maxHourLimit != "0.00" &&
                       offerDetails!.maxHourLimit.isNotEmpty)
                     _termCard(),
-                  
+
                   const SizedBox(height: 15),
-                  
-                  // Show milestones if available
+
                   if (offerDetails!.milestones.isNotEmpty)
                     _milestoneCard(),
-                  
+
                   const SizedBox(height: 15),
-                  
-                  // Show profile card after milestones/term card
+
                   _profileCard(),
-                  
+
                   const SizedBox(height: 15),
-                  
-                  // Show attachments if available
+
                   if (offerDetails!.attachments.isNotEmpty)
                     _attachmentsCard(),
-                  
+
                   const SizedBox(height: 20),
                 ],
               ),
@@ -292,8 +281,8 @@ class _OfferDetailsState extends State<OfferDetails> {
                     child: const Text(
                       "Accept Offer",
                       style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white
                       ),
                     ),
                   ),
@@ -415,10 +404,12 @@ class _OfferDetailsState extends State<OfferDetails> {
     );
   }
 
+  // ================= UPDATED PROFILE CARD WITH DYNAMIC AVATAR =================
+
   Widget _profileCard() {
     final user = otherUser;
     final userType = currentUserId == offerDetails!.owner?.id ? "Freelancer" : "Client";
-    
+
     return _whiteCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -430,16 +421,10 @@ class _OfferDetailsState extends State<OfferDetails> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  image: const DecorationImage(
-                    image: AssetImage("assets/images/profileimg.png"),
-                    fit: BoxFit.cover,
-                  ),
-                ),
+              // Dynamic avatar with fallback
+              ClipRRect(
+                borderRadius: BorderRadius.circular(30),
+                child: _buildProfileAvatar(user),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -481,6 +466,54 @@ class _OfferDetailsState extends State<OfferDetails> {
         ],
       ),
     );
+  }
+
+  // Helper method to build profile avatar with fallback
+  Widget _buildProfileAvatar(User? user) {
+    // Check if user has avatar URL
+    final avatarUrl = user?.avatar;
+
+    if (avatarUrl != null && avatarUrl.isNotEmpty) {
+      // Try to load network image
+      return Image.network(
+        avatarUrl,
+        width: 60,
+        height: 60,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          // Fallback to static asset if network image fails
+          return Image.asset(
+            "assets/images/profileimg.png",
+            width: 60,
+            height: 60,
+            fit: BoxFit.cover,
+          );
+        },
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Container(
+            width: 60,
+            height: 60,
+            color: Colors.grey.shade200,
+            child: const Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          );
+        },
+      );
+    } else {
+      // Fallback to static asset if no avatar URL
+      return Image.asset(
+        "assets/images/profileimg.png",
+        width: 60,
+        height: 60,
+        fit: BoxFit.cover,
+      );
+    }
   }
 
   Widget _attachmentsCard() {
@@ -621,8 +654,8 @@ class _OfferDetailsState extends State<OfferDetails> {
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
+              Navigator.pop(context); // close dialog
+              Navigator.pop(context, true); // 👈 send result back
             },
             child: const Text("OK"),
           ),

@@ -99,54 +99,6 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              //
-              // const Spacer(),
-              //
-              // /// Notification icon
-              // GestureDetector(
-              //   onTap: () {
-              //     Navigator.push(
-              //       context,
-              //       MaterialPageRoute(
-              //         builder: (context) => const NotificationScreen(),
-              //       ),
-              //     );
-              //   },
-              //   child: Stack(
-              //     clipBehavior: Clip.none,
-              //     children: [
-              //       Container(
-              //         height: 38,
-              //         width: 38,
-              //         decoration: const BoxDecoration(
-              //           shape: BoxShape.circle,
-              //           color: Color(0xFF1F5F1A),
-              //         ),
-              //         child: const Icon(
-              //           Icons.notifications_none,
-              //           color: Colors.white,
-              //           size: 22,
-              //         ),
-              //       ),
-              //       Positioned(
-              //         top: -2,
-              //         right: -2,
-              //         child: Container(
-              //           height: 13,
-              //           width: 13,
-              //           decoration: BoxDecoration(
-              //             color: const Color(0xFF7ED321),
-              //             shape: BoxShape.circle,
-              //             border: Border.all(
-              //               color: Colors.white,
-              //               width: 2,
-              //             ),
-              //           ),
-              //         ),
-              //       ),
-              //     ],
-              //   ),
-              // )
             ],
           ),
           const SizedBox(height: 18),
@@ -390,7 +342,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
     );
   }
 
-  // ================= PROFILE CARD (DYNAMIC) =================
+  // ================= PROFILE CARD (DYNAMIC WITH AVATAR) =================
 
   Widget _profileCard() {
     return _card(
@@ -398,14 +350,10 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Dynamic avatar with fallback
           ClipRRect(
             borderRadius: BorderRadius.circular(40),
-            child: Image.asset(
-              "assets/images/profileimg.png",
-              width: 60,
-              height: 60,
-              fit: BoxFit.cover,
-            ),
+            child: _buildProfileAvatar(),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -416,7 +364,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                   children: [
                     Flexible(
                       child: Text(
-                        offerDetails?.contractorName ?? "Freelancer Name", // Dynamic name
+                        offerDetails?.contractorName ?? "Freelancer Name",
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -435,10 +383,10 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  offerDetails?.contractorHeading ?? "Professional", // Dynamic designation/title
+                  offerDetails?.contractorHeading ?? "Professional",
                   style: const TextStyle(color: Colors.black54, fontSize: 14),
                   overflow: TextOverflow.ellipsis,
-                  maxLines: 2, // Allow 2 lines for longer headings
+                  maxLines: 2,
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -478,6 +426,54 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
     );
   }
 
+  // Helper method to build profile avatar with fallback
+  Widget _buildProfileAvatar() {
+    // Check if contractorAvatar exists and is not empty
+    final avatarUrl = offerDetails?.contractorAvatar;
+
+    if (avatarUrl != null && avatarUrl.isNotEmpty) {
+      // Try to load network image
+      return Image.network(
+        avatarUrl,
+        width: 60,
+        height: 60,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          // Fallback to static asset if network image fails
+          return Image.asset(
+            "assets/images/profileimg.png",
+            width: 60,
+            height: 60,
+            fit: BoxFit.cover,
+          );
+        },
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Container(
+            width: 60,
+            height: 60,
+            color: Colors.grey.shade200,
+            child: const Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          );
+        },
+      );
+    } else {
+      // Fallback to static asset if no avatar URL
+      return Image.asset(
+        "assets/images/profileimg.png",
+        width: 60,
+        height: 60,
+        fit: BoxFit.cover,
+      );
+    }
+  }
+
   // ================= ATTACHMENTS =================
 
   Widget _attachmentCard() {
@@ -512,7 +508,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                 IconButton(
                   icon: const Icon(Icons.download, size: 20, color: Colors.green,),
                   onPressed: () {
-                    _openAttachment(attachment.url); // ✅ correct field
+                    _openAttachment(attachment.url);
                   },
                 ),
               ],

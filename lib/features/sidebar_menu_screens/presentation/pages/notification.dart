@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/sidebar_state.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
 class NotificationScreen extends StatefulWidget {
@@ -19,45 +17,116 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   List notifications = [];
   bool isLoading = true;
+  bool isLoadingMore = false;
+  bool hasMorePages = true;
+  int currentPage = 1;
+
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     fetchNotifications();
+    _scrollController.addListener(_onScroll);
   }
 
-  Future<void> fetchNotifications() async {
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+      loadMoreNotifications();
+    }
+  }
+
+  Future<void> loadMoreNotifications() async {
+    if (isLoadingMore || !hasMorePages) return;
+
+    setState(() {
+      isLoadingMore = true;
+    });
+
+    await fetchNotifications(page: currentPage + 1);
+  }
+
+  Future<void> fetchNotifications({int? page}) async {
     try {
+      final pageToLoad = page ?? currentPage;
+
       final res = await AuthUser().callApi(
         method: "GET",
         api: "/user/notification",
         data: {
-          "page": "1", // ✅ REQUIRED
+          "page": pageToLoad.toString(), // ✅ REQUIRED
+          "member_id": "1", // Add member_id if needed
+          "originatesoft_lang": "en", // Add language parameter
         },
       );
 
-      print("📥 Notification API Response = $res");
+      print("📥 Notification API Response for page $pageToLoad = $res");
 
       if (!mounted) return;
 
       if (res != null && res["status"] == 1) {
         final list = res["response"]?["data"]?["list"] ?? [];
+        final totalPages = res["response"]?["data"]?["total_pages"] ??
+            res["response"]?["total_pages"] ?? 0;
+        final currentPageFromResponse = res["response"]?["data"]?["current_page"] ??
+            res["response"]?["current_page"] ?? pageToLoad;
 
         setState(() {
-          notifications = List<Map<String, dynamic>>.from(list);
+          if (page == null || page == 1) {
+            // First load or refresh
+            notifications = List<Map<String, dynamic>>.from(list);
+            currentPage = 1;
+          } else {
+            // Load more - append new notifications
+            notifications.addAll(List<Map<String, dynamic>>.from(list));
+            currentPage = page;
+          }
+
+          // Check if there are more pages
+          if (totalPages > 0) {
+            hasMorePages = currentPage < totalPages;
+          } else {
+            // If total_pages not provided, check if we got fewer items than expected
+            // Assuming 10 items per page (adjust based on your API)
+            hasMorePages = list.length >= 10;
+          }
+
           isLoading = false;
+          isLoadingMore = false;
         });
 
-        // 🔔 update sidebar badge
-        notificationCount.value = notifications.length;
+        // 🔔 update sidebar badge (only for unread count, not total)
+        final unreadCount = notifications.where((n) => n["read_status"] != "1").length;
+        notificationCount.value = unreadCount;
       } else {
         isLoading = false;
+        isLoadingMore = false;
         setState(() {});
       }
     } catch (e) {
       debugPrint("❌ Notification error: $e");
-      if (mounted) setState(() => isLoading = false);
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+          isLoadingMore = false;
+        });
+      }
     }
+  }
+
+  Future<void> _refreshNotifications() async {
+    setState(() {
+      currentPage = 1;
+      hasMorePages = true;
+      isLoading = true;
+    });
+    await fetchNotifications(page: 1);
   }
 
   @override
@@ -85,29 +154,49 @@ class _NotificationScreenState extends State<NotificationScreen> {
       ),
 
       // ------------------ BODY ------------------
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : notifications.isEmpty
-          ? const Center(child: Text("No notifications available"))
-          : ListView.separated(
-              itemCount: notifications.length,
-              separatorBuilder: (_, __) => _divider(),
-              itemBuilder: (context, index) {
-                final item = notifications[index];
+      body: RefreshIndicator(
+        onRefresh: _refreshNotifications,
+        child: isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : notifications.isEmpty
+            ? const Center(child: Text("No notifications available"))
+            : ListView.separated(
+          controller: _scrollController,
+          itemCount: notifications.length + (hasMorePages ? 1 : 0),
+          separatorBuilder: (_, __) => _divider(),
+          itemBuilder: (context, index) {
+            // Show loading indicator at the bottom
+            if (index == notifications.length) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: Center(
+                  child: isLoadingMore
+                      ? const SizedBox(
+                    height: 24,
+                    width: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                      : const SizedBox.shrink(),
+                ),
+              );
+            }
 
-                return _item(
-                  initial: item["notification"] != null
-                      ? item["notification"][0].toUpperCase()
-                      : "?",
-                  color: _avatarColor(index),
-                  text: item["notification"] ?? "",
-                  bold: "",
-                  time: item["time_ago"] ?? "",
-                  isRead: item["read_status"] == "1",
-                  logo: item["logo"],
-                );
-              },
-            ),
+            final item = notifications[index];
+
+            return _item(
+              initial: item["notification"] != null
+                  ? item["notification"][0].toUpperCase()
+                  : "?",
+              color: _avatarColor(index),
+              text: item["notification"] ?? "",
+              bold: "",
+              time: item["time_ago"] ?? "",
+              isRead: item["read_status"] == "1",
+              logo: item["logo"],
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -137,12 +226,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 : null,
             child: logo == null
                 ? Text(
-                    initial,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  )
+              initial,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            )
                 : null,
           ),
 

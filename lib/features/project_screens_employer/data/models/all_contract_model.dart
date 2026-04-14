@@ -3,7 +3,7 @@ class AllContractModel {
   final String title;
   final String amount;
   final bool isHourly;
-  final DateTime date;
+  final String contractDate;
 
   /// ---------------- FULL API DATA ----------------
   final String projectId;
@@ -21,7 +21,7 @@ class AllContractModel {
     required this.title,
     required this.amount,
     required this.isHourly,
-    required this.date,
+    required this.contractDate,
     required this.projectId,
     required this.projectUrl,
     required this.projectTitle,
@@ -38,7 +38,7 @@ class AllContractModel {
       title: json['contract_title'] ?? '',
       amount: json['contract_amount'] ?? '0',
       isHourly: json['is_hourly'] == "1",
-      date: DateTime.tryParse(json['contract_date'] ?? '') ?? DateTime.now(),
+      contractDate: json['contract_date'] ?? '',
 
       /// Full API mapping
       projectId: json['project_id'] ?? '',

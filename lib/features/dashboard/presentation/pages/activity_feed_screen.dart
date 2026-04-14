@@ -290,6 +290,18 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
   // ---------------- CARD ----------------
 
   Widget _applicantCard(dynamic bid) {
+    // Safely extract values with null checks and defaults
+    final String memberId = bid["member_id"]?.toString() ?? "";
+    final String logo = bid["logo"]?.toString() ?? "";
+    final String isHired = bid["is_hired"]?.toString() ?? "0";
+    final String memberName = bid["member_name"]?.toString() ?? "Unknown";
+    final String memberHeading = bid["member_heading"]?.toString() ?? "";
+    final String hourlyRate = bid["member_hourly_rate"]?.toString() ?? "0";
+    final String avgReview = bid["avg_review"]?.toString() ?? "0";
+    final String noOfReviews = bid["no_of_reviews"]?.toString() ?? "0";
+    final String bidId = bid["bid_id"]?.toString() ?? "";
+    final List buttonActions = bid["button_action"] ?? [];
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -311,20 +323,27 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
             children: [
               GestureDetector(
                 onTap: () {
-                  Navigator.push(
-                    context,
-                    smoothRoute(PublicProfile(
-                      memberId: bid["member_id"].toString(),
-                      profileId: bid["member_id"].toString(),
-                    ),),
-                  );
+                  if (memberId.isNotEmpty) {
+                    Navigator.push(
+                      context,
+                      smoothRoute(PublicProfile(
+                        memberId: memberId,
+                        profileId: memberId,
+                      )),
+                    );
+                  }
                 },
                 child: CircleAvatar(
                   radius: 28,
-                  backgroundImage: NetworkImage(bid["logo"]),
+                  backgroundImage: logo.isNotEmpty
+                      ? NetworkImage(logo)
+                      : const AssetImage("assets/default_avatar.png") as ImageProvider,
+                  child: logo.isEmpty
+                      ? const Icon(Icons.person, size: 28, color: Colors.grey)
+                      : null,
                 ),
               ),
-              if (bid["is_hired"] == "1")
+              if (isHired == "1")
                 Container(
                   margin: const EdgeInsets.only(top: 10),
                   padding: const EdgeInsets.symmetric(
@@ -357,17 +376,18 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                     Expanded(
                       child: GestureDetector(
                         onTap: () {
-                          Navigator.push(
-                            context,
-                            smoothRoute(PublicProfile(
-                              memberId: bid["member_id"].toString(),
-                              profileId: bid["member_id"].toString(),
-                            ),),
-
-                          );
+                          if (memberId.isNotEmpty) {
+                            Navigator.push(
+                              context,
+                              smoothRoute(PublicProfile(
+                                memberId: memberId,
+                                profileId: memberId,
+                              )),
+                            );
+                          }
                         },
                         child: Text(
-                          bid["member_name"],
+                          memberName,
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -379,9 +399,9 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                     /// MORE MENU
                     GestureDetector(
                       onTap: () => _openBottomSheet(
-                        actions: bid["button_action"] ?? [],
-                        bidId: bid["bid_id"],
-                        memberId: bid["member_id"].toString(),
+                        actions: buttonActions,
+                        bidId: bidId,
+                        memberId: memberId,
                       ),
                       child: const Icon(Icons.more_vert),
                     ),
@@ -389,10 +409,11 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                 ),
 
                 /// HEADING
-                Text(
-                  bid["member_heading"] ?? "",
-                  style: TextStyle(color: Colors.grey.shade600),
-                ),
+                if (memberHeading.isNotEmpty)
+                  Text(
+                    memberHeading,
+                    style: TextStyle(color: Colors.grey.shade600),
+                  ),
 
                 const SizedBox(height: 12),
 
@@ -401,7 +422,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      "\$${bid["member_hourly_rate"]}/hr",
+                      "\$$hourlyRate/hr",
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -412,11 +433,11 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                         const Icon(Icons.star, size: 16, color: Colors.orange),
                         const SizedBox(width: 4),
                         Text(
-                          bid["avg_review"],
+                          avgReview,
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         Text(
-                          " (${bid["no_of_reviews"]})",
+                          " ($noOfReviews)",
                           style: TextStyle(color: Colors.grey.shade600),
                         ),
                       ],

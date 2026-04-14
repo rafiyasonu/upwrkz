@@ -76,6 +76,7 @@ class ContractDetails {
   final String yetToBill;
   final List<ContractMilestone> milestones;
   final List<DisputedMilestone> disputedMilestone;
+  final String projectStatus;
 
   ContractDetails({
     required this.projectId,
@@ -111,6 +112,8 @@ class ContractDetails {
     required this.yetToBill,
     required this.milestones,
     required this.disputedMilestone,
+    required this.projectStatus,
+
   });
 
   factory ContractDetails.fromJson(Map<String, dynamic> json) {
@@ -156,6 +159,7 @@ class ContractDetails {
           .map((e) => DisputedMilestone.fromJson(e))
           .toList()
           : [],
+      projectStatus: json['project_status']?.toString() ?? '',
     );
   }
 }

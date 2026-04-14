@@ -744,11 +744,14 @@ class _EditProfileState extends State<EditProfile>
 
     // Show loading indicator only on first load
     if (isLoading && _isFirstLoad) {
-      return Scaffold(
-        backgroundColor: const Color(0xFFF6F4F1),
-        body: const Center(
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF64BE43)),
+      return PopScope(
+        canPop: false,
+        child: Scaffold(
+          backgroundColor: const Color(0xFFF6F4F1),
+          body: const Center(
+            child: CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF64BE43)),
+            ),
           ),
         ),
       );
@@ -758,266 +761,275 @@ class _EditProfileState extends State<EditProfile>
       future: buildNavItems(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Scaffold(
-            backgroundColor: const Color(0xFFF6F4F1),
-            body: const Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF64BE43)),
+          return PopScope(
+            canPop: false,
+            child: Scaffold(
+              backgroundColor: const Color(0xFFF6F4F1),
+              body: const Center(
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF64BE43)),
+                ),
               ),
             ),
           );
         }
 
         if (snapshot.hasError) {
-          return Scaffold(
-            backgroundColor: const Color(0xFFF6F4F1),
-            body: Center(child: Text('Error: ${snapshot.error}')),
+          return PopScope(
+            canPop: false,
+            child: Scaffold(
+              backgroundColor: const Color(0xFFF6F4F1),
+              body: Center(child: Text('Error: ${snapshot.error}')),
+            ),
           );
         }
 
         final navItems = snapshot.data!;
 
-        return Scaffold(
-          backgroundColor: const Color(0xFFF6F4F1),
-          bottomNavigationBar: AppBottomNavigationBar(
-            selectedIndex: _selectedNavIndex,
-            items: navItems,
-            onItemSelected: (index) {
-              if (index != _selectedNavIndex) {
-                final navItem = navItems[index];
-                if (navItem.screen != null) {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => navItem.screen!),
-                  );
-                } else if (navItem.onTap != null) {
-                  navItem.onTap!(context);
+        return PopScope(
+          canPop: false,
+          child: Scaffold(
+            backgroundColor: const Color(0xFFF6F4F1),
+            bottomNavigationBar: AppBottomNavigationBar(
+              selectedIndex: _selectedNavIndex,
+              items: navItems,
+              onItemSelected: (index) {
+                if (index != _selectedNavIndex) {
+                  final navItem = navItems[index];
+                  if (navItem.screen != null) {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (context) => navItem.screen!),
+                    );
+                  } else if (navItem.onTap != null) {
+                    navItem.onTap!(context);
+                  }
                 }
-              }
-            },
-          ),
-          body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(15, 10, 15, 20),
-              child: Column(
-                children: [
-                  // Header
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 20),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const Text(
-                          'My Profile',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
+              },
+            ),
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(15, 10, 15, 20),
+                child: Column(
+                  children: [
+                    // Header
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 20),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'My Profile',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              smoothRoute(const NotificationScreen()),
-                            );
-                          },
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Container(
-                                height: 40,
-                                width: 40,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Color(0xFF1F5F1A),
-                                ),
-                                child: const Icon(
-                                  Icons.notifications_none,
-                                  color: Colors.white,
-                                  size: 22,
-                                ),
-                              ),
-                              Positioned(
-                                top: -2,
-                                right: -2,
-                                child: Container(
-                                  height: 14,
-                                  width: 14,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF7ED321),
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                smoothRoute(const NotificationScreen()),
+                              );
+                            },
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  height: 40,
+                                  width: 40,
+                                  decoration: const BoxDecoration(
                                     shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 2,
+                                    color: Color(0xFF1F5F1A),
+                                  ),
+                                  child: const Icon(
+                                    Icons.notifications_none,
+                                    color: Colors.white,
+                                    size: 22,
+                                  ),
+                                ),
+                                Positioned(
+                                  top: -2,
+                                  right: -2,
+                                  child: Container(
+                                    height: 14,
+                                    width: 14,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF7ED321),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 2,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        )
-                      ],
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: () async {
-                        await fetchProfileDetails();
-                        await fetchReviews();
-                        if (mounted) {
-                          setState(() {});
-                        }
-                      },
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Row(
-                                  children: [
-                                    _buildAvatar(media),
-                                    const SizedBox(width: 15),
-                                    Expanded(child: _buildBasicInfo()),
-                                  ],
+                    Expanded(
+                      child: RefreshIndicator(
+                        onRefresh: () async {
+                          await fetchProfileDetails();
+                          await fetchReviews();
+                          if (mounted) {
+                            setState(() {});
+                          }
+                        },
+                        child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(13),
                                 ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            earningsSummaryCard(),
-                            const SizedBox(height: 12),
-                            _memberOverviewCard(),
-                            const SizedBox(height: 15),
-                            _segmentedTabs(),
-                            AnimatedSize(
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeInOut,
-                              child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 250),
-                                switchInCurve: Curves.easeIn,
-                                switchOutCurve: Curves.easeOut,
-                                child: KeyedSubtree(
-                                  key: ValueKey<int>(_tabController.index),
-                                  child: _activeTabWidget(),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            if (!isReviewsLoading && reviews.isNotEmpty) ...[
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
-                                child: _sectionTitle(
-                                  "Reviews & Ratings",
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      smoothRoute(const Reviews()),
-                                    );
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              _infoCard(
                                 child: Padding(
-                                  padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 15, 5),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                  padding: const EdgeInsets.all(12),
+                                  child: Row(
                                     children: [
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                                            decoration: BoxDecoration(
-                                              color: Colors.transparent,
-                                              borderRadius: BorderRadius.circular(12),
-                                              border: Border.all(color: Colors.black12),
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                const Icon(Icons.star, color: Colors.orange, size: 32),
-                                                const SizedBox(width: 10),
-                                                Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Row(
-                                                      children: [
-                                                        Text(
-                                                          memberInfo?["avg_rating"] ?? "0",
-                                                          style: const TextStyle(
-                                                            fontSize: 22,
-                                                            fontWeight: FontWeight.bold,
-                                                          ),
-                                                        ),
-                                                        const SizedBox(width: 6),
-                                                        const Text(
-                                                          "Very Satisfied",
-                                                          style: TextStyle(
-                                                            fontSize: 13,
-                                                            color: Colors.black54,
-                                                          ),
-                                                        ),
-                                                        const SizedBox(width: 4),
-                                                        const Icon(Icons.verified, color: Colors.orange, size: 16)
-                                                      ],
-                                                    ),
-                                                    Text(
-                                                      "Based on ${memberInfo?["no_of_reviews"] ?? "0"} reviews",
-                                                      style: const TextStyle(
-                                                          fontSize: 12,
-                                                          color: Colors.black54,
-                                                          fontWeight: FontWeight.w900
-                                                      ),
-                                                    )
-                                                  ],
-                                                )
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(height: 14),
-                                          for (int i = 0; i < reviews.take(2).length; i++) ...[
-                                            _reviewItem(
-                                              reviews[i]["member_name"] ?? "",
-                                              DateTime.parse(reviews[i]["review_date"]),
-                                              double.tryParse(
-                                                reviews[i]["average_review"]?.toString() ?? "0",
-                                              )?.round() ?? 0,
-                                              reviews[i]["review_comments"] ?? "",
-                                              avatar: reviews[i]["logo"],
-                                            ),
-                                            if (i != reviews.take(2).length - 1)
-                                              const Divider(color: Color(0xFFEDEDED)),
-                                          ]
-                                        ],
-                                      )
+                                      _buildAvatar(media),
+                                      const SizedBox(width: 15),
+                                      Expanded(child: _buildBasicInfo()),
                                     ],
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 10),
-                            ],
-                            const SizedBox(height: 10),
-                            if (portfolios.isNotEmpty) ...[
-                              _sectionTitle(
-                                "Portfolio",
+                              const SizedBox(height: 12),
+                              earningsSummaryCard(),
+                              const SizedBox(height: 12),
+                              _memberOverviewCard(),
+                              const SizedBox(height: 15),
+                              _segmentedTabs(),
+                              AnimatedSize(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 250),
+                                  switchInCurve: Curves.easeIn,
+                                  switchOutCurve: Curves.easeOut,
+                                  child: KeyedSubtree(
+                                    key: ValueKey<int>(_tabController.index),
+                                    child: _activeTabWidget(),
+                                  ),
+                                ),
                               ),
+                              const SizedBox(height: 20),
+                              if (!isReviewsLoading && reviews.isNotEmpty) ...[
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
+                                  child: _sectionTitle(
+                                    "Reviews & Ratings",
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        smoothRoute(const Reviews()),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                _infoCard(
+                                  child: Padding(
+                                    padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 15, 5),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                              decoration: BoxDecoration(
+                                                color: Colors.transparent,
+                                                borderRadius: BorderRadius.circular(12),
+                                                border: Border.all(color: Colors.black12),
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  const Icon(Icons.star, color: Colors.orange, size: 32),
+                                                  const SizedBox(width: 10),
+                                                  Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Row(
+                                                        children: [
+                                                          Text(
+                                                            memberInfo?["avg_rating"] ?? "0",
+                                                            style: const TextStyle(
+                                                              fontSize: 22,
+                                                              fontWeight: FontWeight.bold,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 6),
+                                                          const Text(
+                                                            "Very Satisfied",
+                                                            style: TextStyle(
+                                                              fontSize: 13,
+                                                              color: Colors.black54,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 4),
+                                                          const Icon(Icons.verified, color: Colors.orange, size: 16)
+                                                        ],
+                                                      ),
+                                                      Text(
+                                                        "Based on ${memberInfo?["no_of_reviews"] ?? "0"} reviews",
+                                                        style: const TextStyle(
+                                                            fontSize: 12,
+                                                            color: Colors.black54,
+                                                            fontWeight: FontWeight.w900
+                                                        ),
+                                                      )
+                                                    ],
+                                                  )
+                                                ],
+                                              ),
+                                            ),
+                                            const SizedBox(height: 14),
+                                            for (int i = 0; i < reviews.take(2).length; i++) ...[
+                                              _reviewItem(
+                                                reviews[i]["member_name"] ?? "",
+                                                DateTime.parse(reviews[i]["review_date"]),
+                                                double.tryParse(
+                                                  reviews[i]["average_review"]?.toString() ?? "0",
+                                                )?.round() ?? 0,
+                                                reviews[i]["review_comments"] ?? "",
+                                                avatar: reviews[i]["logo"],
+                                              ),
+                                              if (i != reviews.take(2).length - 1)
+                                                const Divider(color: Color(0xFFEDEDED)),
+                                            ]
+                                          ],
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
                               const SizedBox(height: 10),
-                              _portfolioSlider(),
+                              if (portfolios.isNotEmpty) ...[
+                                _sectionTitle(
+                                  "Portfolio",
+                                ),
+                                const SizedBox(height: 10),
+                                _portfolioSlider(),
+                              ],
+                              const SizedBox(height: 20),
                             ],
-                            const SizedBox(height: 20),
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

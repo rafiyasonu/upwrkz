@@ -397,11 +397,15 @@ class _MyOffersState extends State<MyOffers> {
                               padding: const EdgeInsets.only(bottom: 2),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(16),
-                                onTap: () {
-                                  Navigator.push(
+                                onTap: () async {
+                                  final result = await Navigator.push(
                                     context,
                                     smoothRoute(OfferDetails(offer: item)),
                                   );
+
+                                  if (result == true) {
+                                    _refreshOffers(); // 👈 refresh list instantly
+                                  }
                                 },
                                 child: MyOfferCard(
                                   title: item.projectTitle,

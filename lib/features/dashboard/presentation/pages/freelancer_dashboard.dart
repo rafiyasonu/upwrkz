@@ -64,6 +64,8 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   String get totalHours => stats?["total_working_hour"]?.toString() ?? "0";
 
+  String get balance => wallet?["balance"]?.toString() ?? "0.00";
+
   // UPDATED: Returns raw name without any processing
   String get memberName {
     try {
@@ -99,6 +101,8 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
   }
 
   String get successRate => dashboardData?["success_rate"]?.toString() ?? "0";
+
+  String get percentage => dashboardData?["completeness"]["percentage"]?.toString() ?? "0";
 
   String get profileImage => dashboardData?["logo"]?.toString() ?? "";
 
@@ -317,7 +321,6 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                 const SizedBox(height: 22),
 
                 // Search Bar
-                // Search Bar - Replace your existing search bar with this:
                 GestureDetector(
                   onTap: () {
                     // Navigate to Job List screen when tapped
@@ -367,7 +370,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                 height: 45,
                                 width: 45,
                                 child: CircularProgressIndicator(
-                                  value: (double.tryParse(successRate) ?? 0) / 100,
+                                  value: (double.tryParse(percentage) ?? 0) / 100,
                                   strokeWidth: 6,
                                   backgroundColor: const Color(0xFFC7FFB2),
                                   valueColor: const AlwaysStoppedAnimation<Color>(
@@ -423,7 +426,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Text(
-                                        "$successRate%",
+                                        "$percentage%",
                                         style: const TextStyle(
                                           color: Colors.green,
                                           fontSize: 10,
@@ -442,6 +445,24 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                     color: Colors.black54,
                                     fontSize: 13,
                                   ),
+                                ),
+                                Row(
+                                  children: [
+                                    Icon(Icons.wallet_outlined,
+                                    color: Colors.green,
+                                    size: 20,),
+                                    SizedBox(width: 5,),
+                                    Text(
+                                      balance,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.green,
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

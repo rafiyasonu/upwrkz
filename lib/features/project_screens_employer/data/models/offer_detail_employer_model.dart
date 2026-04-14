@@ -7,13 +7,13 @@ class OfferDetailEmployerModel {
   final String contractDate;
   final int contractStatus;
   final int allowManualHour;
-  final bool isHourly; // Added this field
+  final bool isHourly;
   final List<Milestone> milestones;
   final List<Attachment> attachments;
   final String contractorName;
   final String contractorHeading;
   final double contractorAvgRating;
-  
+  final String? contractorAvatar; // Added avatar field
 
   OfferDetailEmployerModel({
     required this.contractId,
@@ -24,12 +24,13 @@ class OfferDetailEmployerModel {
     required this.contractDate,
     required this.contractStatus,
     required this.allowManualHour,
-    required this.isHourly, // Added this
+    required this.isHourly,
     required this.milestones,
     required this.attachments,
     required this.contractorName,
     required this.contractorHeading,
     required this.contractorAvgRating,
+    this.contractorAvatar, // Optional field
   });
 
   factory OfferDetailEmployerModel.fromJson(Map<String, dynamic> json) {
@@ -55,6 +56,7 @@ class OfferDetailEmployerModel {
       contractorHeading: contractor['member_heading']?.toString() ?? '',
       contractorAvgRating:
       double.tryParse(contractor['avg_rating']?.toString() ?? '0') ?? 0,
+      contractorAvatar: contractor['member_avatar']?.toString(), // Get avatar URL
 
       milestones: (data['milestone'] as List? ?? [])
           .map((e) => Milestone.fromJson(e))

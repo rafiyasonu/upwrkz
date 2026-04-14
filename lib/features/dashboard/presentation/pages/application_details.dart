@@ -427,83 +427,94 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
 
   /// 🔹 FREELANCER CARD
   Widget _modernFreelancerCard(Map<String, dynamic> freelancer) {
-    final memberId = apiData?["memberInfo"]?["member_id"];
-    final profileId = apiData?["memberInfo"]?["profile_id"];
+    final memberId = apiData?["memberInfo"]?["member_id"]?.toString();
+    final profileId = apiData?["memberInfo"]?["profile_id"]?.toString();
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: () {
-        Navigator.push(
-          context,
-          smoothRoute(PublicProfile(
-            memberId: memberId.toString(),
-            profileId: profileId.toString(),
-          ),),
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
+    // Only make it tappable if we have valid IDs
+    final bool canNavigate = memberId != null && memberId.isNotEmpty &&
+        profileId != null && profileId.isNotEmpty;
+
+    Widget cardContent = Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: Colors.grey.shade200,
+            child: ClipOval(
+              child: buildAvatar(freelancer["profileImage"]),
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: Colors.grey.shade200,
-              child: ClipOval(
-                child: buildAvatar(freelancer["profileImage"]),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          freelancer["name"],
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        freelancer["name"] ?? "Unknown",
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      _infoChip(
-                        Icons.star,
-                        (freelancer["rating"] ?? 0).toString(),
-                        Colors.orange,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    freelancer["role"],
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Colors.black54,
                     ),
+                    const SizedBox(width: 4),
+                    _infoChip(
+                      Icons.star,
+                      (freelancer["rating"] ?? 0).toString(),
+                      Colors.orange,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  freelancer["role"] ?? "Freelancer",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.black54,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
+
+    // Only wrap with InkWell if we can navigate
+    if (canNavigate) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () {
+          Navigator.push(
+            context,
+            smoothRoute(PublicProfile(
+              memberId: memberId,
+              profileId: profileId,
+            )),
+          );
+        },
+        child: cardContent,
+      );
+    }
+
+    return cardContent;
   }
 
   /// 🔹 FREELANCER STATS CARD (Dynamic)

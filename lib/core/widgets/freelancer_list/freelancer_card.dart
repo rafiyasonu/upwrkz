@@ -145,7 +145,7 @@ class _FreelancerCardState extends State<FreelancerCard> {
                     )
                         : Icon(
                       isFav ? Icons.favorite : Icons.favorite_border,
-                      color: const Color(0xFF4C9C2F),
+                      color: isFav ? Colors.red : Colors.green,
                       size: 22,
                     ),
                   )

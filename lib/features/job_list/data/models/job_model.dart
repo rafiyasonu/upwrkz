@@ -15,6 +15,7 @@ class JobModel {
   final bool isPaymentVerified;
   final String price;
   final List<String> skills;
+  final bool isFav;
 
   JobModel({
     required this.id,
@@ -31,6 +32,7 @@ class JobModel {
     required this.isPaymentVerified,
     required this.price,
     required this.skills,
+    required this.isFav,
   });
 
   factory JobModel.fromJson(Map<String, dynamic> json) {
@@ -65,6 +67,7 @@ class JobModel {
           ?.map((e) => e['skill_name'].toString())
           .toList() ??
           [],
+      isFav: json['is_fav']?.toString() == "1",
     );
   }
 
@@ -97,6 +100,7 @@ class JobModel {
       isPaymentVerified: true,
       price: "",
       skills: const [],
+      isFav: false,
     );
   }
 

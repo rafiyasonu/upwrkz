@@ -4,17 +4,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Utils/amount_formatter.dart';
 import '../../../../Utils/date_formatter.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/invoice_list_card.dart';
-import '../../../../core/widgets/cards/offer_card.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../../core/widgets/title/section_title.dart';
 import '../../../finance screens/data/models/invoice_model.dart';
 import '../../../finance screens/services/invoice_service.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class Invoice extends StatefulWidget {
   const Invoice({Key? key}) : super(key: key);
@@ -34,37 +28,122 @@ class _InvoiceState extends State<Invoice> {
   final InvoiceService _invoiceService = InvoiceService();
 
   bool isLoading = false;
+  bool isLoadingMore = false;
+  bool hasMoreData = true;
+  int currentPage = 1;
+
   List<InvoiceModel> allInvoices = [];
+
+  // Separate lists for each tab to maintain pagination state
+  Map<int, List<InvoiceModel>> tabInvoices = {
+    0: [], // All
+    1: [], // Pending
+    2: [], // Paid
+    3: [], // Rejected
+  };
+
+  Map<int, int> tabPages = {
+    0: 1,
+    1: 1,
+    2: 1,
+    3: 1,
+  };
+
+  Map<int, bool> tabHasMore = {
+    0: true,
+    1: true,
+    2: true,
+    3: true,
+  };
+
+  Map<int, bool> tabLoadingMore = {
+    0: false,
+    1: false,
+    2: false,
+    3: false,
+  };
+
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _loadInvoices();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      _loadMoreInvoices();
+    }
   }
 
   Future<void> _loadInvoices() async {
-    setState(() => isLoading = true);
+    setState(() {
+      isLoading = true;
+      currentPage = 1;
+      hasMoreData = true;
+    });
 
-    allInvoices = await _invoiceService.fetchInvoices();
+    final invoices = await _invoiceService.fetchInvoices(
+      page: currentPage,
+      show: _getShowParam(),
+    );
 
-    setState(() => isLoading = false);
+    setState(() {
+      allInvoices = invoices;
+      isLoading = false;
+      hasMoreData = invoices.length >= 10; // Assuming 10 items per page
+    });
+  }
+
+  Future<void> _loadMoreInvoices() async {
+    if (isLoadingMore || !hasMoreData) return;
+
+    setState(() {
+      isLoadingMore = true;
+    });
+
+    final nextPage = currentPage + 1;
+    final moreInvoices = await _invoiceService.fetchInvoices(
+      page: nextPage,
+      show: _getShowParam(),
+    );
+
+    setState(() {
+      if (moreInvoices.isNotEmpty) {
+        allInvoices.addAll(moreInvoices);
+        currentPage = nextPage;
+        hasMoreData = moreInvoices.length >= 10;
+      } else {
+        hasMoreData = false;
+      }
+      isLoadingMore = false;
+    });
+  }
+
+  String _getShowParam() {
+    switch (tabIndex) {
+      case 1:
+        return "pending";
+      case 2:
+        return "completed";
+      case 3:
+        return "rejected";
+      default:
+        return "all";
+    }
   }
 
   List<InvoiceModel> get filteredInvoices {
-    if (tabIndex == 0) return allInvoices; // All
-
-    if (tabIndex == 1) {
-      // Pending
-      return allInvoices.where((e) => e.invoiceStatus == "0").toList();
-    }
-
-    if (tabIndex == 2) {
-      // Paid
-      return allInvoices.where((e) => e.invoiceStatus == "1").toList();
-    }
-
-    // Rejected
-    return allInvoices.where((e) => e.invoiceStatus == "2").toList();
+    return allInvoices;
   }
 
   Future<void> _openInvoice(String url) async {
@@ -75,21 +154,82 @@ class _InvoiceState extends State<Invoice> {
     }
   }
 
+  void _onTabChange(int index) {
+    setState(() {
+      tabIndex = index;
+    });
+
+    // Check if we already have data for this tab
+    if (tabInvoices[tabIndex]!.isEmpty) {
+      _loadInvoicesForTab();
+    } else {
+      setState(() {
+        allInvoices = tabInvoices[tabIndex]!;
+        currentPage = tabPages[tabIndex]!;
+        hasMoreData = tabHasMore[tabIndex]!;
+      });
+    }
+  }
+
+  Future<void> _loadInvoicesForTab() async {
+    setState(() {
+      isLoading = true;
+    });
+
+    final invoices = await _invoiceService.fetchInvoices(
+      page: 1,
+      show: _getShowParam(),
+    );
+
+    setState(() {
+      tabInvoices[tabIndex] = invoices;
+      tabPages[tabIndex] = 1;
+      tabHasMore[tabIndex] = invoices.length >= 10;
+      allInvoices = invoices;
+      currentPage = 1;
+      hasMoreData = invoices.length >= 10;
+      isLoading = false;
+    });
+  }
+
+  Future<void> _loadMoreForTab() async {
+    if (tabLoadingMore[tabIndex]! || !tabHasMore[tabIndex]!) return;
+
+    setState(() {
+      tabLoadingMore[tabIndex] = true;
+    });
+
+    final nextPage = tabPages[tabIndex]! + 1;
+    final moreInvoices = await _invoiceService.fetchInvoices(
+      page: nextPage,
+      show: _getShowParam(),
+    );
+
+    setState(() {
+      if (moreInvoices.isNotEmpty) {
+        tabInvoices[tabIndex]!.addAll(moreInvoices);
+        tabPages[tabIndex] = nextPage;
+        tabHasMore[tabIndex] = moreInvoices.length >= 10;
+        allInvoices = tabInvoices[tabIndex]!;
+      } else {
+        tabHasMore[tabIndex] = false;
+      }
+      tabLoadingMore[tabIndex] = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: Color(0xFFF6F4F1),
+      backgroundColor: const Color(0xFFF6F4F1),
       drawer: const Sidebar(),
-
       body: Column(
         children: [
-
           Padding(
             padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 30),
             child: Row(
               children: [
-                /// Back
                 GestureDetector(
                   onTap: () {
                     Navigator.pop(context);
@@ -100,10 +240,7 @@ class _InvoiceState extends State<Invoice> {
                     color: Colors.black,
                   ),
                 ),
-
                 const SizedBox(width: 12),
-
-                /// Title
                 const Text(
                   "Invoice List",
                   style: TextStyle(
@@ -111,26 +248,19 @@ class _InvoiceState extends State<Invoice> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-
               ],
             ),
           ),
-
           Expanded(
             child: SingleChildScrollView(
+              controller: _scrollController, // Add controller
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
-                  /// ---------- TAB BAR ----------
                   _buildTabs(),
-
                   const SizedBox(height: 20),
-
-                  /// ---------- TAB CONTENT ----------
                   _buildTabContent(),
-
                   const SizedBox(height: 20),
                 ],
               ),
@@ -141,7 +271,6 @@ class _InvoiceState extends State<Invoice> {
     );
   }
 
-  /// ---------------- TAB BAR DESIGN ----------------
   Widget _buildTabs() {
     return Container(
       height: 45,
@@ -166,10 +295,9 @@ class _InvoiceState extends State<Invoice> {
 
   Widget _tabItem(String title, int index) {
     final bool isActive = tabIndex == index;
-
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => tabIndex = index),
+        onTap: () => _onTabChange(index), // Use the new method
         child: Center(
           child: Text(
             title,
@@ -188,7 +316,6 @@ class _InvoiceState extends State<Invoice> {
     return Container(width: 1, height: 25, color: Colors.black12);
   }
 
-  /// ---------------- TAB CONTENT ----------------
   Widget _buildTabContent() {
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -214,13 +341,24 @@ class _InvoiceState extends State<Invoice> {
           );
         }).toList(),
 
-        const SizedBox(height: 10),
-        const Center(
-          child: Text(
-            "Load more..",
-            style: TextStyle(color: Colors.grey, fontSize: 16),
+        // Show loading indicator at bottom
+        if (isLoadingMore || tabLoadingMore[tabIndex]!)
+          const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Center(child: CircularProgressIndicator()),
           ),
-        ),
+
+        // Show "No more data" message
+        if (!hasMoreData && filteredInvoices.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Center(
+              child: Text(
+                "No more invoices to load",
+                style: TextStyle(color: Colors.grey),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -232,7 +370,7 @@ class _InvoiceState extends State<Invoice> {
       case "Rejected":
         return const Color(0xFFF8D7DA);
       default:
-        return const Color(0xFFFDE6BF); // Pending
+        return const Color(0xFFFDE6BF);
     }
   }
 

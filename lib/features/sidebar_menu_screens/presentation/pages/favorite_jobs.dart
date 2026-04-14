@@ -117,6 +117,7 @@ class FavoriteJobModel {
       isPaymentVerified: true,
       price: budget,
       skills: const [],
+      isFav: false,
     );
   }
 

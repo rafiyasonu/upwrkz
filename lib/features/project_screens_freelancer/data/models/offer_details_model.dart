@@ -42,11 +42,11 @@ class OfferDetailsModel {
       maxHourLimit: data['max_hour_limit'] ?? '',
       contractDate: data['contract_date'] ?? '',
       contractStatus:
-          int.tryParse(data['contract_status']?.toString() ?? '0') ?? 0,
+      int.tryParse(data['contract_status']?.toString() ?? '0') ?? 0,
       allowManualHour:
-          int.tryParse(data['allow_manual_hour']?.toString() ?? '0') ?? 0,
+      int.tryParse(data['allow_manual_hour']?.toString() ?? '0') ?? 0,
       isHourly: data['is_hourly'] == "1",
-      isOwner: currentMember == ownerId, // Check if current user is owner
+      isOwner: currentMember == ownerId,
       milestones: (data['milestone'] as List? ?? [])
           .map((e) => Milestone.fromJson(e))
           .toList(),
@@ -101,12 +101,14 @@ class User {
   final String name;
   final String heading;
   final String avgRating;
+  final String? avatar; // Added avatar field
 
   User({
     required this.id,
     required this.name,
     required this.heading,
     required this.avgRating,
+    this.avatar, // Optional field
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -115,6 +117,7 @@ class User {
       name: json['member_name'] ?? '',
       heading: json['member_heading'] ?? json['organization_name'] ?? '',
       avgRating: json['avg_rating']?.toString() ?? '0.0',
+      avatar: json['member_avatar']?.toString(), // Get avatar URL
     );
   }
 }

@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/cards/my_offer_card.dart';
-import '../../../../core/widgets/cards/offer_card.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import 'offer_detail_employer.dart';
 
 // ==================== ALL IN ONE FILE ====================
@@ -16,7 +12,7 @@ import 'offer_detail_employer.dart';
 class MyOffer {
   final String contractId;
   final String projectTitle;
-  final String budget;
+  final String amount;
   final String contractDate;
   final String contractStatus;
   final String statusText;
@@ -25,7 +21,7 @@ class MyOffer {
   MyOffer({
     required this.contractId,
     required this.projectTitle,
-    required this.budget,
+    required this.amount,
     required this.contractDate,
     required this.contractStatus,
     required this.statusText,
@@ -36,7 +32,7 @@ class MyOffer {
     return MyOffer(
       contractId: json['contract_id']?.toString() ?? '',
       projectTitle: json['project_title']?.toString() ?? '',
-      budget: json['bid_amount']?.toString() ?? '0',
+      amount: json['contract_amount']?.toString() ?? '0',
       contractDate: json['contract_date']?.toString() ?? '',
       contractStatus: json['contract_status']?.toString() ?? '0',
       statusText: _getStatusText(json['contract_status']?.toString() ?? '0'),
@@ -327,8 +323,8 @@ class _AllOffersState extends State<AllOffers> {
 
                                   /// Budget
                                   contractAmount: offer.isHourly
-                                      ? "\$${offer.budget}/hr"
-                                      : "\$${offer.budget}",
+                                      ? "\$${offer.amount}/hr"
+                                      : "\$${offer.amount}",
 
 
                                   /// Pass original string (NOT parsedDate)

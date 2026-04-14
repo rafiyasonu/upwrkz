@@ -29,6 +29,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
   bool isInitiating = false; // Track initiating state
   String? memberType;
 
+  bool isOwner = false;
+  String? projectStatus;
+
   @override
   void initState() {
     super.initState();
@@ -48,7 +51,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
       method: "GET",
       api: "/workroom/overview",
       extraQuery: {
-        "contract_id": widget.contractId, // ✅ FIXED
+        "contract_id": widget.contractId,
       },
     );
 
@@ -57,10 +60,79 @@ class _MilestonesTabState extends State<MilestonesTab> {
 
       setState(() {
         contract = parsed.data?.contractDetails;
+
+        // ✅ ADD THESE
+        isOwner = response['response']['data']['is_owner'] == 1;
+        projectStatus = parsed.data?.contractDetails?.projectStatus;
+
         isLoading = false;
       });
     } else {
       setState(() => isLoading = false);
+    }
+  }
+  Future<void> _closeProject() async {
+    try {
+      final response = await _auth.callApi(
+        method: "POST",
+        api: "/workroom/close_project",
+        data: {
+          "pid": contract?.projectId ?? "",
+        },
+      );
+
+      if (response != null && response['status'] == 1) {
+        final res = response['response']?['data'];
+
+        if (res != null && res['status'] == 1) {
+          // ✅ SUCCESS
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(res['message'] ?? "Project closed successfully")),
+          );
+
+          // 🔄 Refresh overview (important)
+          await _fetchOverview();
+        } else {
+          // ❌ API failed inside response
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(res?['message'] ?? "Failed to close project")),
+          );
+        }
+      } else {
+        // ❌ Main API failed
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(response?['message'] ?? "Something went wrong")),
+        );
+      }
+    } catch (e) {
+      debugPrint("❌ Close Project Error: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Error closing project")),
+      );
+    }
+  }
+
+  Future<void> _confirmCloseProject() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Close Project"),
+        content: const Text("Are you sure you want to close this project?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text("Yes, Close"),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await _closeProject();
     }
   }
 
@@ -103,10 +175,10 @@ class _MilestonesTabState extends State<MilestonesTab> {
 
   // Show confirmation modal
   void _showInitiateConfirmation(
-    BuildContext context,
-    String milestoneId,
-    String milestoneTitle,
-  ) {
+      BuildContext context,
+      String milestoneId,
+      String milestoneTitle,
+      ) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -310,65 +382,46 @@ class _MilestonesTabState extends State<MilestonesTab> {
           ),
         ),
         const SizedBox(height: 12),
-        Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 6,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 15, 10, 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                /// MAIN CONTENT
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      /// NAME + FLAG + STATUS BADGE
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            "End Contract",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      FullWidthButton(
-                        title: "End Contract",
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            smoothRoute(EndContractScreen(
-                              contractId: widget.contractId,
-                            ),),
-                          );
-                        },
-                      ),
 
-                      const SizedBox(height: 15),
-                    ],
-                  ),
-                ),
-              ],
+        /// CONTRACT ACTIONS SECTION (Modified with conditional logic)
+
+        if (contract!.isContractEnded == "1" && memberType != 'C')
+          Container(
+            child: FullWidthButton(
+              title: "Send Feedback",
+                onTap: () async {
+                  final result = await Navigator.push(
+                    context,
+                    smoothRoute(
+                      EndContractScreen(contractId: widget.contractId),
+                    ),
+                  );
+
+                  if (result == true) {
+                    _fetchOverview();
+                  }
+                }
+            ),
+          )
+        else if (contract!.isContractEnded == "0")
+          Container(
+            child: FullWidthButton(
+              title: "End Contract",
+                onTap: () async {
+                  final result = await Navigator.push(
+                    context,
+                    smoothRoute(
+                      EndContractScreen(contractId: widget.contractId),
+                    ),
+                  );
+
+                  if (result == true) {
+                    _fetchOverview();
+                  }
+                }
             ),
           ),
-        ),
-
+        const SizedBox(height: 12),
         buildMilestonesSection(context),
       ],
     );
@@ -426,7 +479,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
   Widget _milestoneCard(BuildContext context, ContractMilestone milestone) {
     // Check if this milestone is disputed
     bool isDisputed = contract!.disputedMilestone.any(
-      (disputed) => disputed.contractMilestoneId == milestone.id,
+          (disputed) => disputed.contractMilestoneId == milestone.id,
     );
 
     return GestureDetector(
@@ -436,7 +489,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
           context,
           smoothRoute(MilestoneDetailsScreen(
             contract_milestone_id: int.parse(milestone.id),
-          ),),
+          )),
         );
       },
       child: Container(
@@ -546,7 +599,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
                                   disputeId: disputed.contractMilestoneId,
                                   contractId: widget.contractId,
                                   isApproved: milestone.isApproved,
-                                ),),
+                                )),
                               );
                               return;
                             }
@@ -590,51 +643,51 @@ class _MilestonesTabState extends State<MilestonesTab> {
                     if (memberType == 'C') ...[
                       isInitiating
                           ? const SizedBox(
-                              height: 28,
-                              child: Center(
-                                child: SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : SizedBox(
-                              height: 28,
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  debugPrint(
-                                    "▶️ Initiate pressed for milestone ${milestone.id}",
-                                  );
-                                  _showInitiateConfirmation(
-                                    context,
-                                    milestone.id,
-                                    milestone.title,
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  backgroundColor: AppColors.primary,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                                child: const Text(
-                                  "Initiate",
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
+                        height: 28,
+                        child: Center(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primary,
                             ),
+                          ),
+                        ),
+                      )
+                          : SizedBox(
+                        height: 28,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            debugPrint(
+                              "▶️ Initiate pressed for milestone ${milestone.id}",
+                            );
+                            _showInitiateConfirmation(
+                              context,
+                              milestone.id,
+                              milestone.title,
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                            ),
+                            backgroundColor: AppColors.primary,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                          child: const Text(
+                            "Initiate",
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
                     ] else ...[
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -674,18 +727,13 @@ class _MilestonesTabState extends State<MilestonesTab> {
   }
 
   void _showInvoiceMenu(BuildContext context, Offset position) async {
-    final selected = await showMenu<String>(
-      context: context,
-      position: RelativeRect.fromLTRB(
-        position.dx,
-        position.dy,
-        position.dx,
-        position.dy,
-      ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-      color: Colors.white,
-      items: const [
-        PopupMenuItem<String>(
+    List<PopupMenuEntry<String>> menuItems = [];
+
+    if (isOwner &&
+        projectStatus != "4" &&
+        projectStatus != "6") {
+      menuItems.add(
+        const PopupMenuItem<String>(
           value: "close",
           child: Row(
             children: [
@@ -702,44 +750,65 @@ class _MilestonesTabState extends State<MilestonesTab> {
             ],
           ),
         ),
-        PopupMenuItem<String>(
-          value: "new",
-          child: Row(
-            children: [
-              Icon(Icons.add, size: 20, color: Colors.black54),
-              SizedBox(width: 6),
-              Text(
-                "New Contract",
-                style: TextStyle(
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 16,
-                ),
+      );
+    }
+
+    menuItems.add(
+      const PopupMenuItem<String>(
+        value: "new",
+        child: Row(
+          children: [
+            Icon(Icons.add, size: 20, color: Colors.black54),
+            SizedBox(width: 6),
+            Text(
+              "New Contract",
+              style: TextStyle(
+                color: Colors.black54,
+                fontWeight: FontWeight.w500,
+                fontSize: 16,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
+      ),
+    );
+
+    final selected = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy,
+        position.dx,
+        position.dy,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      color: Colors.white,
+      items: menuItems,
     );
 
     if (selected == null) return;
 
     switch (selected) {
       case "close":
-        debugPrint("Close Project");
+        _confirmCloseProject();
         break;
 
       case "new":
         debugPrint("New Contract");
 
+        // Provide fallback values for nullable parameters
+        final projectIdValue = contract?.projectId ?? '';
+        final projectTitleValue = contract?.projectTitle ?? '';
+        final memberIdValue = contract?.contractor.memberId ?? '';
+
         Navigator.push(
           context,
           smoothRoute(
             HireFreelancer(
-              projectId: contract?.projectId ?? '',
-              projectTitle: contract?.projectTitle ?? '',
-              bidId: '',
-              memberId: contract?.contractor.memberId ?? '',
+              projectId: projectIdValue,
+              projectTitle: projectTitleValue,
+              bidId: memberIdValue,
+              memberId: memberIdValue,
             ),
           ),
         );
