@@ -106,70 +106,71 @@ class _EditRequiredDetailsSheetState
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.only(bottom: 20,),
-        decoration: const BoxDecoration(
-          color: Color(0xFFF6F4F1),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
+    return Container(
+      padding: const EdgeInsets.only(bottom: 20,),
+      decoration: const BoxDecoration(
+        color: Color(0xFFF6F4F1),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
 
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
 
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(15),
-              color: Colors.white,
-              child: Center(
-                child: const Text(
-                  "Edit Required Details",
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(15),
+            color: Colors.white,
+            child: Center(
+              child: const Text(
+                "Edit Required Details",
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          /// PROJECT TYPE
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    OnboardingDropdownField(
+                      value: selectedProjectTypeKey != null
+                          ? projectTypeMap[selectedProjectTypeKey]["name"]
+                          : null,
+                      hintText: "Project type",
+                      items: projectTypeMap.values
+                          .map<String>((e) => e["name"].toString())
+                          .toList(),
+                      onChanged: (value) {
+                        final key = projectTypeMap.keys
+                            .firstWhere((k) => projectTypeMap[k]["name"] == value);
+                        setState(() => selectedProjectTypeKey = key);
+                      },
+                    ),
+                    const SizedBox(height: 16),
+
+                    /// SCREEN QUESTIONS (UNCHANGED UX)
+                    _screenQuestionBox(),
+
+                    const SizedBox(height: 16),
+
+                    /// SKILLS (FULL STEP TWO CLONE)
+                    _skillBox(),
+                    const SizedBox(height: 15),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-
-            /// PROJECT TYPE
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      OnboardingDropdownField(
-                        value: selectedProjectTypeKey != null
-                            ? projectTypeMap[selectedProjectTypeKey]["name"]
-                            : null,
-                        hintText: "Project type",
-                        items: projectTypeMap.values
-                            .map<String>((e) => e["name"].toString())
-                            .toList(),
-                        onChanged: (value) {
-                          final key = projectTypeMap.keys
-                              .firstWhere((k) => projectTypeMap[k]["name"] == value);
-                          setState(() => selectedProjectTypeKey = key);
-                        },
-                      ),
-                      const SizedBox(height: 16),
-
-                      /// SCREEN QUESTIONS (UNCHANGED UX)
-                      _screenQuestionBox(),
-
-                      const SizedBox(height: 16),
-
-                      /// SKILLS (FULL STEP TWO CLONE)
-                      _skillBox(),
-                      const SizedBox(height: 15),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            FullWidthButton(
+          ),
+          const SizedBox(height: 30),
+          Padding(
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 0),
+            child: FullWidthButton(
               title: "Save Changes",
               onTap: () {
                 Navigator.pop(context, {
@@ -183,8 +184,9 @@ class _EditRequiredDetailsSheetState
                 });
               },
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 20),
+        ],
       ),
     );
   }

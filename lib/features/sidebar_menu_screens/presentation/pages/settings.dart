@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
-import '../../../../core/constants/colors.dart';
-import '../../../../core/routes/smooth_route.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
+import '../../../../core/localization/t.dart';
+import '../../../../core/localization/translation_service.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
+import '../../../../main.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -21,145 +18,51 @@ class _SettingsState extends State<Settings> {
   final navItems = buildNavItems();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  String _selectedLanguage = TranslationService.currentLang;
+
+  final List<Map<String, dynamic>> _languages = [
+    {'code': 'en', 'name': 'English', 'flag': '🇺🇸'},
+    {'code': 'fr', 'name': 'Français', 'flag': '🇫🇷'},
+    {'code': 'ar', 'name': 'العربية', 'flag': '🇸🇦'},
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.backgroundColor, // Light green background
+      backgroundColor: const Color(0xFFF6F4F1), // Light green background
       drawer: const Sidebar(), // Light green background
+      appBar: AppBar(
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: const Color(0xFFF6F4F1),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          t('settings', fallback: "Settings"),
+          style: const TextStyle(color: Colors.black87, fontSize: 20, fontWeight: FontWeight.w600),
+        ),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ------- TOP NAV BAR (Menu, Flag, Bell, Profile) ---------
-          AppHeader(
-            onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
-            },
-            onNotificationTap: () {
-              Navigator.push(
-                context,
-                smoothRoute(const NotificationScreen()),
-              );
-            },
-            onLanguageTap: () {
-              // Open language selection popup
-            },
-          ),
-
-          // Added more space between header and content
-          const SizedBox(height: 24),
-
-          // Content with left and right padding
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // ============================================================
-                // ====================== ACCOUNT BLOCK ========================
+                // ====================== LANGUAGE SELECTION ==================
                 // ============================================================
-                _sectionCard(
-                  title: "Account",
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsetsGeometry.fromSTEB(0, 8, 0, 0),
-                        child: Row(
-                          children: [
-                            const CircleAvatar(
-                              radius: 22,
-                              backgroundImage: AssetImage(
-                                "assets/images/profileimg.png",
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: const [
-                                Text(
-                                  "Rafiya Parween",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                Text(
-                                  "Client",
-                                  style: TextStyle(color: Colors.grey, fontSize: 14),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // ==================== COMPANY ==========================
-                _sectionCard(
-                  title: "Company",
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text(
-                        "Originate Soft Pvt. Ltd.",
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        "https://originatesoft.com",
-                        style: TextStyle(color: Colors.grey, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // ==================== CONTACT =========================
-                _sectionCard(
-                  title: "Contact",
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      _infoText(label: "Phone", value: "8976453421"),
-                      SizedBox(height: 6),
-                      _infoText(label: "Email", value: "asish9735_biz@gmail.com"),
-                      SizedBox(height: 6),
-                      _infoText(label: "Address", value: "Kolkata, India"),
-                    ],
-                  ),
-                ),
-
-                // ================= PASSWORD & SECURITY ==================
-                _sectionCard(
-                  title: "Password & Security",
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Row(
-                        children: [
-                          Icon(Icons.check_circle, color: Colors.green, size: 20),
-                          SizedBox(width: 6),
-                          Text(
-                            "Password has been set",
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 6),
-                      Text(
-                        "Choose a strong, unique password that’s at least 6 characters long.",
-                        style: TextStyle(color: Colors.grey, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
+                _languageSelectionCard(),
 
                 const SizedBox(height: 80),
+
+                // ============================================================
+                // ====================== ALL CARDS COMMENTED OUT =============
+                // ============================================================
               ],
             ),
           ),
@@ -168,11 +71,8 @@ class _SettingsState extends State<Settings> {
     );
   }
 
-  // ================= SECTION CARD COMPONENT ===================
-  Widget _sectionCard({
-    required String title,
-    required Widget child,
-  }) {
+  // ================= LANGUAGE SELECTION CARD ===================
+  Widget _languageSelectionCard() {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(15),
@@ -183,47 +83,86 @@ class _SettingsState extends State<Settings> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-            ),
+          Row(
+            children: [
+              const Icon(Icons.language, color: Colors.green, size: 24),
+              const SizedBox(width: 10),
+              Text(
+                t('select_language', fallback: "Select Language"),
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
-          const Divider(height: 10, color: Colors.black12),
-          child,
+          const Divider(height: 20, color: Colors.black12),
+          const SizedBox(height: 5),
+          ..._languages.map((language) => _languageTile(language)),
         ],
       ),
     );
   }
-}
 
-// ============= SMALL COMPONENT FOR CONTACT TEXT ==================
-class _infoText extends StatelessWidget {
-  final String label;
-  final String value;
-  const _infoText({required this.label, required this.value, super.key});
+  // ================= LANGUAGE TILE WITH RADIO BUTTON ===================
+// ================= LANGUAGE TILE WITH RADIO BUTTON ===================
+  Widget _languageTile(Map<String, dynamic> language) {
+    final isSelected = _selectedLanguage == language['code'];
 
-  @override
-  Widget build(BuildContext context) {
-    return RichText(
-      text: TextSpan(
-        text: "$label: ",
-        style: const TextStyle(
-          color: Colors.black,
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-        ),
+    return RadioListTile<String>(
+      value: language['code'],
+      groupValue: _selectedLanguage,
+      onChanged: (value) async {
+        if (value != null) {
+          setState(() {
+            _selectedLanguage = value;
+          });
+
+          // Update language in TranslationService
+          await TranslationService.setLanguage(value);
+
+          // Update app locale
+          final newLocale = Locale(value);
+          MyApp.setLocale(context, newLocale);
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                backgroundColor: Colors.green,
+                content: Text(
+                  t('language_changed', fallback: "Language changed to ${language['name']}"),
+                ),
+                duration: const Duration(seconds: 2),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+        }
+      },
+      activeColor: Colors.green,
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.trailing,
+      title: Row(
         children: [
-          TextSpan(
-            text: value,
-            style: const TextStyle(
-              color: Colors.black87,
-              fontWeight: FontWeight.w400,
+          Text(
+            language['flag'],
+            style: const TextStyle(fontSize: 20),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            language['name'],
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+              color: isSelected ? Colors.green : Colors.black87,
             ),
           ),
         ],
       ),
+      selected: isSelected,
+      selectedTileColor: Colors.green.withOpacity(0.05),
+      visualDensity: VisualDensity.compact, // This reduces the height
+      dense: true, // This makes the tile more compact
     );
   }
 }

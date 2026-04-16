@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/services/pusher_service.dart'; // ✅ Import global pusher service
 import '../../../../core/widgets/chatboat/chat_bubble.dart';
 import '../../../../core/widgets/chatboat/chat_input_field.dart';
@@ -442,7 +443,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         messages.removeWhere((m) => m.id == tempId);
       });
-      _showErrorSnackbar('Failed to send message');
+      _showErrorSnackbar(t('failed_to_send_message', fallback: 'Failed to send message'));
     }
   }
 
@@ -461,7 +462,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final fileSize = result.files.single.size;
 
     if (fileSize > 10 * 1024 * 1024) {
-      _showErrorSnackbar('File is too large (max 10MB)');
+      _showErrorSnackbar(t('file_too_large', fallback: 'File is too large (max 10MB)'));
       return;
     }
 
@@ -472,7 +473,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ChatMessage(
           id: tempId,
           senderId: widget.myUserId,
-          message: "Uploading $fileName...",
+          message: t('uploading_file', fallback: "Uploading $fileName..."),
           timestamp: DateTime.now(),
           isMe: true,
           isUploading: true,
@@ -492,14 +493,14 @@ class _ChatScreenState extends State<ChatScreen> {
           messages[index] = ChatMessage(
             id: tempId,
             senderId: widget.myUserId,
-            message: "Failed to upload $fileName",
+            message: t('failed_to_upload', fallback: "Failed to upload $fileName"),
             timestamp: DateTime.now(),
             isMe: true,
             isUploading: false,
           );
         }
       });
-      _showErrorSnackbar('Failed to upload file');
+      _showErrorSnackbar(t('failed_to_upload_file', fallback: 'Failed to upload file'));
       return;
     }
 
@@ -550,14 +551,14 @@ class _ChatScreenState extends State<ChatScreen> {
           messages[index] = ChatMessage(
             id: tempId,
             senderId: widget.myUserId,
-            message: "Failed to send attachment",
+            message: t('failed_to_send_attachment', fallback: "Failed to send attachment"),
             timestamp: DateTime.now(),
             isMe: true,
             isUploading: false,
           );
         }
       });
-      _showErrorSnackbar('Failed to send attachment');
+      _showErrorSnackbar(t('failed_to_send_attachment', fallback: 'Failed to send attachment'));
     }
   }
 
@@ -617,10 +618,10 @@ class _ChatScreenState extends State<ChatScreen> {
         });
 
       } else {
-        _showErrorSnackbar('Failed to delete message');
+        _showErrorSnackbar(t('failed_to_delete_message', fallback: 'Failed to delete message'));
       }
     } catch (e) {
-      _showErrorSnackbar('Delete error: $e');
+      _showErrorSnackbar(t('delete_error', fallback: 'Delete error: $e'));
     }
   }
 
@@ -731,7 +732,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   if (_otherUserId != null)
                     Text(
-                      _isOtherUserOnline ? 'Online' : 'Offline',
+                      _isOtherUserOnline
+                          ? t('online', fallback: 'Online')
+                          : t('offline', fallback: 'Offline'),
                       style: TextStyle(
                         fontSize: 11,
                         color: _isOtherUserOnline ? Colors.greenAccent : Colors.white70,
@@ -788,61 +791,60 @@ class _ChatScreenState extends State<ChatScreen> {
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_replyingTo != null)
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border(
-                      left: BorderSide(color: AppColors.primary, width: 4),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _replyingTo!.isMe ? "You" : widget.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _replyingTo!.message.isNotEmpty
-                                  ? _replyingTo!.message
-                                  : "Attachment",
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: _cancelReply,
-                      ),
-                    ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_replyingTo != null)
+              Container(
+                padding: const EdgeInsets.all(8),
+                margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border(
+                    left: BorderSide(color: AppColors.primary, width: 4),
                   ),
                 ),
-              ChatInputField(
-                controller: _controller,
-                onSend: sendMessage,
-                onAttach: pickAndUploadAttachment,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _replyingTo!.isMe
+                                ? t('you', fallback: "You")
+                                : widget.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _replyingTo!.message.isNotEmpty
+                                ? _replyingTo!.message
+                                : t('attachment', fallback: "Attachment"),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: _cancelReply,
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
+            ChatInputField(
+              controller: _controller,
+              onSend: sendMessage,
+              onAttach: pickAndUploadAttachment,
+            ),
+          ],
         ),
       ),
     );
@@ -854,10 +856,10 @@ class _ChatScreenState extends State<ChatScreen> {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        _showErrorSnackbar('Cannot open this file');
+        _showErrorSnackbar(t('cannot_open_file', fallback: 'Cannot open this file'));
       }
     } catch (e) {
-      _showErrorSnackbar('Error opening file: $e');
+      _showErrorSnackbar(t('error_opening_file', fallback: 'Error opening file: $e'));
     }
   }
 }

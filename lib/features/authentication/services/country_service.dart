@@ -15,10 +15,14 @@ class CountryService {
     final list = result["response"]?["data"]?["list"];
     if (list is! List) return [];
 
-    return list.map<Map<String, dynamic>>((item) => {
-      "country_name": item["country_name"],
-      "country_code": item["country_code"],          // IND
-      "country_code_short": item["country_code_short"], // IN
-    }).toList();
+    return list
+        .map<Map<String, dynamic>>(
+          (item) => {
+            "country_name": item["country_name"],
+            "country_code": item["country_code"], // IND
+            "country_code_short": item["country_code_short"], // IN
+          },
+        )
+        .toList();
   }
 }

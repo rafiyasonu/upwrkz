@@ -14,6 +14,9 @@ class HireFreelancer extends StatefulWidget {
   final String projectTitle;
   final String bidId;
   final String memberId;
+  final String memberName;
+  final String memberHeading;
+  final String logo;
 
   const HireFreelancer({
     super.key,
@@ -21,6 +24,9 @@ class HireFreelancer extends StatefulWidget {
     required this.projectTitle,
     required this.bidId,
     required this.memberId,
+    required this.memberName,
+    required this.memberHeading,
+    required this.logo,
   });
 
   @override
@@ -40,7 +46,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
   bool isHourly = true;
   bool agreed = true;
   bool isUploading = false;
-  bool isLoading = false; // Added missing isLoading variable
+  bool isLoading = false;
   List<File> attachments = [];
   List<Map<String, dynamic>> uploadedFiles = [];
 
@@ -56,9 +62,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
   @override
   void initState() {
     super.initState();
-    // Set default contract title
     contractTitleController.text = widget.projectTitle;
-
   }
 
   Future<void> _pickDate(int milestoneIndex) async {
@@ -76,7 +80,6 @@ class _HireFreelancerState extends State<HireFreelancer> {
     }
   }
 
-  // ---------------- SHOW SUCCESS MODAL ----------------
   void _showSuccessModal(String title, String message) {
     showDialog(
       context: context,
@@ -129,7 +132,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
                 ),
                 onPressed: () {
                   Navigator.pop(context);
-                  Navigator.pop(context); // Close the hire screen too
+                  Navigator.pop(context);
                 },
                 child: const Text(
                   "OK",
@@ -147,7 +150,6 @@ class _HireFreelancerState extends State<HireFreelancer> {
     );
   }
 
-  // ---------------- MILESTONE LOGIC ----------------
   void _addMilestone() {
     setState(() {
       milestones.add({
@@ -163,9 +165,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
     setState(() => milestones.removeAt(index));
   }
 
-  // ---------------- HIRE FUNCTION ----------------
   Future<void> saveAndHire() async {
-    // Validate required fields
     if (contractTitleController.text.isEmpty) {
       _showError("Please enter contract title");
       return;
@@ -182,7 +182,6 @@ class _HireFreelancerState extends State<HireFreelancer> {
     }
 
     if (!isHourly && !depositFull) {
-      // Validate milestones if deposit is not full
       for (int i = 0; i < milestones.length; i++) {
         final milestone = milestones[i];
         if (milestone["desc"].text.isEmpty) {
@@ -209,9 +208,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
       _showError("Please agree to terms and conditions");
       return;
     }
-    print('seleceted freelnacer in hire :${ widget.memberId}');
-    print('seleceted freelnacer in hire :${ widget.projectId}');
-    // Prepare data for API
+
+    print('selected freelancer in hire :${widget.memberId}');
+    print('selected project in hire :${widget.projectId}');
+
     final Map<String, dynamic> hireData = {
       "pid": widget.projectId,
       "bid": widget.bidId,
@@ -229,12 +229,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
       hireData["bid_amount"] = totalAmountController.text;
 
       if (depositFull) {
-        // Full deposit - use due_date
         if (selectedDueDate != null) {
           hireData["milestone_due_date"] = DateFormat('yyyy-MM-dd').format(selectedDueDate!);
         }
       } else {
-        // Milestone deposit - send milestones array
         final milestoneList = milestones.map((milestone) {
           return {
             "milestone_title": milestone["desc"].text,
@@ -248,12 +246,11 @@ class _HireFreelancerState extends State<HireFreelancer> {
       }
     }
 
-    // Add uploaded files if any
     if (uploadedFiles.isNotEmpty) {
       hireData["projectfile"] = json.encode(uploadedFiles);
     }
 
-    print('Payload :${hireData}');
+    print('Payload :$hireData');
 
     try {
       setState(() {
@@ -266,7 +263,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
         requireAuth: true,
         data: hireData,
       );
-      print('Response hire :${response}');
+      print('Response hire :$response');
 
       setState(() {
         isLoading = false;
@@ -291,12 +288,14 @@ class _HireFreelancerState extends State<HireFreelancer> {
   }
 
   void _showError(String message) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: Colors.red),
     );
   }
 
   void _showSuccess(String message) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: Colors.green),
     );
@@ -309,8 +308,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
           controller: milestones[index]["desc"],
           decoration: InputDecoration(
             hintText: "Description",
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
         ),
         const SizedBox(height: 8),
@@ -385,7 +383,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05), // ✅ Fixed deprecated withOpacity
+            blurRadius: 8,
+          ),
         ],
       ),
       child: Column(
@@ -396,13 +397,8 @@ class _HireFreelancerState extends State<HireFreelancer> {
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
           ),
           const SizedBox(height: 10),
-
-          /// ✅ RENDER ALL MILESTONES
           ...List.generate(milestones.length, _milestoneItem),
-
           const SizedBox(height: 5),
-
-          /// ✅ ADD MORE BUTTON
           GestureDetector(
             onTap: _addMilestone,
             child: Container(
@@ -442,20 +438,21 @@ class _HireFreelancerState extends State<HireFreelancer> {
       }
 
       final fileSize = await file.length();
-      const maxSize = 10 * 1024 * 1024; // 10MB limit
+      const maxSize = 10 * 1024 * 1024;
 
       if (fileSize > maxSize) {
         _showError("File size exceeds limit (${(maxSize / 1024 / 1024).toStringAsFixed(0)}MB)");
         return false;
       }
 
-      // Show uploading status for individual file
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Uploading ${file.path.split('/').last}..."),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Uploading ${file.path.split('/').last}..."),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
 
       final response = await AuthUser().callApi(
         method: "CUSTOM_POST",
@@ -467,19 +464,18 @@ class _HireFreelancerState extends State<HireFreelancer> {
         },
       );
 
-      print('upload file resp ${response}');
+      print('upload file resp $response');
 
       if (response is Map<String, dynamic> && response["status"] == 1) {
         final uploadResponse = response["response"]?["upload_response"];
 
         if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
-          setState(() {
-            uploadedFiles.add(uploadResponse);
-          });
-          setState(() {
-            attachments.removeWhere((f) => f.path == file.path);
-          });
-
+          if (mounted) {
+            setState(() {
+              uploadedFiles.add(uploadResponse);
+              attachments.removeWhere((f) => f.path == file.path);
+            });
+          }
           return true;
         } else {
           _showError("Invalid upload response format");
@@ -495,31 +491,31 @@ class _HireFreelancerState extends State<HireFreelancer> {
     }
   }
 
-  // ---------------- AUTO UPLOAD WHEN FILES ARE SELECTED ----------------
   Future<void> _autoUploadSelectedFiles(List<File> files) async {
     if (files.isEmpty) return;
 
-    setState(() {
-      isUploading = true;
-    });
+    if (mounted) {
+      setState(() {
+        isUploading = true;
+      });
+    }
 
     int successCount = 0;
     int totalCount = files.length;
 
-    // Show initial progress
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text("Uploading $totalCount file(s)..."),
-        duration: const Duration(seconds: 3),
-      ),
-    );
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Uploading $totalCount file(s)..."),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
 
-    // Upload files sequentially to avoid overwhelming the server
     for (int i = 0; i < files.length; i++) {
       final file = files[i];
 
-      // Show progress for each file
-      if (files.length > 1) {
+      if (files.length > 1 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Uploading file ${i + 1} of $totalCount..."),
@@ -532,9 +528,11 @@ class _HireFreelancerState extends State<HireFreelancer> {
       if (success) successCount++;
     }
 
-    setState(() {
-      isUploading = false;
-    });
+    if (mounted) {
+      setState(() {
+        isUploading = false;
+      });
+    }
 
     if (successCount > 0) {
       if (successCount == totalCount) {
@@ -547,14 +545,12 @@ class _HireFreelancerState extends State<HireFreelancer> {
     }
   }
 
-  // ---------------- DELETE UPLOADED FILE ----------------
   void _deleteUploadedFile(int index) {
     if (index >= 0 && index < uploadedFiles.length) {
       final file = uploadedFiles[index];
       final isExistingFile = file["is_new"] == "0";
 
       if (isExistingFile) {
-        // For existing files, show confirmation dialog
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
@@ -584,7 +580,6 @@ class _HireFreelancerState extends State<HireFreelancer> {
           ),
         );
       } else {
-        // For new files, just remove
         setState(() {
           uploadedFiles.removeAt(index);
         });
@@ -593,7 +588,6 @@ class _HireFreelancerState extends State<HireFreelancer> {
     }
   }
 
-  // ---------------- FILE PICKER WITH AUTO UPLOAD ----------------
   Future<void> _pickFiles() async {
     final result = await FilePicker.platform.pickFiles(
       allowMultiple: true,
@@ -604,19 +598,15 @@ class _HireFreelancerState extends State<HireFreelancer> {
       final files = result.paths.where((path) => path != null).map((path) => File(path!)).toList();
 
       if (files.isNotEmpty) {
-        // Clear any previously selected files that weren't uploaded yet
         setState(() {
           attachments.clear();
           attachments.addAll(files);
         });
-
-        // Auto upload all selected files
         await _autoUploadSelectedFiles(files);
       }
     }
   }
 
-  // ---------------- RETRY FAILED UPLOADS ----------------
   void _retryFailedUploads() {
     if (attachments.isNotEmpty) {
       showDialog(
@@ -729,7 +719,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha: 0.05), // ✅ Fixed deprecated withOpacity
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -756,10 +746,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
                   ),
                 ] else ...[
                   _fixedPriceSection(),
-
-                  // Show milestone section only when "Deposit a lesser amount" is selected
-                  if (!depositFull)
-                    _milestoneSection(),
+                  if (!depositFull) _milestoneSection(),
                 ],
 
                 const SizedBox(height: 15),
@@ -776,7 +763,6 @@ class _HireFreelancerState extends State<HireFreelancer> {
                   child: _uploadBox(),
                 ),
 
-                // Show retry button if there are failed uploads
                 if (attachments.isNotEmpty && !isUploading)
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0),
@@ -792,10 +778,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.refresh, color: Colors.orange, size: 16),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Text(
                               "Retry ${attachments.length} failed upload(s)",
-                              style: TextStyle(color: Colors.orange, fontSize: 12),
+                              style: const TextStyle(color: Colors.orange, fontSize: 12),
                             ),
                           ],
                         ),
@@ -819,7 +805,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
           ),
           if (isLoading)
             Container(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withValues(alpha: 0.3), // ✅ Fixed deprecated withOpacity
               child: const Center(
                 child: CircularProgressIndicator(),
               ),
@@ -837,7 +823,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05), // ✅ Fixed deprecated withOpacity
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -845,9 +831,12 @@ class _HireFreelancerState extends State<HireFreelancer> {
       ),
       child: Row(
         children: [
-          const CircleAvatar(
+          // ✅ FIXED: Use widget.logo instead of just logo
+          CircleAvatar(
             radius: 22,
-            backgroundImage: NetworkImage("https://i.pravatar.cc/150?img=3"),
+            backgroundImage: widget.logo.isNotEmpty
+                ? NetworkImage(widget.logo)
+                : const AssetImage("assets/images/profileimg.png") as ImageProvider,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -858,7 +847,8 @@ class _HireFreelancerState extends State<HireFreelancer> {
                   children: [
                     Expanded(
                       child: Text(
-                        "Ashish Surname",
+                        // ✅ FIXED: Use widget.memberName
+                        widget.memberName,
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 16,
@@ -867,23 +857,12 @@ class _HireFreelancerState extends State<HireFreelancer> {
                         maxLines: 1,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Row(
-                      children: const [
-                        Icon(Icons.star, color: Colors.orange, size: 16),
-                        SizedBox(width: 4),
-                        Text("4.0", style: TextStyle(fontSize: 12)),
-                        Text(
-                          " (14)",
-                          style: TextStyle(color: Colors.grey, fontSize: 12),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "Sr. Mobile App Developer",
+                  // ✅ FIXED: Use widget.memberHeading
+                  widget.memberHeading,
                   style: const TextStyle(color: Colors.grey, fontSize: 14),
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
@@ -976,7 +955,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05), // ✅ Fixed deprecated withOpacity
+            blurRadius: 8,
+          ),
         ],
       ),
       child: Column(
@@ -1003,7 +985,6 @@ class _HireFreelancerState extends State<HireFreelancer> {
 
           const SizedBox(height: 10),
 
-          // Show due date only when full deposit is selected
           if (depositFull)
             GestureDetector(
               onTap: () async {

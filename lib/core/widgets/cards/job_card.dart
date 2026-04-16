@@ -3,18 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../features/job_list/data/models/job_model.dart';
 import '../../../features/job_list/presentation/pages/project_details.dart';
+import '../../../features/job_list/services/job_service.dart';
 import '../../routes/smooth_route.dart';
 
 class JobCard extends StatelessWidget {
   final JobModel job;
   final bool isExpanded;
   final VoidCallback onExpandToggle;
+  final VoidCallback onFavoriteToggle;
 
   const JobCard({
     super.key,
     required this.job,
     required this.isExpanded,
     required this.onExpandToggle,
+    required this.onFavoriteToggle,
   });
 
   Widget _buildSkills(List<String> skills) {
@@ -202,9 +205,25 @@ class JobCard extends StatelessWidget {
 
                 const SizedBox(width: 4),
                 /// HEART BUTTON
-                Icon(
-                  job.isFav ? Icons.favorite : Icons.favorite_border,
-                  color: job.isFav ? Colors.red : Colors.green,
+                GestureDetector(
+                  onTap: () async {
+                    // ✅ instant UI update
+                    onFavoriteToggle();
+
+                    final success = await JobService.toggleFavorite(
+                      projectId: job.id,
+                        isFav: !job.isFav// 🔥 IMPORTANT FIX
+                    );
+
+                    if (!success) {
+                      // ❌ rollback if API fails
+                      onFavoriteToggle();
+                    }
+                  },
+                  child: Icon(
+                    job.isFav ? Icons.favorite : Icons.favorite_border,
+                    color: job.isFav ? Colors.red : Colors.green,
+                  ),
                 )
               ],
             ),

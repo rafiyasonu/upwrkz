@@ -10,12 +10,12 @@ import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dar
 import 'package:upwrkz/features/finance_screens/presentation/pages/invoice.dart';
 import 'package:upwrkz/features/finance_screens/presentation/pages/transaction.dart';
 import 'package:upwrkz/features/finance_screens/presentation/pages/widthraw.dart';
+import 'package:upwrkz/features/profile/presentation/pages/profile_employer.dart';
 import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_contract.dart';
 import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_offers.dart';
 import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_posting.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/favorite_freelancer.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
-import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/settings.dart';
 
 import '../../../Utils/auth_user.dart';
 import '../../../Utils/sidebar_state.dart';
@@ -30,6 +30,7 @@ import '../../../features/project_screens_freelancer/presentation/pages/my_offer
 import '../../../features/project_screens_freelancer/presentation/pages/my_proposals.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/favorite_jobs.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/reviews.dart';
+import '../../../features/sidebar_menu_screens/presentation/pages/settings.dart';
 import '../../routes/smooth_route.dart';
 
 class Sidebar extends StatefulWidget {
@@ -422,16 +423,16 @@ class _SidebarState extends State<Sidebar> {
                             icon: Icons.settings,
                             label: "Settings",
                             isActive: activeMenu == "Settings",
-                            // onTap: () {
-                            //   activeSidebarItem.value = "Settings";
-                            //   Navigator.pop(context);
-                            //   Navigator.push(
-                            //     context,
-                            //     MaterialPageRoute(
-                            //       builder: (_) => const Settings(),
-                            //     ),
-                            //   );
-                            // },
+                            onTap: () {
+                              activeSidebarItem.value = "Settings";
+                              Navigator.pop(context);
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const Settings(),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 35),
                        
@@ -546,13 +547,10 @@ class _SidebarState extends State<Sidebar> {
             smoothRoute(const EditProfile()),
           );
         } else {
-          // ❌ Prevent navigation for employer
-          // ScaffoldMessenger.of(context).showSnackBar(
-          //   const SnackBar(
-          //     content: Text("Profile editing is only available for freelancers"),
-          //   ),
-          // );
-          return null;
+          Navigator.push(
+            context,
+            smoothRoute(const ProfileEmployer()),
+          );
         }
       },
       child: Container(

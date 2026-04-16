@@ -8,6 +8,7 @@ import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 
 import 'package:upwrkz/core/constants/colors.dart';
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
@@ -41,8 +42,9 @@ class _LoginState extends State<Login> {
   // ================= VALIDATION =================
 
   bool _isValidEmail(String email) {
-    return RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
-        .hasMatch(email);
+    return RegExp(
+      r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$',
+    ).hasMatch(email);
   }
 
   bool _isValidPassword(String password) {
@@ -52,15 +54,17 @@ class _LoginState extends State<Login> {
   void _validateForm() {
     setState(() {
       // Email validation - only show error if field is not empty but invalid
-      if (emailController.text.isNotEmpty && !_isValidEmail(emailController.text)) {
-        emailError = "Enter a valid email";
+      if (emailController.text.isNotEmpty &&
+          !_isValidEmail(emailController.text)) {
+        emailError = t('enter_valid_email', fallback: "Enter a valid email");
       } else {
         emailError = null;
       }
 
       // Password validation - only show error if field is not empty but invalid
-      if (passwordController.text.isNotEmpty && !_isValidPassword(passwordController.text)) {
-        passwordError = "Minimum 6 letters or numbers";
+      if (passwordController.text.isNotEmpty &&
+          !_isValidPassword(passwordController.text)) {
+        passwordError = t('password_min_length', fallback: "Minimum 6 letters or numbers");
       } else {
         passwordError = null;
       }
@@ -166,13 +170,10 @@ class _LoginState extends State<Login> {
             "name": data["profile_name"] ?? data["member_name"] ?? "",
             "email": emailController.text.trim(),
             "gender": data["gender"] ?? "",
-            "logo": data["logo"] ?? ""
+            "logo": data["logo"] ?? "",
           };
 
-          final tokenJson = {
-            "member_id": memberId,
-            "user_info": userInfo
-          };
+          final tokenJson = {"member_id": memberId, "user_info": userInfo};
 
           debugPrint("🔐 Token JSON: ${jsonEncode(tokenJson)}");
 
@@ -228,7 +229,8 @@ class _LoginState extends State<Login> {
     debugPrint("🔄 Processing event: $data");
 
     // Skip internal Pusher events
-    if (data.containsKey('event') && data['event'].toString().startsWith('pusher:')) {
+    if (data.containsKey('event') &&
+        data['event'].toString().startsWith('pusher:')) {
       return;
     }
 
@@ -238,7 +240,7 @@ class _LoginState extends State<Login> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('New message: ${data['message'] ?? ''}'),
+                content: Text(t('new_message', fallback: 'New message: ${data['message'] ?? ''}')),
                 backgroundColor: Colors.blue,
                 duration: const Duration(seconds: 3),
                 behavior: SnackBarBehavior.floating,
@@ -260,7 +262,7 @@ class _LoginState extends State<Login> {
 
   void _login() async {
     if (!isButtonEnabled) {
-      _showError("Please enter valid email and password");
+      _showError(t('please_enter_valid_credentials', fallback: "Please enter valid email and password"));
       return;
     }
 
@@ -323,12 +325,12 @@ class _LoginState extends State<Login> {
           );
         }
       } else {
-        _showError(response?["message"] ?? "Invalid email or password");
+        _showError(response?["message"] ?? t('invalid_credentials', fallback: "Invalid email or password"));
         setState(() => isLoading = false);
       }
     } catch (e) {
       setState(() => isLoading = false);
-      _showError("An error occurred. Please try again.");
+      _showError(t('error_occurred', fallback: "An error occurred. Please try again."));
       debugPrint("❌ Login error: $e");
     }
   }
@@ -337,10 +339,7 @@ class _LoginState extends State<Login> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            message,
-            style: const TextStyle(color: Colors.white),
-          ),
+          content: Text(message, style: const TextStyle(color: Colors.white)),
           backgroundColor: Colors.red,
           duration: const Duration(seconds: 3),
           behavior: SnackBarBehavior.floating,
@@ -350,17 +349,11 @@ class _LoginState extends State<Login> {
   }
 
   void _navigateToForgotPassword() {
-    Navigator.push(
-      context,
-      smoothRoute(const ForgotPassword()),
-    );
+    Navigator.push(context, smoothRoute(const ForgotPassword()));
   }
 
   void _navigateToSignUp() {
-    Navigator.push(
-      context,
-      smoothRoute(const Signup()),
-    );
+    Navigator.push(context, smoothRoute(const Signup()));
   }
 
   Widget _socialButton(String asset) {
@@ -396,9 +389,9 @@ class _LoginState extends State<Login> {
             child: Column(
               children: [
                 const SizedBox(height: 60),
-                const Text(
-                  "Log In",
-                  style: TextStyle(
+                Text(
+                  t('log_in', fallback: "Log In"),
+                  style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
                     color: Colors.black,
@@ -407,10 +400,10 @@ class _LoginState extends State<Login> {
                 const SizedBox(height: 10),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: const Text(
-                    "Enter your email and password to securely access and manage your account.",
+                  child: Text(
+                    t('login_description', fallback: "Enter your email and password to securely access and manage your account."),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: AppColors.textColor,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -421,7 +414,7 @@ class _LoginState extends State<Login> {
 
                 MyTextField(
                   controller: emailController,
-                  label: "Email Address",
+                  label: t('email_address', fallback: "Email Address"),
                   prefixIcon: Icons.email,
                   keyboardType: TextInputType.emailAddress,
                   isError: emailError != null,
@@ -433,7 +426,7 @@ class _LoginState extends State<Login> {
 
                 MyTextField(
                   controller: passwordController,
-                  label: "Your Password",
+                  label: t('your_password', fallback: "Your Password"),
                   prefixIcon: Icons.lock,
                   obscureText: !isPasswordVisible,
                   suffixIcon: isPasswordVisible
@@ -453,9 +446,9 @@ class _LoginState extends State<Login> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: _navigateToForgotPassword,
-                    child: const Text(
-                      "Forgot Password",
-                      style: TextStyle(
+                    child: Text(
+                      t('forgot_password', fallback: "Forgot Password"),
+                      style: const TextStyle(
                         color: AppColors.textColor,
                         fontWeight: FontWeight.w500,
                         fontSize: 13,
@@ -467,7 +460,9 @@ class _LoginState extends State<Login> {
                 const SizedBox(height: 12),
 
                 DynamicButton(
-                  text: isLoading ? "Please wait..." : "Login",
+                  text: isLoading
+                      ? t('please_wait', fallback: "Please wait...")
+                      : t('login', fallback: "Login"),
                   isEnabled: !isLoading && isButtonEnabled,
                   onPressed: _login,
                 ),
@@ -477,18 +472,18 @@ class _LoginState extends State<Login> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      "Do not have an account? ",
-                      style: TextStyle(
+                    Text(
+                      t('no_account', fallback: "Do not have an account? "),
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                     GestureDetector(
                       onTap: _navigateToSignUp,
-                      child: const Text(
-                        "Sign up now",
-                        style: TextStyle(
+                      child: Text(
+                        t('sign_up_now', fallback: "Sign up now"),
+                        style: const TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.bold,
                         ),
@@ -499,16 +494,13 @@ class _LoginState extends State<Login> {
 
                 const SizedBox(height: 30),
 
-                Divider(
-                  thickness: 1,
-                  color: Colors.black12,
-                ),
+                Divider(thickness: 1, color: Colors.black12),
 
                 const SizedBox(height: 15),
 
-                const Text(
-                  "Or continue with",
-                  style: TextStyle(
+                Text(
+                  t('or_continue_with', fallback: "Or continue with"),
+                  style: const TextStyle(
                     color: AppColors.subtitleColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,

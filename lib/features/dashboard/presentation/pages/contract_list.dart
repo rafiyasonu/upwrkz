@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
@@ -101,7 +102,7 @@ class _ActivityFeedListState extends State<ContractList> {
                   const SizedBox(height: 25),
 
                   // Invitation for Bids
-                  _sectionTitle("Recent ", "Contracts"),
+                  _sectionTitle(t('recent', fallback: "Recent "), t('contracts', fallback: "Contracts")),
                   const SizedBox(height: 10),
 
                   if (isLoading)
@@ -112,11 +113,11 @@ class _ActivityFeedListState extends State<ContractList> {
                       ),
                     )
                   else if (contracts.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(
-                        "No contract available",
-                        style: TextStyle(
+                        t('no_contract_available', fallback: "No contract available"),
+                        style: const TextStyle(
                           fontSize: 14,
                           color: Colors.black54,
                         ),
@@ -130,7 +131,7 @@ class _ActivityFeedListState extends State<ContractList> {
                         title: c["contract_title"] ?? "",
                         budget: "\$${c["contract_amount"]}",
                         date: DateFormatter.formatDateTime(c["contract_date"]),
-                        progressStatus: completed ? "Completed" : "In Process",
+                        progressStatus: completed ? t('completed', fallback: "Completed") : t('in_process', fallback: "In Process"),
                         progressBg:
                         completed ? const Color(0xFFBDE9F8) : const Color(0xFFD7EECE),
                         progressText:
@@ -141,7 +142,7 @@ class _ActivityFeedListState extends State<ContractList> {
                             smoothRoute(MilestoneContract(
                               isHourly: c["is_hourly"] == "1", // ✅ safer if exists
                               contractId: c["contract_id"].toString(), // ✅ correct ID
-                              contractName: c["contract_title"] ?? "Contract Details", // ✅ pass name
+                              contractName: c["contract_title"] ?? t('contract_details', fallback: "Contract Details"), // ✅ pass name
                             ),),
                           );
                         },

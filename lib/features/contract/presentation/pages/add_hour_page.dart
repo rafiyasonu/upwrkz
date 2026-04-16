@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AddHourPage extends StatefulWidget {
@@ -21,14 +22,14 @@ class _AddHourPageState extends State<AddHourPage> {
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _hoursController = TextEditingController();
   final TextEditingController _minutesController = TextEditingController();
-  
+
   DateTime? _startDate;
   DateTime? _endDate;
   bool _isLoading = false;
   String _userId = '';
   List<Map<String, dynamic>> uploadedFiles = [];
   bool isUploading = false;
-  
+
   @override
   void initState() {
     super.initState();
@@ -37,14 +38,14 @@ class _AddHourPageState extends State<AddHourPage> {
     _endDate = DateTime(now.year, now.month, now.day);
     _loadUserData();
   }
-  
+
   Future<void> _loadUserData() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
       _userId = prefs.getString('user_id') ?? '';
     });
   }
-  
+
   Future<void> _pickStartDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -58,7 +59,7 @@ class _AddHourPageState extends State<AddHourPage> {
       });
     }
   }
-  
+
   Future<void> _pickEndDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -72,26 +73,26 @@ class _AddHourPageState extends State<AddHourPage> {
       });
     }
   }
-  
+
   Future<void> pickFiles() async {
     try {
       final result = await FilePicker.platform.pickFiles(
         allowMultiple: true,
         type: FileType.any,
       );
-      
+
       if (result != null && result.files.isNotEmpty) {
         final files = result.files.where((file) => file.path != null).map((file) => File(file.path!)).toList();
-        
+
         if (uploadedFiles.length + files.length > 10) {
-          _showError('Maximum 10 files allowed. You already have ${uploadedFiles.length} files.');
+          _showError(t('max_files_limit', fallback: 'Maximum 10 files allowed. You already have ${uploadedFiles.length} files.'));
           return;
         }
-        
+
         await _autoUploadSelectedFiles(files);
       }
     } catch (e) {
-      _showError('Error picking files: $e');
+      _showError(t('error_picking_files', fallback: 'Error picking files: $e'));
     }
   }
 
@@ -106,48 +107,48 @@ class _AddHourPageState extends State<AddHourPage> {
           "fileinput": file,
         },
       );
-      
+
       if (response is Map<String, dynamic> && response["status"] == 1) {
         final uploadResponse = response["response"]?["upload_response"];
-        
+
         if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
           final uploadedFileData = {
             "file_name": uploadResponse["file_name"]?.toString() ?? "",
             "original_name": uploadResponse["original_name"]?.toString() ?? file.path.split('/').last,
             "is_new": "1",
           };
-          
+
           setState(() {
             uploadedFiles.add(uploadedFileData);
           });
-          
-          _showSuccess("Uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}");
+
+          _showSuccess(t('uploaded_file', fallback: "Uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}"));
           return true;
         } else {
-          _showError("Invalid upload response format");
+          _showError(t('invalid_upload_response', fallback: "Invalid upload response format"));
           return false;
         }
       } else {
         final errorMessage = response?["message"] ?? response?["response"]?["message"] ?? "Unknown error";
-        _showError("Upload failed: $errorMessage");
+        _showError(t('upload_failed', fallback: "Upload failed: $errorMessage"));
         return false;
       }
     } catch (e) {
-      _showError("Upload error: $e");
+      _showError(t('upload_error', fallback: "Upload error: $e"));
       return false;
     }
   }
 
   Future<void> _autoUploadSelectedFiles(List<File> files) async {
     if (files.isEmpty) return;
-    
+
     setState(() {
       isUploading = true;
     });
-    
+
     int successCount = 0;
     int failedCount = 0;
-    
+
     for (var file in files) {
       final success = await _uploadAttachment(file);
       if (success) {
@@ -156,17 +157,17 @@ class _AddHourPageState extends State<AddHourPage> {
         failedCount++;
       }
     }
-    
+
     setState(() {
       isUploading = false;
     });
-    
+
     if (successCount > 0) {
-      _showSuccess("$successCount file(s) uploaded successfully!");
+      _showSuccess(t('files_uploaded_success', fallback: "$successCount file(s) uploaded successfully!"));
     }
-    
+
     if (failedCount > 0) {
-      _showError("$failedCount file(s) failed to upload");
+      _showError(t('files_upload_failed', fallback: "$failedCount file(s) failed to upload"));
     }
   }
 
@@ -174,16 +175,16 @@ class _AddHourPageState extends State<AddHourPage> {
     if (index >= 0 && index < uploadedFiles.length) {
       final file = uploadedFiles[index];
       final fileName = file["original_name"]?.toString() ?? "file";
-      
+
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text("Remove File?"),
-          content: Text("Are you sure you want to remove $fileName?"),
+          title: Text(t('remove_file', fallback: "Remove File?")),
+          content: Text(t('confirm_remove_file', fallback: "Are you sure you want to remove $fileName?")),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel"),
+              child: Text(t('cancel', fallback: "Cancel")),
             ),
             TextButton(
               onPressed: () {
@@ -191,9 +192,9 @@ class _AddHourPageState extends State<AddHourPage> {
                   uploadedFiles.removeAt(index);
                 });
                 Navigator.pop(context);
-                _showSuccess("File removed");
+                _showSuccess(t('file_removed', fallback: "File removed"));
               },
-              child: const Text("Remove", style: TextStyle(color: Colors.red)),
+              child: Text(t('remove', fallback: "Remove"), style: const TextStyle(color: Colors.red)),
             ),
           ],
         ),
@@ -228,18 +229,18 @@ class _AddHourPageState extends State<AddHourPage> {
   String _formatDate(DateTime date) {
     return "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
   }
-  
+
   String _getDuration() {
     final hours = int.tryParse(_hoursController.text) ?? 0;
     final minutes = int.tryParse(_minutesController.text) ?? 0;
     return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:00';
   }
-  
+
   Future<Map<String, dynamic>> _submitManualHoursWithFiles() async {
     try {
       final hours = int.tryParse(_hoursController.text) ?? 0;
       final minutes = int.tryParse(_minutesController.text) ?? 0;
-      
+
       Map<String, String> formFields = {
         'cid': widget.contractId,
         'title': _titleController.text.trim(),
@@ -249,7 +250,7 @@ class _AddHourPageState extends State<AddHourPage> {
         'duration_hour': hours.toString(),
         'duration_minutes': minutes.toString(),
       };
-      
+
       if (uploadedFiles.isNotEmpty) {
         List<Map<String, String>> filesData = [];
         for (var file in uploadedFiles) {
@@ -261,103 +262,103 @@ class _AddHourPageState extends State<AddHourPage> {
         }
         formFields['projectfile'] = json.encode(filesData);
       }
-      
+
       final response = await AuthUser().callApi(
         method: "CUSTOM_POST",
         api: "/workroom/submittimelog",
         requireAuth: true,
         data: formFields,
       );
-      
+
       if (response is Map<String, dynamic>) {
         if (response["status"] == 1) {
           return {
             'status': 'success',
-            'message': response["response"]?["message"] ?? response["message"] ?? 'Manual hours added successfully!',
+            'message': response["response"]?["message"] ?? response["message"] ?? t('manual_hours_added', fallback: 'Manual hours added successfully!'),
             'data': response["response"]?["data"] ?? response["data"] ?? {},
           };
         } else {
           return {
             'status': 'error',
-            'message': response["response"]?["message"] ?? response["message"] ?? 'Failed to add manual hours',
+            'message': response["response"]?["message"] ?? response["message"] ?? t('failed_to_add_hours', fallback: 'Failed to add manual hours'),
             'data': response["response"]?["data"] ?? response["data"] ?? {},
           };
         }
       } else {
         return {
           'status': 'error',
-          'message': 'Invalid response format',
+          'message': t('invalid_response_format', fallback: 'Invalid response format'),
           'data': {},
         };
       }
-      
+
     } catch (e) {
       return {
         'status': 'error',
-        'message': 'Network error: $e',
+        'message': t('network_error', fallback: 'Network error: $e'),
         'data': {},
       };
     }
   }
-  
+
   void _validateAndSubmit() {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    
+
     final hours = int.tryParse(_hoursController.text) ?? 0;
     final minutes = int.tryParse(_minutesController.text) ?? 0;
-    
+
     if (hours == 0 && minutes == 0) {
-      _showError('Please enter duration (hours or minutes)');
+      _showError(t('enter_duration', fallback: 'Please enter duration (hours or minutes)'));
       return;
     }
-    
+
     if (_startDate == null || _endDate == null) {
-      _showError('Please select both start and end dates');
+      _showError(t('select_dates', fallback: 'Please select both start and end dates'));
       return;
     }
-    
+
     if (_endDate!.isBefore(_startDate!)) {
-      _showError('End date cannot be before start date');
+      _showError(t('end_date_before_start', fallback: 'End date cannot be before start date'));
       return;
     }
-    
+
     if (minutes < 0 || minutes > 59) {
-      _showError('Minutes must be between 0 and 59');
+      _showError(t('minutes_range', fallback: 'Minutes must be between 0 and 59'));
       return;
     }
-    
+
     if (hours < 0) {
-      _showError('Hours cannot be negative');
+      _showError(t('hours_negative', fallback: 'Hours cannot be negative'));
       return;
     }
-    
+
     _submitForm();
   }
-  
+
   Future<void> _submitForm() async {
     setState(() {
       _isLoading = true;
     });
-    
+
     try {
       final response = await _submitManualHoursWithFiles();
-      
+
       if (response['status'] == 'success') {
-        _showSuccess(response['message'] ?? 'Manual hours added successfully!');
-        
+        _showSuccess(response['message'] ?? t('manual_hours_added', fallback: 'Manual hours added successfully!'));
+
         // Wait a bit before navigating to show success message
         await Future.delayed(const Duration(milliseconds: 1500));
-        
+
         if (mounted) {
           Navigator.pop(context, true);
         }
       } else {
-        _showError(response['message'] ?? 'Failed to add manual hours');
+        _showError(response['message'] ?? t('failed_to_add_hours', fallback: 'Failed to add manual hours'));
       }
     } catch (e) {
-      _showError('Error: $e');
+      _showError(t('error', fallback: 'Error: $e'));
     } finally {
       if (mounted) {
         setState(() {
@@ -366,7 +367,7 @@ class _AddHourPageState extends State<AddHourPage> {
       }
     }
   }
-  
+
   @override
   void dispose() {
     _titleController.dispose();
@@ -375,7 +376,7 @@ class _AddHourPageState extends State<AddHourPage> {
     _minutesController.dispose();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -388,9 +389,9 @@ class _AddHourPageState extends State<AddHourPage> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          "Add Manual Hour",
-          style: TextStyle(
+        title: Text(
+          t('add_manual_hour', fallback: "Add Manual Hour"),
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: Colors.black87,
@@ -402,182 +403,182 @@ class _AddHourPageState extends State<AddHourPage> {
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : SingleChildScrollView(
-                padding: const EdgeInsets.all(15),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Start Date Section
-                      _buildDateField(
-                        label: "Start Date:",
-                        date: _startDate,
-                        onTap: _pickStartDate,
-                      ),
-                      const SizedBox(height: 16),
-                      
-                      // Title Field
-                      _buildTextField(
-                        label: "Title *",
-                        controller: _titleController,
-                        hintText: "Enter work title...",
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter a title';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      
-                      // End Date Section
-                      _buildDateField(
-                        label: "End Date:",
-                        date: _endDate,
-                        onTap: _pickEndDate,
-                      ),
-                      const SizedBox(height: 16),
-                      
-                      // Description Field
-                      _buildTextField(
-                        label: "Description",
-                        controller: _descriptionController,
-                        hintText: "Describe your work...",
-                        maxLines: 3,
-                        validator: null,
-                      ),
-                      const SizedBox(height: 16),
-                      
-                      // Duration Section
-                      const Text(
-                        "Duration *",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          _buildDurationField(
-                            controller: _hoursController,
-                            label: "hr",
-                            validator: (value) {
-                              if ((value == null || value.isEmpty) && 
-                                  (_minutesController.text.isEmpty || int.tryParse(_minutesController.text) == 0)) {
-                                return 'Enter hours';
-                              }
-                              if (value != null && value.isNotEmpty) {
-                                final hours = int.tryParse(value);
-                                if (hours == null || hours < 0) {
-                                  return 'Enter valid hours';
-                                }
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(width: 10),
-                          _buildDurationField(
-                            controller: _minutesController,
-                            label: "min",
-                            validator: (value) {
-                              if ((value == null || value.isEmpty) && 
-                                  (_hoursController.text.isEmpty || int.tryParse(_hoursController.text) == 0)) {
-                                return 'Enter minutes';
-                              }
-                              if (value != null && value.isNotEmpty) {
-                                final minutes = int.tryParse(value);
-                                if (minutes == null || minutes < 0 || minutes > 59) {
-                                  return '0-59 minutes';
-                                }
-                              }
-                              return null;
-                            },
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      
-                      // Total Duration Display
-                      if (_hoursController.text.isNotEmpty || _minutesController.text.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            'Total: ${_getTotalDurationDisplay()}',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Colors.green,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      
-                      // Uploading Indicator
-                      if (isUploading)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 10),
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                              SizedBox(width: 10),
-                              Text("Uploading files..."),
-                            ],
-                          ),
-                        ),
-                      
-                      const SizedBox(height: 16),
-                      
-                      // Attachments Section
-                      const Text(
-                        "Attachments",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      
-                      _buildFilePicker(),
-                      
-                      // Uploaded Files List
-                      if (uploadedFiles.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        const Text(
-                          "Uploaded Files:",
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        ...uploadedFiles.asMap().entries.map((entry) {
-                          final index = entry.key;
-                          final file = entry.value;
-                          return _buildUploadedFileItem(file, index);
-                        }).toList(),
-                      ],
-                      
-                      const SizedBox(height: 30),
-                      
-                      // Submit Button
-                      _buildSubmitButton(),
-                      
-                      const SizedBox(height: 20),
-                    ],
+          padding: const EdgeInsets.all(15),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Start Date Section
+                _buildDateField(
+                  label: t('start_date', fallback: "Start Date:"),
+                  date: _startDate,
+                  onTap: _pickStartDate,
+                ),
+                const SizedBox(height: 16),
+
+                // Title Field
+                _buildTextField(
+                  label: t('title', fallback: "Title *"),
+                  controller: _titleController,
+                  hintText: t('enter_work_title', fallback: "Enter work title..."),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return t('please_enter_title', fallback: 'Please enter a title');
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // End Date Section
+                _buildDateField(
+                  label: t('end_date', fallback: "End Date:"),
+                  date: _endDate,
+                  onTap: _pickEndDate,
+                ),
+                const SizedBox(height: 16),
+
+                // Description Field
+                _buildTextField(
+                  label: t('description', fallback: "Description"),
+                  controller: _descriptionController,
+                  hintText: t('describe_work', fallback: "Describe your work..."),
+                  maxLines: 3,
+                  validator: null,
+                ),
+                const SizedBox(height: 16),
+
+                // Duration Section
+                Text(
+                  t('duration', fallback: "Duration *"),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
                   ),
                 ),
-              ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _buildDurationField(
+                      controller: _hoursController,
+                      label: t('hr', fallback: "hr"),
+                      validator: (value) {
+                        if ((value == null || value.isEmpty) &&
+                            (_minutesController.text.isEmpty || int.tryParse(_minutesController.text) == 0)) {
+                          return t('enter_hours', fallback: 'Enter hours');
+                        }
+                        if (value != null && value.isNotEmpty) {
+                          final hours = int.tryParse(value);
+                          if (hours == null || hours < 0) {
+                            return t('enter_valid_hours', fallback: 'Enter valid hours');
+                          }
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(width: 10),
+                    _buildDurationField(
+                      controller: _minutesController,
+                      label: t('min', fallback: "min"),
+                      validator: (value) {
+                        if ((value == null || value.isEmpty) &&
+                            (_hoursController.text.isEmpty || int.tryParse(_hoursController.text) == 0)) {
+                          return t('enter_minutes', fallback: 'Enter minutes');
+                        }
+                        if (value != null && value.isNotEmpty) {
+                          final minutes = int.tryParse(value);
+                          if (minutes == null || minutes < 0 || minutes > 59) {
+                            return t('minutes_0_59', fallback: '0-59 minutes');
+                          }
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+
+                // Total Duration Display
+                if (_hoursController.text.isNotEmpty || _minutesController.text.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      t('total', fallback: 'Total: ${_getTotalDurationDisplay()}'),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.green,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+
+                // Uploading Indicator
+                if (isUploading)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(t('uploading_files', fallback: "Uploading files...")),
+                      ],
+                    ),
+                  ),
+
+                const SizedBox(height: 16),
+
+                // Attachments Section
+                Text(
+                  t('attachments', fallback: "Attachments"),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                _buildFilePicker(),
+
+                // Uploaded Files List
+                if (uploadedFiles.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    t('uploaded_files', fallback: "Uploaded Files:"),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...uploadedFiles.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final file = entry.value;
+                    return _buildUploadedFileItem(file, index);
+                  }).toList(),
+                ],
+
+                const SizedBox(height: 30),
+
+                // Submit Button
+                _buildSubmitButton(),
+
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
-  
+
   Widget _buildDateField({
     required String label,
     required DateTime? date,
@@ -609,7 +610,7 @@ class _AddHourPageState extends State<AddHourPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  date != null ? _formatDate(date) : "Select Date",
+                  date != null ? _formatDate(date) : t('select_date', fallback: "Select Date"),
                   style: TextStyle(fontSize: 16, color: Colors.grey.shade800),
                 ),
                 Icon(Icons.calendar_today, size: 20, color: Colors.grey.shade600),
@@ -620,7 +621,7 @@ class _AddHourPageState extends State<AddHourPage> {
       ],
     );
   }
-  
+
   Widget _buildTextField({
     required String label,
     required TextEditingController controller,
@@ -662,7 +663,7 @@ class _AddHourPageState extends State<AddHourPage> {
       ],
     );
   }
-  
+
   Widget _buildDurationField({
     required TextEditingController controller,
     required String label,
@@ -701,7 +702,7 @@ class _AddHourPageState extends State<AddHourPage> {
       ),
     );
   }
-  
+
   Widget _buildFilePicker() {
     return GestureDetector(
       onTap: pickFiles,
@@ -721,13 +722,13 @@ class _AddHourPageState extends State<AddHourPage> {
               color: Colors.grey.shade400,
             ),
             const SizedBox(height: 6),
-            const Text(
-              "Click to select files",
-              style: TextStyle(fontSize: 14, color: Colors.black54),
+            Text(
+              t('click_to_select_files', fallback: "Click to select files"),
+              style: const TextStyle(fontSize: 14, color: Colors.black54),
             ),
             const SizedBox(height: 2),
             Text(
-              "Max 10 files (Images, PDF, Docs)",
+              t('max_files_info', fallback: "Max 10 files (Images, PDF, Docs)"),
               style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 4),
@@ -736,10 +737,10 @@ class _AddHourPageState extends State<AddHourPage> {
       ),
     );
   }
-  
+
   Widget _buildUploadedFileItem(Map<String, dynamic> file, int index) {
-    final fileName = file["original_name"]?.toString() ?? "Unknown file";
-    
+    final fileName = file["original_name"]?.toString() ?? t('unknown_file', fallback: "Unknown file");
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
@@ -771,7 +772,7 @@ class _AddHourPageState extends State<AddHourPage> {
       ),
     );
   }
-  
+
   Widget _buildSubmitButton() {
     return SizedBox(
       width: double.infinity,
@@ -788,35 +789,35 @@ class _AddHourPageState extends State<AddHourPage> {
         ),
         child: _isLoading
             ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-            : const Text(
-                "Add Hours",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              ),
+          height: 20,
+          width: 20,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: Colors.white,
+          ),
+        )
+            : Text(
+          t('add_hours', fallback: "Add Hours"),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
       ),
     );
   }
-  
+
   String _getTotalDurationDisplay() {
     final hours = int.tryParse(_hoursController.text) ?? 0;
     final minutes = int.tryParse(_minutesController.text) ?? 0;
-    
+
     if (hours > 0 && minutes > 0) {
-      return '$hours hour${hours > 1 ? 's' : ''} $minutes minute${minutes > 1 ? 's' : ''}';
+      return t('hours_and_minutes', fallback: '$hours hour${hours > 1 ? 's' : ''} $minutes minute${minutes > 1 ? 's' : ''}');
     } else if (hours > 0) {
-      return '$hours hour${hours > 1 ? 's' : ''}';
+      return t('hours_only', fallback: '$hours hour${hours > 1 ? 's' : ''}');
     } else if (minutes > 0) {
-      return '$minutes minute${minutes > 1 ? 's' : ''}';
+      return t('minutes_only', fallback: '$minutes minute${minutes > 1 ? 's' : ''}');
     }
-    return '0 hours 0 minutes';
+    return t('zero_duration', fallback: '0 hours 0 minutes');
   }
-  
+
   IconData _getFileIcon(String fileName) {
     final extension = fileName.toLowerCase().split('.').last;
     switch (extension) {

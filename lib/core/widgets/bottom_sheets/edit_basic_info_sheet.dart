@@ -5,18 +5,21 @@ import 'package:upwrkz/core/constants/colors.dart';
 import '../../../Utils/auth_user.dart';
 import '../../session/session.dart';
 import '../buttons/full_width_button.dart';
+import '../textfields/pill_description_field.dart';
 import '../textfields/pill_text_field.dart';
 
 class EditBasicInfoSheet extends StatefulWidget {
   final String name;
   final String designation;
   final String countryCode;
+  final String description; // Add this
 
   const EditBasicInfoSheet({
     Key? key,
     required this.name,
     required this.designation,
     required this.countryCode,
+    this.description = '', // Add with default empty string
   }) : super(key: key);
 
   @override
@@ -26,6 +29,7 @@ class EditBasicInfoSheet extends StatefulWidget {
 class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
   late TextEditingController _nameCtrl;
   late TextEditingController _designationCtrl;
+  late TextEditingController _descriptionCtrl;
   late TextEditingController _searchCtrl;
   final FocusNode _searchFocusNode = FocusNode();
   String? selectedCountryCode;
@@ -43,11 +47,10 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
     super.initState();
     _nameCtrl = TextEditingController(text: widget.name);
     _designationCtrl = TextEditingController(text: widget.designation);
+    _descriptionCtrl = TextEditingController(text: widget.description); // Set initial description
     _searchCtrl = TextEditingController();
     selectedCountryCode = widget.countryCode;
     _loadCountries();
-
-    // Add listener to search field for filtering
     _searchCtrl.addListener(_onSearchChanged);
   }
 
@@ -60,6 +63,9 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
     _searchCtrl.removeListener(_onSearchChanged);
     _searchCtrl.dispose();
     _searchFocusNode.dispose();
+    _descriptionCtrl.dispose();
+    _nameCtrl.dispose();
+    _designationCtrl.dispose();
     super.dispose();
   }
 
@@ -350,166 +356,172 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: GestureDetector(
-        onTap: () {
-          if (isDropdownOpen) {
-            setState(() {
-              isDropdownOpen = false;
-              _searchCtrl.clear();
-              _filterCountries("");
-              _searchFocusNode.unfocus();
-            });
-          }
-        },
-        child: Container(
-          height: MediaQuery.of(context).size.height * 0.8,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF6F4F1),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(20),
-              topRight: Radius.circular(20),
-            ),
+    return GestureDetector(
+      onTap: () {
+        if (isDropdownOpen) {
+          setState(() {
+            isDropdownOpen = false;
+            _searchCtrl.clear();
+            _filterCountries("");
+            _searchFocusNode.unfocus();
+          });
+        }
+      },
+      child: Container(
+        height: MediaQuery.of(context).size.height * 0.73,
+        decoration: BoxDecoration(
+          color: const Color(0xFFF6F4F1),
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
           ),
-          child: Column(
-            children: [
-              // Header (fixed at top)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
-                  ),
-                ),
-                child: const Text(
-                  'Edit Basic Info',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
+        child: Column(
+          children: [
+            // Header (fixed at top)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
                 ),
               ),
+              child: const Text(
+                'Edit Basic Info',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ),
 
-              const SizedBox(height: 20),
+            const SizedBox(height: 20),
 
-              // Scrollable content area
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  child: Column(
-                    children: [
-                      _label('Name'),
-                      const SizedBox(height: 8),
-                      PillTextField(
-                        controller: _nameCtrl,
-                        hintText: "Enter your name",
-                      ),
-                      const SizedBox(height: 15),
+            // Scrollable content area
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Column(
+                  children: [
+                    _label('Name'),
+                    const SizedBox(height: 8),
+                    PillTextField(
+                      controller: _nameCtrl,
+                      hintText: "Enter your name",
+                    ),
+                    const SizedBox(height: 15),
 
-                      _label('Designation'),
-                      const SizedBox(height: 8),
-                      PillTextField(
-                        controller: _designationCtrl,
-                        hintText: "Enter your designation",
-                      ),
-                      const SizedBox(height: 15),
+                    _label('Designation'),
+                    const SizedBox(height: 8),
+                    PillTextField(
+                      controller: _designationCtrl,
+                      hintText: "Enter your designation",
+                    ),
+                    const SizedBox(height: 15),
 
-                      _label('Country'),
-                      const SizedBox(height: 8),
+                    _label('Country'),
+                    const SizedBox(height: 8),
 
-                      if (isLoadingCountries)
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(13),
-                            border: Border.all(color: Colors.black12),
-                          ),
-                          child: const Row(
-                            children: [
-                              SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                              SizedBox(width: 10),
-                              Text(
-                                "Loading countries...",
-                                style: TextStyle(color: Colors.grey),
-                              ),
-                            ],
-                          ),
-                        )
-                      else if (!hasCountries)
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(13),
-                            border: Border.all(color: Colors.black12),
-                          ),
-                          child: const Text(
-                            "No country is available",
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        )
-                      else
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    if (isLoadingCountries)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(color: Colors.black12),
+                        ),
+                        child: const Row(
                           children: [
-                            _buildCountryField(),
-                            const SizedBox(height: 4),
-                            _buildCountryDropdown(),
+                            SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            SizedBox(width: 10),
+                            Text(
+                              "Loading countries...",
+                              style: TextStyle(color: Colors.grey),
+                            ),
                           ],
                         ),
-
-                      // Add extra bottom padding for keyboard
-                      const SizedBox(height: 20),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Fixed button at the bottom (outside scrollable area)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-                child: FullWidthButton(
-                  title: "Save",
-                  onTap: () {
-                    if (selectedCountryCode == null || selectedCountryCode!.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Please select a country"),
-                          backgroundColor: Colors.red,
+                      )
+                    else if (!hasCountries)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(color: Colors.black12),
                         ),
-                      );
-                      return;
-                    }
+                        child: const Text(
+                          "No country is available",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      )
+                    else
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildCountryField(),
+                          const SizedBox(height: 4),
+                          _buildCountryDropdown(),
+                        ],
+                      ),
 
-                    // Find the full 3-letter country code for backend
-                    final selectedCountry = countries.firstWhere(
-                          (c) => c["code"] == selectedCountryCode,
-                      orElse: () => {"name": "", "code": "", "fullCode": ""},
-                    );
+                    const SizedBox(height: 15),
 
-                    Navigator.pop(context, {
-                      "name": _nameCtrl.text.trim(),
-                      "designation": _designationCtrl.text.trim(),
-                      "countryCode": selectedCountryCode, // 2-letter code
-                      "countryName": selectedCountryName ?? "",
-                      "countryFullCode": selectedCountry["fullCode"], // 3-letter code for backend
-                    });
-                  },
+                    _label('Description'),
+                    const SizedBox(height: 8),
+                    PillDescriptionField(
+                      controller: _descriptionCtrl,
+                      hintText: "Write about yourself...",
+                    ),
+                    Padding(
+                      padding: const EdgeInsetsGeometry.fromSTEB(0, 30, 0, 20),
+                      child: FullWidthButton(
+                        title: "Save",
+                        onTap: () {
+                          if (selectedCountryCode == null || selectedCountryCode!.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Please select a country"),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
+
+                          // Find the full 3-letter country code for backend
+                          final selectedCountry = countries.firstWhere(
+                                (c) => c["code"] == selectedCountryCode,
+                            orElse: () => {"name": "", "code": "", "fullCode": ""},
+                          );
+
+                          Navigator.pop(context, {
+                            "name": _nameCtrl.text.trim(),
+                            "designation": _designationCtrl.text.trim(),
+                            "description": _descriptionCtrl.text.trim(), // Added description
+                            "countryCode": selectedCountryCode, // 2-letter code
+                            "countryName": selectedCountryName ?? "",
+                            "countryFullCode": selectedCountry["fullCode"], // 3-letter code for backend
+                          });
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+
+            // Fixed button at the bottom (outside scrollable area)
+
+          ],
         ),
       ),
     );

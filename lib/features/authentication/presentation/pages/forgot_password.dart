@@ -3,6 +3,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
 
 import '../../../../Utils/auth_user.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
@@ -32,42 +33,37 @@ class _LoginState extends State<ForgotPassword> {
       method: "POST",
       api: "/forgot_password",
       requireAuth: false,
-      data: {
-        "email": emailController.text.trim(),
-      },
+      data: {"email": emailController.text.trim()},
     );
 
     setState(() => isLoading = false);
 
     if (response != null && response["status"] == 1) {
-      final memberId =
-      response["response"]?["data"]?["member_id"]?.toString();
+      final memberId = response["response"]?["data"]?["member_id"]?.toString();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("OTP sent to your email"),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(t("OTP sent to your email"))));
 
       // 🔜 NEXT STEP (recommended):
       // Navigate to OTP verification screen for password reset
       Navigator.push(
         context,
-        smoothRoute(ForgotPasswordOtp(
-          email: emailController.text.trim(),
-          memberId: memberId!,
-        ),),
-
+        smoothRoute(
+          ForgotPasswordOtp(
+            email: emailController.text.trim(),
+            memberId: memberId!,
+          ),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(response?["message"] ?? "Something went wrong"),
+          content: Text(t(response?["message"] ?? "Something went wrong")),
         ),
       );
     }
   }
-
 
   @override
   void initState() {
@@ -83,7 +79,7 @@ class _LoginState extends State<ForgotPassword> {
     setState(() {
       isButtonEnabled =
           emailController.text.isNotEmpty &&
-              _isValidEmail(emailController.text);
+          _isValidEmail(emailController.text);
     });
   }
 
@@ -137,19 +133,25 @@ class _LoginState extends State<ForgotPassword> {
                   ],
                 ),
               ),
-              const Text(
-                "Forgot Password",
-                style: TextStyle(
+              Text(
+                t("Forgot Password"),
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
                   color: Colors.black,
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                "Enter your email address to receive a reset link and regain access to your account",
+              Text(
+                t(
+                  "Enter your email address to receive a reset link and regain access to your account",
+                ),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textColor, fontSize: 14, fontWeight: FontWeight.w500,),
+                style: const TextStyle(
+                  color: AppColors.textColor,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               const SizedBox(height: 30),
 
@@ -168,12 +170,10 @@ class _LoginState extends State<ForgotPassword> {
                 isEnabled: isButtonEnabled && !isLoading,
                 onPressed: _forgotPassword,
               ),
-
             ],
           ),
         ),
       ),
     );
   }
-
 }

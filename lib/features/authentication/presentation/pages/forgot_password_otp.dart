@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/reset_password.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 
@@ -11,7 +12,8 @@ import 'dart:async';
 class ForgotPasswordOtp extends StatefulWidget {
   final String email;
   final String memberId;
-  const ForgotPasswordOtp({super.key,
+  const ForgotPasswordOtp({
+    super.key,
     required this.email,
     required this.memberId,
   });
@@ -21,8 +23,10 @@ class ForgotPasswordOtp extends StatefulWidget {
 }
 
 class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
-  final List<TextEditingController> otpControllers =
-  List.generate(4, (_) => TextEditingController());
+  final List<TextEditingController> otpControllers = List.generate(
+    4,
+        (_) => TextEditingController(),
+  );
 
   bool isButtonEnabled = false;
   bool isLoading = false;
@@ -33,8 +37,7 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
 
   final AuthUser _authUser = AuthUser();
 
-  final List<FocusNode> otpFocusNodes =
-  List.generate(4, (_) => FocusNode());
+  final List<FocusNode> otpFocusNodes = List.generate(4, (_) => FocusNode());
 
   late String enteredEmail;
   String enteredOtp = "";
@@ -49,9 +52,9 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
     final otp = _getOtp();
 
     if (otp.length != 4) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter valid OTP")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(t('enter_valid_otp', fallback: "Please enter valid OTP"))));
       return;
     }
 
@@ -62,19 +65,21 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
 
     Navigator.push(
       context,
-      smoothRoute(ResetPassword(
-        email: widget.email,
-        memberId: widget.memberId,
-        otp: otp, // ✅ PASS OTP HERE
-      ),),
-
+      smoothRoute(
+        ResetPassword(
+          email: widget.email,
+          memberId: widget.memberId,
+          otp: otp, // ✅ PASS OTP HERE
+        ),
+      ),
     );
   }
 
   void _validateOtp() {
     setState(() {
-      isButtonEnabled =
-          otpControllers.every((controller) => controller.text.isNotEmpty);
+      isButtonEnabled = otpControllers.every(
+            (controller) => controller.text.isNotEmpty,
+      );
     });
   }
 
@@ -129,10 +134,10 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
 
               const SizedBox(height: 40),
 
-              const Center(
+              Center(
                 child: Text(
-                  "Verify OTP",
-                  style: TextStyle(
+                  t('verify_otp', fallback: "Verify OTP"),
+                  style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
                     color: Colors.black,
@@ -143,9 +148,9 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
               const SizedBox(height: 10),
 
               Center(
-                child: const Text(
-                  "Enter the 4-digit code sent to your email",
-                  style: TextStyle(
+                child: Text(
+                  t('enter_otp_description', fallback: "Enter the 4-digit code sent to your email"),
+                  style: const TextStyle(
                     color: AppColors.textColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -160,11 +165,12 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
               const SizedBox(height: 30),
 
               DynamicButton(
-                text: isLoading ? "Verifying..." : "Verify OTP",
+                text: isLoading
+                    ? t('verifying', fallback: "Verifying...")
+                    : t('verify_otp', fallback: "Verify OTP"),
                 isEnabled: isButtonEnabled && !isLoading,
                 onPressed: _verifyOtp,
               ),
-
             ],
           ),
         ),
@@ -227,10 +233,7 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
           maxLength: 1,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
           decoration: InputDecoration(
             counterText: "",
             filled: true,
@@ -254,5 +257,4 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
       ),
     );
   }
-
 }

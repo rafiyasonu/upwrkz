@@ -7,6 +7,7 @@ import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_one.da
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/upload_profile.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
@@ -21,7 +22,8 @@ class OtpScreen extends StatefulWidget {
   final String countryCode;
   final String countryName;
 
-  const OtpScreen({super.key,
+  const OtpScreen({
+    super.key,
     required this.memberId,
     required this.isFreelancer,
     required this.name,
@@ -35,8 +37,10 @@ class OtpScreen extends StatefulWidget {
 }
 
 class _OtpScreenState extends State<OtpScreen> {
-  final List<TextEditingController> otpControllers =
-  List.generate(4, (_) => TextEditingController());
+  final List<TextEditingController> otpControllers = List.generate(
+    4,
+        (_) => TextEditingController(),
+  );
 
   bool isButtonEnabled = false;
   bool isLoading = false;
@@ -47,8 +51,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
   final AuthUser _authUser = AuthUser();
 
-  final List<FocusNode> otpFocusNodes =
-  List.generate(4, (_) => FocusNode());
+  final List<FocusNode> otpFocusNodes = List.generate(4, (_) => FocusNode());
 
   Future<void> _verifyOtp() async {
     final otp = otpControllers.map((c) => c.text).join();
@@ -59,50 +62,51 @@ class _OtpScreenState extends State<OtpScreen> {
       method: "POST",
       api: "/verify_otp",
       requireAuth: false,
-      data: { "otp": otp },
-      extraQuery: { "member_id": widget.memberId },
+      data: {"otp": otp},
+      extraQuery: {"member_id": widget.memberId},
     );
 
     setState(() => isLoading = false);
 
     if (response != null && response["status"] == 1) {
-
       final prefs = await SharedPreferences.getInstance();
 
-      // 1️⃣ CLEAR OLD SESSION COMPLETELY
+      // 1️⃣ CLEAR OLD SESSION
       await prefs.remove("member_data");
       userSession.reset();
 
-      // 2️⃣ SAVE FULL VERIFY OTP RESPONSE (SOURCE OF TRUTH)
+      // 2️⃣ SAVE RESPONSE
       await saveMemberData(response);
+
+      // ✅ 3️⃣ SAVE MEMBER TYPE (🔥 THIS WAS MISSING)
+      await prefs.setString("member_type", widget.isFreelancer ? "F" : "E");
+
+      print("🔥 SAVED MEMBER TYPE: ${widget.isFreelancer ? 'F' : 'E'}");
 
       final data = response["response"]["data"];
 
-      // 3️⃣ SET IN-MEMORY SESSION (UI SOURCE)
+      // 4️⃣ SET SESSION
       userSession.setUser(
         isFreelancer: widget.isFreelancer,
         memberId: data["member_id"].toString(),
         name: widget.name,
         countryCode: widget.countryCode,
-        countryName: widget.countryName, // ✅ ADD THIS
-        authToken: null,
+        countryName: widget.countryName,
+        authToken: data["member_token"],
       );
 
-
       print(
-          "🔥 ACTIVE SESSION => "
-              "memberId=${userSession.memberId}, "
-              "name=${userSession.name}, "
-              "country=${userSession.countryCode}"
+        "🔥 ACTIVE SESSION => "
+            "memberId=${userSession.memberId}, "
+            "name=${userSession.name}, "
+            "country=${userSession.countryCode}",
       );
 
       // 4️⃣ SAVE NAME & COUNTRY TO BACKEND
       await _authUser.callApi(
         method: "POST",
         api: "/user/save_profile",
-        extraQuery: {
-          "for": "basic_info",
-        },
+        extraQuery: {"for": "basic_info"},
         data: {
           "member_id": widget.memberId,
           "profile_id": widget.memberId,
@@ -133,7 +137,6 @@ class _OtpScreenState extends State<OtpScreen> {
     await prefs.setString("country_code", widget.countryCode);
     await prefs.setString("country_name", widget.countryName);
 
-
     // ✅ SAVE TOKEN ONLY IF PRESENT
     if (data["member_token"] != null) {
       await prefs.setString("member_token", data["member_token"]);
@@ -158,7 +161,6 @@ class _OtpScreenState extends State<OtpScreen> {
     setState(() => isLoading = false);
 
     if (response != null && response["status"] == 1) {
-
       final otp = response["response"]?["code"];
       if (otp != null) {
         debugPrint("🔁 RESENT OTP: $otp");
@@ -167,21 +169,20 @@ class _OtpScreenState extends State<OtpScreen> {
       _startTimer();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("OTP has been resent successfully")),
+        SnackBar(content: Text(t('otp_resent_success', fallback: "OTP has been resent successfully"))),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(response?["message"] ?? "Failed to resend OTP"),
-        ),
+        SnackBar(content: Text(response?["message"] ?? t('failed_resend_otp', fallback: "Failed to resend OTP"))),
       );
     }
   }
 
   void _validateOtp() {
     setState(() {
-      isButtonEnabled =
-          otpControllers.every((controller) => controller.text.isNotEmpty);
+      isButtonEnabled = otpControllers.every(
+            (controller) => controller.text.isNotEmpty,
+      );
     });
   }
 
@@ -235,10 +236,10 @@ class _OtpScreenState extends State<OtpScreen> {
 
               const SizedBox(height: 40),
 
-              const Center(
+              Center(
                 child: Text(
-                  "Verify OTP",
-                  style: TextStyle(
+                  t('verify_otp', fallback: "Verify OTP"),
+                  style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
                     color: Colors.black,
@@ -249,9 +250,9 @@ class _OtpScreenState extends State<OtpScreen> {
               const SizedBox(height: 10),
 
               Center(
-                child: const Text(
-                  "Enter the 4-digit code sent to your email",
-                  style: TextStyle(
+                child: Text(
+                  t('enter_otp_description', fallback: "Enter the 4-digit code sent to your email"),
+                  style: const TextStyle(
                     color: AppColors.textColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -266,7 +267,9 @@ class _OtpScreenState extends State<OtpScreen> {
               const SizedBox(height: 30),
 
               DynamicButton(
-                text: isLoading ? "Verifying..." : "Verify OTP",
+                text: isLoading
+                    ? t('verifying', fallback: "Verifying...")
+                    : t('verify_otp', fallback: "Verify OTP"),
                 isEnabled: isButtonEnabled && !isLoading,
                 onPressed: _verifyOtp,
               ),
@@ -336,10 +339,7 @@ class _OtpScreenState extends State<OtpScreen> {
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
           maxLength: 1,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
           decoration: InputDecoration(
             counterText: "",
             filled: true,
@@ -370,7 +370,9 @@ class _OtpScreenState extends State<OtpScreen> {
           ? GestureDetector(
         onTap: isLoading ? null : _resendOtpApi,
         child: Text(
-          isLoading ? "Resending..." : "Resend OTP",
+          isLoading
+              ? t('resending', fallback: "Resending...")
+              : t('resend_otp', fallback: "Resend OTP"),
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -379,7 +381,7 @@ class _OtpScreenState extends State<OtpScreen> {
         ),
       )
           : Text(
-        "Resend OTP in 00:${_secondsRemaining.toString().padLeft(2, '0')}",
+        t('resend_otp_in', fallback: "Resend OTP in 00:${_secondsRemaining.toString().padLeft(2, '0')}"),
         style: const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
@@ -388,5 +390,4 @@ class _OtpScreenState extends State<OtpScreen> {
       ),
     );
   }
-
 }

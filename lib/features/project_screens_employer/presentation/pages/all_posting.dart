@@ -255,77 +255,79 @@ class _AllPostingState extends State<AllPosting> {
       },
       child: Scaffold(
         backgroundColor: Color(0xFFF6F4F1),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(15, 38, 15, 8),
-              child: Row(
-                children: [
-                  /// Back
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        smoothRoute(const BaseNavScreen(initialIndex: 0)),
-                            (route) => false,
-                      );
-                    },
-                    child: const Icon(
-                      Icons.arrow_back,
-                      size: 24,
-                      color: Colors.black,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15, 10, 15, 8),
+                child: Row(
+                  children: [
+                    /// Back
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          smoothRoute(const BaseNavScreen(initialIndex: 0)),
+                              (route) => false,
+                        );
+                      },
+                      child: const Icon(
+                        Icons.arrow_back,
+                        size: 24,
+                        color: Colors.black,
+                      ),
                     ),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  /// Title
-                  const Text(
-                    "My Posted Projects",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
+          
+                    const SizedBox(width: 12),
+          
+                    /// Title
+                    const Text(
+                      "My Posted Projects",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-
-                ],
-              ),
-            ),
-
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: _refreshProjects,
-                child: isLoading && projects.isEmpty
-                    ? const Center(child: CircularProgressIndicator())
-                    : projects.isEmpty
-                    ? const Center(
-                  child: Text(
-                    "No projects found",
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
-                  ),
-                )
-                    : ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
-                  itemCount: projects.length + (hasMore ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index >= projects.length) {
-                      // Loading more indicator
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        child: Center(
-                          child: isLoadingMore
-                              ? const CircularProgressIndicator()
-                              : const SizedBox(),
-                        ),
-                      );
-                    }
-                    return _projectCard(context, projects[index]);
-                  },
+          
+                  ],
                 ),
               ),
-            ),
-          ],
+          
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _refreshProjects,
+                  child: isLoading && projects.isEmpty
+                      ? const Center(child: CircularProgressIndicator())
+                      : projects.isEmpty
+                      ? const Center(
+                    child: Text(
+                      "No projects found",
+                      style: TextStyle(fontSize: 16, color: Colors.grey),
+                    ),
+                  )
+                      : ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
+                    itemCount: projects.length + (hasMore ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index >= projects.length) {
+                        // Loading more indicator
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          child: Center(
+                            child: isLoadingMore
+                                ? const CircularProgressIndicator()
+                                : const SizedBox(),
+                          ),
+                        );
+                      }
+                      return _projectCard(context, projects[index]);
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -476,6 +478,7 @@ class _AllPostingState extends State<AllPosting> {
                     context,
                     smoothRoute(ActivityFeedScreen(
                       projectId: project.id,
+                      projectTitle: project.title,
                     ),),
                   );
                 },

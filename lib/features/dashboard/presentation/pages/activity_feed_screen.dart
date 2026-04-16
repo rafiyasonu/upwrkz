@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dart';
+import 'package:upwrkz/features/chatboat/presentation/pages/chat_screen.dart';
 import 'package:upwrkz/features/freelancer_list/presentation/pages/hire_freelancer.dart';
 import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
+import '../../../../core/localization/t.dart';
 
 import '../../../../core/routes/smooth_route.dart';
 
 class ActivityFeedScreen extends StatefulWidget {
   final String projectId;
+  final String projectTitle;
 
-  const ActivityFeedScreen({super.key, required this.projectId});
+  const ActivityFeedScreen({super.key, required this.projectId, required this.projectTitle});
 
   @override
   State<ActivityFeedScreen> createState() => _ActivityFeedScreenState();
@@ -27,17 +31,24 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
   List<dynamic> bidList = [];
 
   final List<Map<String, String>> tabs = [
-    {"label": "All", "key": "proposal"},
-    {"label": "Shortlisted", "key": "shortlisted"},
-    {"label": "Interview", "key": "interview"},
-    {"label": "Archive", "key": "archive"},
-    {"label": "Hire", "key": "hired"},
+    {"label": t('all', fallback: "All"), "key": "proposal"},
+    {"label": t('shortlisted', fallback: "Shortlisted"), "key": "shortlisted"},
+    {"label": t('interview', fallback: "Interview"), "key": "interview"},
+    {"label": t('archive', fallback: "Archive"), "key": "archive"},
+    {"label": t('hire', fallback: "Hire"), "key": "hired"},
   ];
 
   @override
   void initState() {
     super.initState();
     _loadDetails();
+  }
+
+  // ---------------- GET CURRENT USER ID ----------------
+
+  Future<String> _getMyUserId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString("member_id") ?? "";
   }
 
   // ---------------- API : BID LIST ----------------
@@ -75,29 +86,151 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
     ).popUntil((route) => route is! PopupRoute);
   }
 
+  // ---------------- SHOW ERROR SNACKBAR ----------------
+
+  void _showErrorSnackbar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   // ---------------- ACTION HANDLER ----------------
 
   Future<void> _handleAction({
     required String actionKey,
-    required String bidId, required String memberId,
+    required String bidId,
+    required String memberId,
+    required String memberName,
+    required String memberHeading,
+    required String logo,
   }) async {
     Navigator.pop(context);
 
+    // Handle Hire action
     if (actionKey == "hire") {
       Navigator.push(
         context,
-        smoothRoute( HireFreelancer(projectId: widget.projectId, bidId: bidId, projectTitle: '',memberId:memberId)),
+        smoothRoute(
+          HireFreelancer(
+            projectId: widget.projectId,
+            bidId: bidId,
+            projectTitle: widget.projectTitle,
+            memberId: memberId,
+            memberName: memberName,
+            memberHeading: memberHeading,
+            logo: logo,
+          ),
+        ),
       );
       return;
     }
 
+    // Handle Messages action
     if (actionKey == "messages") {
-      Navigator.push(
-        context,
-        smoothRoute(const ChatListScreen()),
+      // Show loading dialog
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(
+            color: AppColors.primary,
+          ),
+        ),
       );
+
+      try {
+        final myUserId = await _getMyUserId();
+
+        if (myUserId.isEmpty) {
+          if (context.mounted) Navigator.pop(context);
+          _showErrorSnackbar(t('user_not_logged_in', fallback: 'User not logged in'));
+          return;
+        }
+
+        // First, try to get existing conversations
+        final conversationsResponse = await _authUser.callApi(
+          method: "GET",
+          api: "/user/conversations",
+          extraQuery: {
+            "user_id": myUserId,
+          },
+          requireAuth: true,
+        );
+
+        String? chatroomId;
+        String? projectName;
+
+        if (conversationsResponse != null && conversationsResponse['status'] == 1) {
+          final List conversations = conversationsResponse['response']?['data']?['conversations'] ?? [];
+
+          // Find conversation with this freelancer for this project
+          for (var conv in conversations) {
+            final String otherUserId = conv['other_user_id']?.toString() ?? '';
+            final String convProjectId = conv['project_id']?.toString() ?? '';
+
+            if (otherUserId == memberId && convProjectId == widget.projectId) {
+              chatroomId = conv['chatroom_id']?.toString();
+              projectName = conv['project_name']?.toString();
+              break;
+            }
+          }
+        }
+
+        // If no existing conversation, try to create one
+        if (chatroomId == null) {
+          final createResponse = await _authUser.callApi(
+            method: "POST",
+            api: "/user/create_chatroom",
+            data: {
+              "user_id": memberId,
+              "project_id": widget.projectId,
+              "project_name": widget.projectTitle,
+            },
+            requireAuth: true,
+          );
+
+          if (createResponse != null &&
+              createResponse['status'] == 1 &&
+              createResponse['response']?['chatroom_id'] != null) {
+            chatroomId = createResponse['response']['chatroom_id'].toString();
+            projectName = widget.projectTitle;
+          }
+        }
+
+        // Close loading dialog
+        if (context.mounted) Navigator.pop(context);
+
+        // Navigate to chat screen if we have a chatroom ID
+        if (chatroomId != null && chatroomId.isNotEmpty) {
+          if (context.mounted) {
+            Navigator.push(
+              context,
+              smoothRoute(
+                ChatScreen(
+                  name: memberName,
+                  profileUrl: logo,
+                  chatroomId: chatroomId,
+                  myUserId: myUserId,
+                  projectName: projectName ?? widget.projectTitle,
+                ),
+              ),
+            );
+          }
+        } else {
+          _showErrorSnackbar(t('could_not_start_conversation', fallback: 'Could not start conversation. Please try again.'));
+        }
+      } catch (e) {
+        if (context.mounted) Navigator.pop(context);
+        _showErrorSnackbar(t('error_starting_conversation', fallback: 'Error starting conversation: $e'));
+      }
       return;
     }
+
+    // Handle other actions (shortlist, interview, archive, etc.)
     try {
       await _authUser.callApi(
         method: "POST",
@@ -110,15 +243,27 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
         requireAuth: true,
       );
 
-      _loadDetails();
+      if (context.mounted) {
+        _loadDetails();
+      }
     } catch (e) {
       debugPrint("❌ Action Error: $e");
+      if (context.mounted) {
+        _showErrorSnackbar(t('failed_to_perform_action', fallback: 'Failed to perform action'));
+      }
     }
   }
 
   // ---------------- BOTTOM SHEET ----------------
 
-  void _openBottomSheet({required List actions, required String bidId, required String memberId}) {
+  void _openBottomSheet({
+    required List actions,
+    required String bidId,
+    required String memberId,
+    required String memberName,
+    required String memberHeading,
+    required String logo,
+  }) {
     _scaffoldKey.currentState?.showBottomSheet((context) {
       return Container(
         padding: const EdgeInsets.only(bottom: 20),
@@ -140,7 +285,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
             ),
             const SizedBox(height: 10),
             ...actions.map(
-              (action) => ListTile(
+                  (action) => ListTile(
                 leading: const Icon(Icons.arrow_right),
                 title: Text(
                   action["name"],
@@ -149,8 +294,14 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                onTap: () =>
-                    _handleAction(actionKey: action["key"], bidId: bidId ,memberId:memberId),
+                onTap: () => _handleAction(
+                  actionKey: action["key"],
+                  bidId: bidId,
+                  memberId: memberId,
+                  memberName: memberName,
+                  memberHeading: memberHeading,
+                  logo: logo,
+                ),
               ),
             ),
           ],
@@ -165,28 +316,38 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: Color(0xFFF6F4F1),
+      backgroundColor: const Color(0xFFF6F4F1),
       appBar: AppBar(
+        toolbarHeight: 50,
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          "Project Applicants",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+        title: Text(
+          t('project_applicants', fallback: "Project Applicants"),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(15),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              widget.projectTitle,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 15),
             _filterTabs(),
             const SizedBox(height: 15),
             Expanded(
               child: isLoading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                   : bidList.isEmpty
                   ? _emptyState()
                   : _proposalList(),
@@ -219,7 +380,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
             },
             child: Container(
               margin: const EdgeInsets.only(right: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               decoration: BoxDecoration(
                 color: isSelected
                     ? Colors.white
@@ -273,13 +434,13 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          const Text(
-            "No applications found",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          Text(
+            t('no_applications_found', fallback: "No applications found"),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           Text(
-            "Try switching tabs or check back later",
+            t('try_switching_tabs', fallback: "Try switching tabs or check back later"),
             style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
           ),
         ],
@@ -294,7 +455,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
     final String memberId = bid["member_id"]?.toString() ?? "";
     final String logo = bid["logo"]?.toString() ?? "";
     final String isHired = bid["is_hired"]?.toString() ?? "0";
-    final String memberName = bid["member_name"]?.toString() ?? "Unknown";
+    final String memberName = bid["member_name"]?.toString() ?? t('unknown', fallback: "Unknown");
     final String memberHeading = bid["member_heading"]?.toString() ?? "";
     final String hourlyRate = bid["member_hourly_rate"]?.toString() ?? "0";
     final String avgReview = bid["avg_review"]?.toString() ?? "0";
@@ -354,9 +515,9 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                     color: Colors.green,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text(
-                    "Hired",
-                    style: TextStyle(color: Colors.white),
+                  child: Text(
+                    t('hired', fallback: "Hired"),
+                    style: const TextStyle(color: Colors.white),
                   ),
                 ),
             ],
@@ -402,6 +563,9 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                         actions: buttonActions,
                         bidId: bidId,
                         memberId: memberId,
+                        memberName: memberName,
+                        memberHeading: memberHeading,
+                        logo: logo,
                       ),
                       child: const Icon(Icons.more_vert),
                     ),
@@ -449,46 +613,6 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ---------------- MESSAGE SCREEN ----------------
-
-class MessageListScreen extends StatelessWidget {
-  final String projectId;
-  final String bidId;
-
-  const MessageListScreen({
-    super.key,
-    required this.projectId,
-    required this.bidId,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Messages')),
-      body: Center(
-        child: Text('Messages for Project: $projectId, Bid: $bidId'),
-      ),
-    );
-  }
-}
-
-// ---------------- HIRE SCREEN ----------------
-
-class HireScreen extends StatelessWidget {
-  final String projectId;
-  final String bidId;
-
-  const HireScreen({super.key, required this.projectId, required this.bidId});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Hire')),
-      body: Center(child: Text('Hire for Project: $projectId, Bid: $bidId')),
     );
   }
 }

@@ -554,25 +554,25 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
   Widget build(BuildContext context) {
     if (isLoading || memberType == null) {
       return Scaffold(
-        backgroundColor: AppColors.backgroundColor,
+        backgroundColor: const Color(0xFFF6F4F1),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (milestoneDetails == null) {
       return Scaffold(
-        backgroundColor: AppColors.backgroundColor,
+        backgroundColor: const Color(0xFFF6F4F1),
         appBar: AppBar(
           elevation: 0,
           scrolledUnderElevation: 0,
-          backgroundColor: AppColors.backgroundColor,
+          backgroundColor: const Color(0xFFF6F4F1),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.green),
+            icon: const Icon(Icons.arrow_back, color: Colors.black87),
             onPressed: () => Navigator.pop(context),
           ),
           title: const Text(
             "Back to Contract",
-            style: TextStyle(color: Colors.green, fontSize: 16),
+            style: TextStyle(color: Colors.black87, fontSize: 16),
           ),
         ),
         body: const Center(child: Text("Failed to load milestone details")),
@@ -582,18 +582,19 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
     final canSubmitWork = memberType == 'F' && milestoneDetails!.canShowButtons && milestoneDetails!.isEscrowBool;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: const Color(0xFFF6F4F1),
       appBar: AppBar(
+        toolbarHeight: 50,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: AppColors.backgroundColor,
+        backgroundColor: const Color(0xFFF6F4F1),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.green),
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           "Back to Contract",
-          style: TextStyle(color: Colors.green, fontSize: 16),
+          style: TextStyle(color: Colors.black87, fontSize: 19, fontWeight: FontWeight.w600),
         ),
       ),
       body: SingleChildScrollView(
@@ -603,9 +604,9 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           children: [
             Text(
               milestoneDetails!.milestoneTitle,
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 20),
             _detailsCard(),
             const SizedBox(height: 20),
             _submissionCard(),
@@ -622,7 +623,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
               padding: const EdgeInsets.all(16),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: const Color(0xFF64BE43),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),
@@ -631,7 +632,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                 onPressed: _openSubmitSheet,
                 child: const Text(
                   "Submit Work",
-                  style: TextStyle(fontSize: 16, color: Colors.white),
+                  style: TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.w600),
                 ),
               ),
             )

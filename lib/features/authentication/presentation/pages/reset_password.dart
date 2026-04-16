@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 
@@ -14,7 +15,8 @@ class ResetPassword extends StatefulWidget {
   final String email;
   final String memberId;
   final String otp;
-  const ResetPassword({super.key,
+  const ResetPassword({
+    super.key,
     required this.email,
     required this.memberId,
     required this.otp,
@@ -27,8 +29,10 @@ class ResetPassword extends StatefulWidget {
 class _ResetPasswordState extends State<ResetPassword> {
   final TextEditingController passwordController = TextEditingController();
   bool isPasswordVisible = false;
-  final List<TextEditingController> otpControllers =
-  List.generate(4, (_) => TextEditingController());
+  final List<TextEditingController> otpControllers = List.generate(
+    4,
+        (_) => TextEditingController(),
+  );
 
   bool isButtonEnabled = false;
   bool isLoading = false;
@@ -39,8 +43,7 @@ class _ResetPasswordState extends State<ResetPassword> {
 
   final AuthUser _authUser = AuthUser();
 
-  final List<FocusNode> otpFocusNodes =
-  List.generate(4, (_) => FocusNode());
+  final List<FocusNode> otpFocusNodes = List.generate(4, (_) => FocusNode());
 
   late String enteredEmail;
   String enteredOtp = "";
@@ -48,7 +51,6 @@ class _ResetPasswordState extends State<ResetPassword> {
   String _getOtp() {
     return otpControllers.map((e) => e.text).join();
   }
-
 
   @override
   void dispose() {
@@ -96,9 +98,7 @@ class _ResetPasswordState extends State<ResetPassword> {
 
     if (response != null && response["status"] == 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Password reset successfully"),
-        ),
+        SnackBar(content: Text(t('password_reset_success', fallback: "Password reset successfully"))),
       );
 
       // 🔁 Navigate to Login screen
@@ -107,13 +107,10 @@ class _ResetPasswordState extends State<ResetPassword> {
         smoothRoute(const Login()),
             (route) => false,
       );
-
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            response?["message"] ?? "Failed to reset password",
-          ),
+          content: Text(response?["message"] ?? t('failed_reset_password', fallback: "Failed to reset password")),
         ),
       );
     }
@@ -133,10 +130,10 @@ class _ResetPasswordState extends State<ResetPassword> {
 
               const SizedBox(height: 40),
 
-              const Center(
+              Center(
                 child: Text(
-                  "Reset Password",
-                  style: TextStyle(
+                  t('reset_password', fallback: "Reset Password"),
+                  style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
                     color: Colors.black,
@@ -147,9 +144,9 @@ class _ResetPasswordState extends State<ResetPassword> {
               const SizedBox(height: 10),
 
               Center(
-                child: const Text(
-                  "Create your new password",
-                  style: TextStyle(
+                child: Text(
+                  t('create_new_password', fallback: "Create your new password"),
+                  style: const TextStyle(
                     color: AppColors.textColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -161,7 +158,7 @@ class _ResetPasswordState extends State<ResetPassword> {
 
               MyTextField(
                 controller: passwordController,
-                label: "Set Password",
+                label: t('set_password', fallback: "Set Password"),
                 prefixIcon: Icons.lock,
                 obscureText: !isPasswordVisible,
                 suffixIcon: isPasswordVisible
@@ -172,17 +169,17 @@ class _ResetPasswordState extends State<ResetPassword> {
                     isPasswordVisible = !isPasswordVisible;
                   });
                 },
-
               ),
 
               const SizedBox(height: 30),
 
               DynamicButton(
-                text: isLoading ? "Verifying..." : "Reset Password",
+                text: isLoading
+                    ? t('verifying', fallback: "Verifying...")
+                    : t('reset_password', fallback: "Reset Password"),
                 isEnabled: isButtonEnabled && !isLoading,
                 onPressed: _resetPassword,
               ),
-
             ],
           ),
         ),
@@ -216,5 +213,4 @@ class _ResetPasswordState extends State<ResetPassword> {
       ),
     );
   }
-
 }

@@ -15,7 +15,7 @@ class JobModel {
   final bool isPaymentVerified;
   final String price;
   final List<String> skills;
-  final bool isFav;
+  bool isFav;
 
   JobModel({
     required this.id,

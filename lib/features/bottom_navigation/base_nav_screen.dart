@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/localization/t.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../core/widgets/bottom_navigation/nav_item.dart';
@@ -42,7 +43,7 @@ class _BaseNavScreenState extends State<BaseNavScreen> {
             if (snapshot.hasError) {
               return Scaffold(
                 body: Center(
-                  child: Text('Error: ${snapshot.error}'),
+                  child: Text(t('Error: ${snapshot.error}')),
                 ),
               );
             }

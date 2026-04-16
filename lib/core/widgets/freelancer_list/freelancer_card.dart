@@ -286,6 +286,9 @@ class _FreelancerCardState extends State<FreelancerCard> {
       barrierDismissible: true,
       builder: (_) => HireFreelancerDialog(
         memberId: widget.freelancer.id,
+        memberName: widget.freelancer.name,
+        memberHeading: widget.freelancer.memberHeading,
+        logo: widget.freelancer.logo,
       ),
     );
   }

@@ -1,9 +1,13 @@
 import 'dart:convert';
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'Utils/auth_user.dart';
+import 'core/localization/t.dart';
+import 'core/localization/translation_service.dart';
 import 'core/routes/smooth_route.dart';
 import 'core/services/pusher_service.dart';
 import 'core/session/session.dart';
@@ -17,14 +21,25 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  /// ================= SESSION INITIALIZATION =================
+  /// ================= LANGUAGE INITIALIZATION (FIRST) =================
+  String savedLanguage = "en";
   try {
     // Initialize SharedPreferences
-    await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance();
 
+    // Initialize translation service (loads cache and API translations)
+    await TranslationService.init();
+
+    savedLanguage = prefs.getString("app_language") ?? "en";
+    debugPrint('✅ Language initialized: $savedLanguage');
+  } catch (e) {
+    debugPrint('❌ Failed to initialize language: $e');
+  }
+
+  /// ================= SESSION INITIALIZATION =================
+  try {
     // Initialize user session (load from storage)
     await userSession.init();
-
     debugPrint('✅ Session initialized - Member ID: ${userSession.memberId}');
   } catch (e) {
     debugPrint('❌ Failed to initialize session: $e');
@@ -80,7 +95,7 @@ void main() async {
     debugPrint('❌ Failed to initialize OneSignal: $e');
   }
 
-  runApp(const MyApp());
+  runApp(MyApp(languageCode: savedLanguage));
 }
 
 ////////////////////////////////////////////////////////////
@@ -175,10 +190,61 @@ Future<void> _handleNotificationNavigation(Map<String, dynamic>? data) async {
 }
 
 ////////////////////////////////////////////////////////////
-/// ✅ APP ROOT
+/// ✅ APP ROOT (Now Stateful for Language Changes)
 ////////////////////////////////////////////////////////////
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MyApp extends StatefulWidget {
+  final String languageCode;
+
+  const MyApp({
+    super.key,
+    this.languageCode = "en",
+  });
+
+  // ✅ This allows changing language from anywhere in the app
+  static void setLocale(BuildContext context, Locale newLocale) {
+    final state = context.findAncestorStateOfType<_MyAppState>();
+    state?.changeLocale(newLocale);
+  }
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late Locale _locale;
+
+  @override
+  void initState() {
+    super.initState();
+    _locale = Locale(widget.languageCode);
+
+    // Optional: Listen to language changes from TranslationService
+    _listenToLanguageChanges();
+  }
+
+  void _listenToLanguageChanges() {
+    // You can implement a StreamController in TranslationService if needed
+    // For now, language changes are handled via setLocale
+  }
+
+  void changeLocale(Locale locale) async {
+    // Update TranslationService
+    await TranslationService.setLanguage(locale.languageCode);
+
+    setState(() {
+      _locale = locale;
+    });
+
+    // Optional: Show confirmation message
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(t('language_changed', fallback: 'Language changed')),
+          duration: const Duration(seconds: 1),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +253,84 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Upwrkz',
       theme: AppTheme.lightTheme,
+
+      // ✅ Language Configuration
+      locale: _locale,
+      supportedLocales: const [
+        Locale('en'), // English
+        Locale('fr'), // French
+        Locale('es'), // Spanish
+        Locale('de'), // German
+        Locale('ar'), // Arabic
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+
+      // ✅ RTL Support for Arabic (uncomment if needed)
+      builder: (context, child) {
+        final locale = Localizations.localeOf(context);
+        return Directionality(
+          textDirection: locale.languageCode == 'ar'
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: child!,
+        );
+      },
+
       home: const SplashScreen(),
     );
+  }
+}
+
+////////////////////////////////////////////////////////////
+/// ✅ Language Helper Class
+////////////////////////////////////////////////////////////
+class LanguageHelper {
+  static const Map<String, String> languageMap = {
+    "en": "English",
+    "fr": "Français",
+    "es": "Español",
+    "de": "Deutsch",
+    "ar": "العربية",
+  };
+
+  static const Map<String, String> languageFlags = {
+    "en": "🇺🇸",
+    "fr": "🇫🇷",
+    "es": "🇪🇸",
+    "de": "🇩🇪",
+    "ar": "🇸🇦",
+  };
+
+  static String getLanguageName(String? code) {
+    if (code == null) return "English";
+    return languageMap[code] ?? "English";
+  }
+
+  static String getLanguageFlag(String? code) {
+    if (code == null) return "🇺🇸";
+    return languageFlags[code] ?? "🇺🇸";
+  }
+
+  static String getLanguageCode(String languageName) {
+    return languageMap.entries
+        .firstWhere(
+          (entry) => entry.value == languageName,
+      orElse: () => const MapEntry("en", "English"),
+    )
+        .key;
+  }
+
+  static List<Map<String, String>> getAvailableLanguages() {
+    return languageMap.entries.map((entry) {
+      return {
+        'code': entry.key,
+        'name': entry.value,
+        'flag': languageFlags[entry.key] ?? '🌐',
+      };
+    }).toList();
   }
 }

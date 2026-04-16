@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/otp_screen.dart';
 
 import '../../../../core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
@@ -23,7 +24,8 @@ class _SignupState extends State<Signup> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController selectedCountryController = TextEditingController();
+  final TextEditingController selectedCountryController =
+  TextEditingController();
   final TextEditingController usernameController = TextEditingController();
   final FocusNode countryFocusNode = FocusNode();
 
@@ -62,7 +64,8 @@ class _SignupState extends State<Signup> {
   Future<void> loadCountries() async {
     final rawCountries = await CountryService.fetchCountries();
 
-    countryList = rawCountries.where((c) {
+    countryList = rawCountries
+        .where((c) {
       final name = c["country_name"] ?? c["name"];
       final iso2 = c["country_code_short"] ?? c["iso2"] ?? c["code"];
 
@@ -70,9 +73,9 @@ class _SignupState extends State<Signup> {
           name.toString().trim().isNotEmpty &&
           iso2 != null &&
           iso2.toString().length == 2;
-    }).map((c) {
-      final iso2 =
-          c["country_code_short"] ?? c["iso2"] ?? c["code"];
+    })
+        .map((c) {
+      final iso2 = c["country_code_short"] ?? c["iso2"] ?? c["code"];
 
       return {
         "country_name": c["country_name"] ?? c["name"],
@@ -83,8 +86,8 @@ class _SignupState extends State<Signup> {
         // ✅ 2-letter code (flag only)
         "country_code_short": iso2,
       };
-
-    }).toList();
+    })
+        .toList();
 
     // 🔑 RESTORE FROM SESSION
     final savedCode = userSession.countryCode;
@@ -118,40 +121,39 @@ class _SignupState extends State<Signup> {
     ).hasMatch(email);
   }
 
-// ✅ Max 3 words, each min 2 letters
+  // ✅ Max 3 words, each min 2 letters
   bool _isValidFullName(String name) {
     final trimmed = name.trim();
-    return RegExp(
-      r'^[A-Za-z]{2,}(?:\s[A-Za-z]{2,}){0,2}$',
-    ).hasMatch(trimmed);
+    return RegExp(r'^[A-Za-z]{2,}(?:\s[A-Za-z]{2,}){0,2}$').hasMatch(trimmed);
   }
 
-// ✅ Uppercase + number + special char
+  // ✅ Uppercase + number + special char
   bool _isValidPassword(String password) {
-    return RegExp(
-      r'^[A-Za-z\d]{6,}$',
-    ).hasMatch(password);
+    return RegExp(r'^[A-Za-z\d]{6,}$').hasMatch(password);
   }
 
   void _validateForm() {
     setState(() {
       // FULL NAME - only show error if not empty but invalid
-      if (nameController.text.isNotEmpty && !_isValidFullName(nameController.text)) {
-        nameError = "Enter a valid name";
+      if (nameController.text.isNotEmpty &&
+          !_isValidFullName(nameController.text)) {
+        nameError = t('enter_valid_name', fallback: "Enter a valid name");
       } else {
         nameError = null;
       }
 
       // EMAIL - only show error if not empty but invalid
-      if (emailController.text.isNotEmpty && !_isValidEmail(emailController.text)) {
-        emailError = "Enter a valid email address";
+      if (emailController.text.isNotEmpty &&
+          !_isValidEmail(emailController.text)) {
+        emailError = t('enter_valid_email', fallback: "Enter a valid email address");
       } else {
         emailError = null;
       }
 
       // PASSWORD - only show error if not empty but invalid
-      if (passwordController.text.isNotEmpty && !_isValidPassword(passwordController.text)) {
-        passwordError = "Min 6 characters, use only letters and numbers.";
+      if (passwordController.text.isNotEmpty &&
+          !_isValidPassword(passwordController.text)) {
+        passwordError = t('password_requirement', fallback: "Min 6 characters, use only letters and numbers.");
       } else {
         passwordError = null;
       }
@@ -161,16 +163,24 @@ class _SignupState extends State<Signup> {
       // - All fields are valid
       // - Country is selected
       // - Username is provided for freelancers
-      bool isNameValid = nameController.text.isNotEmpty && _isValidFullName(nameController.text);
-      bool isEmailValid = emailController.text.isNotEmpty && _isValidEmail(emailController.text);
-      bool isPasswordValid = passwordController.text.isNotEmpty && _isValidPassword(passwordController.text);
-      bool isUsernameValid = !isFreelancer || usernameController.text.isNotEmpty;
+      bool isNameValid =
+          nameController.text.isNotEmpty &&
+              _isValidFullName(nameController.text);
+      bool isEmailValid =
+          emailController.text.isNotEmpty &&
+              _isValidEmail(emailController.text);
+      bool isPasswordValid =
+          passwordController.text.isNotEmpty &&
+              _isValidPassword(passwordController.text);
+      bool isUsernameValid =
+          !isFreelancer || usernameController.text.isNotEmpty;
 
-      isButtonEnabled = isNameValid &&
-          isEmailValid &&
-          isPasswordValid &&
-          selectedCountry != null &&
-          isUsernameValid;
+      isButtonEnabled =
+          isNameValid &&
+              isEmailValid &&
+              isPasswordValid &&
+              selectedCountry != null &&
+              isUsernameValid;
     });
   }
 
@@ -191,7 +201,6 @@ class _SignupState extends State<Signup> {
     setState(() => isLoading = false);
 
     if (data != null && data["status"] == 1) {
-
       // ✅ PRINT OTP IN CONSOLE
       final otp = data["response"]?["code"];
       if (otp != null) {
@@ -200,21 +209,22 @@ class _SignupState extends State<Signup> {
         debugPrint("❌ OTP not found in response");
       }
 
-      final memberId =
-      data["response"]["data"]["member_id"].toString();
+      final memberId = data["response"]["data"]["member_id"].toString();
 
       Navigator.push(
         context,
-        smoothRoute(OtpScreen(
-          memberId: memberId,
-          isFreelancer: isFreelancer,
-          name: nameController.text.trim(),
-          countryCode: selectedCountry?["country_code"] ?? "",
-          countryName: selectedCountry?["country_name"] ?? "",
-        ),),
+        smoothRoute(
+          OtpScreen(
+            memberId: memberId,
+            isFreelancer: isFreelancer,
+            name: nameController.text.trim(),
+            countryCode: selectedCountry?["country_code"] ?? "",
+            countryName: selectedCountry?["country_name"] ?? "",
+          ),
+        ),
       );
     } else {
-      String errorMessage = "Signup failed. Try again";
+      String errorMessage = t('signup_failed', fallback: "Signup failed. Try again");
 
       final errors = data?["response"]?["errors"];
       if (errors is List && errors.isNotEmpty) {
@@ -222,10 +232,13 @@ class _SignupState extends State<Signup> {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errorMessage, style: const TextStyle(color: Colors.white)),
-            backgroundColor: Colors.red,
-          )
+        SnackBar(
+          content: Text(
+            errorMessage,
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -243,10 +256,10 @@ class _SignupState extends State<Signup> {
               children: [
                 _backButton(),
                 const SizedBox(height: 10),
-                const Center(
+                Center(
                   child: Text(
-                    "Sign Up",
-                    style: TextStyle(
+                    t('sign_up', fallback: "Sign Up"),
+                    style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w600,
                       color: Colors.black,
@@ -255,10 +268,10 @@ class _SignupState extends State<Signup> {
                 ),
 
                 const SizedBox(height: 10),
-                const Text(
-                  "Create a new account to get started and enjoy seamless access to your account",
+                Text(
+                  t('signup_description', fallback: "Create a new account to get started and enjoy seamless access to your account"),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: AppColors.textColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -273,7 +286,7 @@ class _SignupState extends State<Signup> {
 
                 MyTextField(
                   controller: nameController,
-                  label: "Full Name",
+                  label: t('full_name', fallback: "Full Name"),
                   prefixIcon: Icons.person,
                   keyboardType: TextInputType.name,
                   inputFormatters: [
@@ -288,7 +301,7 @@ class _SignupState extends State<Signup> {
 
                 MyTextField(
                   controller: emailController,
-                  label: "Email Address",
+                  label: t('email_address', fallback: "Email Address"),
                   prefixIcon: Icons.email,
                   keyboardType: TextInputType.emailAddress,
                   isError: emailError != null,
@@ -300,7 +313,7 @@ class _SignupState extends State<Signup> {
                 if (isFreelancer) ...[
                   MyTextField(
                     controller: usernameController,
-                    label: "Username",
+                    label: t('username', fallback: "Username"),
                     prefixIcon: Icons.person,
                     onChanged: (_) => _validateForm(),
                   ),
@@ -309,7 +322,7 @@ class _SignupState extends State<Signup> {
 
                 MyTextField(
                   controller: passwordController,
-                  label: "Create Password",
+                  label: t('create_password', fallback: "Create Password"),
                   prefixIcon: Icons.lock,
                   obscureText: !isPasswordVisible,
                   suffixIcon: isPasswordVisible
@@ -330,7 +343,7 @@ class _SignupState extends State<Signup> {
                 const SizedBox(height: 30),
 
                 DynamicButton(
-                  text: isLoading ? "Creating..." : "Get OTP",
+                  text: isLoading ? t('creating', fallback: "Creating...") : t('get_otp', fallback: "Get OTP"),
                   isEnabled: isButtonEnabled && !isLoading,
                   onPressed: _createAccount,
                 ),
@@ -343,10 +356,10 @@ class _SignupState extends State<Signup> {
                 Divider(thickness: 1, color: Colors.black12),
                 const SizedBox(height: 15),
 
-                const Center(
+                Center(
                   child: Text(
-                    "Or continue with",
-                    style: TextStyle(color: AppColors.subtitleColor),
+                    t('or_continue_with', fallback: "Or continue with"),
+                    style: const TextStyle(color: AppColors.subtitleColor),
                   ),
                 ),
 
@@ -409,9 +422,9 @@ class _SignupState extends State<Signup> {
       ),
       child: Row(
         children: [
-          _tabButton("Freelancer", Icons.engineering, true),
+          _tabButton(t('freelancer', fallback: "Freelancer"), Icons.engineering, true),
           const SizedBox(width: 6),
-          _tabButton("Employer", Icons.business_center, false),
+          _tabButton(t('employer', fallback: "Employer"), Icons.business_center, false),
         ],
       ),
     );
@@ -448,7 +461,11 @@ class _SignupState extends State<Signup> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: active ? Colors.white : Colors.black87, size: 18),
+              Icon(
+                icon,
+                color: active ? Colors.white : Colors.black87,
+                size: 18,
+              ),
               const SizedBox(width: 6),
               Text(
                 label,
@@ -469,20 +486,17 @@ class _SignupState extends State<Signup> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
-          "Already have an account? ",
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+        Text(
+          t('already_have_account', fallback: "Already have an account? "),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
         ),
         GestureDetector(
           onTap: () {
-            Navigator.pushReplacement(
-              context,
-              smoothRoute(const Login()),
-            );
+            Navigator.pushReplacement(context, smoothRoute(const Login()));
           },
-          child: const Text(
-            "Sign In",
-            style: TextStyle(
+          child: Text(
+            t('sign_in', fallback: "Sign In"),
+            style: const TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.bold,
             ),
@@ -526,12 +540,19 @@ class _SignupState extends State<Signup> {
           readOnly: false,
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.public, color: Colors.grey, size: 18),
-            suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24),
-            hintText: "Select Country",
+            suffixIcon: const Icon(
+              Icons.arrow_drop_down,
+              color: Colors.grey,
+              size: 24,
+            ),
+            hintText: t('select_country', fallback: "Select Country"),
             hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
             filled: true,
             fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(30),
               borderSide: const BorderSide(color: Colors.black12, width: 1),
@@ -543,12 +564,12 @@ class _SignupState extends State<Signup> {
           ),
 
           onTap: () {
-            _showCountryDropdown(fieldContext);   // ← use field context
+            _showCountryDropdown(fieldContext); // ← use field context
           },
 
           onChanged: (value) {
             _filterCountries(value);
-            _showCountryDropdown(fieldContext);   // ← use field context
+            _showCountryDropdown(fieldContext); // ← use field context
           },
         ),
       ),
@@ -560,10 +581,7 @@ class _SignupState extends State<Signup> {
       filteredCountries = countryList.where((c) {
         final name = c["country_name"];
         if (name == null) return false;
-        return name
-            .toString()
-            .toLowerCase()
-            .contains(query.toLowerCase());
+        return name.toString().toLowerCase().contains(query.toLowerCase());
       }).toList();
     });
   }
@@ -591,52 +609,57 @@ class _SignupState extends State<Signup> {
             elevation: 4,
             borderRadius: BorderRadius.circular(12),
             child: Container(
-                height: 270,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Scrollbar(
+              height: 270,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Scrollbar(
+                controller: _scrollController,
+                thumbVisibility: true,
+                child: ListView.builder(
                   controller: _scrollController,
-                  thumbVisibility: true,
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    padding: EdgeInsets.zero,
-                    itemCount: filteredCountries.length,
-                    itemBuilder: (context, index) {
-                      final country = filteredCountries[index];
-                      final countryName = country["country_name"]?.toString() ?? "";
-                      final code = country["country_code_short"]?.toString() ?? "";
+                  padding: EdgeInsets.zero,
+                  itemCount: filteredCountries.length,
+                  itemBuilder: (context, index) {
+                    final country = filteredCountries[index];
+                    final countryName =
+                        country["country_name"]?.toString() ?? "";
+                    final code =
+                        country["country_code_short"]?.toString() ?? "";
 
-                      return ListTile(
-                        leading: code.length == 2
-                            ? SizedBox(
-                          width: 28,
-                          height: 20,
-                          child: CountryFlag.fromCountryCode(code.toUpperCase()),
-                        )
-                            : const SizedBox(width: 28),
-
-                        title: Text(
-                          countryName.isNotEmpty ? countryName : "Unknown Country",
+                    return ListTile(
+                      leading: code.length == 2
+                          ? SizedBox(
+                        width: 28,
+                        height: 20,
+                        child: CountryFlag.fromCountryCode(
+                          code.toUpperCase(),
                         ),
+                      )
+                          : const SizedBox(width: 28),
 
-                        onTap: countryName.isEmpty
-                            ? null
-                            : () {
-                          selectedCountryController.text = countryName;
-                          selectedCountry = country;
+                      title: Text(
+                        countryName.isNotEmpty
+                            ? countryName
+                            : t('unknown_country', fallback: "Unknown Country"),
+                      ),
 
-                          _countryOverlayEntry?.remove();
-                          _countryOverlayEntry = null;
+                      onTap: countryName.isEmpty
+                          ? null
+                          : () {
+                        selectedCountryController.text = countryName;
+                        selectedCountry = country;
 
-                          _validateForm();
-                        },
-                      );
+                        _countryOverlayEntry?.remove();
+                        _countryOverlayEntry = null;
 
-                    },
-                  ),
-                )
+                        _validateForm();
+                      },
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),

@@ -110,9 +110,6 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   Future<void> fetchVerificationStatus() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final hasSubmitted = prefs.getBool("has_submitted_docs") ?? false;
-
       final res = await AuthUser().callApi(
         method: "GET",
         api: "/user/profile_verification",
@@ -125,11 +122,20 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
       if (res["status"] == 1) {
         final data = res["response"]["data"];
 
-        setState(() {
-          isVerified = data["is_doc_verified"]?.toString() == "1";
+        final isDocVerified = data["is_doc_verified"];
+        final lastApplication = data["last_application"];
 
-          /// ✅ CORRECT LOGIC
-          isDocSubmitted = hasSubmitted && !isVerified;
+        setState(() {
+          isVerified = isDocVerified?.toString() == "1";
+
+          /// 🔥 CORE LOGIC
+          if (isDocVerified == null && lastApplication == null) {
+            isDocSubmitted = false; // show button
+          } else if (isDocVerified == null && lastApplication != null) {
+            isDocSubmitted = true; // show "under process"
+          } else {
+            isDocSubmitted = false; // verified → show nothing
+          }
 
           isVerificationLoading = false;
         });
@@ -495,7 +501,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                       const SizedBox(height: 14),
 
                       if (isVerificationLoading)
-                        const SizedBox() // 👈 hide everything while loading
+                        const SizedBox()
 
                       else if (isVerified)
                         const SizedBox()
@@ -532,7 +538,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                 smoothRoute(const VerifyProfile()),
                               );
                               fetchDashboard();
-                              fetchVerificationStatus(); // ✅ ALSO REFRESH THIS
+                              fetchVerificationStatus();
                             },
                             child: Container(
                               width: double.infinity,

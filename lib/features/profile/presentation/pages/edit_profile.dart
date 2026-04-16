@@ -22,9 +22,9 @@ import '../../../../core/widgets/bottom_sheets/edit_about_sheet.dart';
 import '../../../../core/widgets/bottom_sheets/edit_basic_info_sheet.dart';
 import '../../../../core/widgets/bottom_sheets/edit_education_sheet.dart';
 import '../../../../core/widgets/bottom_sheets/edit_experience_sheet.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
-import '../../../../core/widgets/bottom_navigation/nav_item.dart';
+import '../../../bottom_navigation/base_nav_screen.dart';
 import '../../../sidebar_menu_screens/presentation/pages/reviews.dart';
+import '../../../dashboard/presentation/pages/freelancer_dashboard.dart'; // Import your dashboard
 
 class EditProfile extends StatefulWidget {
   const EditProfile({Key? key}) : super(key: key);
@@ -37,7 +37,6 @@ class _EditProfileState extends State<EditProfile>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final String imagePath = 'assets/images/profileimg.png';
-  int _selectedNavIndex = 3;
   int selectedIndex = 0;
 
   List<dynamic> portfolios = [];
@@ -52,7 +51,7 @@ class _EditProfileState extends State<EditProfile>
 
   bool isLoading = true;
   bool _isInitialized = false;
-  bool _isFirstLoad = true; // Flag to track first load
+  bool _isFirstLoad = true;
 
   final AuthUser authUser = AuthUser();
 
@@ -100,23 +99,27 @@ class _EditProfileState extends State<EditProfile>
       }
     });
 
-    // Initialize after first frame to avoid unnecessary rebuilds
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initializeProfile();
     });
   }
 
+  // Method to navigate to Freelancer Dashboard and clear all routes
+  void _navigateToDashboardAndClearStack() {
+    Navigator.of(context).pushAndRemoveUntil(
+      smoothRoute(const BaseNavScreen(initialIndex: 0)),
+          (route) => false, // This removes all previous routes
+    );
+  }
+
   Future<void> _initializeProfile() async {
     if (_isInitialized) return;
 
-    // Keep isLoading true for first load, don't setState again
     try {
-      // Make sure session is initialized
       await userSession.init();
 
       debugPrint('🔍 EditProfile - Session Member ID: ${userSession.memberId}');
 
-      // Check if user is logged in
       final isLoggedIn = await userSession.isLoggedIn();
       if (!isLoggedIn) {
         debugPrint('❌ No valid session - redirecting to login');
@@ -126,13 +129,11 @@ class _EditProfileState extends State<EditProfile>
         return;
       }
 
-      // Load profile data and reviews in parallel
       await Future.wait([
         fetchProfileDetails(),
         fetchReviews(),
       ]);
 
-      // Single setState after all data is loaded
       if (mounted) {
         setState(() {
           _isInitialized = true;
@@ -502,7 +503,6 @@ class _EditProfileState extends State<EditProfile>
     if (!mounted) return;
 
     try {
-      // Check if we have a valid member ID
       if (userSession.memberId == null || userSession.memberId!.isEmpty) {
         debugPrint('❌ Cannot fetch profile: No member ID');
         return;
@@ -522,7 +522,6 @@ class _EditProfileState extends State<EditProfile>
 
       if (!mounted) return;
 
-      // Check if session expired
       if (response != null && response["needs_login"] == true) {
         debugPrint('❌ Session expired - redirecting to login');
         if (mounted) {
@@ -536,10 +535,8 @@ class _EditProfileState extends State<EditProfile>
 
         debugPrint('✅ Profile data received successfully');
 
-        // Get all skills from options for ID mapping
         final allSkillsList = response["response"]?["options"]?["all_skills"] ?? [];
 
-        // Create a map for quick lookup: skill_name -> skill_id
         Map<String, String> skillNameToIdMap = {};
         for (var skill in allSkillsList) {
           String name = skill["skill_name"]?.toString() ?? "";
@@ -551,7 +548,6 @@ class _EditProfileState extends State<EditProfile>
 
         debugPrint('🔍 Created skill mapping for ${skillNameToIdMap.length} skills');
 
-        // Update all data without calling setState multiple times
         profileCountryCode = data["memberInfo"]?["country"];
         profileData = data;
         memberInfo = data["memberInfo"];
@@ -564,17 +560,47 @@ class _EditProfileState extends State<EditProfile>
 
         final perWeek = memberInfo?["available_per_week"]?.toString();
         final until = memberInfo?["not_available_until"];
-        final isAvailable = memberInfo?["is_available"]?.toString() != "0";
+        final isAvailable = memberInfo?["is_available"]?.toString() == "1";
 
-        if (!isAvailable && until != null && until.toString().isNotEmpty) {
-          availabilityText = "Offline till ${DateFormat('dd MMM yyyy').format(DateTime.parse(until))}";
+        debugPrint('📅 Availability debug:');
+        debugPrint('  - is_available: ${memberInfo?["is_available"]}');
+        debugPrint('  - not_available_until: $until');
+        debugPrint('  - available_per_week: $perWeek');
+        debugPrint('  - isAvailable parsed: $isAvailable');
+
+        if (!isAvailable && until != null && until.toString().isNotEmpty && until.toString() != "null") {
+          try {
+            String untilStr = until.toString();
+            DateTime parsedDate;
+
+            if (untilStr.contains('T')) {
+              parsedDate = DateTime.parse(untilStr);
+            } else if (untilStr.contains('-')) {
+              parsedDate = DateTime.parse(untilStr);
+            } else if (untilStr.contains('/')) {
+              List<String> parts = untilStr.split('/');
+              if (parts.length == 3) {
+                parsedDate = DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+              } else {
+                parsedDate = DateTime.parse(untilStr);
+              }
+            } else {
+              parsedDate = DateTime.parse(untilStr);
+            }
+
+            availabilityText = "Offline till ${DateFormat('dd MMM yyyy').format(parsedDate)}";
+            debugPrint('📅 Set availabilityText to: $availabilityText');
+          } catch (e) {
+            debugPrint('Error parsing date: $until, error: $e');
+            availabilityText = "Offline";
+          }
         } else {
           availabilityText = _mapAvailability(perWeek ?? "");
+          debugPrint('📅 Set availabilityText (available) to: $availabilityText');
         }
 
         profileImageUrl = memberInfo?["logo"];
 
-        // Parse educations
         final serverEducations = List<Map<String, dynamic>>.from(
           memberInfo?["education"] ?? [],
         );
@@ -584,19 +610,15 @@ class _EditProfileState extends State<EditProfile>
           return id != null && !_deletedEducationIds.contains(id);
         }).toList();
 
-        // Parse experiences
         experiences = List<Map<String, dynamic>>.from(
           memberInfo?["employment"] ?? [],
         );
 
-        // Parse skills with IDs from the mapping
         final apiSkills = memberInfo?["skills"] ?? [];
 
         if (apiSkills.isNotEmpty) {
           skills = apiSkills.map((skill) {
             String skillName = skill["skill_name"]?.toString() ?? "";
-
-            // Get the skill ID from our map
             String skillId = skillNameToIdMap[skillName] ?? "";
 
             if (skillId.isEmpty) {
@@ -615,12 +637,10 @@ class _EditProfileState extends State<EditProfile>
           debugPrint('🔍 No skills found in API response');
         }
 
-        // Parse languages
         languages = List<Map<String, dynamic>>.from(
           memberInfo?["language"] ?? [],
         );
 
-        // Parse portfolios
         portfolios = List<Map<String, dynamic>>.from(
           memberInfo?["portfolio"] ?? [],
         );
@@ -692,23 +712,72 @@ class _EditProfileState extends State<EditProfile>
     required String name,
     required String designation,
     required String countryCode,
+    required String description,
   }) async {
+    String newCountryName = displayCountryName ?? "";
+    String newCountryCode = countryCode;
+
+    try {
+      final response = await authUser.callApi(
+        method: "GET",
+        api: "/country",
+        extraQuery: {
+          "member_id": userSession.memberId,
+          "originatesoft_lang": "en",
+        },
+      );
+
+      if (response != null && response["status"] == 1) {
+        final data = response["response"]?["data"];
+        final list = data?["list"] as List?;
+
+        if (list != null) {
+          for (var country in list) {
+            if (country["country_code"]?.toString() == countryCode) {
+              newCountryName = country["country_name"]?.toString() ?? "";
+              newCountryCode = country["country_code_short"]?.toString() ?? countryCode;
+              break;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error fetching country name: $e');
+    }
+
+    setState(() {
+      if (memberInfo != null) {
+        memberInfo!["member_name"] = name;
+        memberInfo!["member_heading"] = designation;
+        memberInfo!["member_overview"] = description;
+        memberInfo!["country_code"] = countryCode;
+        memberInfo!["country_code_short"] = newCountryCode;
+        memberInfo!["country_name"] = newCountryName;
+      }
+
+      displayCountryCode = newCountryCode;
+      displayCountryName = newCountryName;
+      profileCountryCode = countryCode;
+    });
+
     try {
       final response = await authUser.callApi(
         method: "POST",
-        api: "/user/save_profile",
+        api: "/user/edit_save_profile",
         extraQuery: {
-          "for": "basic_info",
+          "for": "basic",
           "originatesoft_lang": "en",
         },
         data: {
-          "member_name": name,
-          "member_heading": designation,
+          "name": name,
+          "heading": designation,
           "country": countryCode,
+          "overview": description,
         },
       );
-      print('ddd dddd $response');
+
       if (response != null && response["status"] == 1) {
+        await fetchProfileDetails();
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -716,14 +785,26 @@ class _EditProfileState extends State<EditProfile>
           );
         }
       } else {
+        await fetchProfileDetails();
+
+        String errorMsg = "Failed to update profile";
+        if (response != null && response["response"]?["errors"] != null) {
+          final errors = response["response"]["errors"] as List;
+          if (errors.isNotEmpty) {
+            errorMsg = errors.map((e) => e["message"]).join(", ");
+          }
+        }
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Failed to update profile")),
+            SnackBar(content: Text(errorMsg), backgroundColor: Colors.red),
           );
         }
       }
     } catch (e) {
       debugPrint("Error saving basic info: $e");
+      await fetchProfileDetails();
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Error updating profile")),
@@ -742,10 +823,13 @@ class _EditProfileState extends State<EditProfile>
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context).size;
 
-    // Show loading indicator only on first load
     if (isLoading && _isFirstLoad) {
       return PopScope(
         canPop: false,
+        onPopInvoked: (didPop) async {
+          if (didPop) return;
+          _navigateToDashboardAndClearStack();
+        },
         child: Scaffold(
           backgroundColor: const Color(0xFFF6F4F1),
           body: const Center(
@@ -757,284 +841,255 @@ class _EditProfileState extends State<EditProfile>
       );
     }
 
-    return FutureBuilder<List<BottomNavItem>>(
-      future: buildNavItems(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return PopScope(
-            canPop: false,
-            child: Scaffold(
-              backgroundColor: const Color(0xFFF6F4F1),
-              body: const Center(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF64BE43)),
-                ),
-              ),
-            ),
-          );
-        }
-
-        if (snapshot.hasError) {
-          return PopScope(
-            canPop: false,
-            child: Scaffold(
-              backgroundColor: const Color(0xFFF6F4F1),
-              body: Center(child: Text('Error: ${snapshot.error}')),
-            ),
-          );
-        }
-
-        final navItems = snapshot.data!;
-
-        return PopScope(
-          canPop: false,
-          child: Scaffold(
-            backgroundColor: const Color(0xFFF6F4F1),
-            bottomNavigationBar: AppBottomNavigationBar(
-              selectedIndex: _selectedNavIndex,
-              items: navItems,
-              onItemSelected: (index) {
-                if (index != _selectedNavIndex) {
-                  final navItem = navItems[index];
-                  if (navItem.screen != null) {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => navItem.screen!),
-                    );
-                  } else if (navItem.onTap != null) {
-                    navItem.onTap!(context);
-                  }
-                }
-              },
-            ),
-            body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(15, 10, 15, 20),
-                child: Column(
-                  children: [
-                    // Header
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 20),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const Text(
-                            'My Profile',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                smoothRoute(const NotificationScreen()),
-                              );
-                            },
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Container(
-                                  height: 40,
-                                  width: 40,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Color(0xFF1F5F1A),
-                                  ),
-                                  child: const Icon(
-                                    Icons.notifications_none,
-                                    color: Colors.white,
-                                    size: 22,
-                                  ),
-                                ),
-                                Positioned(
-                                  top: -2,
-                                  right: -2,
-                                  child: Container(
-                                    height: 14,
-                                    width: 14,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF7ED321),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 2,
-                                      ),
-                                    ),
-                                  ),
+    return PopScope(
+      canPop: false, // Prevent default back behavior
+      onPopInvoked: (didPop) async {
+        if (didPop) return;
+        _navigateToDashboardAndClearStack();
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF6F4F1),
+        body: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              await fetchProfileDetails();
+              await fetchReviews();
+              if (mounted) {
+                setState(() {});
+              }
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(15, 10, 15, 20),
+              child: Column(
+                children: [
+                  // Header with Back Button
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 20),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        GestureDetector(
+                          onTap: _navigateToDashboardAndClearStack,
+                          child: Container(
+                            height: 40,
+                            width: 40,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
                                 ),
                               ],
                             ),
-                          )
+                            child: const Icon(
+                              Icons.arrow_back,
+                              size: 22,
+                              color: Color(0xFF1F5F1A),
+                            ),
+                          ),
+                        ),
+                        const Text(
+                          'My Profile',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              smoothRoute(const NotificationScreen()),
+                            );
+                          },
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                height: 40,
+                                width: 40,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0xFF1F5F1A),
+                                ),
+                                child: const Icon(
+                                  Icons.notifications_none,
+                                  color: Colors.white,
+                                  size: 22,
+                                ),
+                              ),
+                              Positioned(
+                                top: -2,
+                                right: -2,
+                                child: Container(
+                                  height: 14,
+                                  width: 14,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF7ED321),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                  // Profile Card
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          _buildAvatar(media),
+                          const SizedBox(width: 15),
+                          Expanded(child: _buildBasicInfo()),
                         ],
                       ),
                     ),
-                    Expanded(
-                      child: RefreshIndicator(
-                        onRefresh: () async {
-                          await fetchProfileDetails();
-                          await fetchReviews();
-                          if (mounted) {
-                            setState(() {});
-                          }
+                  ),
+                  const SizedBox(height: 12),
+                  earningsSummaryCard(),
+                  const SizedBox(height: 12),
+                  _memberOverviewCard(),
+                  const SizedBox(height: 15),
+                  _segmentedTabs(),
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      switchInCurve: Curves.easeIn,
+                      switchOutCurve: Curves.easeOut,
+                      child: KeyedSubtree(
+                        key: ValueKey<int>(_tabController.index),
+                        child: _activeTabWidget(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  if (!isReviewsLoading && reviews.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
+                      child: _sectionTitle(
+                        "Reviews & Ratings",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            smoothRoute(const Reviews()),
+                          );
                         },
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(13),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(12),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    _infoCard(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 15, 5),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.transparent,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.black12),
+                                  ),
                                   child: Row(
                                     children: [
-                                      _buildAvatar(media),
-                                      const SizedBox(width: 15),
-                                      Expanded(child: _buildBasicInfo()),
+                                      const Icon(Icons.star, color: Colors.orange, size: 32),
+                                      const SizedBox(width: 10),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Text(
+                                                memberInfo?["avg_rating"] ?? "0",
+                                                style: const TextStyle(
+                                                  fontSize: 22,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              const Text(
+                                                "Very Satisfied",
+                                                style: TextStyle(
+                                                  fontSize: 13,
+                                                  color: Colors.black54,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              const Icon(Icons.verified, color: Colors.orange, size: 16)
+                                            ],
+                                          ),
+                                          Text(
+                                            "Based on ${memberInfo?["no_of_reviews"] ?? "0"} reviews",
+                                            style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.black54,
+                                                fontWeight: FontWeight.w900
+                                            ),
+                                          )
+                                        ],
+                                      )
                                     ],
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-                              earningsSummaryCard(),
-                              const SizedBox(height: 12),
-                              _memberOverviewCard(),
-                              const SizedBox(height: 15),
-                              _segmentedTabs(),
-                              AnimatedSize(
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 250),
-                                  switchInCurve: Curves.easeIn,
-                                  switchOutCurve: Curves.easeOut,
-                                  child: KeyedSubtree(
-                                    key: ValueKey<int>(_tabController.index),
-                                    child: _activeTabWidget(),
+                                const SizedBox(height: 14),
+                                for (int i = 0; i < reviews.take(2).length; i++) ...[
+                                  _reviewItem(
+                                    reviews[i]["member_name"] ?? "",
+                                    DateTime.parse(reviews[i]["review_date"]),
+                                    double.tryParse(
+                                      reviews[i]["average_review"]?.toString() ?? "0",
+                                    )?.round() ?? 0,
+                                    reviews[i]["review_comments"] ?? "",
+                                    avatar: reviews[i]["logo"],
                                   ),
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              if (!isReviewsLoading && reviews.isNotEmpty) ...[
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
-                                  child: _sectionTitle(
-                                    "Reviews & Ratings",
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        smoothRoute(const Reviews()),
-                                      );
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                _infoCard(
-                                  child: Padding(
-                                    padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 15, 5),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                                              decoration: BoxDecoration(
-                                                color: Colors.transparent,
-                                                borderRadius: BorderRadius.circular(12),
-                                                border: Border.all(color: Colors.black12),
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  const Icon(Icons.star, color: Colors.orange, size: 32),
-                                                  const SizedBox(width: 10),
-                                                  Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    children: [
-                                                      Row(
-                                                        children: [
-                                                          Text(
-                                                            memberInfo?["avg_rating"] ?? "0",
-                                                            style: const TextStyle(
-                                                              fontSize: 22,
-                                                              fontWeight: FontWeight.bold,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(width: 6),
-                                                          const Text(
-                                                            "Very Satisfied",
-                                                            style: TextStyle(
-                                                              fontSize: 13,
-                                                              color: Colors.black54,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(width: 4),
-                                                          const Icon(Icons.verified, color: Colors.orange, size: 16)
-                                                        ],
-                                                      ),
-                                                      Text(
-                                                        "Based on ${memberInfo?["no_of_reviews"] ?? "0"} reviews",
-                                                        style: const TextStyle(
-                                                            fontSize: 12,
-                                                            color: Colors.black54,
-                                                            fontWeight: FontWeight.w900
-                                                        ),
-                                                      )
-                                                    ],
-                                                  )
-                                                ],
-                                              ),
-                                            ),
-                                            const SizedBox(height: 14),
-                                            for (int i = 0; i < reviews.take(2).length; i++) ...[
-                                              _reviewItem(
-                                                reviews[i]["member_name"] ?? "",
-                                                DateTime.parse(reviews[i]["review_date"]),
-                                                double.tryParse(
-                                                  reviews[i]["average_review"]?.toString() ?? "0",
-                                                )?.round() ?? 0,
-                                                reviews[i]["review_comments"] ?? "",
-                                                avatar: reviews[i]["logo"],
-                                              ),
-                                              if (i != reviews.take(2).length - 1)
-                                                const Divider(color: Color(0xFFEDEDED)),
-                                            ]
-                                          ],
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
+                                  if (i != reviews.take(2).length - 1)
+                                    const Divider(color: Color(0xFFEDEDED)),
+                                ]
                               ],
-                              const SizedBox(height: 10),
-                              if (portfolios.isNotEmpty) ...[
-                                _sectionTitle(
-                                  "Portfolio",
-                                ),
-                                const SizedBox(height: 10),
-                                _portfolioSlider(),
-                              ],
-                              const SizedBox(height: 20),
-                            ],
-                          ),
+                            )
+                          ],
                         ),
                       ),
                     ),
+                    const SizedBox(height: 10),
                   ],
-                ),
+                  const SizedBox(height: 10),
+                  if (portfolios.isNotEmpty) ...[
+                    _sectionTitle(
+                      "Portfolio",
+                    ),
+                    const SizedBox(height: 10),
+                    _portfolioSlider(),
+                  ],
+                  const SizedBox(height: 20),
+                ],
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -1135,12 +1190,14 @@ class _EditProfileState extends State<EditProfile>
                   backgroundColor: Colors.transparent,
                   builder: (ctx) => Padding(
                     padding: EdgeInsets.only(
-                      bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                        bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                        top: 25
                     ),
                     child: EditBasicInfoSheet(
                       name: memberName,
                       designation: memberHeading,
                       countryCode: displayCountryCode?.toLowerCase() ?? "",
+                      description: memberInfo?["member_overview"] ?? "",
                     ),
                   ),
                 ).then((result) {
@@ -1149,14 +1206,8 @@ class _EditProfileState extends State<EditProfile>
                       name: result["name"],
                       designation: result["designation"],
                       countryCode: result["countryFullCode"],
+                      description: result["description"] ?? "",
                     );
-
-                    setState(() {
-                      memberInfo?["member_name"] = result["name"];
-                      memberInfo?["member_heading"] = result["designation"];
-                      displayCountryCode = result["countryCode"];
-                      displayCountryName = result["countryName"];
-                    });
                   }
                 });
               },
@@ -1203,7 +1254,7 @@ class _EditProfileState extends State<EditProfile>
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    "$avgRating ($noOfReviews reviews)",
+                    "$avgRating ($noOfReviews)",
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -1263,6 +1314,93 @@ class _EditProfileState extends State<EditProfile>
     );
   }
 
+  Future<void> _saveAboutInfo({
+    required String hourlyRate,
+    required String availabilityValue,
+    required String description,
+  }) async {
+    try {
+      Map<String, dynamic> data = {
+        "hourly": hourlyRate,
+        "member_overview": description,
+      };
+
+      if (availabilityValue.startsWith("offline_until:")) {
+        String dateStr = availabilityValue.replaceAll("offline_until:", "");
+        if (dateStr.isNotEmpty) {
+          try {
+            DateTime date = DateTime.parse(dateStr);
+            String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+            data["is_available"] = "0";
+            data["not_available_until"] = formattedDate;
+            data["available_per_week"] = "";
+            debugPrint('📅 Saving offline until date: $formattedDate, is_available: 0');
+          } catch (e) {
+            debugPrint('❌ Error parsing date: $e');
+            data["is_available"] = "0";
+            data["not_available_until"] = dateStr;
+            data["available_per_week"] = "";
+          }
+        } else {
+          data["is_available"] = "0";
+          data["not_available_until"] = "";
+          data["available_per_week"] = "";
+        }
+      } else {
+        data["is_available"] = "1";
+        data["available_per_week"] = availabilityValue;
+        data["not_available_until"] = "";
+        debugPrint('📅 Saving available with per_week: $availabilityValue, is_available: 1');
+      }
+
+      final response = await authUser.callApi(
+        method: "POST",
+        api: "/user/edit_save_profile",
+        extraQuery: {
+          "for": "hourly_rate",
+          "originatesoft_lang": "en",
+          "member_id": userSession.memberId,
+          "profile_id": userSession.memberId,
+        },
+        data: data,
+      );
+
+      debugPrint('📤 About save response: $response');
+
+      if (response != null && response["status"] == 1) {
+        await Future.delayed(const Duration(milliseconds: 500));
+        await fetchProfileDetails();
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Profile updated successfully")),
+          );
+        }
+      } else {
+        String errorMsg = "Failed to update profile";
+        if (response != null && response["response"]?["errors"] != null) {
+          final errors = response["response"]["errors"] as List;
+          if (errors.isNotEmpty) {
+            errorMsg = errors.map((e) => e["message"]).join(", ");
+          }
+        }
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(errorMsg), backgroundColor: Colors.red),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint("❌ Error saving about info: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Error updating profile")),
+        );
+      }
+    }
+  }
+
   Widget earningsSummaryCard() {
     return Container(
       width: double.infinity,
@@ -1283,20 +1421,86 @@ class _EditProfileState extends State<EditProfile>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Total Earnings",
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  const Text(
+                    "Total Earnings:  ",
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  Text(
+                    "\$$totalEarned",
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF64BE43),
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                "\$ $totalEarned",
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF64BE43),
+              GestureDetector(
+                onTap: () async {
+                  String currentAvailability;
+                  final isAvailable = memberInfo?["is_available"]?.toString() == "1";
+
+                  debugPrint('📅 Current availability state: is_available=${memberInfo?["is_available"]}, isAvailable=$isAvailable');
+
+                  if (!isAvailable) {
+                    final until = memberInfo?["not_available_until"]?.toString();
+                    if (until != null && until.isNotEmpty && until != "null") {
+                      currentAvailability = "offline_until:$until";
+                      debugPrint('📅 Setting currentAvailability (offline): $currentAvailability');
+                    } else {
+                      currentAvailability = "offline_until:";
+                      debugPrint('📅 Setting currentAvailability (offline no date)');
+                    }
+                  } else {
+                    currentAvailability = _mapAvailablePerWeekToKey(
+                      memberInfo?["available_per_week"],
+                    ) ?? "";
+                    debugPrint('📅 Setting currentAvailability (available): $currentAvailability');
+                  }
+
+                  final result = await showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => EditAboutSheet(
+                      hourlyRate: hourlyRate,
+                      availability: currentAvailability,
+                      description: memberInfo?["member_overview"] ?? "",
+                    ),
+                  );
+
+                  if (result != null && mounted) {
+                    debugPrint('📅 Result from bottom sheet: ${result["availabilityValue"]}');
+                    await _saveAboutInfo(
+                      hourlyRate: result["hourlyRate"],
+                      availabilityValue: result["availabilityValue"],
+                      description: result["description"],
+                    );
+
+                    setState(() {
+                      hourlyRate = result["hourlyRate"] ?? hourlyRate;
+                      availabilityText = result["availabilityDisplay"] ?? availabilityText;
+                    });
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF6E5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.edit,
+                    size: 18,
+                    color: Color(0xFF64BE43),
+                  ),
                 ),
               ),
             ],
@@ -1724,15 +1928,12 @@ class _EditProfileState extends State<EditProfile>
       });
 
       try {
-        // Get existing skill IDs from current skills list
         List<String> existingSkillIds = skills.map((skill) {
           return skill["skill_id"]?.toString() ?? "";
         }).where((id) => id.isNotEmpty).toList();
 
-        // Get new skill IDs from the result
         List<String> newSkillIds = List<String>.from(result["skill_ids"]);
 
-        // Combine existing and new skill IDs
         List<String> allSkillIds = [...existingSkillIds, ...newSkillIds];
         allSkillIds = allSkillIds.toSet().toList();
 
@@ -1740,9 +1941,8 @@ class _EditProfileState extends State<EditProfile>
         debugPrint('📤 New skill IDs: $newSkillIds');
         debugPrint('📤 All skill IDs to send: $allSkillIds');
 
-        // CRITICAL FIX: Send as comma-separated string like the screenshot shows
         Map<String, dynamic> formData = {
-          "skills": allSkillIds.join(',')  // This creates "6,2,13,7" format
+          "skills": allSkillIds.join(',')
         };
 
         final response = await authUser.callApi(
@@ -1753,13 +1953,12 @@ class _EditProfileState extends State<EditProfile>
             "member_id": userSession.memberId,
             "for": "skills",
           },
-          data: formData,  // Now sends: skills: "6,2,13,7"
+          data: formData,
         );
 
         debugPrint('📥 Response: $response');
 
         if (response != null && response["status"] == 1) {
-          // Wait a moment before refreshing (backend might need time)
           await Future.delayed(const Duration(milliseconds: 500));
           await fetchProfileDetails();
 
@@ -1967,7 +2166,6 @@ class _EditProfileState extends State<EditProfile>
                           ),
                         ),
                         const SizedBox(height: 4),
-                        // Role
                         if (_getExperienceRole(exp).isNotEmpty)
                           Text(
                             _getExperienceRole(exp),
@@ -1978,7 +2176,6 @@ class _EditProfileState extends State<EditProfile>
                             ),
                           ),
                         const SizedBox(height: 2),
-                        // Date duration
                         Text(
                           _formatExperienceDuration(exp),
                           style: const TextStyle(
@@ -1987,7 +2184,6 @@ class _EditProfileState extends State<EditProfile>
                           ),
                         ),
                         const SizedBox(height: 2),
-                        // FIXED: Location (City & Country in one line)
                         if (_getExperienceLocation(exp).isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
@@ -2012,7 +2208,6 @@ class _EditProfileState extends State<EditProfile>
                               ],
                             ),
                           ),
-                        // Description
                         if (exp["employment_description"] != null &&
                             exp["employment_description"].toString().isNotEmpty)
                           Padding(
@@ -2074,7 +2269,6 @@ class _EditProfileState extends State<EditProfile>
   }
 
   String _getExperienceLocation(Map<String, dynamic> exp) {
-    // Try to get city from various possible field names
     String? city = exp["employment_city"]?.toString();
     if (city == null || city.isEmpty) {
       city = exp["city"]?.toString();
@@ -2083,7 +2277,6 @@ class _EditProfileState extends State<EditProfile>
       city = exp["member_city"]?.toString();
     }
 
-    // Try to get country from various possible field names
     String? country = exp["country_name"]?.toString();
     if (country == null || country.isEmpty) {
       country = exp["country"]?.toString();
@@ -2092,7 +2285,6 @@ class _EditProfileState extends State<EditProfile>
       country = exp["employment_country"]?.toString();
     }
 
-    // Build the location string
     List<String> locationParts = [];
 
     if (city != null && city.isNotEmpty && city != "null") {
@@ -2103,7 +2295,6 @@ class _EditProfileState extends State<EditProfile>
       locationParts.add(country);
     }
 
-    // Join with comma if we have both, or just return what we have
     if (locationParts.isNotEmpty) {
       return locationParts.join(', ');
     }
@@ -2142,11 +2333,9 @@ class _EditProfileState extends State<EditProfile>
 
     String fromDate = _formatDate(exp["employment_from"]);
 
-    // If fromDate is empty, try to get a default value
     if (fromDate.isEmpty) {
       fromDate = _formatDate(exp["from_date"]) ?? "";
       if (fromDate.isEmpty && exp["employment_from"] != null) {
-        // Try to parse the raw date string if _formatDate returned empty
         try {
           DateTime date = DateTime.parse(exp["employment_from"].toString());
           fromDate = DateFormat('MMM yyyy').format(date);
@@ -2157,7 +2346,6 @@ class _EditProfileState extends State<EditProfile>
     }
 
     if (currentlyWorking) {
-      // Only show the start date and "Present" if we have a valid start date
       if (fromDate.isNotEmpty && fromDate != "Invalid date") {
         return "$fromDate - Present";
       }
@@ -2165,7 +2353,6 @@ class _EditProfileState extends State<EditProfile>
     } else {
       String toDate = _formatDate(exp["employment_to"]);
 
-      // Try to get to date if _formatDate returned empty
       if (toDate.isEmpty && exp["employment_to"] != null) {
         try {
           DateTime date = DateTime.parse(exp["employment_to"].toString());
@@ -2200,28 +2387,23 @@ class _EditProfileState extends State<EditProfile>
     }
 
     try {
-      // Handle different date formats
       if (dateStr.contains('/')) {
-        // Handle MM/YYYY or MM/YY format
         final parts = dateStr.split('/');
         if (parts.length >= 2) {
           final month = parts[0];
           String year = parts[1];
           if (year.length == 2) {
-            // Convert 2-digit year to 4-digit year
             year = '20$year';
           }
           final date = DateTime(int.parse(year), int.parse(month));
           return DateFormat('MMM yyyy').format(date);
         }
       } else {
-        // Standard date format
         DateTime date = DateTime.parse(dateStr);
         return DateFormat('MMM yyyy').format(date);
       }
     } catch (e) {
       debugPrint('Error formatting date: $dateStr, error: $e');
-      // Return the original string if parsing fails
       return dateStr;
     }
     return "";
@@ -2602,7 +2784,6 @@ class _EditProfileState extends State<EditProfile>
 
       debugPrint('📤 Remaining skill IDs after delete: $remainingSkillIds');
 
-      // CRITICAL FIX: Send as comma-separated string
       Map<String, dynamic> formData = {
         "skills": remainingSkillIds.join(',')
       };
@@ -2756,6 +2937,8 @@ class _EditProfileState extends State<EditProfile>
 
   Widget _memberOverviewCard() {
     final overview = memberInfo?["member_overview"] ?? "";
+    final memberName = memberInfo?["member_name"] ?? "";
+    final memberHeading = memberInfo?["member_heading"] ?? "";
 
     const textStyle = TextStyle(
       color: Colors.black87,
@@ -2798,50 +2981,33 @@ class _EditProfileState extends State<EditProfile>
                       ),
                     ),
                     GestureDetector(
-                      onTap: () async {
-                        final result = await showModalBottomSheet(
+                      onTap: () {
+                        showModalBottomSheet(
                           context: context,
                           isScrollControlled: true,
                           backgroundColor: Colors.transparent,
-                          builder: (_) => EditAboutSheet(
-                            hourlyRate: hourlyRate,
-                            availability: memberInfo?["is_available"]
-                                ?.toString() ==
-                                "0"
-                                ? "offline_until:${memberInfo?["not_available_until"] ?? ""}"
-                                : (_mapAvailablePerWeekToKey(
-                              memberInfo?["available_per_week"],
-                            ) ??
-                                ""),
-                            description: overview,
+                          builder: (ctx) => Padding(
+                            padding: EdgeInsets.only(
+                                bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                                top: 25
+                            ),
+                            child: EditBasicInfoSheet(
+                              name: memberName,
+                              designation: memberHeading,
+                              countryCode: displayCountryCode?.toLowerCase() ?? "",
+                              description: memberInfo?["member_overview"] ?? "",
+                            ),
                           ),
-                        );
-
-                        if (result != null && mounted) {
-                          setState(() {
-                            hourlyRate = result["hourlyRate"] ?? hourlyRate;
-
-                            availabilityText =
-                                result["availabilityDisplay"] ?? availabilityText;
-
-                            final status = result["availabilityStatus"];
-
-                            if (status == AvailabilityStatus.available) {
-                              memberInfo?["is_available"] = "1";
-                              memberInfo?["available_per_week"] =
-                              result["availabilityKey"];
-                              memberInfo?["not_available_until"] = null;
-                            } else {
-                              memberInfo?["is_available"] = "0";
-                              memberInfo?["available_per_week"] = null;
-                              memberInfo?["not_available_until"] =
-                                  result["availableDate"]?.toString();
-                            }
-
-                            memberInfo?["member_overview"] =
-                                result["description"] ?? memberInfo?["member_overview"];
-                          });
-                        }
+                        ).then((result) {
+                          if (result != null && mounted) {
+                            _saveBasicInfo(
+                              name: result["name"],
+                              designation: result["designation"],
+                              countryCode: result["countryFullCode"],
+                              description: result["description"] ?? "",
+                            );
+                          }
+                        });
                       },
                       child: Container(
                         padding: const EdgeInsets.all(6),

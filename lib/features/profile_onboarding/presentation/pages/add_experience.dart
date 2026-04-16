@@ -52,6 +52,8 @@ class _AddExperienceState extends State<AddExperience>{
   String? startDateError;
   String? endDateError;
 
+  bool isSaving = false;
+
   String _monthToNumber(String month) {
     const map = {
       "Jan": "01",
@@ -92,7 +94,9 @@ class _AddExperienceState extends State<AddExperience>{
   ];
 
   final List<String> years = [
-    "Year", "2018", "2019", "2020", "2021", "2022", "2023", "2024"
+    "Year",
+    ...List.generate(2026 - 1980 + 1,
+            (index) => (2026 - index).toString()),
   ];
 
   Map<String, dynamic> _buildExperiencePayload() {
@@ -118,6 +122,8 @@ class _AddExperienceState extends State<AddExperience>{
   }
 
   Future<void> _saveExperienceAndContinue() async {
+    if (isSaving) return; // 🚫 prevent double tap
+
     setState(() {
       _hasSubmitted = true;
       _validateForm();
@@ -125,69 +131,76 @@ class _AddExperienceState extends State<AddExperience>{
 
     if (!isFormValid) return;
 
-    final authUser = AuthUser();
+    setState(() {
+      isSaving = true; // 🔄 start loading
+    });
 
+    final authUser = AuthUser();
     final payload = _buildExperiencePayload();
 
-    print("📦 EXPERIENCE PAYLOAD = $payload");
-
-    final response = await authUser.callApi(
-      method: "POST",
-      api: "/user/save_profile",
-      data: payload,
-      extraQuery: {
-        "for": "employment",
-      },
-    );
-
-    print("📥 EXPERIENCE RESPONSE = $response");
-
-    if (response != null &&
-        response["status"] == 1 &&
-        response["response"]?["data"] != null) {
-
-      final experienceId = response["response"]["data"]["id"];
-
-      // build experience map safely
-      final newExperience = Map<String, dynamic>.from(payload);
-      newExperience["id"] = experienceId;
-
-      // ensure list exists
-      widget.profileData["experience"] ??= [];
-
-      // 🔥 NORMALIZE EXPERIENCE TO LIST
-      final rawExperience = widget.profileData["experience"];
-
-      if (rawExperience == null) {
-        widget.profileData["experience"] = [];
-      } else if (rawExperience is Map<String, dynamic>) {
-        widget.profileData["experience"] = [rawExperience];
-      } else if (rawExperience is List) {
-        widget.profileData["experience"] = List<Map<String, dynamic>>.from(rawExperience);
-      }
-
-      if (isEdit) {
-        final index = widget.profileData["experience"].indexWhere(
-              (e) => e["id"].toString() == exp?['id'].toString(),
-        );
-
-        if (index != -1) {
-          final updated = Map<String, dynamic>.from(newExperience);
-          updated["id"] = exp?['id']; // keep same id
-          widget.profileData["experience"][index] = updated;
-        }
-      } else {
-        widget.profileData["experience"].add(newExperience);
-      }
-
-      Navigator.push(
-        context,
-        smoothRoute(Experience(profileData: widget.profileData)),
+    try {
+      final response = await authUser.callApi(
+        method: "POST",
+        api: "/user/save_profile",
+        data: payload,
+        extraQuery: {
+          "for": "employment",
+        },
       );
-    } else {
+
+      if (response != null &&
+          response["status"] == 1 &&
+          response["response"]?["data"] != null) {
+
+        final experienceId = response["response"]["data"]["id"];
+
+        final newExperience = Map<String, dynamic>.from(payload);
+        newExperience["id"] = experienceId;
+
+        widget.profileData["experience"] ??= [];
+
+        final rawExperience = widget.profileData["experience"];
+
+        if (rawExperience == null) {
+          widget.profileData["experience"] = [];
+        } else if (rawExperience is Map<String, dynamic>) {
+          widget.profileData["experience"] = [rawExperience];
+        } else if (rawExperience is List) {
+          widget.profileData["experience"] =
+          List<Map<String, dynamic>>.from(rawExperience);
+        }
+
+        if (isEdit) {
+          final index = widget.profileData["experience"].indexWhere(
+                (e) => e["id"].toString() == exp?['id'].toString(),
+          );
+
+          if (index != -1) {
+            final updated = Map<String, dynamic>.from(newExperience);
+            updated["id"] = exp?['id'];
+            widget.profileData["experience"][index] = updated;
+          }
+        } else {
+          widget.profileData["experience"].add(newExperience);
+        }
+
+        Navigator.push(
+          context,
+          smoothRoute(Experience(profileData: widget.profileData)),
+        );
+      } else {
+        throw Exception("API failed");
+      }
+    } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Failed to save experience")),
       );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false; // 🔄 stop loading
+        });
+      }
     }
   }
 
@@ -513,8 +526,8 @@ class _AddExperienceState extends State<AddExperience>{
                       ),
                       const SizedBox(height: 30),
                       FullWidthButton(
-                        title: "Save",
-                        onTap: _saveExperienceAndContinue,
+                        title: isSaving ? "Saving..." : "Save",
+                        onTap: isSaving ? null : _saveExperienceAndContinue,
                       ),
                     ],
                   ),

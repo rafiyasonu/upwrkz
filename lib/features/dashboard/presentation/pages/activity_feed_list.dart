@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
 import '../../../../core/widgets/header/header.dart';
@@ -86,9 +87,9 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
                 const SizedBox(width: 12),
 
                 /// Title
-                const Text(
-                  "Activity Feed",
-                  style: TextStyle(
+                Text(
+                  t('activity_feed', fallback: "Activity Feed"),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
@@ -160,11 +161,11 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
                       ),
                     )
                   else if (notifications.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(
-                        "No activity feed available",
-                        style: TextStyle(
+                        t('no_activity_feed', fallback: "No activity feed available"),
+                        style: const TextStyle(
                           fontSize: 14,
                           color: Colors.black54,
                         ),

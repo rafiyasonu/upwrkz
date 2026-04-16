@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/services/pusher_service.dart'; // ✅ Import global pusher service
 import '../../../../core/widgets/chatboat/chat_list_item.dart';
@@ -381,9 +382,9 @@ class _ChatListScreenState extends State<ChatListScreen>
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Text(
-                    "Messages",
-                    style: TextStyle(
+                  Text(
+                    t('messages', fallback: "Messages"),
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -432,7 +433,7 @@ class _ChatListScreenState extends State<ChatListScreen>
           const SizedBox(height: 15),
           TextField(
             decoration: InputDecoration(
-              hintText: "Search message....",
+              hintText: t('search_message', fallback: "Search message...."),
               filled: true,
               fillColor: Colors.white,
               isDense: true,
@@ -466,25 +467,25 @@ class _ChatListScreenState extends State<ChatListScreen>
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Icon(
+          children: [
+            const Icon(
               Icons.chat_bubble_outline,
               size: 80,
               color: Colors.grey,
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Text(
-              "No messages yet",
-              style: TextStyle(
+              t('no_messages_yet', fallback: "No messages yet"),
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: Colors.black54,
               ),
             ),
-            SizedBox(height: 6),
+            const SizedBox(height: 6),
             Text(
-              "Start a conversation and it will appear here",
-              style: TextStyle(
+              t('start_conversation_hint', fallback: "Start a conversation and it will appear here"),
+              style: const TextStyle(
                 fontSize: 14,
                 color: Colors.black45,
               ),

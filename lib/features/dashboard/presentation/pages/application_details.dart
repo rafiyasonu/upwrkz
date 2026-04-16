@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../chatboat/presentation/pages/chat_list_screen.dart';
@@ -12,11 +13,19 @@ class ApplicationDetailsScreen extends StatefulWidget {
   final String? projectId;
   final String bidId;
 
+  // ✅ Add these missing properties
+  final String? memberName;
+  final String? memberHeading;
+  final String? logo;
+
   const ApplicationDetailsScreen({
     Key? key,
     this.isHourly,
     this.projectId,
     required this.bidId,
+    this.memberName,      // ✅ Added
+    this.memberHeading,  // ✅ Added
+    this.logo,           // ✅ Added
   }) : super(key: key);
 
   @override
@@ -83,32 +92,36 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         isHourlyProject =
             data["projects"]?["project_settings"]?["is_hourly"] == "1";
 
+        if (mounted) {
+          setState(() {
+            apiData = data;
+            isLoading = false;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
         setState(() {
-          apiData = data;
           isLoading = false;
         });
       }
-    } catch (e) {
-      setState(() {
-        isLoading = false;
-      });
     }
   }
 
   Map<String, String> actionMessages = {
-    "archive": "Application added to archive",
-    "shortlist": "Application shortlisted",
-    "shortlist_off": "Application removed from shortlist",
-    "interview": "Interview request sent",
-    "unarchive": "Application removed from archive",
-    "unshortlist": "Application removed from shortlist",
+    "archive": t('application_added_to_archive', fallback: "Application added to archive"),
+    "shortlist": t('application_shortlisted', fallback: "Application shortlisted"),
+    "shortlist_off": t('application_removed_from_shortlist', fallback: "Application removed from shortlist"),
+    "interview": t('interview_request_sent', fallback: "Interview request sent"),
+    "unarchive": t('application_removed_from_archive', fallback: "Application removed from archive"),
+    "unshortlist": t('application_removed_from_shortlist', fallback: "Application removed from shortlist"),
   };
+
   Future<void> _handleAction({
     required String actionKey,
     required String bidId,
     required String memberId,
   }) async {
-
     Navigator.pop(context);
 
     if (actionKey == "hire") {
@@ -119,6 +132,11 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         return;
       }
 
+      // ✅ Use the values from the API response or widget properties
+      final memberNameValue = widget.memberName ?? freelancer?["name"] ?? '';
+      final memberHeadingValue = widget.memberHeading ?? freelancer?["role"] ?? '';
+      final logoValue = widget.logo ?? freelancer?["profileImage"] ?? '';
+
       Navigator.push(
         context,
         smoothRoute(HireFreelancer(
@@ -126,7 +144,10 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
           bidId: bidId,
           projectTitle: '',
           memberId: memberId,
-        ),),
+          memberName: memberNameValue,
+          memberHeading: memberHeadingValue,
+          logo: logoValue,
+        )),
       );
       return;
     }
@@ -163,7 +184,6 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
 
       /// ✅ Show success message
       if (response != null && response["status"].toString() == "1") {
-
         debugPrint("✅ ACTION SUCCESS");
         debugPrint("Action Key : $actionKey");
         debugPrint("Bid ID     : $bidId");
@@ -171,7 +191,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         debugPrint("Server Msg : ${response["message"] ?? "No message"}");
 
         _showSuccess(
-          actionMessages[actionKey] ?? "Action completed successfully",
+          actionMessages[actionKey] ?? t('action_completed', fallback: "Action completed successfully"),
         );
 
         _loadData();
@@ -179,14 +199,15 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         debugPrint("❌ ACTION FAILED");
         debugPrint("Response : $response");
 
-        _showSuccess(response?["message"] ?? "Action completed");
+        _showSuccess(response?["message"] ?? t('action_completed', fallback: "Action completed"));
       }
-
     } catch (e) {
       debugPrint("❌ Action Error: $e");
     }
   }
+
   void _showSuccess(String message) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
@@ -209,6 +230,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
       ),
     );
   }
+
   void _openBottomSheet() {
     showModalBottomSheet(
       context: context,
@@ -336,9 +358,9 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                   ),
                 ),
                 const SizedBox(width: 15),
-                const Text(
-                  "Application Details",
-                  style: TextStyle(
+                Text(
+                  t('application_details', fallback: "Application Details"),
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -394,7 +416,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
 
                     /// COVER LETTER
                     _modernSection(
-                      title: "Cover Letter",
+                      title: t('cover_letter', fallback: "Cover Letter"),
                       child: Text(
                         coverLetter,
                         style: const TextStyle(fontSize: 14, height: 1.5),
@@ -465,7 +487,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        freelancer["name"] ?? "Unknown",
+                        freelancer["name"] ?? t('unknown', fallback: "Unknown"),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -482,7 +504,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  freelancer["role"] ?? "Freelancer",
+                  freelancer["role"] ?? t('freelancer', fallback: "Freelancer"),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -542,25 +564,25 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
             children: [
               Expanded(
                 child: _statItem(
-                  isHourlyProject ? "Hourly Rate" : "Bid Amount",
+                  isHourlyProject ? t('hourly_rate', fallback: "Hourly Rate") : t('bid_amount', fallback: "Bid Amount"),
                   isHourlyProject ? "\$$hourlyRate/hr" : "\$$bidAmount",
                 ),
               ),
               _divider(),
-              Expanded(child: _statItem("Earned", "\$$earned")),
+              Expanded(child: _statItem(t('earned', fallback: "Earned"), "\$$earned")),
               _divider(),
-              Expanded(child: _statItem("Jobs", "$jobs")),
+              Expanded(child: _statItem(t('jobs', fallback: "Jobs"), "$jobs")),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
               if (isHourlyProject) ...[
-                Expanded(child: _statItem("Working Hours", "$hours")),
+                Expanded(child: _statItem(t('working_hours', fallback: "Working Hours"), "$hours")),
                 _divider(),
               ],
               if (availabilityRaw != null)
-                Expanded(child: _statItem("Availability", availability)),
+                Expanded(child: _statItem(t('availability', fallback: "Availability"), availability)),
               const Expanded(child: SizedBox()),
             ],
           )
@@ -584,9 +606,9 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         Text(
           value,
           style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.primary
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.primary
           ),
         ),
         const SizedBox(height: 4),
@@ -605,7 +627,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
   /// 🔹 MILESTONES
   Widget _modernMilestoneCard() {
     return _modernSection(
-      title: "Milestones (${milestones.length})",
+      title: t('milestones', fallback: "Milestones (${milestones.length})"),
       child: Column(
         children: List.generate(milestones.length, (index) {
           final milestone = milestones[index];
@@ -649,8 +671,8 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("Budget: \$${milestone["bid_milestone_amount"]}"),
-                          Text("Due: ${milestone["bid_milestone_due_date"]}"),
+                          Text("${t('budget', fallback: "Budget")}: \$${milestone["bid_milestone_amount"]}"),
+                          Text("${t('due', fallback: "Due")}: ${milestone["bid_milestone_due_date"]}"),
                         ],
                       ),
                     ],
@@ -667,7 +689,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
   /// 🔹 QUESTIONS
   Widget _modernQuestions() {
     return _modernSection(
-      title: "Questions",
+      title: t('questions', fallback: "Questions"),
       child: Column(
         children: List.generate(questions.length, (index) {
           final q = questions[index];
@@ -678,14 +700,12 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "${index + 1}. ${q["question_title"] ?? "Question"}",
+                  "${index + 1}. ${q["question_title"] ?? t('question', fallback: "Question")}",
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-
                 const SizedBox(height: 2),
-
                 Text(
-                  q["question_answer"] ?? "No answer provided",
+                  q["question_answer"] ?? t('no_answer_provided', fallback: "No answer provided"),
                 ),
               ],
             ),
@@ -700,7 +720,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
     if (attachments.isEmpty) return const SizedBox();
 
     return _modernSection(
-      title: "Attachments",
+      title: t('attachments', fallback: "Attachments"),
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -782,14 +802,13 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
   String getAvailabilityText(String? availability) {
     switch (availability) {
       case "fulltime":
-        return "More than 30 hrs/week";
+        return t('more_than_30_hrs', fallback: "More than 30 hrs/week");
       case "parttime":
-        return "Less than 30 hrs/week";
+        return t('less_than_30_hrs', fallback: "Less than 30 hrs/week");
       case "notsure":
-        return "Not sure";
+        return t('not_sure', fallback: "Not sure");
       default:
-        return "Not sure";
+        return t('not_sure', fallback: "Not sure");
     }
   }
-
 }

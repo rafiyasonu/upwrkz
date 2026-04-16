@@ -502,9 +502,9 @@ class _EditProjectState extends State<EditProject> {
               child: GestureDetector(
                 onTap: () => Navigator.pop(context),
                 child: Container(
-                  height: 55,
+                  height: 50,
                   decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.primary),
+                    border: Border.all(color: AppColors.primary, width: 1.5),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Center(
@@ -524,7 +524,7 @@ class _EditProjectState extends State<EditProject> {
               child: GestureDetector(
                 onTap: isPosting ? null : _updateProject,
                 child: Container(
-                  height: 55,
+                  height: 50,
                   decoration: BoxDecoration(
                     color: Color(0xFF64BE43),
                     borderRadius: BorderRadius.circular(8),

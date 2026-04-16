@@ -71,4 +71,43 @@ class JobService {
       );
     }
   }
+
+  static Future<bool> toggleFavorite({
+    required String projectId,
+    required bool isFav,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final memberId = prefs.getString("member_id");
+
+    if (memberId == null) return false;
+
+    final uri = Uri.parse("$_baseUrl/projectdetails/favorite")
+        .replace(queryParameters: {
+      "originatesoft_lang": "en",
+      "member_id": memberId,
+    });
+
+    final request = http.MultipartRequest("POST", uri)
+      ..fields['project_id'] = projectId
+      ..fields['action'] = isFav ? "remove" : "add"; // 🔥 toggle
+
+    try {
+      final response = await request.send();
+      final resBody = await response.stream.bytesToString();
+
+      final data = json.decode(resBody);
+
+      if (response.statusCode == 200 && data["status"] == 1) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      debugPrint("❌ Favorite API Error: $e");
+      return false;
+    }
+  }
+
+
 }
+

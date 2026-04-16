@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
@@ -94,9 +95,9 @@ class _ActivityFeedListState extends State<BidList> {
                 const SizedBox(width: 12),
 
                 /// Title
-                const Text(
-                  "My Bid List",
-                  style: TextStyle(
+                Text(
+                  t('my_bid_list', fallback: "My Bid List"),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
@@ -168,11 +169,11 @@ class _ActivityFeedListState extends State<BidList> {
                       ),
                     )
                   else if (bidInvites.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(
-                        "No Bids available",
-                        style: TextStyle(
+                        t('no_bids_available', fallback: "No Bids available"),
+                        style: const TextStyle(
                           fontSize: 14,
                           color: Colors.black54,
                         ),
@@ -191,14 +192,14 @@ class _ActivityFeedListState extends State<BidList> {
                         posted: yearsAgoFromDate(b["project_posted_date"] ?? ""),
                         date: DateFormatter.formatDateTime(b["invite_date"]),
                         tag1: b["is_hourly"] == "1"
-                            ? "Hourly"
+                            ? t('hourly', fallback: "Hourly")
                             : b["is_fixed"] == "1"
-                            ? "Fixed"
+                            ? t('fixed', fallback: "Fixed")
                             : "",
                         tag1Bg: const Color(0xFFFDE6BF),
                         tag1Color: const Color(0xFFFFA91D),
 
-                        tag2: hasBid ? "Already Bid" : "Pending",
+                        tag2: hasBid ? t('already_bid', fallback: "Already Bid") : t('pending', fallback: "Pending"),
                         tag2Bg: hasBid
                             ? const Color(0xFFD7EECE)
                             : const Color(0xFFFDE6BF),

@@ -1,5 +1,4 @@
 import '../../../Utils/auth_user.dart';
-import '../../project_screens_freelancer/data/models/contract_model.dart';
 import '../data/models/all_contract_model.dart';
 
 class AllContractService {

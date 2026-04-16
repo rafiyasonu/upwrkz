@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/project_screens_freelancer/presentation/pages/my_proposals.dart';
+import '../../../features/profile/presentation/pages/edit_profile.dart';
+import '../../../features/profile/presentation/pages/profile_employer.dart';
 import '../../../features/project_screens_employer/presentation/pages/all_posting.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/settings.dart';
 import '../../routes/smooth_route.dart';
@@ -146,11 +148,26 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           /// USER INFO
+
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: isLoading
                 ? _buildSkeleton()
-                : _buildProfileRow(),
+                : InkWell(
+                onTap: () {
+                  if (userSession.isFreelancer.value) {
+                    Navigator.push(
+                      context,
+                      smoothRoute(const EditProfile()),
+                    );
+                  } else {
+                    Navigator.push(
+                      context,
+                      smoothRoute(const ProfileEmployer()),
+                    );
+                  }
+                },
+                child: _buildProfileRow()),
           ),
 
           const SizedBox(height: 18),
@@ -158,15 +175,15 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
           const SizedBox(height: 6),
 
           _menuItem(icon: Icons.settings, title: "Settings",
-            // onTap: () {
-            //   Navigator.pop(context);
-            //   Navigator.push(
-            //     context,
-            //     MaterialPageRoute(
-            //       builder: (_) => const Settings(),
-            //     ),
-            //   );
-            // },
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const Settings(),
+                ),
+              );
+            },
           ),
 
           _menuItem(
@@ -263,7 +280,7 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 1),
               Text(
                 profile?.designation ?? "—",
                 maxLines: 1,

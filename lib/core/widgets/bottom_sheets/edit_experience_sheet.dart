@@ -94,10 +94,8 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
 
   final List<String> years = [
     "Year",
-    ...List.generate(
-      DateTime.now().year - 1970,
-          (i) => (1970 + i).toString(),
-    ).reversed
+    ...List.generate(2026 - 1980 + 1,
+            (index) => (2026 - index).toString()),
   ];
 
   @override

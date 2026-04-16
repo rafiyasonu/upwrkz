@@ -43,8 +43,12 @@ class _AddEducationState extends State<AddEducation> {
   bool _isEndYearValid = true;
   bool _hasSubmitted = false;
 
+  bool isSaving = false;
+
   final List<String> years = [
-    "Year", "2018", "2019", "2020", "2021", "2022", "2023", "2024"
+    "Year",
+    ...List.generate(2026 - 1980 + 1,
+            (index) => (2026 - index).toString()),
   ];
 
   void _prefillEducation(Map<String, dynamic> edu) {
@@ -120,73 +124,77 @@ class _AddEducationState extends State<AddEducation> {
   }
 
   Future<void> _saveEducationAndContinue() async {
+    if (isSaving) return; // 🚫 prevent double tap
+
     setState(() {
       _hasSubmitted = true;
     });
 
-    if (!_isFormValid()) {
-      // Just return without showing any error message
-      return;
-    }
+    if (!_isFormValid()) return;
+
+    setState(() {
+      isSaving = true; // 🔄 start loader
+    });
 
     final authUser = AuthUser();
     final payload = _buildEducationPayload();
 
-    print("📦 EDUCATION PAYLOAD = $payload");
-
-    final response = await authUser.callApi(
-      method: "POST",
-      api: "/user/save_profile",
-      data: payload,
-      extraQuery: {
-        "for": "education",
-      },
-    );
-
-    print("📥 EDUCATION RESPONSE = $response");
-
-    if (response != null &&
-        response["status"] == 1 &&
-        response["response"]?["data"] != null) {
-
-      final educationId = response["response"]["data"]["id"];
-
-      // build education map safely
-      final newEducation = Map<String, dynamic>.from(payload);
-      newEducation["id"] = educationId;
-
-      // ensure list exists
-      widget.profileData["education"] ??= [];
-
-      if (isEdit) {
-        final index = widget.profileData["education"].indexWhere(
-              (e) => e["id"].toString() == edu?['id'].toString(),
-        );
-
-        if (index != -1) {
-          final updated = Map<String, dynamic>.from(newEducation);
-          updated["id"] = edu?['id']; // keep same id
-          widget.profileData["education"][index] = updated;
-        }
-      } else {
-        widget.profileData["education"].add(newEducation);
-      }
-
-      final result = Map<String, dynamic>.from(payload);
-      result["id"] = isEdit ? edu??['id'] : educationId;
-
-      Navigator.push(
-        context,
-        smoothRoute(Education(profileData: widget.profileData)),
+    try {
+      final response = await authUser.callApi(
+        method: "POST",
+        api: "/user/save_profile",
+        data: payload,
+        extraQuery: {
+          "for": "education",
+        },
       );
 
-    } else {
+      if (response != null &&
+          response["status"] == 1 &&
+          response["response"]?["data"] != null) {
+
+        final educationId = response["response"]["data"]["id"];
+
+        final newEducation = Map<String, dynamic>.from(payload);
+        newEducation["id"] = educationId;
+
+        widget.profileData["education"] ??= [];
+
+        if (isEdit) {
+          final index = widget.profileData["education"].indexWhere(
+                (e) => e["id"].toString() == edu?['id'].toString(),
+          );
+
+          if (index != -1) {
+            final updated = Map<String, dynamic>.from(newEducation);
+            updated["id"] = edu?['id'];
+            widget.profileData["education"][index] = updated;
+          }
+        } else {
+          widget.profileData["education"].add(newEducation);
+        }
+
+        Navigator.push(
+          context,
+          smoothRoute(Education(profileData: widget.profileData)),
+        );
+
+      } else {
+        throw Exception("API failed");
+      }
+    } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Failed to save education"),
           backgroundColor: Colors.red,
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false; // 🔄 stop loader
+        });
+      }
     }
   }
 
@@ -324,8 +332,8 @@ class _AddEducationState extends State<AddEducation> {
               const Spacer(),
 
               FullWidthButton(
-                title: "Save",
-                onTap: _saveEducationAndContinue,
+                title: isSaving ? "Saving..." : "Save",
+                onTap: isSaving ? null : _saveEducationAndContinue,
               ),
             ],
           ),

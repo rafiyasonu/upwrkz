@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/milestone_contract/invoice_tab.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
@@ -21,6 +22,12 @@ class MilestoneContract extends StatefulWidget {
   final String? projectTitle;
   final String? memberId;
   final String? contractStatus;
+  final bool? isHourly;
+
+  // ✅ Add these missing properties
+  final String? memberName;
+  final String? memberHeading;
+  final String? logo;
 
   const MilestoneContract({
     Key? key,
@@ -31,9 +38,10 @@ class MilestoneContract extends StatefulWidget {
     this.projectTitle,
     this.memberId,
     this.contractStatus,
+    this.memberName,      // ✅ Added
+    this.memberHeading,  // ✅ Added
+    this.logo,           // ✅ Added
   }) : super(key: key);
-
-  final bool? isHourly;
 
   @override
   State<MilestoneContract> createState() => _MilestoneContractState();
@@ -54,9 +62,9 @@ class _MilestoneContractState extends State<MilestoneContract>
   // Define tabs based on contract type
   List<String> get tabs {
     if (isHourly) {
-      return ["Overview", "Work Logs", "Messages & Files", "Terms", "Invoice"];
+      return [t('overview', fallback: "Overview"), t('work_logs', fallback: "Work Logs"), t('messages_files', fallback: "Messages & Files"), t('terms', fallback: "Terms"), t('invoice', fallback: "Invoice")];
     } else {
-      return ["Milestone", "Messages & Files", "Terms"];
+      return [t('milestone', fallback: "Milestone"), t('messages_files', fallback: "Messages & Files"), t('terms', fallback: "Terms")];
     }
   }
 
@@ -69,9 +77,11 @@ class _MilestoneContractState extends State<MilestoneContract>
   // Load member type from shared preferences
   Future<void> _loadMemberType() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      memberType = prefs.getString('member_type') ?? '';
-    });
+    if (mounted) {
+      setState(() {
+        memberType = prefs.getString('member_type') ?? '';
+      });
+    }
   }
 
   @override
@@ -108,17 +118,19 @@ class _MilestoneContractState extends State<MilestoneContract>
     // Check if hours were added successfully
     if (result == true) {
       // Increment refresh counter to trigger WorklogsContent refresh
-      setState(() {
-        _worklogsRefreshCounter++;
-      });
+      if (mounted) {
+        setState(() {
+          _worklogsRefreshCounter++;
+        });
+      }
 
       // Show success message
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Manual hours added successfully!"),
+          SnackBar(
+            content: Text(t('manual_hours_added_success', fallback: "Manual hours added successfully!")),
             backgroundColor: Colors.green,
-            duration: Duration(seconds: 2),
+            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -129,7 +141,7 @@ class _MilestoneContractState extends State<MilestoneContract>
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: Color(0xFFF6F4F1),
+      backgroundColor: const Color(0xFFF6F4F1),
       body: SafeArea(
         child: Column(
           children: [
@@ -151,7 +163,7 @@ class _MilestoneContractState extends State<MilestoneContract>
 
                   const SizedBox(width: 12),
 
-                  /// Title (FIXED)
+                  /// Title
                   Expanded(
                     child: Text(
                       widget.contractName,
@@ -218,7 +230,7 @@ class _MilestoneContractState extends State<MilestoneContract>
       child: SizedBox(
         width: double.infinity,
         child: _bottomButton(
-          text: "Add Hour",
+          text: t('add_hour', fallback: "Add Hour"),
           icon: Icons.add_circle_outline,
           onPressed: _navigateToAddHourPage,
           isFullWidth: true,
@@ -234,21 +246,21 @@ class _MilestoneContractState extends State<MilestoneContract>
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text("Add Fund"),
+          title: Text(t('add_fund', fallback: "Add Fund")),
           content: TextField(
             controller: amountController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(hintText: "Enter amount"),
+            decoration: InputDecoration(hintText: t('enter_amount', fallback: "Enter amount")),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel"),
+              child: Text(t('cancel', fallback: "Cancel")),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green, // button background
-                foregroundColor: Colors.white, // text color
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
               ),
               onPressed: () {
                 final amount = amountController.text.trim();
@@ -257,7 +269,7 @@ class _MilestoneContractState extends State<MilestoneContract>
                 Navigator.pop(context);
                 _addFund(amount);
               },
-              child: const Text("OK"),
+              child: Text(t('ok', fallback: "OK")),
             ),
           ],
         );
@@ -278,17 +290,19 @@ class _MilestoneContractState extends State<MilestoneContract>
       requireAuth: true,
     );
 
+    if (!mounted) return;
+
     if (response != null && response['status'] == 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Fund added successfully"),
+        SnackBar(
+          content: Text(t('fund_added_success', fallback: "Fund added successfully")),
           backgroundColor: Colors.green,
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Failed to add fund"),
+        SnackBar(
+          content: Text(t('failed_to_add_fund', fallback: "Failed to add fund")),
           backgroundColor: Colors.red,
         ),
       );
@@ -296,14 +310,22 @@ class _MilestoneContractState extends State<MilestoneContract>
   }
 
   void _navigateToNewContract() {
+    // ✅ Now these properties exist on widget
+    final memberNameValue = widget.memberName ?? '';
+    final memberHeadingValue = widget.memberHeading ?? '';
+    final logoValue = widget.logo ?? '';
+
     Navigator.push(
       context,
       smoothRoute(
         HireFreelancer(
           projectId: widget.projectId ?? '',
           projectTitle: widget.projectTitle ?? '',
-          bidId: '',
+          bidId: widget.memberId ?? '',
           memberId: widget.memberId ?? '',
+          memberName: memberNameValue,
+          memberHeading: memberHeadingValue,
+          logo: logoValue,
         ),
       ),
     );
@@ -323,7 +345,7 @@ class _MilestoneContractState extends State<MilestoneContract>
           children: [
             Expanded(
               child: _bottomButton(
-                text: "Add Fund",
+                text: t('add_fund', fallback: "Add Fund"),
                 icon: Icons.add_circle_outline,
                 onPressed: _navigateToAddFund,
               ),
@@ -331,7 +353,7 @@ class _MilestoneContractState extends State<MilestoneContract>
             const SizedBox(width: 10),
             Expanded(
               child: _bottomButton(
-                text: "New Contract",
+                text: t('new_contract', fallback: "New Contract"),
                 icon: Icons.assignment_outlined,
                 onPressed: _navigateToNewContract,
               ),

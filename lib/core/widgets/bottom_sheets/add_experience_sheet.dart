@@ -65,7 +65,11 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
   ];
 
-  final List<String> years = List.generate(50, (i) => "${1970 + i}");
+  final List<String> years = [
+    "Year",
+    ...List.generate(2026 - 1980 + 1,
+            (index) => (2026 - index).toString()),
+  ];
 
   Future<void> _saveExperience() async {
     final authUser = AuthUser();

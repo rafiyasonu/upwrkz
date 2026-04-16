@@ -740,6 +740,11 @@ class _OverviewTabState extends State<OverviewTab> {
     final projectTitleValue = widget.projectTitle ?? contract?.projectTitle ?? '';
     final memberIdValue = widget.memberId ?? contract?.contractor.memberId ?? '';
 
+    // ✅ Get these values from the contract object
+    final memberNameValue = contract?.contractor.memberName ?? '';
+    final memberHeadingValue = contract?.contractor.memberHeading ?? '';
+    final logoValue = contract?.contractor.logo ?? '';
+
     Navigator.push(
       context,
       smoothRoute(
@@ -748,6 +753,9 @@ class _OverviewTabState extends State<OverviewTab> {
           projectTitle: projectTitleValue,
           bidId: memberIdValue,
           memberId: memberIdValue,
+          memberName: memberNameValue,
+          memberHeading: memberHeadingValue,
+          logo: logoValue,
         ),
       ),
     );

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../Utils/auth_user.dart';
-import '../../../features/profile_onboarding/presentation/pages/personal_details.dart';
 import '../../constants/colors.dart';
 import '../buttons/full_width_button.dart';
 import '../textfields/onboarding_dropdown_field.dart';
-import '../textfields/pill_description_field.dart';
-import '../textfields/pill_text_field.dart';
+
 
 enum AvailabilityStatus { available, notAvailable }
 
@@ -93,32 +91,67 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
   }
 
   void _parseInitialAvailability() {
+    debugPrint('📅 Parsing initial availability: ${widget.availability}');
+
     // Check if it's offline until date
     if (widget.availability.startsWith("Offline till") ||
         widget.availability.startsWith("offline_until:")) {
       availabilityStatus = AvailabilityStatus.notAvailable;
+      selectedAvailabilityKey = null;
+      selectedAvailabilityName = null;
 
       // Try to extract date if available
       try {
-        final dateStr = widget.availability.contains("offline_until:")
+        String dateStr = widget.availability.contains("offline_until:")
             ? widget.availability.replaceAll("offline_until:", "")
-            : widget.availability.replaceAll("Offline till ", "");
+            : widget.availability.replaceAll("Offline till ", "").trim();
 
-        if (dateStr.isNotEmpty) {
-          selectedAvailableDate = DateTime.tryParse(dateStr);
-          if (selectedAvailableDate != null) {
-            dateController.text =
-                DateFormat('dd MMM yyyy').format(selectedAvailableDate!);
+        if (dateStr.isNotEmpty && dateStr != "null") {
+          // Try to parse the date - handle different formats
+          DateTime? parsedDate;
+
+          // Try parsing as ISO format first
+          try {
+            parsedDate = DateTime.parse(dateStr);
+          } catch (e) {
+            // Try parsing as "dd MMM yyyy" format
+            try {
+              parsedDate = DateFormat('dd MMM yyyy').parse(dateStr);
+            } catch (e2) {
+              // Try parsing as "yyyy-MM-dd" format
+              try {
+                parsedDate = DateFormat('yyyy-MM-dd').parse(dateStr);
+              } catch (e3) {
+                debugPrint('Could not parse date: $dateStr');
+              }
+            }
+          }
+
+          if (parsedDate != null) {
+            selectedAvailableDate = parsedDate;
+            dateController.text = DateFormat('dd MMM yyyy').format(parsedDate);
+            debugPrint('📅 Parsed date: ${DateFormat('dd MMM yyyy').format(parsedDate)}');
           }
         }
       } catch (e) {
-        // If date parsing fails, just keep as not available without date
+        debugPrint('Error parsing date in EditAboutSheet: $e');
       }
     } else {
       availabilityStatus = AvailabilityStatus.available;
-      if (widget.availability.isNotEmpty && widget.availability != "0") {
+      selectedAvailableDate = null;
+      dateController.clear();
+
+      // This is for available with hours
+      if (widget.availability.isNotEmpty &&
+          widget.availability != "0" &&
+          widget.availability != "null") {
         selectedAvailabilityKey = widget.availability;
+        debugPrint('📅 Set selectedAvailabilityKey to: $selectedAvailabilityKey');
+      } else {
+        selectedAvailabilityKey = null;
+        debugPrint('📅 No availability key found');
       }
+      selectedAvailabilityName = null;
     }
   }
 
@@ -394,41 +427,40 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
                     if (availabilityStatus == AvailabilityStatus.notAvailable)
                       _buildDateField(),
 
-                    const SizedBox(height: 18),
 
-                    _label('Description'),
-                    const SizedBox(height: 8),
-                    PillDescriptionField(
-                      controller: _descriptionCtrl,
-                      hintText: "Write about yourself...",
-                    ),
                     const SizedBox(height: 30),
 
                     // Submit button
+                    // In EditAboutSheet's build method, update the Save button onTap:
+
                     FullWidthButton(
                       title: "Save",
                       onTap: () {
                         _formatHourlyRate();
 
                         String availabilityDisplay;
+                        String availabilityValue = "";
+
                         if (availabilityStatus == AvailabilityStatus.available) {
                           availabilityDisplay = selectedAvailabilityName ?? "Available";
+                          availabilityValue = selectedAvailabilityKey ?? "";
                         } else {
                           availabilityDisplay = selectedAvailableDate != null
                               ? "Offline till ${DateFormat('dd MMM yyyy').format(selectedAvailableDate!)}"
                               : "Offline";
+                          availabilityValue = "offline_until:${selectedAvailableDate?.toIso8601String() ?? ""}";
                         }
 
                         Navigator.pop(context, {
                           "hourlyRate": _hourlyRateCtrl.text,
                           "availabilityStatus": availabilityStatus,
                           "availabilityDisplay": availabilityDisplay,
-                          "availabilityKey": selectedAvailabilityKey,
+                          "availabilityValue": availabilityValue, // This will be either the key or offline_until:date
                           "availableDate": selectedAvailableDate,
                           "description": _descriptionCtrl.text.trim(),
                         });
                       },
-                    ),
+                    )
                   ],
                 ),
               ),
@@ -446,16 +478,34 @@ class _EditAboutSheetState extends State<EditAboutSheet> {
     }
   }
 
+// In EditAboutSheet, update the _prefillAvailability method:
+
   void _prefillAvailability() {
-    if (availabilityOptions.isEmpty || selectedAvailabilityKey == null) return;
+    if (availabilityOptions.isEmpty) return;
 
-    final match = availabilityOptions.firstWhere(
-          (e) => e["key"] == selectedAvailabilityKey,
-      orElse: () => {},
-    );
+    debugPrint('📅 Prefilling availability - selectedAvailabilityKey: $selectedAvailabilityKey');
+    debugPrint('📅 Available options: ${availabilityOptions.map((e) => "${e["key"]}=${e["name"]}").toList()}');
 
-    if (match.isNotEmpty) {
-      selectedAvailabilityName = match["name"]; // ❗ no need setState here
+    // If we have a selected key, find and set the corresponding name
+    if (selectedAvailabilityKey != null && selectedAvailabilityKey!.isNotEmpty) {
+      final match = availabilityOptions.firstWhere(
+            (e) => e["key"] == selectedAvailabilityKey,
+        orElse: () => {},
+      );
+
+      if (match.isNotEmpty) {
+        selectedAvailabilityName = match["name"];
+        debugPrint('📅 Prefilled availability name: $selectedAvailabilityName for key: $selectedAvailabilityKey');
+      } else {
+        debugPrint('📅 No match found for key: $selectedAvailabilityKey');
+        selectedAvailabilityName = null;
+      }
+    } else {
+      selectedAvailabilityName = null;
+      debugPrint('📅 No selectedAvailabilityKey to prefill');
     }
+
+    // Trigger UI update
+    setState(() {});
   }
 }

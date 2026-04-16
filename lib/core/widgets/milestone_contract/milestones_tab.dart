@@ -24,9 +24,9 @@ class MilestonesTab extends StatefulWidget {
 class _MilestonesTabState extends State<MilestonesTab> {
   final AuthUser _auth = AuthUser();
 
-  ContractDetails? contract; // ✅ CORRECT TYPE
+  ContractDetails? contract;
   bool isLoading = true;
-  bool isInitiating = false; // Track initiating state
+  bool isInitiating = false;
   String? memberType;
 
   bool isOwner = false;
@@ -41,9 +41,11 @@ class _MilestonesTabState extends State<MilestonesTab> {
 
   Future<void> _loadMemberType() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      memberType = prefs.getString('member_type');
-    });
+    if (mounted) {
+      setState(() {
+        memberType = prefs.getString('member_type');
+      });
+    }
   }
 
   Future<void> _fetchOverview() async {
@@ -58,19 +60,21 @@ class _MilestonesTabState extends State<MilestonesTab> {
     if (response != null && response['status'] == 1) {
       final parsed = WorkroomOverviewResponse.fromJson(response);
 
-      setState(() {
-        contract = parsed.data?.contractDetails;
-
-        // ✅ ADD THESE
-        isOwner = response['response']['data']['is_owner'] == 1;
-        projectStatus = parsed.data?.contractDetails?.projectStatus;
-
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          contract = parsed.data?.contractDetails;
+          isOwner = response['response']['data']['is_owner'] == 1;
+          projectStatus = parsed.data?.contractDetails?.projectStatus;
+          isLoading = false;
+        });
+      }
     } else {
-      setState(() => isLoading = false);
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
     }
   }
+
   Future<void> _closeProject() async {
     try {
       final response = await _auth.callApi(
@@ -81,34 +85,33 @@ class _MilestonesTabState extends State<MilestonesTab> {
         },
       );
 
+      if (!mounted) return;
+
       if (response != null && response['status'] == 1) {
         final res = response['response']?['data'];
 
         if (res != null && res['status'] == 1) {
-          // ✅ SUCCESS
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(res['message'] ?? "Project closed successfully")),
           );
-
-          // 🔄 Refresh overview (important)
           await _fetchOverview();
         } else {
-          // ❌ API failed inside response
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(res?['message'] ?? "Failed to close project")),
           );
         }
       } else {
-        // ❌ Main API failed
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(response?['message'] ?? "Something went wrong")),
         );
       }
     } catch (e) {
       debugPrint("❌ Close Project Error: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Error closing project")),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Error closing project")),
+        );
+      }
     }
   }
 
@@ -136,7 +139,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
     }
   }
 
-  // API to initiate milestone
   Future<void> _initiateMilestone(String milestoneId) async {
     setState(() {
       isInitiating = true;
@@ -150,15 +152,14 @@ class _MilestonesTabState extends State<MilestonesTab> {
         requireAuth: true,
       );
 
+      if (!mounted) return;
+
       setState(() {
         isInitiating = false;
       });
 
       if (response != null && response['status'] == 1) {
-        // Show success message
         _showSuccessDialog("Milestone initiated successfully!");
-
-        // Refresh the data
         await _fetchOverview();
       } else {
         _showErrorDialog(
@@ -166,14 +167,15 @@ class _MilestonesTabState extends State<MilestonesTab> {
         );
       }
     } catch (e) {
-      setState(() {
-        isInitiating = false;
-      });
+      if (mounted) {
+        setState(() {
+          isInitiating = false;
+        });
+      }
       _showErrorDialog("Error: ${e.toString()}");
     }
   }
 
-  // Show confirmation modal
   void _showInitiateConfirmation(
       BuildContext context,
       String milestoneId,
@@ -193,7 +195,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.pop(context); // Close dialog
+              Navigator.pop(context);
               _initiateMilestone(milestoneId);
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
@@ -207,8 +209,8 @@ class _MilestonesTabState extends State<MilestonesTab> {
     );
   }
 
-  // Show success dialog
   void _showSuccessDialog(String message) {
+    if (!mounted) return;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -224,8 +226,8 @@ class _MilestonesTabState extends State<MilestonesTab> {
     );
   }
 
-  // Show error dialog
   void _showErrorDialog(String message) {
+    if (!mounted) return;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -383,12 +385,10 @@ class _MilestonesTabState extends State<MilestonesTab> {
         ),
         const SizedBox(height: 12),
 
-        /// CONTRACT ACTIONS SECTION (Modified with conditional logic)
-
         if (contract!.isContractEnded == "1" && memberType != 'C')
           Container(
             child: FullWidthButton(
-              title: "Send Feedback",
+                title: "Send Feedback",
                 onTap: () async {
                   final result = await Navigator.push(
                     context,
@@ -397,7 +397,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
                     ),
                   );
 
-                  if (result == true) {
+                  if (result == true && mounted) {
                     _fetchOverview();
                   }
                 }
@@ -406,7 +406,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
         else if (contract!.isContractEnded == "0")
           Container(
             child: FullWidthButton(
-              title: "End Contract",
+                title: "End Contract",
                 onTap: () async {
                   final result = await Navigator.push(
                     context,
@@ -415,7 +415,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
                     ),
                   );
 
-                  if (result == true) {
+                  if (result == true && mounted) {
                     _fetchOverview();
                   }
                 }
@@ -456,7 +456,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const Divider(),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -477,7 +477,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
   }
 
   Widget _milestoneCard(BuildContext context, ContractMilestone milestone) {
-    // Check if this milestone is disputed
     bool isDisputed = contract!.disputedMilestone.any(
           (disputed) => disputed.contractMilestoneId == milestone.id,
     );
@@ -533,7 +532,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
                     ],
                   ),
 
-                  // Make Dispute Button - Condition 1
                   if (milestone.isEscrow &&
                       !milestone.isApproved &&
                       memberType == 'C' &&
@@ -556,8 +554,8 @@ class _MilestonesTabState extends State<MilestonesTab> {
                             ),
                           );
 
-                          if (result == true) {
-                            _fetchOverview(); // 🔥 refresh after returning
+                          if (result == true && mounted) {
+                            _fetchOverview();
                           }
                         },
                         style: OutlinedButton.styleFrom(
@@ -580,14 +578,12 @@ class _MilestonesTabState extends State<MilestonesTab> {
                     ),
                   ],
 
-                  // View Dispute Button - Condition 2
                   if (isDisputed) ...[
                     const SizedBox(height: 8),
                     SizedBox(
                       height: 32,
                       child: ElevatedButton(
                         onPressed: () {
-                          // Check if milestone is disputed and get dispute ID
                           for (var disputed in contract!.disputedMilestone) {
                             if (disputed.contractMilestoneId == milestone.id) {
                               debugPrint(
@@ -605,7 +601,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
                             }
                           }
 
-                          // If no dispute found, show error
                           debugPrint(
                             "⚠️ No dispute found for milestone ${milestone.id}",
                           );
@@ -637,7 +632,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
                     ),
                   ],
 
-                  // Initiate Button for non-escrow milestones
                   if (!milestone.isEscrow) ...[
                     const SizedBox(height: 8),
                     if (memberType == 'C') ...[
@@ -714,7 +708,6 @@ class _MilestonesTabState extends State<MilestonesTab> {
 
             const SizedBox(width: 8),
 
-            /// RIGHT ARROW
             const Icon(
               Icons.arrow_forward_ios,
               size: 16,
@@ -796,22 +789,32 @@ class _MilestonesTabState extends State<MilestonesTab> {
       case "new":
         debugPrint("New Contract");
 
-        // Provide fallback values for nullable parameters
+        // ✅ FIXED: Use actual values from contract
         final projectIdValue = contract?.projectId ?? '';
         final projectTitleValue = contract?.projectTitle ?? '';
         final memberIdValue = contract?.contractor.memberId ?? '';
 
-        Navigator.push(
-          context,
-          smoothRoute(
-            HireFreelancer(
-              projectId: projectIdValue,
-              projectTitle: projectTitleValue,
-              bidId: memberIdValue,
-              memberId: memberIdValue,
+        // ✅ FIXED: Use the actual values from contract instead of undefined variables
+        final memberNameValue = contract?.contractor.memberName ?? '';
+        final memberHeadingValue = contract?.contractor.memberHeading ?? '';
+        final logoValue = contract?.contractor.logo ?? '';
+
+        if (mounted) {
+          Navigator.push(
+            context,
+            smoothRoute(
+              HireFreelancer(
+                projectId: projectIdValue,
+                projectTitle: projectTitleValue,
+                bidId: memberIdValue,
+                memberId: memberIdValue,
+                memberName: memberNameValue,       // ✅ FIXED
+                memberHeading: memberHeadingValue, // ✅ FIXED
+                logo: logoValue,                   // ✅ FIXED
+              ),
             ),
-          ),
-        );
+          );
+        }
         break;
     }
   }

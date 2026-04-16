@@ -312,6 +312,11 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                             _expandedCards[job.id] = !isExpanded;
                           });
                         },
+                        onFavoriteToggle: () {
+                          setState(() {
+                            job.isFav = !job.isFav; // 🔥 instant UI update
+                          });
+                        },
                       );
                     }
 

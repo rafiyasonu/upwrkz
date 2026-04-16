@@ -9,8 +9,13 @@ import '../buttons/two_action_button.dart';
 
 class HireFreelancerDialog extends StatefulWidget {
   final String memberId;
+  final String memberName;
+  final String memberHeading;
+  final String logo;
 
-  const HireFreelancerDialog({super.key, required this.memberId});
+  const HireFreelancerDialog({super.key, required this.memberId, required this.memberName,
+    required this.memberHeading,
+    required this.logo,});
 
   @override
   State<HireFreelancerDialog> createState() => _HireFreelancerDialogState();
@@ -153,6 +158,9 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
         projectTitle: selectedProject!.title,
         bidId: widget.memberId,
         memberId: widget.memberId,
+        memberName: widget.memberName,       // ✅ NEW
+        memberHeading: widget.memberHeading, // ✅ NEW
+        logo: widget.logo,
       )),
     );
 

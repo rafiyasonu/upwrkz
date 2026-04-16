@@ -31,8 +31,11 @@ class _AddEducationSheetState extends State<AddEducationSheet> {
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
   ];
 
-  final List<String> years =
-  List.generate(30, (index) => "${2025 - index}");
+  final List<String> years = [
+    "Year",
+    ...List.generate(2026 - 1980 + 1,
+            (index) => (2026 - index).toString()),
+  ];
 
   Future<void> _saveEducation() async {
     final authUser = AuthUser();
