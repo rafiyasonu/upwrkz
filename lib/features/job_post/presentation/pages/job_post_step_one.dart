@@ -3,17 +3,15 @@ import 'dart:io';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_two.dart';
 
 import '../../../../Utils/auth_user.dart';
-import '../../../../core/constants/colors.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 import '../../../../core/widgets/textfields/pill_description_field.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/project_option_models.dart';
 
 class JobPostStepOne extends StatefulWidget {
@@ -84,7 +82,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
       });
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Failed to load categories")),
+        SnackBar(content: Text(t('failed_to_load_categories', fallback: "Failed to load categories"))),
       );
     }
   }
@@ -133,9 +131,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
       });
       print("upload name: $attachmentOriginalName");
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: Colors.green,
-            content: Text("File uploaded successfully")),
+        SnackBar(
+            backgroundColor: Colors.green,
+            content: Text(t('file_uploaded_successfully', fallback: "File uploaded successfully"))),
       );
     }
     else {
@@ -143,7 +141,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
         SnackBar(
           content: Text(
             // response?["response"]?["error"] ?? "File upload failed",
-           "File upload failed",
+            t('file_upload_failed', fallback: "File upload failed"),
           ),
         ),
       );
@@ -171,9 +169,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 0),
-                  const Text(
-                    "Post A Project",
-                    style: TextStyle(
+                  Text(
+                    t('post_a_project', fallback: "Post A Project"),
+                    style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
                     ),
@@ -206,8 +204,8 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                             child: Text(
                               "01",
                               style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
                                   fontSize: 12
                               ),
                             ),
@@ -220,9 +218,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                       const Text(
                         "/",
                         style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF4C9C2F)
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF4C9C2F)
                         ),
                       ),
 
@@ -245,9 +243,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                             child: Text(
                               "04",
                               style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF4C9C2F),
-                                fontSize: 12
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF4C9C2F),
+                                  fontSize: 12
                               ),
                             ),
                           ),
@@ -306,14 +304,14 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
 
                       OnboardingTextField(
                         controller: titleController,
-                        label: "Job Title*",
+                        label: t('job_title', fallback: "Job Title*"),
                       ),
 
                       const SizedBox(height: 15),
 
                       OnboardingDropdownField(
                         value: selectedCategory?.name,
-                        hintText: "Category*",
+                        hintText: t('category', fallback: "Category*"),
                         items: categories.map((e) => e.name).toList(),
                         onChanged: (value) {
                           final category =
@@ -334,7 +332,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
 
                         OnboardingDropdownField(
                           value: selectedSubCategory?.name,
-                          hintText: "Speciality",
+                          hintText: t('speciality', fallback: "Speciality"),
                           items: subCategories.map((e) => e.name).toList(),
                           onChanged: (value) {
                             final sub =
@@ -352,7 +350,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
 
                       PillDescriptionField(
                         controller: descriptionController,
-                        hintText: "Write Project Description*",
+                        hintText: t('write_project_description', fallback: "Write Project Description*"),
                       ),
 
                       const SizedBox(height: 15),
@@ -369,7 +367,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: "Continue",
+          title: t('continue', fallback: "Continue"),
           onTap: () async {
 
             if (titleController.text.isEmpty ||
@@ -378,7 +376,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                 descriptionController.text.isEmpty) {
 
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Please fill all required fields")),
+                SnackBar(content: Text(t('fill_all_required_fields', fallback: "Please fill all required fields"))),
               );
               return;
             }
@@ -482,9 +480,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "Project Attachment",
-                      style: TextStyle(
+                    Text(
+                      t('project_attachment', fallback: "Project Attachment"),
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
                         color: Color(0xFF4A4A4A),
@@ -492,7 +490,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                     ),
                     const SizedBox(height: 1),
                     Text(
-                      attachmentOriginalName ?? "Upload File",
+                      attachmentOriginalName ?? t('upload_file', fallback: "Upload File"),
                       style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFF9E9E9E),

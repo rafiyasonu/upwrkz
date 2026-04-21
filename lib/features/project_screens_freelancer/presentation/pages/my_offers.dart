@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/cards/my_offer_card.dart';
@@ -131,8 +132,8 @@ class _MyOffersState extends State<MyOffers> {
     if (success) {
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Offer accepted successfully 🎉"),
+        SnackBar(
+          content: Text(t('offer_accepted_success', fallback: "Offer accepted successfully 🎉")),
           backgroundColor: Colors.green,
         ),
       );
@@ -142,8 +143,8 @@ class _MyOffersState extends State<MyOffers> {
     } else {
       // Show error message
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Failed to accept offer. Please try again."),
+        SnackBar(
+          content: Text(t('offer_accept_failed', fallback: "Failed to accept offer. Please try again.")),
           backgroundColor: Colors.red,
         ),
       );
@@ -157,19 +158,19 @@ class _MyOffersState extends State<MyOffers> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text("Reject Offer"),
-          content: const Text("Are you sure you want to reject this offer?"),
+          title: Text(t('reject_offer', fallback: "Reject Offer")),
+          content: Text(t('confirm_reject_offer', fallback: "Are you sure you want to reject this offer?")),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text("Cancel"),
+              child: Text(t('cancel', fallback: "Cancel")),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
               style: TextButton.styleFrom(
                 foregroundColor: Colors.red,
               ),
-              child: const Text("Reject"),
+              child: Text(t('reject', fallback: "Reject")),
             ),
           ],
         );
@@ -201,8 +202,8 @@ class _MyOffersState extends State<MyOffers> {
     if (success) {
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Offer rejected successfully"),
+        SnackBar(
+          content: Text(t('offer_rejected_success', fallback: "Offer rejected successfully")),
           backgroundColor: Colors.orange,
         ),
       );
@@ -212,8 +213,8 @@ class _MyOffersState extends State<MyOffers> {
     } else {
       // Show error message
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Failed to reject offer. Please try again."),
+        SnackBar(
+          content: Text(t('offer_reject_failed', fallback: "Failed to reject offer. Please try again.")),
           backgroundColor: Colors.red,
         ),
       );
@@ -224,20 +225,20 @@ class _MyOffersState extends State<MyOffers> {
     switch (status) {
       case OfferStatus.approved:
         return {
-          "label": "Approved",
+          "label": t('approved', fallback: "Approved"),
           "bg": const Color(0xFFD7EECE),
           "color": const Color(0xFF64BE43),
         };
       case OfferStatus.rejected:
         return {
-          "label": "Rejected",
+          "label": t('rejected', fallback: "Rejected"),
           "bg": const Color(0xFFFADADA),
           "color": const Color(0xFFD32F2F),
         };
       case OfferStatus.pending:
       default:
         return {
-          "label": "Pending",
+          "label": t('pending', fallback: "Pending"),
           "bg": const Color(0xFFFDE6BF),
           "color": const Color(0xFFFFA91D),
         };
@@ -271,9 +272,9 @@ class _MyOffersState extends State<MyOffers> {
                 const SizedBox(width: 12),
 
                 /// Title
-                const Text(
-                  "My Offers",
-                  style: TextStyle(
+                Text(
+                  t('my_offers', fallback: "My Offers"),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
@@ -363,9 +364,9 @@ class _MyOffersState extends State<MyOffers> {
                               color: Colors.grey.shade400,
                             ),
                             const SizedBox(height: 16),
-                            const Text(
-                              "No offers found",
-                              style: TextStyle(
+                            Text(
+                              t('no_offers_found', fallback: "No offers found"),
+                              style: const TextStyle(
                                 fontSize: 16,
                                 color: Colors.grey,
                               ),
@@ -373,9 +374,9 @@ class _MyOffersState extends State<MyOffers> {
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: _refreshOffers,
-                              child: const Text(
-                                "Refresh",
-                                style: TextStyle(
+                              child: Text(
+                                t('refresh', fallback: "Refresh"),
+                                style: const TextStyle(
                                   color: Colors.green,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -442,7 +443,7 @@ class _MyOffersState extends State<MyOffers> {
                               padding: const EdgeInsets.symmetric(vertical: 20),
                               alignment: Alignment.center,
                               child: Text(
-                                "No more offers",
+                                t('no_more_offers', fallback: "No more offers"),
                                 style: TextStyle(
                                   color: Colors.grey.shade500,
                                   fontSize: 14,

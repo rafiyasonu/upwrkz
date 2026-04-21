@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
 import '../../../../Utils/auth_user.dart';
-import '../../../../core/constants/colors.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
@@ -25,10 +25,10 @@ class Freelancer {
   factory Freelancer.fromJson(Map<String, dynamic> json) {
     return Freelancer(
       id: json['member_id']?.toString() ?? '',
-      name: json['member_name'] ?? 'Unknown',
+      name: json['member_name'] ?? t('unknown', fallback: 'Unknown'),
       avatar: json['user_logo'] ?? '',
       rating: double.tryParse(json['avg_rating']?.toString() ?? '0') ?? 0,
-      country: json['country_name'] ?? 'Unknown',
+      country: json['country_name'] ?? t('unknown', fallback: 'Unknown'),
       hourlyRate:
       int.tryParse(json['member_hourly_rate']?.toString() ?? '0') ?? 0,
     );
@@ -93,9 +93,9 @@ class _FavoriteFreelancerState extends State<FavoriteFreelancer> {
                     child: const Icon(Icons.arrow_back),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
-                    "My Favorite Freelancers",
-                    style: TextStyle(
+                  Text(
+                    t('my_favorite_freelancers', fallback: "My Favorite Freelancers"),
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -155,7 +155,7 @@ class _FavoriteFreelancerState extends State<FavoriteFreelancer> {
                 child: isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : freelancers.isEmpty
-                    ? const Center(child: Text("No favorites found"))
+                    ? Center(child: Text(t('no_favorites_found', fallback: "No favorites found")))
                     : RefreshIndicator(
                   onRefresh: fetchFreelancers,
                   child: ListView.builder(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/routes/smooth_route.dart';
@@ -43,13 +44,13 @@ class MyOffer {
   static String _getStatusText(String status) {
     switch (status) {
       case '0':
-        return 'Pending';
+        return t('pending', fallback: 'Pending');
       case '1':
-        return 'Approved';
+        return t('approved', fallback: 'Approved');
       case '2':
-        return 'Rejected';
+        return t('rejected', fallback: 'Rejected');
       default:
-        return 'Unknown';
+        return t('unknown', fallback: 'Unknown');
     }
   }
 }
@@ -86,14 +87,14 @@ class AllOffersServices {
         final data = response["response"]["data"];
         final list = data["list"] as List;
         final offers = list.map((e) => MyOffer.fromJson(e)).toList();
-        
+
         return AllOffersResponse(
           list: offers,
           totalPage: int.tryParse(data["total_page"]?.toString() ?? "1") ?? 1,
           currentPage: int.tryParse(data["current_page"]?.toString() ?? "1") ?? 1,
         );
       }
-      
+
       return AllOffersResponse(list: [], totalPage: 1, currentPage: 1);
     } catch (e) {
       print("Error fetching offers: $e");
@@ -177,7 +178,7 @@ class _AllOffersState extends State<AllOffers> {
     // Load next page (currentPage + 1)
     final nextPage = currentPage + 1;
     print("Loading page: $nextPage");
-    
+
     final result = await _service.fetchOffers(page: nextPage);
 
     setState(() {
@@ -192,7 +193,7 @@ class _AllOffersState extends State<AllOffers> {
   /// 🔹 Scroll listener for infinite scrolling
   void _onScroll() {
     if (_scrollController.position.pixels >=
-            _scrollController.position.maxScrollExtent - 100 &&
+        _scrollController.position.maxScrollExtent - 100 &&
         !isLoadMore &&
         hasMorePages &&
         !isRefreshing) {
@@ -228,9 +229,9 @@ class _AllOffersState extends State<AllOffers> {
                 const SizedBox(width: 12),
 
                 /// Title
-                const Text(
-                  "All Offers",
-                  style: TextStyle(
+                Text(
+                  t('all_offers', fallback: "All Offers"),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
@@ -276,9 +277,9 @@ class _AllOffersState extends State<AllOffers> {
                               color: Colors.grey.shade400,
                             ),
                             const SizedBox(height: 16),
-                            const Text(
-                              "No offers found",
-                              style: TextStyle(
+                            Text(
+                              t('no_offers_found', fallback: "No offers found"),
+                              style: const TextStyle(
                                 fontSize: 16,
                                 color: Colors.grey,
                               ),
@@ -286,9 +287,9 @@ class _AllOffersState extends State<AllOffers> {
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: _refreshOffers,
-                              child: const Text(
-                                "Refresh",
-                                style: TextStyle(
+                              child: Text(
+                                t('refresh', fallback: "Refresh"),
+                                style: const TextStyle(
                                   color: Colors.green,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -354,7 +355,7 @@ class _AllOffersState extends State<AllOffers> {
                               padding: const EdgeInsets.symmetric(vertical: 20),
                               alignment: Alignment.center,
                               child: Text(
-                                "No more offers",
+                                t('no_more_offers', fallback: "No more offers"),
                                 style: TextStyle(
                                   color: Colors.grey.shade500,
                                   fontSize: 14,

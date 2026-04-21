@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/project_details.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
@@ -29,7 +30,7 @@ class FavoriteJobModel {
   factory FavoriteJobModel.fromJson(Map<String, dynamic> json) {
     return FavoriteJobModel(
       id: json['project_id']?.toString() ?? '',
-      title: json['project_title'] ?? 'No Title',
+      title: json['project_title'] ?? t('no_title', fallback: 'No Title'),
       description: json['project_short_info'] ?? '',
       budget: _getBudget(json),
       postedAgo: _formatDate(json['project_posted_date']),
@@ -44,7 +45,7 @@ class FavoriteJobModel {
     if (json['is_fixed'] == "1" && json['budget'] != null) {
       return "\$${json['budget']}";
     } else if (json['is_hourly'] == "1") {
-      return "Hourly";
+      return t('hourly', fallback: "Hourly");
     }
     return "N/A";
   }
@@ -57,24 +58,24 @@ class FavoriteJobModel {
 
     final now = DateTime.now();
 
-    if (posted.isAfter(now)) return "Posted just now";
+    if (posted.isAfter(now)) return t('posted_just_now', fallback: "Posted just now");
 
     final diff = now.difference(posted);
 
     if (diff.inSeconds < 60) {
-      return "Posted just now";
+      return t('posted_just_now', fallback: "Posted just now");
     }
 
     if (diff.inMinutes < 60) {
-      return "Posted ${diff.inMinutes} min ago";
+      return t('posted_minutes_ago', fallback: "Posted ${diff.inMinutes} min ago");
     }
 
     if (diff.inHours < 24) {
-      return "Posted ${diff.inHours} hr ago";
+      return t('posted_hours_ago', fallback: "Posted ${diff.inHours} hr ago");
     }
 
     if (diff.inDays < 30) {
-      return "Posted ${diff.inDays} day${diff.inDays > 1 ? 's' : ''} ago";
+      return t('posted_days_ago', fallback: "Posted ${diff.inDays} day${diff.inDays > 1 ? 's' : ''} ago");
     }
 
     /// ✅ Accurate month calculation
@@ -86,7 +87,7 @@ class FavoriteJobModel {
     }
 
     if (months < 12) {
-      return "Posted $months month${months > 1 ? 's' : ''} ago";
+      return t('posted_months_ago', fallback: "Posted $months month${months > 1 ? 's' : ''} ago");
     }
 
     /// ✅ Accurate year calculation
@@ -98,7 +99,7 @@ class FavoriteJobModel {
       years--;
     }
 
-    return "Posted $years year${years > 1 ? 's' : ''} ago";
+    return t('posted_years_ago', fallback: "Posted $years year${years > 1 ? 's' : ''} ago");
   }
 
   JobModel toJobModel() {
@@ -182,9 +183,9 @@ class _FavoriteJobsState extends State<FavoriteJobs> {
                     child: const Icon(Icons.arrow_back),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
-                    "My Favorite Jobs",
-                    style: TextStyle(
+                  Text(
+                    t('my_favorite_jobs', fallback: "My Favorite Jobs"),
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -243,7 +244,7 @@ class _FavoriteJobsState extends State<FavoriteJobs> {
               child: isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : jobs.isEmpty
-                  ? const Center(child: Text("No favorite jobs found"))
+                  ? Center(child: Text(t('no_favorite_jobs_found', fallback: "No favorite jobs found")))
                   : RefreshIndicator(
                 onRefresh: fetchJobs,
                 child: ListView.separated(

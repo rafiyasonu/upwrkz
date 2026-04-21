@@ -1,21 +1,13 @@
-import 'dart:convert';
-
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/buttons/full_width_button.dart';
 import 'package:upwrkz/features/job_post/presentation/pages/job_post_step_three.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/constants/colors.dart';
 import '../../../../core/routes/smooth_route.dart';
-import '../../../../core/widgets/buttons/back_continue_button.dart';
-import '../../../../core/widgets/buttons/job_post_dropdown_field.dart';
-import '../../../../core/widgets/header/header.dart';
-import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
-import '../../../../core/widgets/textfields/onboarding_textfield.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class JobPostStepTwo extends StatefulWidget {
   final String? projectId;
@@ -87,14 +79,14 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
     return skillList
         .where(
           (skill) =>
-              !selectedSkills.any((s) => s["skill_id"] == skill["skill_id"]),
-        )
+      !selectedSkills.any((s) => s["skill_id"] == skill["skill_id"]),
+    )
         .map<Map<String, String>>(
           (skill) => {
-            "skill_id": skill["skill_id"].toString(),
-            "skill_name": skill["skill_name"].toString(),
-          },
-        )
+        "skill_id": skill["skill_id"].toString(),
+        "skill_name": skill["skill_name"].toString(),
+      },
+    )
         .toList();
   }
 
@@ -153,9 +145,9 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 0),
-                  const Text(
-                    "Project Details",
-                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+                  Text(
+                    t('project_details', fallback: "Project Details"),
+                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
                   ),
                 ],
               ),
@@ -283,13 +275,13 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                         value: selectedProjectTypeKey != null
                             ? projectTypeMap[selectedProjectTypeKey]["name"]
                             : null,
-                        hintText: "Project Type",
+                        hintText: t('project_type', fallback: "Project Type"),
                         items: projectTypeMap.values
                             .map<String>((e) => e["name"].toString())
                             .toList(),
                         onChanged: (value) {
                           final key = projectTypeMap.keys.firstWhere(
-                            (k) => projectTypeMap[k]["name"] == value,
+                                (k) => projectTypeMap[k]["name"] == value,
                           );
 
                           setState(() {
@@ -326,10 +318,9 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                 Expanded(
                                   child: TextField(
                                     controller: questionInputController,
-                                    decoration: const InputDecoration(
-                                      hintText:
-                                          "Add Screen Question (Optional)",
-                                      hintStyle: TextStyle(
+                                    decoration: InputDecoration(
+                                      hintText: t('add_screen_question_optional', fallback: "Add Screen Question (Optional)"),
+                                      hintStyle: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -381,7 +372,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                           Column(
                             children: List.generate(
                               questionControllers.length,
-                              (index) {
+                                  (index) {
                                 return Container(
                                   margin: const EdgeInsets.only(bottom: 8),
                                   padding: const EdgeInsets.symmetric(
@@ -436,9 +427,9 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                   });
                                 },
                               ),
-                              const Text(
-                                "Required cover letter",
-                                style: TextStyle(
+                              Text(
+                                t('required_cover_letter', fallback: "Required cover letter"),
+                                style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -458,18 +449,18 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                             suggestionsCallback: (pattern) {
                               return skillList
                                   .where((skill) {
-                                    return skill["skill_name"]
-                                            .toLowerCase()
-                                            .contains(pattern.toLowerCase()) &&
-                                        !selectedSkills.any(
+                                return skill["skill_name"]
+                                    .toLowerCase()
+                                    .contains(pattern.toLowerCase()) &&
+                                    !selectedSkills.any(
                                           (s) =>
-                                              s["skill_id"] ==
-                                              skill["skill_id"],
-                                        );
-                                  })
+                                      s["skill_id"] ==
+                                          skill["skill_id"],
+                                    );
+                              })
                                   .map<Map<String, dynamic>>(
                                     (e) => Map<String, dynamic>.from(e),
-                                  )
+                              )
                                   .toList();
                             },
                             itemBuilder: (context, suggestion) {
@@ -488,7 +479,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                             decorationBuilder: (context, child) {
                               return Material(
                                 color:
-                                    Colors.white, // ✅ dropdown background color
+                                Colors.white, // ✅ dropdown background color
                                 elevation: 4,
                                 borderRadius: BorderRadius.circular(12),
                                 child: child,
@@ -501,7 +492,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                 cursorHeight: 20,
                                 cursorColor: Colors.grey,
                                 decoration: InputDecoration(
-                                  hintText: "Add Required Skills",
+                                  hintText: t('add_required_skills', fallback: "Add Required Skills"),
                                   hintStyle: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -631,9 +622,9 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                           const SizedBox(height: 12),
 
                           /// SUGGESTED SKILLS
-                          const Text(
-                            "Suggested skills",
-                            style: TextStyle(
+                          Text(
+                            t('suggested_skills', fallback: "Suggested skills"),
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
@@ -731,12 +722,12 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: "Continue",
+          title: t('continue', fallback: "Continue"),
           onTap: () {
             if (selectedProjectTypeKey == null || selectedSkills.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text("Please select project type and skills"),
+                SnackBar(
+                  content: Text(t('select_project_type_and_skills', fallback: "Please select project type and skills")),
                 ),
               );
               return;

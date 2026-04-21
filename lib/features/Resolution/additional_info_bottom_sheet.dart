@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 class AdditionalInfoBottomSheet extends StatefulWidget {
   final String milestoneId;
@@ -97,25 +98,25 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
             });
 
             debugPrint('Total uploaded files count: ${uploadedFiles.length}');
-            _showSuccess("File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}");
+            _showSuccess(t('file_uploaded', fallback: "File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}"));
             debugPrint('========== UPLOAD ATTACHMENT SUCCESS ==========');
             return true;
           } else {
             debugPrint('ERROR: Invalid upload response format - uploadResponse is null or wrong type');
-            _showError("Invalid upload response format");
+            _showError(t('invalid_upload_response', fallback: "Invalid upload response format"));
             debugPrint('========== UPLOAD ATTACHMENT FAILED ==========');
             return false;
           }
         } else {
-          final errorMsg = response["message"] ?? "Unknown error";
+          final errorMsg = response["message"] ?? t('unknown_error', fallback: "Unknown error");
           debugPrint('ERROR: Upload failed with status ${response["status"]}: $errorMsg');
-          _showError("Upload failed: $errorMsg");
+          _showError(t('upload_failed', fallback: "Upload failed: $errorMsg"));
           debugPrint('========== UPLOAD ATTACHMENT FAILED ==========');
           return false;
         }
       } else {
         debugPrint('ERROR: Response is not a Map: ${response.runtimeType}');
-        _showError("Invalid response format");
+        _showError(t('invalid_response_format', fallback: "Invalid response format"));
         debugPrint('========== UPLOAD ATTACHMENT FAILED ==========');
         return false;
       }
@@ -123,7 +124,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
       debugPrint('========== UPLOAD ATTACHMENT EXCEPTION ==========');
       debugPrint('Exception: $e');
       debugPrint('Stack trace: $stackTrace');
-      _showError("Upload error: $e");
+      _showError(t('upload_error', fallback: "Upload error: $e"));
       debugPrint('========== UPLOAD ATTACHMENT FAILED ==========');
       return false;
     }
@@ -162,7 +163,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
     debugPrint('Upload summary: $successCount/${files.length} files uploaded successfully');
 
     if (successCount > 0) {
-      _showSuccess("$successCount file(s) uploaded successfully!");
+      _showSuccess(t('files_uploaded_success', fallback: "$successCount file(s) uploaded successfully!"));
     }
     debugPrint('========== AUTO UPLOAD SELECTED FILES END ==========');
   }
@@ -185,15 +186,15 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text("Remove File?"),
-            content: Text("Are you sure you want to remove ${file["original_name"]} from this proposal?"),
+            title: Text(t('remove_file', fallback: "Remove File?")),
+            content: Text(t('confirm_remove_file', fallback: "Are you sure you want to remove ${file["original_name"]} from this proposal?")),
             actions: [
               TextButton(
                 onPressed: () {
                   debugPrint('User cancelled deletion');
                   Navigator.pop(context);
                 },
-                child: const Text("Cancel"),
+                child: Text(t('cancel', fallback: "Cancel")),
               ),
               TextButton(
                 onPressed: () {
@@ -202,10 +203,10 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     uploadedFiles.removeAt(index);
                   });
                   Navigator.pop(context);
-                  _showSuccess("File removed from proposal");
+                  _showSuccess(t('file_removed_from_proposal', fallback: "File removed from proposal"));
                   debugPrint('File removed, remaining files: ${uploadedFiles.length}');
                 },
-                child: const Text("Remove", style: TextStyle(color: Colors.red)),
+                child: Text(t('remove', fallback: "Remove"), style: const TextStyle(color: Colors.red)),
               ),
             ],
           ),
@@ -216,7 +217,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
         setState(() {
           uploadedFiles.removeAt(index);
         });
-        _showSuccess("File removed");
+        _showSuccess(t('file_removed', fallback: "File removed"));
         debugPrint('File removed, remaining files: ${uploadedFiles.length}');
       }
     }
@@ -230,7 +231,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
 
     if (uploadedFiles.length >= 5) {
       debugPrint('Maximum files reached, cannot add more');
-      _showError("Maximum 5 files allowed");
+      _showError(t('max_files_allowed', fallback: "Maximum 5 files allowed"));
       return;
     }
 
@@ -254,7 +255,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
     } catch (e, stackTrace) {
       debugPrint('ERROR picking files: $e');
       debugPrint('Stack trace: $stackTrace');
-      _showError("Error picking files: $e");
+      _showError(t('error_picking_files', fallback: "Error picking files: $e"));
     }
     debugPrint('========== PICK FILES END ==========');
   }
@@ -296,19 +297,19 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
 
     if (description.isEmpty) {
       debugPrint('ERROR: Description is empty');
-      _showError("Please enter additional information");
+      _showError(t('please_enter_information', fallback: "Please enter additional information"));
       return;
     }
 
     if (description.length < 10) {
       debugPrint('ERROR: Description too short (${description.length} chars, need 10)');
-      _showError("Please provide more detailed information (minimum 10 characters)");
+      _showError(t('provide_more_details', fallback: "Please provide more detailed information (minimum 10 characters)"));
       return;
     }
 
     if (isUploading) {
       debugPrint('ERROR: Still uploading files');
-      _showError("Please wait for file uploads to complete");
+      _showError(t('wait_for_upload', fallback: "Please wait for file uploads to complete"));
       return;
     }
 
@@ -351,13 +352,13 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
 
         if (response["status"] == 1) {
           debugPrint('SUCCESS: Additional information submitted successfully');
-          _showSuccess("Additional information submitted successfully!");
+          _showSuccess(t('additional_info_submitted', fallback: "Additional information submitted successfully!"));
           await Future.delayed(const Duration(milliseconds: 500));
           debugPrint('Closing bottom sheet with success');
           Navigator.pop(context, true); // Return true to indicate success
         } else {
           debugPrint('ERROR: API returned status ${response["status"]}');
-          final errorMsg = response["message"] ?? 'Failed to submit additional information';
+          final errorMsg = response["message"] ?? t('failed_to_submit', fallback: 'Failed to submit additional information');
           debugPrint('Error message: $errorMsg');
           setState(() {
             _errorMessage = errorMsg;
@@ -367,7 +368,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
       } else {
         debugPrint('ERROR: Response is not a Map, type: ${response.runtimeType}');
         setState(() {
-          _errorMessage = 'Invalid response format from server';
+          _errorMessage = t('invalid_response_format', fallback: 'Invalid response format from server');
           _isSubmitting = false;
         });
       }
@@ -377,7 +378,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
       debugPrint('Exception: $e');
       debugPrint('Stack trace: $stackTrace');
       setState(() {
-        _errorMessage = 'Network error. Please try again.';
+        _errorMessage = t('network_error', fallback: 'Network error. Please try again.');
         _isSubmitting = false;
       });
     }
@@ -435,9 +436,9 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Additional Information',
-                    style: TextStyle(
+                  Text(
+                    t('additional_information', fallback: 'Additional Information'),
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: Colors.black,
@@ -482,7 +483,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
 
               // Description
               Text(
-                'Provide any additional information, evidence, or clarifications that support your case. This information will be reviewed and added to the case file.',
+                t('additional_info_description', fallback: 'Provide any additional information, evidence, or clarifications that support your case. This information will be reviewed and added to the case file.'),
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey.shade700,
@@ -501,7 +502,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     maxLines: 6,
                     maxLength: _maxCharacters,
                     decoration: InputDecoration(
-                      hintText: 'Type your additional information here...',
+                      hintText: t('type_additional_info_hint', fallback: 'Type your additional information here...'),
                       hintStyle: TextStyle(color: Colors.grey.shade500),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -520,7 +521,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: Text(
-                      '${_characterCount}/$_maxCharacters characters',
+                      t('characters_count', fallback: '${_characterCount}/$_maxCharacters characters'),
                       style: TextStyle(
                         fontSize: 12,
                         color: _characterCount > _maxCharacters ? Colors.red : Colors.grey.shade600,
@@ -536,16 +537,16 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Attachments',
-                    style: TextStyle(
+                  Text(
+                    t('attachments', fallback: 'Attachments'),
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Colors.black,
                     ),
                   ),
                   Text(
-                    '${uploadedFiles.length}/5 files',
+                    t('files_count', fallback: '${uploadedFiles.length}/5 files'),
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.grey.shade600,
@@ -572,7 +573,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Uploading files...',
+                        t('uploading_files', fallback: 'Uploading files...'),
                         style: TextStyle(
                           color: Colors.grey.shade700,
                         ),
@@ -595,7 +596,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   itemCount: uploadedFiles.length,
                   itemBuilder: (context, index) {
                     final file = uploadedFiles[index];
-                    final fileName = file["original_name"] ?? "file_$index";
+                    final fileName = file["original_name"] ?? t('file', fallback: "file_$index");
                     final fileType = file["file_type"] ?? "";
 
                     return Stack(
@@ -683,7 +684,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Add Attachment (${uploadedFiles.length}/5)',
+                          t('add_attachment', fallback: 'Add Attachment (${uploadedFiles.length}/5)'),
                           style: TextStyle(
                             fontSize: 14,
                             color: isUploading || _isSubmitting
@@ -714,9 +715,9 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(
+                      child: Text(
+                        t('cancel', fallback: 'Cancel'),
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.black,
@@ -748,9 +749,9 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                           color: Colors.white,
                         ),
                       )
-                          : const Text(
-                        'Submit',
-                        style: TextStyle(
+                          : Text(
+                        t('submit', fallback: 'Submit'),
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,

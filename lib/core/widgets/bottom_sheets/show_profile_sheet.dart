@@ -10,7 +10,6 @@ import '../../../features/sidebar_menu_screens/presentation/pages/settings.dart'
 import '../../routes/smooth_route.dart';
 import '../../session/session.dart';
 import '../../../Utils/auth_user.dart';
-import '../sidebar/sidebar.dart';
 
 class ShowProfileSheet extends StatefulWidget {
   const ShowProfileSheet({Key? key}) : super(key: key);
@@ -71,27 +70,38 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
 
           print('🟢 Extracted userData: $userData');
 
-          // 🔥 FIX: Get the correct fields based on structure
-          final String userName;
-          final String userImage;
+          // 🔥 Simplified and correct
+          final prefs = await SharedPreferences.getInstance();
+
+          final String userName =
+              userData['member_name'] ??
+                  prefs.getString('member_name') ??
+                  'No Name';
+          final String userImage = userData['logo'] ?? '';
+
           final String memberTypeValue;
 
-          // Check if we have nested data structure (employer) or flat structure (freelancer)
           if (responseData.containsKey("data")) {
-            // Employer structure (nested)
-            userName = userData['profile_name'] ?? 'No Name';
-            userImage = userData['logo'] ?? '';
             memberTypeValue = userData['member_type'] ?? 'C';
           } else {
-            // Freelancer structure (flat)
-            userName = userData['member_name'] ?? 'No Name';
-            userImage = userData['logo'] ?? '';
-            memberTypeValue = userData['member_heading']?.isNotEmpty == true ? 'F' : 'C';
+            memberTypeValue =
+            userData['member_heading']?.isNotEmpty == true ? 'F' : 'C';
           }
+
+          final String organizationName =
+              userData['organization_name'] ??
+                  userData['organisation_name'] ??
+                  prefs.getString('organization_name') ??
+                  userData['profile_name'] ??
+                  'Client';
 
           final newProfile = SidebarProfileModel(
             name: userName,
-            designation: memberTypeValue == 'C' ? 'Client' : (userData['member_heading'] ?? 'Freelancer'),
+            designation: memberTypeValue == 'C'
+                ? (userData['profile_name'] ??
+                prefs.getString('organization_name') ??
+                'Client')
+                : (userData['member_heading'] ?? 'Freelancer'),
             image: userImage,
           );
 

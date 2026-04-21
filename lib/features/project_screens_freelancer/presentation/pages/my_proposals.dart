@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../../core/widgets/cards/bid_card.dart';
 import '../../../../core/widgets/cards/proposal_card.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../job_list/data/models/job_model.dart';
 import '../../../job_list/presentation/pages/project_details.dart';
@@ -41,7 +39,7 @@ class _MyProposalsState extends State<MyProposals>
   int selectedIndex = 0;
   late Future<List<BottomNavItem>> navItems;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  
+
   // Auth user for API calls
   final AuthUser _authUser = AuthUser();
 
@@ -70,10 +68,10 @@ class _MyProposalsState extends State<MyProposals>
       final data = response["response"]["data"];
       final list = data["list"] as List;
       final proposals = list.map((e) => ProposalModel.fromJson(e)).toList();
-      
+
       final currentPage = int.tryParse(data["current_page"].toString()) ?? page;
       final totalPages = int.tryParse(data["total_page"].toString()) ?? 1;
-      
+
       return ProposalsResponse(
         proposals: proposals,
         currentPage: currentPage,
@@ -94,7 +92,7 @@ class _MyProposalsState extends State<MyProposals>
   void initState() {
     super.initState();
     _loadProposals();
-    
+
     // Add scroll listener for pagination
     _scrollController.addListener(_scrollListener);
     navItems = buildNavItems();
@@ -109,7 +107,7 @@ class _MyProposalsState extends State<MyProposals>
 
   // Scroll listener to detect when user reaches bottom
   void _scrollListener() {
-    if (_scrollController.position.pixels >= 
+    if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 100) {
       // Load more when 100px from bottom for better UX
       if (!isLoadingMore && hasMoreData) {
@@ -122,7 +120,7 @@ class _MyProposalsState extends State<MyProposals>
     setState(() {
       isLoading = true;
     });
-    
+
     final result = await fetchMyProposals(page: 1);
     setState(() {
       proposals = result.proposals;
@@ -135,15 +133,15 @@ class _MyProposalsState extends State<MyProposals>
 
   Future<void> _loadMoreProposals() async {
     if (isLoadingMore || !hasMoreData) return;
-    
+
     setState(() {
       isLoadingMore = true;
     });
-    
+
     try {
       final nextPage = currentPage + 1;
       final result = await fetchMyProposals(page: nextPage);
-      
+
       setState(() {
         proposals.addAll(result.proposals);
         currentPage = result.currentPage;
@@ -192,9 +190,9 @@ class _MyProposalsState extends State<MyProposals>
                 const SizedBox(width: 12),
 
                 /// Title
-                const Text(
-                  "My Proposals",
-                  style: TextStyle(
+                Text(
+                  t('my_proposals', fallback: "My Proposals"),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
@@ -287,10 +285,10 @@ class _MyProposalsState extends State<MyProposals>
                             ),
                           )
                         else if (proposals.isEmpty)
-                          const Center(
+                          Center(
                             child: Padding(
-                              padding: EdgeInsets.only(top: 50),
-                              child: Text("No proposals found"),
+                              padding: const EdgeInsets.only(top: 50),
+                              child: Text(t('no_proposals_found', fallback: "No proposals found")),
                             ),
                           )
                         else
@@ -304,13 +302,13 @@ class _MyProposalsState extends State<MyProposals>
 
                                 return ProposalCard(
                                   title: item.title,
-                                  posted: "Posted on ${DateFormatter.formatDateTime(item.postedDate)}",
+                                  posted: "${t('posted_on', fallback: "Posted on")} ${DateFormatter.formatDateTime(item.postedDate)}",
                                   date: DateFormatter.formatDateTime(item.bidDate),
 
                                   tag1: item.isHourly
-                                      ? "Hourly"
+                                      ? t('hourly', fallback: "Hourly")
                                       : item.isFixed
-                                      ? "Fixed"
+                                      ? t('fixed', fallback: "Fixed")
                                       : "N/A",
 
                                   tag1Bg: item.isHourly
@@ -325,7 +323,7 @@ class _MyProposalsState extends State<MyProposals>
                                       ? Color(0xFF64BE43)
                                       : Colors.grey,
 
-                                  tag2: isHired ? "Hired" : "Pending",
+                                  tag2: isHired ? t('hired', fallback: "Hired") : t('pending', fallback: "Pending"),
                                   tag2Bg: isHired ? Color(0xFFD7EECE) : Color(0xFFFDE6BF),
                                   tag2Color: isHired ? Color(0xFF64BE43) : Color(0xFFFFA91D),
 
@@ -369,7 +367,7 @@ class _MyProposalsState extends State<MyProposals>
                                   child: Column(
                                     children: [
                                       Text(
-                                        "All $totalPages pages loaded",
+                                        t('all_pages_loaded', fallback: "All $totalPages pages loaded"),
                                         style: const TextStyle(
                                           color: Colors.grey,
                                           fontSize: 14,
@@ -377,7 +375,7 @@ class _MyProposalsState extends State<MyProposals>
                                       ),
                                       const SizedBox(height: 5),
                                       Text(
-                                        "${proposals.length} total proposals",
+                                        "${proposals.length} ${t('total_proposals', fallback: "total proposals")}",
                                         style: const TextStyle(
                                           color: Colors.grey,
                                           fontSize: 12,
@@ -386,7 +384,7 @@ class _MyProposalsState extends State<MyProposals>
                                     ],
                                   ),
                                 ),
-                              
+
                               // Bottom padding
                               const SizedBox(height: 20),
                             ],
@@ -394,7 +392,7 @@ class _MyProposalsState extends State<MyProposals>
                       ],
                     ),
                   ),
-                  
+
                   // Transparent loader overlay at bottom
                   if (isLoadingMore)
                     Positioned(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/introduction/presentation/pages/choose_talent.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/next_button.dart';
@@ -60,7 +61,6 @@ class EvaluateBids extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-
                       onPressed: () async {
                         final prefs = await SharedPreferences.getInstance();
                         await prefs.setBool('onboarding_done', true);
@@ -70,9 +70,9 @@ class EvaluateBids extends StatelessWidget {
                               (route) => false,
                         );
                       },
-                      child: const Text(
-                        "Skip",
-                        style: TextStyle(
+                      child: Text(
+                        t('skip', fallback: "Skip"),
+                        style: const TextStyle(
                           color: Colors.black87,
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
@@ -97,17 +97,17 @@ class EvaluateBids extends StatelessWidget {
 
               /// Title
               RichText(
-                text: const TextSpan(
-                  text: "Evaluate The ",
-                  style: TextStyle(
+                text: TextSpan(
+                  text: t('evaluate_the', fallback: "Evaluate The "),
+                  style: const TextStyle(
                     color: Colors.black,
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),
                   children: [
                     TextSpan(
-                      text: "Bids",
-                      style: TextStyle(
+                      text: t('bids', fallback: "Bids"),
+                      style: const TextStyle(
                         color: Color(0xFF5DBB63),
                         fontWeight: FontWeight.bold,
                       ),
@@ -119,9 +119,9 @@ class EvaluateBids extends StatelessWidget {
               const SizedBox(height: 16),
 
               /// Description
-              const Text(
-                "Compare the various quotations and settle on one who is the best for your job profile. Get info and milestones touched for credibility.",
-                style: TextStyle(
+              Text(
+                t('evaluate_bids_description', fallback: "Compare the various quotations and settle on one who is the best for your job profile. Get info and milestones touched for credibility."),
+                style: const TextStyle(
                   fontSize: 15,
                   color: Colors.black87,
                   height: 1.5,
@@ -144,7 +144,7 @@ class EvaluateBids extends StatelessWidget {
                   ),
                   const Spacer(),
                   NextButton(
-                    text: "Next",
+                    text: t('next', fallback: "Next"),
                     onTap: () {
                       Navigator.push(
                         context,

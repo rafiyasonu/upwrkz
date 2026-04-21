@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 class SendRefundBottomSheet extends StatefulWidget {
   final String disputeAmount;
@@ -47,24 +48,24 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
           widget.onConfirm!();
         }
         Navigator.pop(context);
-        
+
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Refund of ${widget.disputeAmount} sent successfully'),
+            content: Text(t('refund_sent_success', fallback: 'Refund of ${widget.disputeAmount} sent successfully')),
             backgroundColor: Colors.green,
           ),
         );
       } else {
         setState(() {
-          _errorMessage = response["message"] ?? 'Failed to process refund';
+          _errorMessage = response["message"] ?? t('failed_to_process_refund', fallback: 'Failed to process refund');
           _isLoading = false;
         });
       }
     } catch (e) {
       print("Error sending refund: $e");
       setState(() {
-        _errorMessage = 'Network error. Please try again.';
+        _errorMessage = t('network_error', fallback: 'Network error. Please try again.');
         _isLoading = false;
       });
     }
@@ -95,9 +96,9 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Send Refund',
-                    style: TextStyle(
+                  Text(
+                    t('send_refund', fallback: 'Send Refund'),
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: Colors.black,
@@ -109,9 +110,9 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 16),
-              
+
               // Error message
               if (_errorMessage.isNotEmpty)
                 Container(
@@ -136,7 +137,7 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                     ],
                   ),
                 ),
-              
+
               // Warning Section
               Container(
                 padding: const EdgeInsets.all(16),
@@ -151,7 +152,7 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'You are about to send a refund of ${widget.disputeAmount}',
+                        t('refund_warning', fallback: 'You are about to send a refund of ${widget.disputeAmount}'),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
@@ -162,37 +163,37 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                   ],
                 ),
               ),
-              
+
               const SizedBox(height: 20),
-              
+
               // Important Information Section
-              const Text(
-                'Important Information',
-                style: TextStyle(
+              Text(
+                t('important_information', fallback: 'Important Information'),
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: Colors.black,
                 ),
               ),
               const SizedBox(height: 12),
-              
+
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildInfoItem('Refund amount: ${widget.disputeAmount} (full amount)'),
+                  _buildInfoItem(t('refund_amount_info', fallback: 'Refund amount: ${widget.disputeAmount} (full amount)')),
                   const SizedBox(height: 8),
-                  _buildInfoItem('Refunds will be processed within 5-7 business days'),
+                  _buildInfoItem(t('refund_processing_time', fallback: 'Refunds will be processed within 5-7 business days')),
                   const SizedBox(height: 8),
-                  _buildInfoItem('The amount will be deducted from your account balance'),
+                  _buildInfoItem(t('refund_deduction_info', fallback: 'The amount will be deducted from your account balance')),
                   const SizedBox(height: 8),
-                  _buildInfoItem('Once initiated, refunds cannot be cancelled'),
+                  _buildInfoItem(t('refund_cancellation_info', fallback: 'Once initiated, refunds cannot be cancelled')),
                   const SizedBox(height: 8),
-                  _buildInfoItem('Both parties will be notified about the refund'),
+                  _buildInfoItem(t('refund_notification_info', fallback: 'Both parties will be notified about the refund')),
                 ],
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Dispute Amount Summary
               Container(
                 padding: const EdgeInsets.all(16),
@@ -203,9 +204,9 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Total Refund Amount:',
-                      style: TextStyle(
+                    Text(
+                      t('total_refund_amount', fallback: 'Total Refund Amount:'),
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: Colors.black,
@@ -222,9 +223,9 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                   ],
                 ),
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Action Buttons
               Row(
                 children: [
@@ -238,9 +239,9 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(
+                      child: Text(
+                        t('cancel', fallback: 'Cancel'),
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.black,
@@ -261,26 +262,26 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                       ),
                       child: _isLoading
                           ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Confirm Refund',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                          : Text(
+                        t('confirm_refund', fallback: 'Confirm Refund'),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
-              
+
               // Bottom padding for safe area
               const SizedBox(height: 20),
             ],

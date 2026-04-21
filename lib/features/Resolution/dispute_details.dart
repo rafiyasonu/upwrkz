@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'case_chat_bottom_sheet.dart';
 import 'additional_info_bottom_sheet.dart';
 import 'send_refund_bottom_sheet.dart';
@@ -12,11 +13,11 @@ class DisputeDetailsScreen extends StatefulWidget {
 
   const DisputeDetailsScreen({
     Key? key,
-   required this.disputeId, 
-   required  this.contractId, 
+    required this.disputeId,
+    required  this.contractId,
     required this.isApproved,
-    })
-    : super(key: key);
+  })
+      : super(key: key);
 
   @override
   State<DisputeDetailsScreen> createState() => _DisputeDetailsScreenState();
@@ -63,7 +64,7 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
       } else {
         setState(() {
           _errorMessage =
-              response["message"] ?? 'Failed to load dispute details';
+              response["message"] ?? t('failed_to_load_dispute_details', fallback: 'Failed to load dispute details');
           _isLoading = false;
         });
       }
@@ -101,7 +102,7 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
       } else {
         setState(() {
           _errorMessage =
-              response["message"] ?? 'Failed to load dispute details';
+              response["message"] ?? t('failed_to_load_dispute_details', fallback: 'Failed to load dispute details');
           _isLoading = false;
         });
       }
@@ -124,7 +125,7 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
         scrolledUnderElevation: 0,
         toolbarHeight: 40,
         title: Text(
-          'Resolution Center',
+          t('resolution_center', fallback: 'Resolution Center'),
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -137,74 +138,74 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage.isNotEmpty
           ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 64, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text(
-                    _errorMessage,
-                    style: const TextStyle(color: Colors.red),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: _loadDisputeDetails,
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ),
-            )
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: Colors.red),
+            const SizedBox(height: 16),
+            Text(
+              _errorMessage,
+              style: const TextStyle(color: Colors.red),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _loadDisputeDetails,
+              child: Text(t('retry', fallback: 'Retry')),
+            ),
+          ],
+        ),
+      )
           : SingleChildScrollView(
+        child: Column(
+          children: [
+            /// ================= TOP CASES =================
+            if (_steps != null && _steps!.isNotEmpty)
+              SizedBox(
+                height: 120,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  itemCount: _steps!.length,
+                  itemBuilder: (context, index) {
+                    return _buildTopCard(_steps![index], index);
+                  },
+                ),
+              ),
+
+            Padding(
+              padding: const EdgeInsets.all(12),
               child: Column(
                 children: [
-                  /// ================= TOP CASES =================
-                  if (_steps != null && _steps!.isNotEmpty)
-                    SizedBox(
-                      height: 120,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
-                        ),
-                        itemCount: _steps!.length,
-                        itemBuilder: (context, index) {
-                          return _buildTopCard(_steps![index], index);
-                        },
-                      ),
-                    ),
+                  /// ================= CASE DETAILS =================
+                  _caseDetailsCard(),
 
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      children: [
-                        /// ================= CASE DETAILS =================
-                        _caseDetailsCard(),
+                  const SizedBox(height: 12),
 
-                        const SizedBox(height: 12),
+                  /// ================= ACTIONS =================
+                  if (!widget.isApproved) _actionsCard(),
 
-                        /// ================= ACTIONS =================
-                        if (!widget.isApproved) _actionsCard(),
+                  const SizedBox(height: 12),
 
-                        const SizedBox(height: 12),
-
-                        /// ================= CASE COMMUNICATION =================
-                        _caseCommunicationCard(),
-                      ],
-                    ),
-                  ),
+                  /// ================= CASE COMMUNICATION =================
+                  _caseCommunicationCard(),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
     );
   }
 
   /// ================= TOP CASES =================
   Widget _buildTopCard(Map<String, dynamic> step, int index) {
     final stepNumber = step['step']?.toString() ?? (index + 1).toString();
-    final title = step['heading']?.toString() ?? 'Step ${index + 1}';
-    final date = step['date']?.toString() ?? 'No date';
+    final title = step['heading']?.toString() ?? '${t('step', fallback: 'Step')} ${index + 1}';
+    final date = step['date']?.toString() ?? t('no_date', fallback: 'No date');
 
     String formattedDate = date;
     if (date.contains(' ')) {
@@ -229,7 +230,7 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Step $stepNumber',
+            '${t('step', fallback: 'Step')} $stepNumber',
             style: TextStyle(
               fontSize: 12,
               color: step['is_active'] == 1
@@ -269,8 +270,8 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
   /// ================= CASE DETAILS CARD =================
   Widget _caseDetailsCard() {
     final status = _contractDetails?['dispute_status'] == "0"
-        ? "Open"
-        : "Closed";
+        ? t('open', fallback: "Open")
+        : t('closed', fallback: "Closed");
     final statusColor = _contractDetails?['dispute_status'] == "0"
         ? Colors.green
         : Colors.red;
@@ -290,9 +291,9 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Case Details',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  t('case_details', fallback: 'Case Details'),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -314,17 +315,17 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
               ],
             ),
             const SizedBox(height: 20),
-            _detailRow('ID', _contractDetails?['case_number'] ?? 'N/A'),
+            _detailRow(t('id', fallback: 'ID'), _contractDetails?['case_number'] ?? 'N/A'),
             const SizedBox(height: 12),
             _detailRow(
-              'Dispute Amount',
+              t('dispute_amount', fallback: 'Dispute Amount'),
               '₹${_contractDetails?['milestone_amount'] ?? '0.00'}',
             ),
             const SizedBox(height: 12),
-            _detailRow('Role', 'Freelancer'),
+            _detailRow(t('role', fallback: 'Role'), t('freelancer', fallback: 'Freelancer')),
             const SizedBox(height: 12),
             _detailRow(
-              'Created On',
+              t('created_on', fallback: 'Created On'),
               _contractDetails?['dispute_date']?.toString().split(' ').first ??
                   '2026-01-22',
             ),
@@ -355,8 +356,8 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
             icon: Icons.reply,
             iconBg: Colors.green.withOpacity(0.1),
             iconColor: Colors.green,
-            title: 'Send Refund',
-            subtitle: 'Initiate refund to buyer',
+            title: t('send_refund', fallback: 'Send Refund'),
+            subtitle: t('initiate_refund', fallback: 'Initiate refund to buyer'),
             onTap: () => _showSendRefundBottomSheet(context),
           ),
           Divider(height: 1, color: Colors.grey.shade200),
@@ -364,8 +365,8 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
             icon: Icons.info_outline,
             iconBg: Colors.orange.withOpacity(0.1),
             iconColor: Colors.orange,
-            title: 'Additional Information',
-            subtitle: 'Submit more evidence or details',
+            title: t('additional_information', fallback: 'Additional Information'),
+            subtitle: t('submit_more_evidence', fallback: 'Submit more evidence or details'),
             onTap: () => _showAdditionalInfoBottomSheet(context),
           ),
         ],
@@ -417,9 +418,9 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
                 color: Colors.green.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Text(
-                '● Chat Active • 48h 30m remaining',
-                style: TextStyle(
+              child: Text(
+                t('chat_active', fallback: '● Chat Active • 48h 30m remaining'),
+                style: const TextStyle(
                   color: Colors.green,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -449,7 +450,7 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'otherPartyName',
+                          t('other_party_name', fallback: 'Other Party Name'),
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
@@ -457,7 +458,7 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'otherPartyRole',
+                          t('other_party_role', fallback: 'Other Party Role'),
                           style: const TextStyle(
                             fontSize: 12,
                             color: Colors.grey,
@@ -465,7 +466,7 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Offer: ₹${_contractDetails?['milestone_amount'] ?? '0.00'} | ₹0.00',
+                          '${t('offer', fallback: 'Offer')}: ₹${_contractDetails?['milestone_amount'] ?? '0.00'} | ₹0.00',
                           style: const TextStyle(
                             fontSize: 12,
                             color: Colors.orange,
@@ -487,9 +488,9 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
               child: ElevatedButton.icon(
                 onPressed: () => _showChatBottomSheet(context),
                 icon: const Icon(Icons.chat, color: Colors.white, size: 20),
-                label: const Text(
-                  'Go to Chat',
-                  style: TextStyle(fontSize: 16, color: Colors.white),
+                label: Text(
+                  t('go_to_chat', fallback: 'Go to Chat'),
+                  style: const TextStyle(fontSize: 16, color: Colors.white),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -570,76 +571,76 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
     );
   }
 
-void _showChatBottomSheet(BuildContext context) {
-  // Get the submission array from case details
-  final submissions = _CaseDetails?['submission'] as List<dynamic>?;
-  final contractDetails = _CaseDetails;
-  final otherParty = _contractDetails?['owner'] ?? _contractDetails?['contractor'];
-  final otherPartyName = otherParty?['member_name'] ?? 'Unknown';
-  final otherPartyRole = otherParty == _contractDetails?['owner'] 
-      ? 'Client' 
-      : 'Freelancer';
+  void _showChatBottomSheet(BuildContext context) {
+    // Get the submission array from case details
+    final submissions = _CaseDetails?['submission'] as List<dynamic>?;
+    final contractDetails = _CaseDetails;
+    final otherParty = _contractDetails?['owner'] ?? _contractDetails?['contractor'];
+    final otherPartyName = otherParty?['member_name'] ?? t('unknown', fallback: 'Unknown');
+    final otherPartyRole = otherParty == _contractDetails?['owner']
+        ? t('client', fallback: 'Client')
+        : t('freelancer', fallback: 'Freelancer');
 
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.only(
-        topLeft: Radius.circular(20),
-        topRight: Radius.circular(20),
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
       ),
-    ),
-    builder: (context) => CaseChatBottomSheet(
-      caseId: widget.disputeId,
-      submissions: submissions ?? [], // Pass all submissions
-      contractDetails: contractDetails,
-      disputeAmount: '₹${_contractDetails?['milestone_amount'] ?? '0.00'}',
-    ),
-  );
-}
+      builder: (context) => CaseChatBottomSheet(
+        caseId: widget.disputeId,
+        submissions: submissions ?? [], // Pass all submissions
+        contractDetails: contractDetails,
+        disputeAmount: '₹${_contractDetails?['milestone_amount'] ?? '0.00'}',
+      ),
+    );
+  }
 
-void _showAdditionalInfoBottomSheet(BuildContext context) {
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.only(
-        topLeft: Radius.circular(20),
-        topRight: Radius.circular(20),
+  void _showAdditionalInfoBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
       ),
-    ),
-    builder: (context) => AdditionalInfoBottomSheet(
-      milestoneId: widget.disputeId,
-      contractId: _contractDetails?['contract_id'] ?? '', // Use contract_id from contract details
-    ),
-  ).then((success) {
-    if (success == true) {
-      // Refresh the data if submission was successful
-      _loadCaseCommunicationDetails();
-    }
-  });
-}
-void _showSendRefundBottomSheet(BuildContext context) {
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.only(
-        topLeft: Radius.circular(20),
-        topRight: Radius.circular(20),
+      builder: (context) => AdditionalInfoBottomSheet(
+        milestoneId: widget.disputeId,
+        contractId: _contractDetails?['contract_id'] ?? '', // Use contract_id from contract details
       ),
-    ),
-    builder: (context) => SendRefundBottomSheet(
-      disputeAmount: '₹${_contractDetails?['milestone_amount'] ?? '0.00'}',
-      milestoneId: widget.disputeId,
-      contractId: widget.contractId,
-      onConfirm: () {
-        print('Refund initiated');
-      },
-    ),
-  );
-}
+    ).then((success) {
+      if (success == true) {
+        // Refresh the data if submission was successful
+        _loadCaseCommunicationDetails();
+      }
+    });
+  }
+  void _showSendRefundBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+      ),
+      builder: (context) => SendRefundBottomSheet(
+        disputeAmount: '₹${_contractDetails?['milestone_amount'] ?? '0.00'}',
+        milestoneId: widget.disputeId,
+        contractId: widget.contractId,
+        onConfirm: () {
+          print('Refund initiated');
+        },
+      ),
+    );
+  }
 }

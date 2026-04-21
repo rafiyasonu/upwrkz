@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/about.dart';
 
@@ -51,13 +52,13 @@ class _UploadProfileState extends State<UploadProfile> {
       compressQuality: 90,
       uiSettings: [
         AndroidUiSettings(
-          toolbarTitle: 'Crop Photo',
+          toolbarTitle: t('crop_photo', fallback: 'Crop Photo'),
           toolbarColor: AppColors.primary,
           toolbarWidgetColor: Colors.white,
           lockAspectRatio: true,
         ),
         IOSUiSettings(
-          title: 'Crop Photo',
+          title: t('crop_photo', fallback: 'Crop Photo'),
           aspectRatioLockEnabled: true,
         ),
       ],
@@ -99,7 +100,7 @@ class _UploadProfileState extends State<UploadProfile> {
         response["response"]["data"]["attachment"]["logo"];
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Profile photo uploaded",
+          SnackBar(content: Text(t('profile_photo_uploaded', fallback: "Profile photo uploaded"),
               style: const TextStyle(color: Colors.white)),
             backgroundColor: AppColors.primary,
           ),
@@ -109,7 +110,7 @@ class _UploadProfileState extends State<UploadProfile> {
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Error uploading photo",
+        SnackBar(content: Text(t('error_uploading_photo', fallback: "Error uploading photo"),
             style: const TextStyle(color: Colors.white)),
           backgroundColor: Colors.red,
         ),
@@ -140,7 +141,7 @@ class _UploadProfileState extends State<UploadProfile> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo),
-              title: const Text("Gallery"),
+              title: Text(t('gallery', fallback: "Gallery")),
               onTap: () {
                 Navigator.pop(context);
                 chooseAndUpload(ImageSource.gallery);
@@ -148,7 +149,7 @@ class _UploadProfileState extends State<UploadProfile> {
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt),
-              title: const Text("Camera"),
+              title: Text(t('camera', fallback: "Camera")),
               onTap: () {
                 Navigator.pop(context);
                 chooseAndUpload(ImageSource.camera);
@@ -173,9 +174,9 @@ class _UploadProfileState extends State<UploadProfile> {
               /// TOP BAR
               Row(
                 children: [
-                  const Text(
-                    "Upload Profile Picture",
-                    style: TextStyle(
+                  Text(
+                    t('upload_profile_picture', fallback: "Upload Profile Picture"),
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
                     ),
@@ -369,9 +370,9 @@ class _UploadProfileState extends State<UploadProfile> {
 
                       const SizedBox(height: 10),
 
-                      const Text(
-                        "Add your Photo (Optional)",
-                        style: TextStyle(
+                      Text(
+                        t('add_your_photo_optional', fallback: "Add your Photo (Optional)"),
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
                         ),
@@ -388,7 +389,7 @@ class _UploadProfileState extends State<UploadProfile> {
       bottomNavigationBar:  Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: "Continue",
+          title: t('continue', fallback: "Continue"),
           onTap: () {
             // Always allow continuing, even without photo
             Navigator.push(

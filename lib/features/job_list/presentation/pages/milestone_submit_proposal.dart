@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/textfields/pill_dropdown_field.dart';
 
 import '../../../../core/widgets/sidebar/sidebar.dart';
@@ -20,20 +21,20 @@ class SendProposal extends StatefulWidget {
 class _SendProposalState extends State<SendProposal> {
   // ---------------- MAPS ----------------
   Map<String, String> jobTypeMap = {
-    "0": "Milestone",
-    "1": "Project",
+    "0": t('milestone', fallback: "Milestone"),
+    "1": t('project', fallback: "Project"),
   };
 
   Map<String, String> timelineMap = {
-    "0": "Select Timeline",
+    "0": t('select_timeline', fallback: "Select Timeline"),
   };
 
   // ---------------- VALUES ----------------
-  String jobTypeValue = "Milestone";
+  String jobTypeValue = t('milestone', fallback: "Milestone");
   String jobTypeKey = "0";
   bool isByMilestone = true;
 
-  String timelineValue = "Select Timeline";
+  String timelineValue = t('select_timeline', fallback: "Select Timeline");
   String timelineKey = "0";
 
   DateTime? selectedDate;
@@ -128,7 +129,7 @@ class _SendProposalState extends State<SendProposal> {
 
             // Update timeline dropdown from all_duration
             if (data["all_duration"] != null && data["all_duration"] is Map) {
-              timelineMap = {"0": "Select Timeline"};
+              timelineMap = {"0": t('select_timeline', fallback: "Select Timeline")};
 
               final durationData = Map<String, dynamic>.from(data["all_duration"]);
 
@@ -150,7 +151,7 @@ class _SendProposalState extends State<SendProposal> {
                 } else {
                   // Fallback: use first available option
                   timelineValue = timelineMap.values.firstWhere(
-                        (value) => value != "Select Timeline",
+                        (value) => value != t('select_timeline', fallback: "Select Timeline"),
                     orElse: () => timelineMap["0"]!,
                   );
                   timelineKey = timelineMap.entries.firstWhere(
@@ -215,12 +216,12 @@ class _SendProposalState extends State<SendProposal> {
     if (bidDetails!["bid_amount"] != null) {
       final amount = bidDetails!["bid_amount"].toString();
       if (bidDetails!["bid_by_project"] == "1") {
-        jobTypeValue = "Project";
+        jobTypeValue = t('project', fallback: "Project");
         jobTypeKey = "1";
         isByMilestone = false;
       } else {
         bidAmountCtrl.text = amount;
-        jobTypeValue = "Milestone";
+        jobTypeValue = t('milestone', fallback: "Milestone");
         jobTypeKey = "0";
         isByMilestone = true;
       }
@@ -305,15 +306,15 @@ class _SendProposalState extends State<SendProposal> {
           // _showSuccess("File uploaded successfully");
           return true;
         } else {
-          _showError("Invalid upload response format");
+          _showError(t('invalid_upload_response', fallback: "Invalid upload response format"));
           return false;
         }
       } else {
-        _showError("Upload failed: ${response?["message"] ?? "Unknown error"}");
+        _showError(t('upload_failed', fallback: "Upload failed: ${response?["message"] ?? "Unknown error"}"));
         return false;
       }
     } catch (e) {
-      _showError("Upload error: $e");
+      _showError(t('upload_error', fallback: "Upload error: $e"));
       return false;
     }
   }
@@ -337,7 +338,7 @@ class _SendProposalState extends State<SendProposal> {
     });
 
     if (successCount > 0) {
-      _showSuccess("$successCount file(s) uploaded successfully!");
+      _showSuccess(t('files_uploaded_success', fallback: "$successCount file(s) uploaded successfully!"));
     }
   }
 
@@ -352,12 +353,12 @@ class _SendProposalState extends State<SendProposal> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text("Remove File?"),
-            content: Text("Are you sure you want to remove ${file["original_name"]} from this proposal?"),
+            title: Text(t('remove_file', fallback: "Remove File?")),
+            content: Text(t('confirm_remove_file', fallback: "Are you sure you want to remove ${file["original_name"]} from this proposal?")),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text("Cancel"),
+                child: Text(t('cancel', fallback: "Cancel")),
               ),
               TextButton(
                 onPressed: () {
@@ -365,9 +366,9 @@ class _SendProposalState extends State<SendProposal> {
                     uploadedFiles.removeAt(index);
                   });
                   Navigator.pop(context);
-                  _showSuccess("File removed from proposal");
+                  _showSuccess(t('file_removed_from_proposal', fallback: "File removed from proposal"));
                 },
-                child: const Text("Remove", style: TextStyle(color: Colors.red)),
+                child: Text(t('remove', fallback: "Remove"), style: const TextStyle(color: Colors.red)),
               ),
             ],
           ),
@@ -377,7 +378,7 @@ class _SendProposalState extends State<SendProposal> {
         setState(() {
           uploadedFiles.removeAt(index);
         });
-        _showSuccess("File removed");
+        _showSuccess(t('file_removed', fallback: "File removed"));
       }
     }
   }
@@ -466,9 +467,9 @@ class _SendProposalState extends State<SendProposal> {
                     Navigator.pop(context);
                   }
                 },
-                child: const Text(
-                  "OK",
-                  style: TextStyle(
+                child: Text(
+                  t('ok', fallback: "OK"),
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -534,7 +535,7 @@ class _SendProposalState extends State<SendProposal> {
 
                   // Title
                   Text(
-                    editIndex != null ? "Edit Milestone" : "Add Milestone",
+                    editIndex != null ? t('edit_milestone', fallback: "Edit Milestone") : t('add_milestone', fallback: "Add Milestone"),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -554,7 +555,7 @@ class _SendProposalState extends State<SendProposal> {
                       maxLines: 5,
                       textAlignVertical: TextAlignVertical.top,
                       decoration: InputDecoration(
-                        hintText: "Write about yourself",
+                        hintText: t('write_about_yourself', fallback: "Write about yourself"),
                         hintStyle: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -623,11 +624,11 @@ class _SendProposalState extends State<SendProposal> {
                                 Expanded(
                                   child: Text(
                                     _milestoneDate == null
-                                        ? "Date"
+                                        ? t('date', fallback: "Date")
                                         : "${_milestoneDate!.day.toString().padLeft(2, '0')} ${_getMonthAbbr(_milestoneDate!.month)} ${_milestoneDate!.year}",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13
                                     ),
                                   ),
                                 ),
@@ -654,9 +655,9 @@ class _SendProposalState extends State<SendProposal> {
                           child: TextField(
                             controller: _milestoneAmountCtrl,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            decoration: const InputDecoration(
-                              hintText: "Amount",
-                              hintStyle: TextStyle(    fontWeight: FontWeight.w600,
+                            decoration: InputDecoration(
+                              hintText: t('amount', fallback: "Amount"),
+                              hintStyle: const TextStyle(    fontWeight: FontWeight.w600,
                                   fontSize: 13),
                               border: InputBorder.none,
                             ),
@@ -674,15 +675,15 @@ class _SendProposalState extends State<SendProposal> {
                     child: ElevatedButton(
                       onPressed: () {
                         if (_milestoneDescCtrl.text.isEmpty) {
-                          _showError("Please enter milestone description");
+                          _showError(t('please_enter_milestone_description', fallback: "Please enter milestone description"));
                           return;
                         }
                         if (_milestoneAmountCtrl.text.isEmpty) {
-                          _showError("Please enter milestone amount");
+                          _showError(t('please_enter_milestone_amount', fallback: "Please enter milestone amount"));
                           return;
                         }
                         if (_milestoneDate == null) {
-                          _showError("Please select due date");
+                          _showError(t('please_select_due_date', fallback: "Please select due date"));
                           return;
                         }
 
@@ -712,9 +713,9 @@ class _SendProposalState extends State<SendProposal> {
                           borderRadius: BorderRadius.circular(30),
                         ),
                       ),
-                      child: const Text(
-                        "Save",
-                        style: TextStyle(
+                      child: Text(
+                        t('save', fallback: "Save"),
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -799,9 +800,9 @@ class _SendProposalState extends State<SendProposal> {
                 const SizedBox(width: 12),
 
                 /// Title
-                const Text(
-                  "Send Proposal",
-                  style: TextStyle(
+                Text(
+                  t('send_proposal', fallback: "Send Proposal"),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
@@ -862,7 +863,7 @@ class _SendProposalState extends State<SendProposal> {
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    "Congratulations! You have been hired for this project.",
+                                    t('congratulations_hired', fallback: "Congratulations! You have been hired for this project."),
                                     style: TextStyle(
                                       color: Colors.green[800],
                                       fontWeight: FontWeight.w600,
@@ -879,9 +880,9 @@ class _SendProposalState extends State<SendProposal> {
                       // Hide Payment Type section for hourly projects
                       if (widget.isHourly != true) ...[
                         // Payment Type Section
-                        const Text(
-                          "Payment Type",
-                          style: TextStyle(
+                        Text(
+                          t('payment_type', fallback: "Payment Type"),
+                          style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
@@ -893,8 +894,8 @@ class _SendProposalState extends State<SendProposal> {
                           children: [
                             Expanded(
                               child: _buildRadioTile(
-                                title: "Milestone",
-                                value: "Milestone",
+                                title: t('milestone', fallback: "Milestone"),
+                                value: t('milestone', fallback: "Milestone"),
                                 groupValue: jobTypeValue,
                                 onChanged: (v) {
                                   setState(() {
@@ -919,8 +920,8 @@ class _SendProposalState extends State<SendProposal> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: _buildRadioTile(
-                                title: "Project",
-                                value: "Project",
+                                title: t('project', fallback: "Project"),
+                                value: t('project', fallback: "Project"),
                                 groupValue: jobTypeValue,
                                 onChanged: (v) {
                                   setState(() {
@@ -954,8 +955,8 @@ class _SendProposalState extends State<SendProposal> {
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           enabled: !isHired,
                           decoration: InputDecoration(
-                            hintText: "Enter your hourly rate",
-                            hintStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                            hintText: t('enter_hourly_rate', fallback: "Enter your hourly rate"),
+                            hintStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(13),
                             ),
@@ -999,7 +1000,7 @@ class _SendProposalState extends State<SendProposal> {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  "Add Milestone",
+                                  t('add_milestone', fallback: "Add Milestone"),
                                   style: TextStyle(
                                     color: isHired ? Colors.grey : Colors.grey.shade700,
                                     fontSize: 14,
@@ -1031,9 +1032,9 @@ class _SendProposalState extends State<SendProposal> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                "Bid Amount",
-                                style: TextStyle(fontWeight: FontWeight.w600),
+                              Text(
+                                t('bid_amount', fallback: "Bid Amount"),
+                                style: const TextStyle(fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(height: 8),
                               TextField(
@@ -1041,7 +1042,7 @@ class _SendProposalState extends State<SendProposal> {
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 enabled: !isHired,
                                 decoration: InputDecoration(
-                                  hintText: "Enter total bid amount",
+                                  hintText: t('enter_total_bid_amount', fallback: "Enter total bid amount"),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide.none,
@@ -1103,9 +1104,9 @@ class _SendProposalState extends State<SendProposal> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    "Billing Summary",
-                                    style: TextStyle(
+                                  Text(
+                                    t('billing_summary', fallback: "Billing Summary"),
+                                    style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -1115,19 +1116,19 @@ class _SendProposalState extends State<SendProposal> {
                                   // Project Price / Hourly Rate
                                   if (widget.isHourly == true) ...[
                                     _buildBillingRow(
-                                      title: "Hourly Rate",
+                                      title: t('hourly_rate', fallback: "Hourly Rate"),
                                       amount: "\$${projectPrice.toStringAsFixed(2)} /hr",
                                     ),
                                   ] else ...[
                                     _buildBillingRow(
-                                      title: "Project Price",
+                                      title: t('project_price', fallback: "Project Price"),
                                       amount: "\$${projectPrice.toStringAsFixed(2)}",
                                     ),
                                   ],
                                   const SizedBox(height: 4),
                                   if (widget.isHourly == true)
                                     Text(
-                                      "Total amount the client will see on your proposal",
+                                      t('total_amount_client_will_see', fallback: "Total amount the client will see on your proposal"),
                                       style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey[600],
@@ -1136,7 +1137,7 @@ class _SendProposalState extends State<SendProposal> {
                                     )
                                   else
                                     Text(
-                                      "This includes all milestones, and is the amount your client will see",
+                                      t('total_amount_client_will_see_milestone', fallback: "This includes all milestones, and is the amount your client will see"),
                                       style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey[600],
@@ -1148,7 +1149,7 @@ class _SendProposalState extends State<SendProposal> {
 
                                   // Service Fee
                                   _buildBillingRow(
-                                    title: "10% Service Fee",
+                                    title: t('service_fee', fallback: "10% Service Fee"),
                                     amount: "\$${serviceFee.toStringAsFixed(2)}${widget.isHourly == true ? ' /hr' : ''}",
                                     amountColor: Colors.red,
                                   ),
@@ -1157,7 +1158,7 @@ class _SendProposalState extends State<SendProposal> {
 
                                   // Earnings
                                   _buildBillingRow(
-                                    title: widget.isHourly == true ? "You'll Receive" : "Earnings",
+                                    title: widget.isHourly == true ? t('you_will_receive', fallback: "You'll Receive") : t('earnings', fallback: "Earnings"),
                                     amount: "\$${earnings.toStringAsFixed(2)}${widget.isHourly == true ? ' /hr' : ''}",
                                     isBold: true,
                                     amountColor: Colors.green,
@@ -1165,8 +1166,8 @@ class _SendProposalState extends State<SendProposal> {
                                   const SizedBox(height: 4),
                                   Text(
                                     widget.isHourly == true
-                                        ? "The estimated amount you'll receive after service fees"
-                                        : "Your estimated payment, after service fees",
+                                        ? t('estimated_amount_after_service_fee', fallback: "The estimated amount you'll receive after service fees")
+                                        : t('estimated_payment_after_service_fee', fallback: "Your estimated payment, after service fees"),
                                     style: TextStyle(
                                         fontSize: 12,
                                         color: Colors.grey[600],
@@ -1218,8 +1219,8 @@ class _SendProposalState extends State<SendProposal> {
                           expands: true,
                           enabled: !isHired,
                           decoration: InputDecoration(
-                            hintText: "Describe your proposal...",
-                            hintStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                            hintText: t('describe_proposal', fallback: "Describe your proposal..."),
+                            hintStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                             border: InputBorder.none,
                             contentPadding: const EdgeInsetsGeometry.fromSTEB(18, 10, 18, 15),
                           ),
@@ -1242,9 +1243,9 @@ class _SendProposalState extends State<SendProposal> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                "Questions & Answers",
-                                style: TextStyle(
+                              Text(
+                                t('questions_answers', fallback: "Questions & Answers"),
+                                style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1253,7 +1254,7 @@ class _SendProposalState extends State<SendProposal> {
                               ...projectQuestions.asMap().entries.map((entry) {
                                 final index = entry.key;
                                 final question = entry.value;
-                                final questionText = question["question_title"]?.toString() ?? "Question ${index + 1}";
+                                final questionText = question["question_title"]?.toString() ?? "${t('question', fallback: "Question")} ${index + 1}";
                                 final questionId = question["question_id"]?.toString() ?? questionText;
 
                                 return Padding(
@@ -1284,8 +1285,8 @@ class _SendProposalState extends State<SendProposal> {
                                           maxLines: 3,
                                           enabled: !isHired,
                                           decoration: InputDecoration(
-                                            hintText: "Type your answer here...",
-                                            hintStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                            hintText: t('type_answer_here', fallback: "Type your answer here..."),
+                                            hintStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                                             border: InputBorder.none,
                                             contentPadding: const EdgeInsets.all(10),
                                           ),
@@ -1339,14 +1340,14 @@ class _SendProposalState extends State<SendProposal> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            "Project Attachment",
+                                            t('project_attachment', fallback: "Project Attachment"),
                                             style: TextStyle(
                                               color: isHired ? Colors.grey : Colors.black,
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                           Text(
-                                            "Upload File",
+                                            t('upload_file', fallback: "Upload File"),
                                             style: TextStyle(
                                                 color: isHired ? Colors.grey : Colors.black,
                                                 fontWeight: FontWeight.w500,
@@ -1392,7 +1393,7 @@ class _SendProposalState extends State<SendProposal> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            file["original_name"]?.toString() ?? "File ${index + 1}",
+                                            file["original_name"]?.toString() ?? "${t('file', fallback: "File")} ${index + 1}",
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
@@ -1403,8 +1404,8 @@ class _SendProposalState extends State<SendProposal> {
                                           const SizedBox(height: 2),
                                           Text(
                                             isExistingFile
-                                                ? "Existing file"
-                                                : "Newly uploaded",
+                                                ? t('existing_file', fallback: "Existing file")
+                                                : t('newly_uploaded', fallback: "Newly uploaded"),
                                             style: TextStyle(
                                               fontSize: 10,
                                               color: Colors.grey[600],
@@ -1447,7 +1448,7 @@ class _SendProposalState extends State<SendProposal> {
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      "Uploading ${attachments.length} file(s)...",
+                                      t('uploading_files_count', fallback: "Uploading ${attachments.length} file(s)..."),
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: Colors.blue[800],
@@ -1510,7 +1511,7 @@ class _SendProposalState extends State<SendProposal> {
               ),
             ),
             child: Text(
-              isEditingExistingBid ? "Update Proposal" : "Submit Proposal",
+              isEditingExistingBid ? t('update_proposal', fallback: "Update Proposal") : t('submit_proposal', fallback: "Submit Proposal"),
             ),
           ),
         ),
@@ -1524,7 +1525,7 @@ class _SendProposalState extends State<SendProposal> {
   Future<void> submitProposal() async {
     // Don't allow submission if hired
     if (isHired) {
-      _showError("You have already been hired for this project");
+      _showError(t('already_hired_error', fallback: "You have already been hired for this project"));
       return;
     }
 
@@ -1537,7 +1538,7 @@ class _SendProposalState extends State<SendProposal> {
     // For hourly projects, we only need to validate bid amount
     if (widget.isHourly == true) {
       if (bidAmountCtrl.text.isEmpty) {
-        _showError("Please enter your hourly rate");
+        _showError(t('please_enter_hourly_rate', fallback: "Please enter your hourly rate"));
         return;
       }
       print("Hourly Rate: ${bidAmountCtrl.text}");
@@ -1545,7 +1546,7 @@ class _SendProposalState extends State<SendProposal> {
       // Non-hourly projects
       if (isByMilestone) {
         if (milestones.isEmpty) {
-          _showError("Please add at least one milestone");
+          _showError(t('please_add_milestone', fallback: "Please add at least one milestone"));
           return;
         }
 
@@ -1560,7 +1561,7 @@ class _SendProposalState extends State<SendProposal> {
         }
 
         if (hasEmptyMilestone) {
-          _showError("Please fill all milestone details");
+          _showError(t('please_fill_milestone_details', fallback: "Please fill all milestone details"));
           return;
         }
 
@@ -1574,7 +1575,7 @@ class _SendProposalState extends State<SendProposal> {
       } else {
         // By Project
         if (bidAmountCtrl.text.isEmpty) {
-          _showError("Please enter bid amount");
+          _showError(t('please_enter_bid_amount', fallback: "Please enter bid amount"));
           return;
         }
         print("Bid Amount: ${bidAmountCtrl.text}");
@@ -1582,20 +1583,20 @@ class _SendProposalState extends State<SendProposal> {
     }
 
     if (timelineKey == "0" && (!isEditingExistingBid || bidDetails?["bid_duration"] == null) && widget.isHourly != true) {
-      _showError("Please select a timeline");
+      _showError(t('please_select_timeline', fallback: "Please select a timeline"));
       return;
     }
     print("Timeline Key: $timelineKey");
     print("Timeline Value: $timelineValue");
 
     if ((projectOptions?["project_is_cover_required"] == "1") && coverCtrl.text.isEmpty) {
-      _showError("Cover letter is required");
+      _showError(t('cover_letter_required', fallback: "Cover letter is required"));
       return;
     }
     print("Cover Letter Length: ${coverCtrl.text.length}");
 
     if (isUploading) {
-      _showError("Please wait for files to finish uploading");
+      _showError(t('wait_for_upload', fallback: "Please wait for files to finish uploading"));
       return;
     }
 
@@ -1744,10 +1745,10 @@ class _SendProposalState extends State<SendProposal> {
       if (response is Map<String, dynamic> && response["status"] == 1) {
         // Show success modal instead of just snackbar
         _showSuccessModal(
-          isEditingExistingBid ? "Proposal Updated!" : "Proposal Submitted!",
+          isEditingExistingBid ? t('proposal_updated', fallback: "Proposal Updated!") : t('proposal_submitted', fallback: "Proposal Submitted!"),
           isEditingExistingBid
-              ? "Your proposal has been successfully updated."
-              : "Your proposal has been successfully submitted to the client.",
+              ? t('proposal_updated_message', fallback: "Your proposal has been successfully updated.")
+              : t('proposal_submitted_message', fallback: "Your proposal has been successfully submitted to the client."),
         );
       } else {
         // Get error message from different possible locations
@@ -1755,7 +1756,7 @@ class _SendProposalState extends State<SendProposal> {
             response["error"]?.toString() ??
             response["response"]?["message"]?.toString() ??
             response["response"]?["errors"]?.toString() ??
-            "Failed to submit proposal";
+            t('failed_to_submit_proposal', fallback: "Failed to submit proposal");
 
         // Parse errors array if present
         if (response["response"]?["errors"] != null && response["response"]["errors"] is List) {
@@ -1769,7 +1770,7 @@ class _SendProposalState extends State<SendProposal> {
         print("Full error response: ${response["response"]}");
 
         // Show more detailed error message
-        _showError("Submission Failed: $errorMessage");
+        _showError("${t('submission_failed', fallback: "Submission Failed")}: $errorMessage");
       }
 
     } catch (e) {
@@ -1778,7 +1779,7 @@ class _SendProposalState extends State<SendProposal> {
       });
       print("Exception in submitProposal: $e");
       print("Stack trace: ${StackTrace.current}");
-      _showError("Error submitting proposal: $e");
+      _showError("${t('error_submitting_proposal', fallback: "Error submitting proposal")}: $e");
     }
   }
 
@@ -1880,7 +1881,7 @@ class _SendProposalState extends State<SendProposal> {
               Text(
                 milestone["desc"].text.isNotEmpty
                     ? milestone["desc"].text
-                    : "Milestone ${index + 1}",
+                    : "${t('milestone', fallback: "Milestone")} ${index + 1}",
                 style: const TextStyle(
                   fontWeight: FontWeight.w500,
                   fontSize: 14,
@@ -1915,7 +1916,7 @@ class _SendProposalState extends State<SendProposal> {
                   Text(
                     milestone["date"] != null
                         ? "${milestone["date"]!.day.toString().padLeft(2, '0')} ${_getMonthAbbr(milestone["date"]!.month)} ${milestone["date"]!.year}"
-                        : "No date",
+                        : t('no_date', fallback: "No date"),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,

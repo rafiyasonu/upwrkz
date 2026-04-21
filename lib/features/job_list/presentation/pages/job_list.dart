@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
@@ -144,7 +145,7 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
         return true;
       },
       child: Scaffold(
-          backgroundColor: Color(0xFFF6F4F1),
+        backgroundColor: Color(0xFFF6F4F1),
 
         body: Column(
           children: [
@@ -170,9 +171,9 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                   const SizedBox(width: 12),
 
                   /// Title
-                  const Text(
-                    "Jobs",
-                    style: TextStyle(
+                  Text(
+                    t('jobs', fallback: "Jobs"),
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -247,8 +248,8 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                     Expanded(
                       child: TextField(
                         controller: searchCtrl,
-                        decoration: const InputDecoration(
-                          hintText: "Search Jobs...",
+                        decoration: InputDecoration(
+                          hintText: t('search_jobs', fallback: "Search Jobs..."),
                           border: InputBorder.none,
                         ),
                         onChanged: (value) {
@@ -292,7 +293,7 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                   ),
                 )
                     : jobs.isEmpty
-                    ? const Center(child: Text("No jobs found"))
+                    ? Center(child: Text(t('no_jobs_found', fallback: "No jobs found")))
                     : ListView.separated(
                   controller: _scrollController,
                   itemCount: jobs.length + (hasMore ? 1 : 0),
@@ -378,11 +379,11 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                                       ),
 
                                       /// title
-                                      const Align(
+                                      Align(
                                         alignment: Alignment.centerLeft,
                                         child: Text(
-                                          "Sort",
-                                          style: TextStyle(
+                                          t('sort', fallback: "Sort"),
+                                          style: const TextStyle(
                                             fontSize: 18,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -396,16 +397,16 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                                       /// Relevance
                                       Theme(
                                         data: Theme.of(context).copyWith(
-                                          unselectedWidgetColor: const Color(0xFF64BE43) // inactive radio color
+                                            unselectedWidgetColor: const Color(0xFF64BE43) // inactive radio color
                                         ),
                                         child: Column(
                                           children: [
                                             RadioListTile<String>(
-                                              value: "Relevance",
+                                              value: t('relevance', fallback: "Relevance"),
                                               groupValue: tempSort,
                                               activeColor: const Color(0xFF64BE43),
-                                              title: const Text("Relevance",
-                                              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                              title: Text(t('relevance', fallback: "Relevance"),
+                                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
                                               onChanged: (v) {
                                                 setModalState(() {
                                                   tempSort = v!;
@@ -415,11 +416,11 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
 
                                             /// Newest
                                             RadioListTile<String>(
-                                              value: "Newest",
+                                              value: t('newest', fallback: "Newest"),
                                               groupValue: tempSort,
                                               activeColor: const Color(0xFF64BE43),
-                                              title: const Text("Newest",
-                                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                              title: Text(t('newest', fallback: "Newest"),
+                                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
                                               onChanged: (v) {
                                                 setModalState(() {
                                                   tempSort = v!;
@@ -429,11 +430,11 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
 
                                             /// Oldest
                                             RadioListTile<String>(
-                                              value: "Oldest",
+                                              value: t('oldest', fallback: "Oldest"),
                                               groupValue: tempSort,
                                               activeColor: const Color(0xFF64BE43),
-                                              title: const Text("Oldest",
-                                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                              title: Text(t('oldest', fallback: "Oldest"),
+                                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
                                               onChanged: (v) {
                                                 setModalState(() {
                                                   tempSort = v!;
@@ -462,9 +463,9 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                                           onPressed: () {
                                             Navigator.pop(context, tempSort);
                                           },
-                                          child: const Text(
-                                            "Apply",
-                                            style: TextStyle(
+                                          child: Text(
+                                            t('apply', fallback: "Apply"),
+                                            style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 16,
                                               fontWeight: FontWeight.w600,
@@ -484,11 +485,11 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                           setState(() {
                             selectedSortLabel = value;
 
-                            if (value == "Relevance") {
+                            if (value == t('relevance', fallback: "Relevance")) {
                               selectedOrderBy = "default";
-                            } else if (value == "Newest") {
+                            } else if (value == t('newest', fallback: "Newest")) {
                               selectedOrderBy = "latest";
-                            } else if (value == "Oldest") {
+                            } else if (value == t('oldest', fallback: "Oldest")) {
                               selectedOrderBy = "old";
                             }
 
@@ -505,12 +506,12 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                           });
                         }
                       },
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.swap_vert),
-                          SizedBox(width: 6),
-                          Text("Sort By"),
+                          const Icon(Icons.swap_vert),
+                          const SizedBox(width: 6),
+                          Text(t('sort_by', fallback: "Sort By")),
                         ],
                       ),
                     ),
@@ -522,12 +523,12 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                   Expanded(
                     child: InkWell(
                       onTap: _openFilterSheet,
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.tune),
-                          SizedBox(width: 6),
-                          Text("Filter"),
+                          const Icon(Icons.tune),
+                          const SizedBox(width: 6),
+                          Text(t('filter', fallback: "Filter")),
                         ],
                       ),
                     ),

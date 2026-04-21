@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/textfields/pill_dropdown_field.dart';
 
 import '../../../../core/constants/colors.dart';
@@ -17,25 +18,25 @@ class SubmitProposal extends StatefulWidget {
 }
 
 class _SubmitProposalState extends State<SubmitProposal> {
-  String? paymentType = "By milestone";
+  String? paymentType = t('by_milestone', fallback: "By milestone");
 
   final navItems = buildNavItems();
   bool hasSubmittedProposal = false;   // <= change this based on API or user action
-  String? jobType = "By Project";
+  String? jobType = t('by_project', fallback: "By Project");
   final List<String> jobTypes = [
-    "By Milestone",
-    "By Project",
+    t('by_milestone', fallback: "By Milestone"),
+    t('by_project', fallback: "By Project"),
   ];
   DateTime? dueDate;
 
-  String? selectedTimeline = "Select Timeline";
+  String? selectedTimeline = t('select_timeline', fallback: "Select Timeline");
 
   final List<String> timeline = [
-    "Select Timeline",
-    "1 Week",
-    "2 Week",
-    "3 Week",
-    "4 Week",
+    t('select_timeline', fallback: "Select Timeline"),
+    t('one_week', fallback: "1 Week"),
+    t('two_week', fallback: "2 Week"),
+    t('three_week', fallback: "3 Week"),
+    t('four_week', fallback: "4 Week"),
   ];
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -73,7 +74,7 @@ class _SubmitProposalState extends State<SubmitProposal> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        titleText("Payment type"),
+                        titleText(t('payment_type', fallback: "Payment type")),
                         const SizedBox(height: 8),
                         PillDropdownField(
                           value: jobType,
@@ -91,7 +92,7 @@ class _SubmitProposalState extends State<SubmitProposal> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        titleText("Project timeline"),
+                        titleText(t('project_timeline', fallback: "Project timeline")),
                         const SizedBox(height: 8),
                         PillDropdownField(
                           value: selectedTimeline,
@@ -101,11 +102,11 @@ class _SubmitProposalState extends State<SubmitProposal> {
                           },
                         ),
                         const SizedBox(height: 15),
-                        titleText("Cover Letter"),
+                        titleText(t('cover_letter', fallback: "Cover Letter")),
                         const SizedBox(height: 8),
                         inputBox(height: 120, hint: ""),
                         const SizedBox(height: 15),
-                        titleText("Attachment"),
+                        titleText(t('attachment', fallback: "Attachment")),
                         const SizedBox(height: 8),
                         fileUploadBox(),
                       ],
@@ -132,9 +133,9 @@ class _SubmitProposalState extends State<SubmitProposal> {
             Expanded(
               child: Container(
                 alignment: Alignment.center,
-                child: const Text(
-                  "Save Job",
-                  style: TextStyle(
+                child: Text(
+                  t('save_job', fallback: "Save Job"),
+                  style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                     color: Colors.green,
@@ -149,15 +150,15 @@ class _SubmitProposalState extends State<SubmitProposal> {
                 onTap: () {
                   SuccessDialog.show(
                     context,
-                    title: "Project Submitted Successfully",
+                    title: t('project_submitted_successfully', fallback: "Project Submitted Successfully"),
                   );// <-- Works perfect  // <-- Works perfect
                 },
                 child: Container(
                   alignment: Alignment.center,
                   color: Colors.green,
-                  child: const Text(
-                    "Submit Proposal",
-                    style: TextStyle(
+                  child: Text(
+                    t('submit_proposal', fallback: "Submit Proposal"),
+                    style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
@@ -273,39 +274,39 @@ class _SubmitProposalState extends State<SubmitProposal> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
+        children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Bid price", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              Text("\$10.0", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(t('bid_price', fallback: "Bid price"), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const Text("\$10.0", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ],
           ),
-          SizedBox(height: 5),
+          const SizedBox(height: 5),
           Text(
-            "This includes all milestones, and is the amount your client will see",
-            style: TextStyle(color: Colors.black54),
+            t('bid_price_description', fallback: "This includes all milestones, and is the amount your client will see"),
+            style: const TextStyle(color: Colors.black54),
           ),
-          Divider(height: 22),
+          const Divider(height: 22),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("10% Service fee", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              Text("\$2.0", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(t('service_fee', fallback: "10% Service fee"), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const Text("\$2.0", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ],
           ),
-          Divider(height: 22),
+          const Divider(height: 22),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Earnings", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              Text("\$12.0", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(t('earnings', fallback: "Earnings"), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const Text("\$12.0", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ],
           ),
-          SizedBox(height: 5),
+          const SizedBox(height: 5),
           Text(
-            "Your estimated payment, after service fees",
-            style: TextStyle(color: Colors.black54),
+            t('estimated_payment', fallback: "Your estimated payment, after service fees"),
+            style: const TextStyle(color: Colors.black54),
           ),
         ],
       ),
@@ -325,12 +326,12 @@ class _SubmitProposalState extends State<SubmitProposal> {
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          Icon(Icons.cloud_upload, size: 40, color: Colors.green),
-          SizedBox(height: 8),
-          Text("Project Attachment"),
-          SizedBox(height: 4),
-          Text("Upload File", style: TextStyle(color: Colors.black54)),
+        children: [
+          const Icon(Icons.cloud_upload, size: 40, color: Colors.green),
+          const SizedBox(height: 8),
+          Text(t('project_attachment', fallback: "Project Attachment")),
+          const SizedBox(height: 4),
+          Text(t('upload_file', fallback: "Upload File"), style: const TextStyle(color: Colors.black54)),
         ],
       ),
     );

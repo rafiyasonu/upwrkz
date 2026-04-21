@@ -61,7 +61,7 @@ class _SidebarState extends State<Sidebar> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final memberDataString = prefs.getString('member_data');
-      
+
       if (memberDataString != null && memberDataString.isNotEmpty) {
         final memberData = jsonDecode(memberDataString);
 
@@ -72,13 +72,23 @@ class _SidebarState extends State<Sidebar> {
           print('Loaded user data from storage: $userData');
 
           setState(() {
+            final data = userData['data'] ?? {};
+
+            final String storedName =
+                prefs.getString('member_name') ?? '';
+
             profile = SidebarProfileModel(
-              name: userData['member_name'] ?? userData['data']['profile_name'] ?? 'No Name',
+              name: (data['member_type'] == 'C')
+                  ? (storedName.isNotEmpty ? storedName : 'No Name') // ✅ FORCE from prefs
+                  : (userData['member_name'] ?? 'No Name'),
+
               designation: (userData['data']?['member_type'] == 'C')
-                  ? 'Client'
-                  : (userData['member_heading'] ?? 'No designation'),
-              image: userData['logo'] ?? userData['data']['logo']  ?? '',
+                  ? (userData['data']['profile_name'] ?? 'Client')
+                  : (userData['member_heading'] ?? 'Freelancer'),
+
+              image: userData['logo'] ?? data['logo'] ?? '',
             );
+
             isProfileLoading = false;
           });
 
@@ -98,36 +108,36 @@ class _SidebarState extends State<Sidebar> {
 
   Future<void> _initializeMemberType() async {
     final prefs = await SharedPreferences.getInstance();
-    
+
     // Get member type
     final storedMemberType = prefs.getString('member_type');
     print('Member Type from pref: $storedMemberType');
-    
+
     // Get member data
     final memberDataString = prefs.getString('member_data');
-    
+
     if (memberDataString != null) {
       try {
         final memberData = jsonDecode(memberDataString);
         print('Full Member Data from storage: $memberData');
-        
+
         // Extract member_type from your structure
         String? extractedMemberType;
-        
-        if (memberData["status"] == 1 && 
-            memberData["response"] != null && 
+
+        if (memberData["status"] == 1 &&
+            memberData["response"] != null &&
             memberData["response"]["data"] != null) {
 
           extractedMemberType = memberData["response"]["member_type"];
           print('Extracted member_type from data: $extractedMemberType');
         }
-        
+
         setState(() {
           // Use the extracted member_type first, fallback to stored member_type
           this.memberType = extractedMemberType ?? storedMemberType;
           this.memberData = memberDataString;
         });
-        
+
       } catch (e) {
         print('Error decoding JSON: $e');
       }
@@ -141,7 +151,7 @@ class _SidebarState extends State<Sidebar> {
       expandedMenu = expandedMenu == menu ? "" : menu;
     });
   }
-  
+
 
   Future<void> logout(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
@@ -152,11 +162,11 @@ class _SidebarState extends State<Sidebar> {
     Navigator.of(context).pop();
     Navigator.of(context).pushAndRemoveUntil(
       smoothRoute(const Login()),
-      (route) => false,
+          (route) => false,
     );
   }
 
-  
+
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +236,7 @@ class _SidebarState extends State<Sidebar> {
                               );
                             },
                           ),
-                           Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
+                          Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
                           /// MESSAGE
                           SidebarItem(
                             icon: Icons.message_outlined,
@@ -288,7 +298,7 @@ class _SidebarState extends State<Sidebar> {
                             },
                           ),
                           Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
-                            /// FAVORITE
+                          /// FAVORITE
                           SidebarItem(
                             icon: Icons.favorite_border,
                             label: "Resolutions",
@@ -372,51 +382,51 @@ class _SidebarState extends State<Sidebar> {
                           if (expandedMenu == "projects")
                             (memberType == 'F')
                                 ? SubmenuList(
-                                    // 👩‍💻 FREELANCER MENU
-                                    items: const [
-                                      "My Proposals",
-                                      "My Offers",
-                                      "My Contracts",
-                                    ],
-                                    onItemTap: (item) {
-                                      activeSidebarItem.value = item;
-                                      Navigator.pop(context);
-                                      Navigator.push(
-                                        context,
-                                        smoothRoute(
-                                          {
-                                            "My Proposals": const MyProposals(),
-                                            "My Offers": const MyOffers(),
-                                            "My Contracts": const MyContracts(),
-                                          }[item]!,
-                                        ),
-                                      );
-                                    },
-                                  )
-                                : SubmenuList(
-                                    // 🏢 EMPLOYER MENU
-                                    items: const [
-                                      "All Posting",
-                                      "All Offers",
-                                      "All Contracts",
-                                      "Post a Job",
-                                    ],
-                                    onItemTap: (item) {
-                                      activeSidebarItem.value = item;
-                                      Navigator.pop(context);
-                                      Navigator.push(
-                                        context,
-                                        smoothRoute(
-                                          {
-                                            "All Posting": const AllPosting(),
-                                            "All Offers": const AllOffers(),
-                                            "All Contracts": const AllContract(),
-                                            "Post a Job": const JobPostStepOne(),
-                                          }[item]!,
-                                        ),
-                                      );
-                                    },
+                              // 👩‍💻 FREELANCER MENU
+                              items: const [
+                                "My Proposals",
+                                "My Offers",
+                                "My Contracts",
+                              ],
+                              onItemTap: (item) {
+                                activeSidebarItem.value = item;
+                                Navigator.pop(context);
+                                Navigator.push(
+                                  context,
+                                  smoothRoute(
+                                    {
+                                      "My Proposals": const MyProposals(),
+                                      "My Offers": const MyOffers(),
+                                      "My Contracts": const MyContracts(),
+                                    }[item]!,
                                   ),
+                                );
+                              },
+                            )
+                                : SubmenuList(
+                              // 🏢 EMPLOYER MENU
+                              items: const [
+                                "All Posting",
+                                "All Offers",
+                                "All Contracts",
+                                "Post a Job",
+                              ],
+                              onItemTap: (item) {
+                                activeSidebarItem.value = item;
+                                Navigator.pop(context);
+                                Navigator.push(
+                                  context,
+                                  smoothRoute(
+                                    {
+                                      "All Posting": const AllPosting(),
+                                      "All Offers": const AllOffers(),
+                                      "All Contracts": const AllContract(),
+                                      "Post a Job": const JobPostStepOne(),
+                                    }[item]!,
+                                  ),
+                                );
+                              },
+                            ),
                           Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
                           /// SETTINGS
                           SidebarItem(
@@ -435,7 +445,7 @@ class _SidebarState extends State<Sidebar> {
                             },
                           ),
                           const SizedBox(height: 35),
-                       
+
                           /// LOGOUT
                           Column(
                             children: [

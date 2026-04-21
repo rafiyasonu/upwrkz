@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
+import '../../../../core/localization/t.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
@@ -138,9 +139,9 @@ class _TransactionState extends State<Transaction> {
                 const SizedBox(width: 12),
 
                 /// Title
-                const Text(
-                  "Transaction History",
-                  style: TextStyle(
+                Text(
+                  t('transaction_history', fallback: "Transaction History"),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
@@ -159,7 +160,7 @@ class _TransactionState extends State<Transaction> {
                   children: [
 
                     // ---------------- DATE FILTER LABEL ----------------
-                    _label("Select duration"),
+                    _label(t('select_duration', fallback: "Select duration")),
 
                     const SizedBox(height: 8),
 
@@ -193,7 +194,7 @@ class _TransactionState extends State<Transaction> {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 startDate == null
-                                    ? "From"
+                                    ? t('from', fallback: "From")
                                     : "${startDate!.day}/${startDate!.month}/${startDate!.year}",
                                 style: const TextStyle(
                                   fontSize: 14,
@@ -233,7 +234,7 @@ class _TransactionState extends State<Transaction> {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 endDate == null
-                                    ? "To"
+                                    ? t('to', fallback: "To")
                                     : "${endDate!.day}/${endDate!.month}/${endDate!.year}",
                                 style: const TextStyle(
                                   fontSize: 14,
@@ -250,7 +251,7 @@ class _TransactionState extends State<Transaction> {
 
                     // ---------------- SHOW TRANSACTION BUTTON ----------------
                     FullWidthButton(
-                      title: "Show Transaction History",
+                      title: t('show_transaction_history', fallback: "Show Transaction History"),
                       onTap: () {
                         setState(() => isLoading = true);
                         fetchTransactions(applyFilter: true);
@@ -261,7 +262,7 @@ class _TransactionState extends State<Transaction> {
 
                     // ---------------- DOWNLOAD CSV DISABLED ----------------
                     _mainButton(
-                      text: "Download CSV",
+                      text: t('download_csv', fallback: "Download CSV"),
                       bg: Colors.transparent,
                       border: AppColors.primary,
                     ),
@@ -274,17 +275,17 @@ class _TransactionState extends State<Transaction> {
                       children: [
                         _summaryCard(
                           imagePath: "assets/images/money1.png",
-                          title: "Balance",
+                          title: t('balance', fallback: "Balance"),
                           amount: "\$$balance",
                         ),
                         _summaryCard(
                           imagePath: "assets/images/money2.png",
-                          title: "Total Credit",
+                          title: t('total_credit', fallback: "Total Credit"),
                           amount: "\$$totalCredit",
                         ),
                         _summaryCard(
                           imagePath: "assets/images/money3.png",
-                          title: "Total Debit",
+                          title: t('total_debit', fallback: "Total Debit"),
                           amount: "\$$totalDebit",
                         ),
                       ],
@@ -294,7 +295,7 @@ class _TransactionState extends State<Transaction> {
 
                     // ---------------- TRANSACTION DETAILS HEADING ----------------
                     Text(
-                      "Transaction Details",
+                      t('transaction_details', fallback: "Transaction Details"),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -309,9 +310,9 @@ class _TransactionState extends State<Transaction> {
                         child: Center(child: CircularProgressIndicator()),
                       )
                     else if (transactions.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 20),
-                        child: Center(child: Text("No transactions found")),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 20),
+                        child: Center(child: Text(t('no_transactions_found', fallback: "No transactions found"))),
                       )
                     else
                       ListView.separated(
@@ -331,11 +332,11 @@ class _TransactionState extends State<Transaction> {
                           return transactionCard(
                             title: item["description"] ?? "",
                             amountText:
-                                "${isCredit ? "Credit" : "Debit"}: \$${amount.abs().toStringAsFixed(2)}, "
-                                "Date: ${DateFormatter.formatDateTime(item["transaction_date"])}",
+                            "${isCredit ? t('credit', fallback: "Credit") : t('debit', fallback: "Debit")}: \$${amount.abs().toStringAsFixed(2)}, "
+                                "${t('date', fallback: "Date")}: ${DateFormatter.formatDateTime(item["transaction_date"])}",
                             status: item["status"] == "1"
-                                ? "Success"
-                                : "Pending",
+                                ? t('success', fallback: "Success")
+                                : t('pending', fallback: "Pending"),
                             statusBg: item["status"] == "1"
                                 ? const Color(0xFFD7EECE)
                                 : Colors.orange.shade100,

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -63,13 +64,17 @@ class _ProfileEmployerState extends State<ProfileEmployer>
   bool _isUploadingImage = false;
   final ImagePicker _picker = ImagePicker();
 
+  String? organisationName;
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initializeProfile();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _initializeProfile();
+      await fetchProfileDetails(); // ✅ IMPORTANT
+      if (mounted) setState(() {});
     });
   }
 
@@ -102,7 +107,6 @@ class _ProfileEmployerState extends State<ProfileEmployer>
       if (mounted) {
         setState(() {
           _isInitialized = true;
-          isLoading = false;
           _isFirstLoad = false;
         });
       }
@@ -123,12 +127,14 @@ class _ProfileEmployerState extends State<ProfileEmployer>
     if (!mounted) return;
 
     try {
+      setState(() {
+        isLoading = true; // ✅ START LOADING
+      });
+
       if (userSession.memberId == null || userSession.memberId!.isEmpty) {
         debugPrint('❌ Cannot fetch profile: No member ID');
         return;
       }
-
-      debugPrint('🔍 Fetching profile for member ID: ${userSession.memberId}');
 
       final response = await authUser.callApi(
         method: "GET",
@@ -143,69 +149,55 @@ class _ProfileEmployerState extends State<ProfileEmployer>
       if (!mounted) return;
 
       if (response != null && response["needs_login"] == true) {
-        debugPrint('❌ Session expired - redirecting to login');
-        if (mounted) {
-          Navigator.pushReplacementNamed(context, '/login');
-        }
+        Navigator.pushReplacementNamed(context, '/login');
         return;
       }
 
       if (response != null && response["status"] == 1) {
         final data = response["response"]["data"];
 
-        debugPrint('✅ Profile data received successfully');
+        setState(() {
+          profileData = data;
+          memberInfo = data["memberInfo"];
+          organisationName = data["organisation_name"];
 
-        final allSkillsList =
-            response["response"]?["options"]?["all_skills"] ?? [];
+          displayCountryCode = memberInfo?["country_code_short"];
+          displayCountryName = memberInfo?["country_name"];
+          profileImageUrl = memberInfo?["logo"];
 
-        Map<String, String> skillNameToIdMap = {};
-        for (var skill in allSkillsList) {
-          String name = skill["skill_name"]?.toString() ?? "";
-          String id = skill["skill_id"]?.toString() ?? "";
-          if (name.isNotEmpty && id.isNotEmpty) {
-            skillNameToIdMap[name] = id;
-          }
-        }
+          educations = List<Map<String, dynamic>>.from(
+            memberInfo?["education"] ?? [],
+          );
 
-        profileData = data;
-        memberInfo = data["memberInfo"];
-        displayCountryCode = memberInfo?["country_code_short"];
-        displayCountryName = memberInfo?["country_name"];
+          experiences = List<Map<String, dynamic>>.from(
+            memberInfo?["employment"] ?? [],
+          );
 
-        hourlyRate = memberInfo?["member_hourly_rate"]?.toString() ?? "0";
+          languages = List<Map<String, dynamic>>.from(
+            memberInfo?["language"] ?? [],
+          );
 
-        profileImageUrl = memberInfo?["logo"];
+          portfolios = List<Map<String, dynamic>>.from(
+            memberInfo?["portfolio"] ?? [],
+          );
 
-        educations = List<Map<String, dynamic>>.from(
-          memberInfo?["education"] ?? [],
-        );
-
-        experiences = List<Map<String, dynamic>>.from(
-          memberInfo?["employment"] ?? [],
-        );
-
-        final apiSkills = memberInfo?["skills"] ?? [];
-
-        if (apiSkills.isNotEmpty) {
-          skills = apiSkills.map((skill) {
-            String skillName = skill["skill_name"]?.toString() ?? "";
-            String skillId = skillNameToIdMap[skillName] ?? "";
-            return {"skill_name": skillName, "skill_id": skillId};
-          }).toList();
-        } else {
-          skills = [];
-        }
-
-        languages = List<Map<String, dynamic>>.from(
-          memberInfo?["language"] ?? [],
-        );
-
-        portfolios = List<Map<String, dynamic>>.from(
-          memberInfo?["portfolio"] ?? [],
-        );
+          isLoading = false; // ✅ STOP LOADING AFTER DATA
+          _isFirstLoad = false;
+        });
+      } else {
+        setState(() {
+          isLoading = false;
+          _isFirstLoad = false;
+        });
       }
     } catch (e) {
       debugPrint("❌ Error fetching profile: $e");
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+          _isFirstLoad = false;
+        });
+      }
     }
   }
 
@@ -226,13 +218,13 @@ class _ProfileEmployerState extends State<ProfileEmployer>
       compressQuality: 90,
       uiSettings: [
         AndroidUiSettings(
-          toolbarTitle: 'Crop Photo',
+          toolbarTitle: t('crop_photo', fallback: 'Crop Photo'),
           toolbarColor: const Color(0xFF64BE43),
           toolbarWidgetColor: Colors.white,
           lockAspectRatio: true,
         ),
         IOSUiSettings(
-          title: 'Crop Photo',
+          title: t('crop_photo', fallback: 'Crop Photo'),
           aspectRatioLockEnabled: true,
         ),
       ],
@@ -255,7 +247,7 @@ class _ProfileEmployerState extends State<ProfileEmployer>
 
       final response = await authUser.callApi(
         method: "POST",
-        api: "/user/save_profile",
+        api: "/user/edit_save_profile_employer",
         extraQuery: {
           "for": "logo",
           "originatesoft_lang": "en",
@@ -273,7 +265,9 @@ class _ProfileEmployerState extends State<ProfileEmployer>
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Profile photo updated successfully")),
+            SnackBar(
+                backgroundColor: Colors.green,
+                content: Text(t('profile_photo_updated_successfully', fallback: "Profile photo updated successfully"))),
           );
         }
 
@@ -282,7 +276,8 @@ class _ProfileEmployerState extends State<ProfileEmployer>
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Failed to update profile photo")),
+            SnackBar(
+                content: Text(t('failed_to_update_profile_photo', fallback: "Failed to update profile photo"))),
           );
         }
       }
@@ -290,7 +285,7 @@ class _ProfileEmployerState extends State<ProfileEmployer>
       debugPrint('❌ Error uploading image: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Error updating profile photo")),
+          SnackBar(content: Text(t('error_updating_profile_photo', fallback: "Error updating profile photo"))),
         );
       }
     }
@@ -323,7 +318,7 @@ class _ProfileEmployerState extends State<ProfileEmployer>
           children: [
             ListTile(
               leading: const Icon(Icons.photo),
-              title: const Text("Gallery"),
+              title: Text(t('gallery', fallback: "Gallery")),
               onTap: () {
                 Navigator.pop(context);
                 _chooseAndUpload(ImageSource.gallery);
@@ -331,7 +326,7 @@ class _ProfileEmployerState extends State<ProfileEmployer>
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt),
-              title: const Text("Camera"),
+              title: Text(t('camera', fallback: "Camera")),
               onTap: () {
                 Navigator.pop(context);
                 _chooseAndUpload(ImageSource.camera);
@@ -351,7 +346,7 @@ class _ProfileEmployerState extends State<ProfileEmployer>
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading && _isFirstLoad) {
+    if (isLoading) {
       return PopScope(
         canPop: false,
         onPopInvoked: (didPop) async {
@@ -421,9 +416,9 @@ class _ProfileEmployerState extends State<ProfileEmployer>
                             ),
                           ),
                         ),
-                        const Text(
-                          'My Profile',
-                          style: TextStyle(
+                        Text(
+                          t('my_profile', fallback: 'My Profile'),
+                          style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w600,
                           ),
@@ -544,26 +539,13 @@ class _ProfileEmployerState extends State<ProfileEmployer>
   }
 
   Widget _profileImageWidget() {
-    // Show picked image temporarily while uploading
     if (_pickedProfileImage != null) {
-      return Image.file(
-        _pickedProfileImage!,
-        fit: BoxFit.cover,
-      );
+      return Image.file(_pickedProfileImage!, fit: BoxFit.cover);
     }
 
     if (profileImageUrl != null &&
         profileImageUrl!.isNotEmpty &&
         !profileImageUrl!.contains("default")) {
-      if (profileImageUrl!.endsWith(".svg")) {
-        return SvgPicture.network(
-          profileImageUrl!,
-          fit: BoxFit.cover,
-          placeholderBuilder: (_) =>
-          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-        );
-      }
-
       return Image.network(
         profileImageUrl!,
         fit: BoxFit.cover,
@@ -577,7 +559,10 @@ class _ProfileEmployerState extends State<ProfileEmployer>
 
   Widget _buildBasicInfo() {
     final memberName = memberInfo?["member_name"] ?? "";
+    final isEmployer = memberInfo?["is_employer"] == "1";
+
     final memberHeading = memberInfo?["member_heading"] ?? "";
+    final organisation = organisationName ?? "";
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -586,32 +571,51 @@ class _ProfileEmployerState extends State<ProfileEmployer>
           children: [
             Expanded(
               child: Text(
-                memberName.isNotEmpty ? memberName : "No Name",
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+                memberName.isNotEmpty ? memberName : t('no_name', fallback: "No Name"),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ),
+
             GestureDetector(
               onTap: () {
+                final isEmployer = memberInfo?["is_employer"] == "1";
+
+                final memberName = memberInfo?["member_name"] ?? "";
+                final memberHeading = memberInfo?["member_heading"] ?? "";
+                final organisation = organisationName ?? "";
+
                 showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
                   builder: (ctx) => Padding(
                     padding: EdgeInsets.only(
-                        bottom: MediaQuery.of(ctx).viewInsets.bottom,
-                        top: 25
+                      bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                      top: 25,
                     ),
                     child: EditBasicInfoSheet(
                       currentName: memberName,
-                      currentHeading: memberHeading,
-                      onSave: (newName, newHeading) {
+
+                      // ✅ Prefill correct value
+                      currentHeading: isEmployer ? organisation : memberHeading,
+
+                      isEmployer: isEmployer,
+
+                      onSave: (newName, newValue) {
                         setState(() {
-                          if (memberInfo != null) {
-                            memberInfo!["member_name"] = newName;
-                            memberInfo!["member_heading"] = newHeading;
+                          memberInfo?["member_name"] = newName;
+
+                          if (isEmployer) {
+                            organisationName = newValue;
+                          } else {
+                            memberInfo?["member_heading"] = newValue;
                           }
                         });
-                        _updateBasicInfo(newName, newHeading);
+
+                        _updateBasicInfo(newName, newValue, isEmployer);
                       },
                     ),
                   ),
@@ -632,8 +636,16 @@ class _ProfileEmployerState extends State<ProfileEmployer>
             ),
           ],
         ),
+
+        /// ✅ SHOW ORGANIZATION FOR EMPLOYER
         Text(
-          memberHeading.isNotEmpty ? memberHeading : "No Designation",
+          isEmployer
+              ? (organisation.isNotEmpty
+              ? organisation
+              : t('no_organization', fallback: "No Organization"))
+              : (memberHeading.isNotEmpty
+              ? memberHeading
+              : t('no_designation', fallback: "No Designation")),
           style: const TextStyle(
             fontSize: 13,
             color: Colors.black54,
@@ -644,43 +656,52 @@ class _ProfileEmployerState extends State<ProfileEmployer>
     );
   }
 
-  Future<void> _updateBasicInfo(String name, String heading) async {
+  Future<void> _updateBasicInfo(String name, String value, bool isEmployer) async {
     try {
+      final Map<String, dynamic> body = {
+        "name": name,
+      };
+
+      if (isEmployer) {
+        body["organization_name"] = value; // ✅ FIXED HERE
+      } else {
+        body["heading"] = value;
+      }
+
       final response = await authUser.callApi(
         method: "POST",
-        api: "/user/edit_save_profile",
+        api: "/user/edit_save_profile_employer",
         extraQuery: {
           "for": "basic",
           "originatesoft_lang": "en",
         },
-        data: {
-          "name": name,
-          "heading": heading,
-        },
+        data: body,
       );
 
+      print("Request Body: $body");
+      print("Response: $response");
+
       if (response != null && response["status"] == 1) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Profile updated successfully')),
-          );
-        }
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to update profile')),
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint('Error updating basic info: $e');
-      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error updating profile: $e')),
+          SnackBar(
+              backgroundColor: Colors.green,
+              content: Text(t('profile_updated_successfully', fallback: 'Profile updated successfully'))),
+        );
+
+        await fetchProfileDetails();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(t('failed_to_update_profile', fallback: 'Failed to update profile'))),
         );
       }
+    } catch (e) {
+      print("Error: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t('error_updating_profile', fallback: 'Error updating profile'))),
+      );
     }
   }
+
 }
 
 // EditBasicInfoSheet remains the same
@@ -688,12 +709,14 @@ class EditBasicInfoSheet extends StatefulWidget {
   final String currentName;
   final String currentHeading;
   final Function(String, String) onSave;
+  final bool isEmployer;
 
   const EditBasicInfoSheet({
     Key? key,
     required this.currentName,
     required this.currentHeading,
     required this.onSave,
+    required this.isEmployer,
   }) : super(key: key);
 
   @override
@@ -704,6 +727,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
   late TextEditingController _nameController;
   late TextEditingController _headingController;
   final _formKey = GlobalKey<FormState>();
+
 
   @override
   void initState() {
@@ -741,11 +765,11 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.all(20),
+          Padding(
+            padding: const EdgeInsets.all(20),
             child: Text(
-              'Edit Basic Info',
-              style: TextStyle(
+              t('edit_basic_info', fallback: 'Edit Basic Info'),
+              style: const TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
               ),
@@ -762,7 +786,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                     child: TextFormField(
                       controller: _nameController,
                       decoration: InputDecoration(
-                        hintText: 'Full Name',
+                        hintText: t('full_name', fallback: 'Full Name'),
                         hintStyle: TextStyle(color: Colors.grey[400]),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -783,9 +807,6 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                         isDense: true,
                       ),
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your name';
-                        }
                         return null;
                       },
                     ),
@@ -796,7 +817,9 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                     child: TextFormField(
                       controller: _headingController,
                       decoration: InputDecoration(
-                        hintText: 'Designation / Title',
+                        hintText: widget.isEmployer
+                            ? t('organization_name', fallback: 'Organization Name')
+                            : t('designation_title', fallback: 'Designation / Title'),
                         hintStyle: TextStyle(color: Colors.grey[400]),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -817,9 +840,6 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                         isDense: true,
                       ),
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your designation';
-                        }
                         return null;
                       },
                     ),
@@ -829,13 +849,18 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          widget.onSave(
-                            _nameController.text.trim(),
-                            _headingController.text.trim(),
+                        final name = _nameController.text.trim();
+                        final value = _headingController.text.trim();
+
+                        if (name.isEmpty && value.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(t('nothing_to_update', fallback: "Nothing to update"))),
                           );
-                          Navigator.pop(context);
+                          return;
                         }
+
+                        widget.onSave(name, value);
+                        Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF64BE43),
@@ -846,9 +871,9 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                         ),
                         elevation: 0,
                       ),
-                      child: const Text(
-                        'Save Changes',
-                        style: TextStyle(
+                      child: Text(
+                        t('save_changes', fallback: 'Save Changes'),
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),

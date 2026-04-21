@@ -1,13 +1,10 @@
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/skills.dart';
 
 import '../../../../Utils/auth_user.dart';
-import '../../../../core/constants/colors.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
-import '../../../../core/widgets/textfields/my_text_field.dart';
-import '../../../../core/widgets/textfields/onboarding_dropdown_field.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
 
 class About extends StatefulWidget {
@@ -83,7 +80,7 @@ class _AboutState extends State<About> {
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Failed to save basic info")),
+        SnackBar(content: Text(t('failed_to_save_basic_info', fallback: "Failed to save basic info"))),
       );
     }
 
@@ -125,9 +122,9 @@ class _AboutState extends State<About> {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 0),
-                  const Text(
-                    "About Yourself",
-                    style: TextStyle(
+                  Text(
+                    t('about_yourself', fallback: "About Yourself"),
+                    style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
                     ),
@@ -256,7 +253,7 @@ class _AboutState extends State<About> {
                 ),
                 child: OnboardingTextField(
                   controller: designationController,
-                  label: "Your Designation",
+                  label: t('your_designation', fallback: "Your Designation"),
                   isError: isDesignationEmpty && _hasSubmitted,
                   onChanged: (_) {
                     // Only clear error state when user types, don't show errors while typing
@@ -297,7 +294,7 @@ class _AboutState extends State<About> {
                       },
                       decoration: InputDecoration(
                         border: InputBorder.none,
-                        hintText: "Write about yourself",
+                        hintText: t('write_about_yourself', fallback: "Write about yourself"),
                         hintStyle: TextStyle(
                           color: Colors.black54,
                           fontSize: 13,
@@ -317,7 +314,7 @@ class _AboutState extends State<About> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: isLoading ? "Saving..." : "Continue",
+          title: isLoading ? t('saving', fallback: "Saving...") : t('continue', fallback: "Continue"),
           onTap: isLoading ? null : _saveBasicInfo,
         ),
       ),

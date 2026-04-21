@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/add_education.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/personal_details.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
-import '../../../../core/widgets/buttons/two_action_button.dart';
 
 class Education extends StatefulWidget {
   final Map<String, dynamic> profileData;
@@ -23,14 +22,14 @@ class _EducationState extends State<Education> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text("Delete Education"),
-        content: const Text(
-          "Are you sure you want to delete this education?",
+        title: Text(t('delete_education', fallback: "Delete Education")),
+        content: Text(
+          t('confirm_delete_education', fallback: "Are you sure you want to delete this education?"),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("Cancel"),
+            child: Text(t('cancel', fallback: "Cancel")),
           ),
           TextButton(
             onPressed: () async {
@@ -48,22 +47,22 @@ class _EducationState extends State<Education> {
                 });
 
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Education deleted successfully"),
+                  SnackBar(
+                    content: Text(t('education_deleted_successfully', fallback: "Education deleted successfully")),
                   ),
                 );
               }
               else {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Failed to delete education"),
+                  SnackBar(
+                    content: Text(t('failed_to_delete_education', fallback: "Failed to delete education")),
                   ),
                 );
               }
             },
-            child: const Text(
-              "Delete",
-              style: TextStyle(color: Colors.red),
+            child: Text(
+              t('delete', fallback: "Delete"),
+              style: const TextStyle(color: Colors.red),
             ),
           ),
         ],
@@ -103,9 +102,9 @@ class _EducationState extends State<Education> {
 
                   const SizedBox(width: 0),
 
-                  const Text(
-                    "Education",
-                    style: TextStyle(
+                  Text(
+                    t('education', fallback: "Education"),
+                    style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
                     ),
@@ -130,9 +129,9 @@ class _EducationState extends State<Education> {
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: Colors.black12),
                       ),
-                      child: const Text(
-                        "Skip",
-                        style: TextStyle(
+                      child: Text(
+                        t('skip', fallback: "Skip"),
+                        style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF64BE43),
@@ -275,13 +274,13 @@ class _EducationState extends State<Education> {
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: Colors.grey.shade300),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(Icons.add, color: Colors.black54),
-                      SizedBox(width: 10),
+                      const Icon(Icons.add, color: Colors.black54),
+                      const SizedBox(width: 10),
                       Text(
-                        "Add Education",
-                        style: TextStyle(
+                        t('add_education', fallback: "Add Education"),
+                        style: const TextStyle(
                           fontSize: 15,
                           color: Colors.black54,
                           fontWeight: FontWeight.w500,
@@ -313,20 +312,20 @@ class _EducationState extends State<Education> {
           ),
         ),
       ),
-        bottomNavigationBar:  Padding(
-          padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
-          child: FullWidthButton(
-            title: "Continue",
-            onTap: () {
-              Navigator.push(
-                context,
-                smoothRoute(PersonalDetails(
-                  profileData: widget.profileData,
-                ),),
-              );
-            },
-          ),
+      bottomNavigationBar:  Padding(
+        padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
+        child: FullWidthButton(
+          title: t('continue', fallback: "Continue"),
+          onTap: () {
+            Navigator.push(
+              context,
+              smoothRoute(PersonalDetails(
+                profileData: widget.profileData,
+              ),),
+            );
+          },
         ),
+      ),
     );
   }
 
@@ -385,7 +384,7 @@ class _EducationState extends State<Education> {
                 const SizedBox(height: 4),
 
                 Text(
-                  "${edu["from_year"] ?? ""} - ${(edu["end_year"] == null || edu["end_year"].toString().isEmpty) ? "Present" : edu["end_year"]}",
+                  "${edu["from_year"] ?? ""} - ${(edu["end_year"] == null || edu["end_year"].toString().isEmpty) ? t('present', fallback: "Present") : edu["end_year"]}",
                   style: const TextStyle(
                     fontSize: 13,
                     color: Colors.black54,
@@ -396,11 +395,11 @@ class _EducationState extends State<Education> {
                   Row(
                     children: [
                       Text(
-                        "Area of study:",
+                        t('area_of_study', fallback: "Area of study:"),
                         style: const TextStyle(
-                          fontSize: 13,
-                          color: Colors.black54,
-                          fontWeight: FontWeight.w600
+                            fontSize: 13,
+                            color: Colors.black54,
+                            fontWeight: FontWeight.w600
                         ),
                       ),
                       const SizedBox(width: 4),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_one.dart';
@@ -156,8 +157,8 @@ class _EditProjectState extends State<EditProject> {
 
         freelancerTypeLabel =
         memberRequired == 1
-            ? "One freelancer"
-            : "More than one freelancer";
+            ? t('one_freelancer', fallback: "One freelancer")
+            : t('more_than_one_freelancer', fallback: "More than one freelancer");
 
         if (files != null && files.isNotEmpty) {
           attachmentOriginalName = files.first["original_name"];
@@ -318,7 +319,7 @@ class _EditProjectState extends State<EditProject> {
     setState(() => isPosting = false);
 
     if (response != null && response["status"] == 1) {
-      SuccessDialog.show(context, title: "Project Updated");
+      SuccessDialog.show(context, title: t('project_updated', fallback: "Project Updated"));
       Navigator.pop(context);
     }
   }
@@ -350,9 +351,9 @@ class _EditProjectState extends State<EditProject> {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 0),
-                  const Text(
-                    "Edit Project",
-                    style: TextStyle(
+                  Text(
+                    t('edit_project', fallback: "Edit Project"),
+                    style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
                     ),
@@ -507,10 +508,10 @@ class _EditProjectState extends State<EditProject> {
                     border: Border.all(color: AppColors.primary, width: 1.5),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
-                      "Back",
-                      style: TextStyle(
+                      t('back', fallback: "Back"),
+                      style: const TextStyle(
                           color: AppColors.primary,
                           fontSize: 18,
                           fontWeight: FontWeight.w600),
@@ -539,9 +540,9 @@ class _EditProjectState extends State<EditProject> {
                       strokeWidth: 2,
                     ),
                   )
-                      : const Text(
-                    "Update",
-                    style: TextStyle(
+                      : Text(
+                    t('update', fallback: "Update"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.w600),
@@ -570,9 +571,9 @@ class _EditProjectState extends State<EditProject> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Project Details",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+              Text(
+                t('project_details', fallback: "Project Details"),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
               ),
               GestureDetector(
                 onTap: _openEditProjectDetailsSheet,
@@ -625,9 +626,9 @@ class _EditProjectState extends State<EditProject> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "Category:",
-                      style: TextStyle(
+                    Text(
+                      t('category', fallback: "Category:"),
+                      style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700),
                     ),
@@ -641,9 +642,9 @@ class _EditProjectState extends State<EditProject> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "Speciality:",
-                      style: TextStyle(
+                    Text(
+                      t('speciality', fallback: "Speciality:"),
+                      style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700),
                     ),
@@ -696,7 +697,7 @@ class _EditProjectState extends State<EditProject> {
             borderRadius: BorderRadius.circular(25),
           ),
           child: Text(
-              skills[i]["skill_name"] ?? "",
+            skills[i]["skill_name"] ?? "",
             style: const TextStyle(fontSize: 13),
           ),
         ),
@@ -737,9 +738,9 @@ class _EditProjectState extends State<EditProject> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Requirements",
-                style: TextStyle(
+              Text(
+                t('requirements', fallback: "Requirements"),
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
                 ),
@@ -795,9 +796,9 @@ class _EditProjectState extends State<EditProject> {
           const SizedBox(height: 14),
 
           /// SCREEN QUESTIONS
-          const Text(
-            "Screen Questions:",
-            style: TextStyle(
+          Text(
+            t('screen_questions', fallback: "Screen Questions:"),
+            style: const TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 14,
             ),
@@ -806,7 +807,7 @@ class _EditProjectState extends State<EditProject> {
           const SizedBox(height: 6),
 
           if (screeningQuestions.isEmpty)
-            const Text("No screening questions")
+            Text(t('no_screening_questions', fallback: "No screening questions"))
           else
             Column(
               children: List.generate(
@@ -856,16 +857,16 @@ class _EditProjectState extends State<EditProject> {
           /// COVER LETTER
           Row(
             children: [
-              const Text(
-                "Cover Letter Required:",
-                style: TextStyle(
+              Text(
+                t('cover_letter_required', fallback: "Cover Letter Required:"),
+                style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
               ),
               const SizedBox(width: 6),
               Text(
-                coverLetterRequired ? "Yes" : "No",
+                coverLetterRequired ? t('yes', fallback: "Yes") : t('no', fallback: "No"),
                 style: const TextStyle(fontSize: 14),
               ),
             ],
@@ -901,9 +902,9 @@ class _EditProjectState extends State<EditProject> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Payment & Timeline",
-                style: TextStyle(
+              Text(
+                t('payment_timeline', fallback: "Payment & Timeline"),
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
                 ),
@@ -935,7 +936,7 @@ class _EditProjectState extends State<EditProject> {
             children: [
               Expanded(
                 child: _infoBox(
-                  "Visibility",
+                  t('visibility', fallback: "Visibility"),
                   visibility,
                 ),
               ),
@@ -944,8 +945,8 @@ class _EditProjectState extends State<EditProject> {
 
               Expanded(
                 child: _infoBox(
-                  "Price",
-                  paymentType == "hourly" ? "Per hour" : "Fixed",
+                  t('price', fallback: "Price"),
+                  paymentType == "hourly" ? t('per_hour', fallback: "Per hour") : t('fixed', fallback: "Fixed"),
                 ),
               ),
 
@@ -953,7 +954,7 @@ class _EditProjectState extends State<EditProject> {
 
               Expanded(
                 child: _infoBox(
-                  "Level",
+                  t('level', fallback: "Level"),
                   experienceLevelKey,
                 ),
               ),
@@ -970,7 +971,7 @@ class _EditProjectState extends State<EditProject> {
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
-              "Freelancers Need: ${freelancerType == "M" ? freelancerCount : "1"}",
+              t('freelancers_need', fallback: "Freelancers Need: ${freelancerType == "M" ? freelancerCount : "1"}"),
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
@@ -989,9 +990,9 @@ class _EditProjectState extends State<EditProject> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          "Project Time:",
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                        Text(
+                          t('project_time', fallback: "Project Time:"),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 4),
                         Text(timeText),
@@ -1004,9 +1005,9 @@ class _EditProjectState extends State<EditProject> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          "Duration:",
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                        Text(
+                          t('duration', fallback: "Duration:"),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 4),
                         Text(durationText),
@@ -1024,9 +1025,9 @@ class _EditProjectState extends State<EditProject> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "Budget:",
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                Text(
+                  t('budget', fallback: "Budget:"),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(budget),

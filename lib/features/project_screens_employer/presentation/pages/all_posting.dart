@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_screen.dart';
 
 import '../../../../core/constants/colors.dart';
@@ -214,7 +215,7 @@ class _AllPostingState extends State<AllPosting> {
           }
         } else {
           // If all fails, return original string
-          return "Posted on $postedDate";
+          return t('posted_on', fallback: "Posted on $postedDate");
         }
       }
 
@@ -223,22 +224,22 @@ class _AllPostingState extends State<AllPosting> {
 
       if (difference.inDays > 365) {
         final years = (difference.inDays / 365).floor();
-        return "Posted about $years year${years > 1 ? 's' : ''} ago";
+        return t('posted_years_ago', fallback: "Posted about $years year${years > 1 ? 's' : ''} ago");
       } else if (difference.inDays > 30) {
         final months = (difference.inDays / 30).floor();
-        return "Posted about $months month${months > 1 ? 's' : ''} ago";
+        return t('posted_months_ago', fallback: "Posted about $months month${months > 1 ? 's' : ''} ago");
       } else if (difference.inDays > 0) {
-        return "Posted about ${difference.inDays} day${difference.inDays > 1 ? 's' : ''} ago";
+        return t('posted_days_ago', fallback: "Posted about ${difference.inDays} day${difference.inDays > 1 ? 's' : ''} ago");
       } else if (difference.inHours > 0) {
-        return "Posted about ${difference.inHours} hour${difference.inHours > 1 ? 's' : ''} ago";
+        return t('posted_hours_ago', fallback: "Posted about ${difference.inHours} hour${difference.inHours > 1 ? 's' : ''} ago");
       } else if (difference.inMinutes > 0) {
-        return "Posted about ${difference.inMinutes} minute${difference.inMinutes > 1 ? 's' : ''} ago";
+        return t('posted_minutes_ago', fallback: "Posted about ${difference.inMinutes} minute${difference.inMinutes > 1 ? 's' : ''} ago");
       } else {
-        return "Posted just now";
+        return t('posted_just_now', fallback: "Posted just now");
       }
     } catch (e) {
       debugPrint("Error parsing date: $e");
-      return "Posted on $postedDate";
+      return t('posted_on', fallback: "Posted on $postedDate");
     }
   }
 
@@ -277,32 +278,32 @@ class _AllPostingState extends State<AllPosting> {
                         color: Colors.black,
                       ),
                     ),
-          
+
                     const SizedBox(width: 12),
-          
+
                     /// Title
-                    const Text(
-                      "My Posted Projects",
-                      style: TextStyle(
+                    Text(
+                      t('my_posted_projects', fallback: "My Posted Projects"),
+                      style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-          
+
                   ],
                 ),
               ),
-          
+
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: _refreshProjects,
                   child: isLoading && projects.isEmpty
                       ? const Center(child: CircularProgressIndicator())
                       : projects.isEmpty
-                      ? const Center(
+                      ? Center(
                     child: Text(
-                      "No projects found",
-                      style: TextStyle(fontSize: 16, color: Colors.grey),
+                      t('no_projects_found', fallback: "No projects found"),
+                      style: const TextStyle(fontSize: 16, color: Colors.grey),
                     ),
                   )
                       : ListView.builder(
@@ -415,11 +416,11 @@ class _AllPostingState extends State<AllPosting> {
                 children: [
                   Row(
                     children: [
-                      _statItem("Bids", project.bids),
+                      _statItem(t('bids', fallback: "Bids"), project.bids),
                       const SizedBox(width: 30),
-                      _statItem("Messages", project.messages),
+                      _statItem(t('messages', fallback: "Messages"), project.messages),
                       const SizedBox(width: 30),
-                      _statItem("Hired", project.hired),
+                      _statItem(t('hired', fallback: "Hired"), project.hired),
                     ],
                   ),
                 ],
@@ -457,7 +458,7 @@ class _AllPostingState extends State<AllPosting> {
 
               _sheetItem(
                 icon: Icons.visibility,
-                title: "View Details",
+                title: t('view_details', fallback: "View Details"),
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(
@@ -471,7 +472,7 @@ class _AllPostingState extends State<AllPosting> {
 
               _sheetItem(
                 icon: Icons.people_alt_rounded,
-                title: "Manage Proposal",
+                title: t('manage_proposal', fallback: "Manage Proposal"),
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(
@@ -487,7 +488,7 @@ class _AllPostingState extends State<AllPosting> {
 
                 _sheetItem(
                   icon: Icons.edit,
-                  title: "Edit Project",
+                  title: t('edit_project', fallback: "Edit Project"),
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.push(

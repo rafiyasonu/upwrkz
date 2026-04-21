@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/profile/presentation/pages/edit_profile.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
@@ -265,7 +266,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Hi, $memberName 👋",
+                            t('hi', fallback: "Hi, $memberName 👋"),
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 13,
@@ -455,8 +456,8 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                 Row(
                                   children: [
                                     Icon(Icons.wallet_outlined,
-                                    color: Colors.green,
-                                    size: 20,),
+                                      color: Colors.green,
+                                      size: 20,),
                                     SizedBox(width: 5,),
                                     Text(
                                       balance,
@@ -612,7 +613,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                       if (offerInvites.isNotEmpty) ...[
                         _sectionTitle(
-                          "Invitation for offer",
+                          t('invitation_for_offer', fallback: "Invitation for offer"),
                           showNew: true,
                           onTap: () {
                             Navigator.push(
@@ -650,7 +651,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   },
                                   child: OfferCard(
                                     title:
-                                    o["project_title"] ?? "Project",
+                                    o["project_title"] ?? t('project', fallback: "Project"),
                                     contractAmount: o["is_hourly"] == "1"
                                         ? "\$${o["contract_amount"] ?? '0'}/hr"
                                         : "\$${o["contract_amount"] ?? '0'}",
@@ -672,9 +673,9 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                         ScaffoldMessenger.of(
                                           context,
                                         ).showSnackBar(
-                                          const SnackBar(
+                                          SnackBar(
                                             content: Text(
-                                              "Offer accepted successfully 🎉",
+                                              t('offer_accepted_success', fallback: "Offer accepted successfully 🎉"),
                                             ),
                                           ),
                                         );
@@ -693,9 +694,9 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                         ScaffoldMessenger.of(
                                           context,
                                         ).showSnackBar(
-                                          const SnackBar(
+                                          SnackBar(
                                             content: Text(
-                                              "Offer rejected successfully",
+                                              t('offer_rejected_success', fallback: "Offer rejected successfully"),
                                             ),
                                           ),
                                         );
@@ -713,7 +714,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                       if (bidInvites.isNotEmpty) ...[
                         _sectionTitle(
-                          "Invitation for bids",
+                          t('invitation_for_bids', fallback: "Invitation for bids"),
                           // onTap: () {
                           //   Navigator.push(
                           //     context,
@@ -754,15 +755,15 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                       b["invite_date"],
                                     ),
                                     tag1: b["is_hourly"] == "1"
-                                        ? "Hourly"
+                                        ? t('hourly', fallback: "Hourly")
                                         : b["is_fixed"] == "1"
-                                        ? "Fixed"
+                                        ? t('fixed', fallback: "Fixed")
                                         : "",
                                     tag1Bg: const Color(0xFFFDE6BF),
                                     tag1Color: const Color(0xFFFFA91D),
                                     tag2: hasBid
-                                        ? "Already Bid"
-                                        : "Pending",
+                                        ? t('already_bid', fallback: "Already Bid")
+                                        : t('pending', fallback: "Pending"),
                                     tag2Bg: hasBid
                                         ? const Color(0xFFD7EECE)
                                         : const Color(0xFFFDE6BF),
@@ -809,7 +810,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                       if (notifications.isNotEmpty) ...[
                         _sectionTitle(
-                          "Activity Feed",
+                          t('activity_feed', fallback: "Activity Feed"),
                           onTap: () {
                             Navigator.push(
                               context,
@@ -848,7 +849,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                       if (contracts.isNotEmpty) ...[
                         _sectionTitle(
-                          "Recent Contracts",
+                          t('recent_contracts', fallback: "Recent Contracts"),
                           onTap: () {
                             Navigator.push(
                               context,
@@ -871,8 +872,8 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               c["contract_date"],
                             ),
                             progressStatus: completed
-                                ? "Completed"
-                                : "In Process",
+                                ? t('completed', fallback: "Completed")
+                                : t('in_process', fallback: "In Process"),
                             progressBg: completed
                                 ? const Color(0xFFBDE9F8)
                                 : const Color(0xFFD7EECE),
@@ -885,7 +886,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                 smoothRoute(MilestoneContract(
                                   isHourly: c["is_hourly"] == "1", // ✅ correct source
                                   contractId: c["contract_id"]?.toString() ?? "", // ✅ correct ID
-                                  contractName: c["contract_title"] ?? "Contract Details", // ✅ ADD THIS
+                                  contractName: c["contract_title"] ?? t('contract_details', fallback: "Contract Details"), // ✅ ADD THIS
                                 ),),
                               );
                             },
@@ -920,20 +921,20 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
       childAspectRatio: 2.2,
       children: [
         _statItem(
-          "Total Earned",
+          t('total_earned', fallback: "Total Earned"),
           "\$$totalEarned",
           Icons.attach_money_rounded,
           Colors.orange,
         ),
-        _statItem("Total Jobs", totalJobs, Icons.work, Colors.green),
+        _statItem(t('total_jobs', fallback: "Total Jobs"), totalJobs, Icons.work, Colors.green),
         _statItem(
-          "Total Offers",
+          t('total_offers', fallback: "Total Offers"),
           stats?["total_offer"]?.toString() ?? "0",
           Icons.local_offer,
           Colors.blue,
         ),
         _statItem(
-          "Working Hours",
+          t('working_hours', fallback: "Working Hours"),
           totalHours,
           Icons.access_time,
           Colors.redAccent,
@@ -1216,12 +1217,12 @@ String yearsAgoFromDate(String dateString) {
 String _statusText(String status) {
   switch (status) {
     case "1":
-      return "Approved";
+      return t('approved', fallback: "Approved");
     case "2":
-      return "Rejected";
+      return t('rejected', fallback: "Rejected");
     case "0":
     default:
-      return "Pending";
+      return t('pending', fallback: "Pending");
   }
 }
 

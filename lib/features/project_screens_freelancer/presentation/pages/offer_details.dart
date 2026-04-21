@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
 import '../../data/models/offer_details_model.dart';
@@ -79,7 +80,7 @@ class _OfferDetailsState extends State<OfferDetails> {
   Future<void> _openAttachment(String url) async {
     if (url.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Invalid file URL")),
+        SnackBar(content: Text(t('invalid_file_url', fallback: "Invalid file URL"))),
       );
       return;
     }
@@ -91,7 +92,7 @@ class _OfferDetailsState extends State<OfferDetails> {
       mode: LaunchMode.externalApplication,
     )) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Could not open file")),
+        SnackBar(content: Text(t('could_not_open_file', fallback: "Could not open file"))),
       );
     }
   }
@@ -104,7 +105,7 @@ class _OfferDetailsState extends State<OfferDetails> {
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
             : offerDetails == null
-            ? const Center(child: Text("Failed to load offer details"))
+            ? Center(child: Text(t('failed_to_load_offer_details', fallback: "Failed to load offer details")))
             : _buildContent(),
       ),
     );
@@ -183,9 +184,9 @@ class _OfferDetailsState extends State<OfferDetails> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Offer Details",
-            style: TextStyle(fontWeight: FontWeight.w600),
+          Text(
+            t('offer_details', fallback: "Offer Details"),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           Text(
@@ -199,9 +200,9 @@ class _OfferDetailsState extends State<OfferDetails> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "Amount",
-                    style: TextStyle(
+                  Text(
+                    t('amount', fallback: "Amount"),
+                    style: const TextStyle(
                       fontSize: 12,
                       color: Colors.grey,
                       fontWeight: FontWeight.w500,
@@ -221,9 +222,9 @@ class _OfferDetailsState extends State<OfferDetails> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Text(
-                    "Type",
-                    style: TextStyle(
+                  Text(
+                    t('type', fallback: "Type"),
+                    style: const TextStyle(
                       fontSize: 12,
                       color: Colors.grey,
                       fontWeight: FontWeight.w500,
@@ -232,7 +233,7 @@ class _OfferDetailsState extends State<OfferDetails> {
                   const SizedBox(height: 4),
                   Container(
                     child: Text(
-                      offerDetails!.isHourly ? "Hourly" : "Fixed",
+                      offerDetails!.isHourly ? t('hourly', fallback: "Hourly") : t('fixed', fallback: "Fixed"),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -258,9 +259,9 @@ class _OfferDetailsState extends State<OfferDetails> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     onPressed: _handleRejectOffer,
-                    child: const Text(
-                      "Reject Offer",
-                      style: TextStyle(
+                    child: Text(
+                      t('reject_offer', fallback: "Reject Offer"),
+                      style: const TextStyle(
                         color: Colors.red,
                         fontWeight: FontWeight.w600,
                       ),
@@ -278,9 +279,9 @@ class _OfferDetailsState extends State<OfferDetails> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     onPressed: _handleAcceptOffer,
-                    child: const Text(
-                      "Accept Offer",
-                      style: TextStyle(
+                    child: Text(
+                      t('accept_offer', fallback: "Accept Offer"),
+                      style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           color: Colors.white
                       ),
@@ -300,22 +301,22 @@ class _OfferDetailsState extends State<OfferDetails> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Terms",
-            style: TextStyle(fontWeight: FontWeight.w600),
+          Text(
+            t('terms', fallback: "Terms"),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           _termRow(
-            "Hourly Rate",
+            t('hourly_rate', fallback: "Hourly Rate"),
             "\$${offerDetails!.contractAmount} /hr",
           ),
           _termRow(
-            "Max Limit",
-            "${offerDetails!.maxHourLimit} hr/week",
+            t('max_limit', fallback: "Max Limit"),
+            "${offerDetails!.maxHourLimit} ${t('hr_per_week', fallback: "hr/week")}",
           ),
           _termRow(
-            "Allow Manual Hour",
-            offerDetails!.allowManualHour == 1 ? "Yes" : "No",
+            t('allow_manual_hour', fallback: "Allow Manual Hour"),
+            offerDetails!.allowManualHour == 1 ? t('yes', fallback: "Yes") : t('no', fallback: "No"),
           ),
         ],
       ),
@@ -349,7 +350,7 @@ class _OfferDetailsState extends State<OfferDetails> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Milestones (${offerDetails!.milestones.length.toString().padLeft(2, '0')})",
+            t('milestones', fallback: "Milestones (${offerDetails!.milestones.length.toString().padLeft(2, '0')})"),
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -379,7 +380,7 @@ class _OfferDetailsState extends State<OfferDetails> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          "Budget: \$${m.amount}",
+                          "${t('budget', fallback: "Budget")}: \$${m.amount}",
                           style: const TextStyle(fontSize: 13),
                         ),
                       ],
@@ -388,7 +389,7 @@ class _OfferDetailsState extends State<OfferDetails> {
                   Expanded(
                     flex: 2,
                     child: Text(
-                      "Due: ${DateFormatter.formatDateTime(m.dueDate)}",
+                      "${t('due', fallback: "Due")}: ${DateFormatter.formatDateTime(m.dueDate)}",
                       style: const TextStyle(fontSize: 12),
                       textAlign: TextAlign.right,
                       overflow: TextOverflow.ellipsis,
@@ -408,14 +409,14 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   Widget _profileCard() {
     final user = otherUser;
-    final userType = currentUserId == offerDetails!.owner?.id ? "Freelancer" : "Client";
+    final userType = currentUserId == offerDetails!.owner?.id ? t('freelancer', fallback: "Freelancer") : t('client', fallback: "Client");
 
     return _whiteCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "About ${currentUserId == offerDetails!.owner?.id ? "Freelancer" : "Client"}",
+            "${t('about', fallback: "About")} ${currentUserId == offerDetails!.owner?.id ? t('freelancer', fallback: "Freelancer") : t('client', fallback: "Client")}",
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -432,7 +433,7 @@ class _OfferDetailsState extends State<OfferDetails> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      user?.name ?? "Unknown User",
+                      user?.name ?? t('unknown_user', fallback: "Unknown User"),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -453,7 +454,7 @@ class _OfferDetailsState extends State<OfferDetails> {
                         const Icon(Icons.star, color: Colors.orange, size: 16),
                         const SizedBox(width: 4),
                         Text(
-                          "${user?.avgRating ?? "0.0"} Rating",
+                          "${user?.avgRating ?? "0.0"} ${t('rating', fallback: "Rating")}",
                           style: const TextStyle(fontSize: 12),
                         ),
                       ],
@@ -521,9 +522,9 @@ class _OfferDetailsState extends State<OfferDetails> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Attachments",
-            style: TextStyle(fontWeight: FontWeight.w600),
+          Text(
+            t('attachments', fallback: "Attachments"),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -631,8 +632,8 @@ class _OfferDetailsState extends State<OfferDetails> {
     );
 
     success
-        ? _showDialog("Offer accepted successfully 🎉")
-        : _showError("Failed to accept offer");
+        ? _showDialog(t('offer_accepted_success', fallback: "Offer accepted successfully 🎉"))
+        : _showError(t('failed_to_accept_offer', fallback: "Failed to accept offer"));
   }
 
   Future<void> _handleRejectOffer() async {
@@ -641,15 +642,15 @@ class _OfferDetailsState extends State<OfferDetails> {
     );
 
     success
-        ? _showDialog("Offer rejected successfully")
-        : _showError("Failed to reject offer");
+        ? _showDialog(t('offer_rejected_success', fallback: "Offer rejected successfully"))
+        : _showError(t('failed_to_reject_offer', fallback: "Failed to reject offer"));
   }
 
   void _showDialog(String message) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text("Success"),
+        title: Text(t('success', fallback: "Success")),
         content: Text(message),
         actions: [
           TextButton(
@@ -657,7 +658,7 @@ class _OfferDetailsState extends State<OfferDetails> {
               Navigator.pop(context); // close dialog
               Navigator.pop(context, true); // 👈 send result back
             },
-            child: const Text("OK"),
+            child: Text(t('ok', fallback: "OK")),
           ),
         ],
       ),

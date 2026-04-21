@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import '../../../../Utils/date_formatter.dart';
-import '../../../../core/constants/colors.dart';
 import '../../services/offer_detail_employer_servuces.dart';
 import '../../data/models/offer_detail_employer_model.dart';
 
@@ -61,7 +61,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
             : offerDetails == null
-            ? const Center(child: Text("Failed to load offer details"))
+            ? Center(child: Text(t('failed_to_load_offer_details', fallback: "Failed to load offer details")))
             : _buildContent(),
       ),
     );
@@ -139,7 +139,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
 
   Widget _detailsCard() {
     return _card(
-      title: "Offer Details",
+      title: t('offer_details', fallback: "Offer Details"),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -177,13 +177,13 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _infoItem(
-                      title: "Contract Type",
-                      value: offerDetails!.isHourly ? "Hourly" : "Fixed Price",
+                      title: t('contract_type', fallback: "Contract Type"),
+                      value: offerDetails!.isHourly ? t('hourly', fallback: "Hourly") : t('fixed_price', fallback: "Fixed Price"),
                       valueColor:
                       offerDetails!.isHourly ? Colors.orange : Colors.green,
                     ),
                     _infoItem(
-                      title: "Amount",
+                      title: t('amount', fallback: "Amount"),
                       value: "\$${offerDetails!.contractAmount}",
                       valueColor: Colors.green,
                     ),
@@ -196,12 +196,12 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _infoItem(
-                      title: "Status",
+                      title: t('status', fallback: "Status"),
                       value: _getStatusText(offerDetails!.contractStatus),
                       valueColor: _getStatusColor(offerDetails!.contractStatus),
                     ),
                     _infoItem(
-                      title: "Date",
+                      title: t('date', fallback: "Date"),
                       value: DateFormatter.formatDateTime(
                           offerDetails!.contractDate),
                       valueColor: Colors.black54,
@@ -255,7 +255,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
 
   Widget _milestoneCard() {
     return _card(
-      title: "Milestones (${offerDetails!.milestones.length})",
+      title: t('milestones', fallback: "Milestones (${offerDetails!.milestones.length})"),
       child: Column(
         children: offerDetails!.milestones.asMap().entries.map((entry) {
           final index = entry.key;
@@ -308,7 +308,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                         children: [
                           Flexible(
                             child: Text(
-                              "Budget: \$${milestone.amount}",
+                              "${t('budget', fallback: "Budget")}: \$${milestone.amount}",
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: Colors.black54,
@@ -320,7 +320,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
-                              "Due: ${DateFormatter.formatDateTime(milestone.dueDate)}",
+                              "${t('due', fallback: "Due")}: ${DateFormatter.formatDateTime(milestone.dueDate)}",
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: Colors.black54,
@@ -346,7 +346,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
 
   Widget _profileCard() {
     return _card(
-      title: "Freelancer Profile",
+      title: t('freelancer_profile', fallback: "Freelancer Profile"),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -364,7 +364,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                   children: [
                     Flexible(
                       child: Text(
-                        offerDetails?.contractorName ?? "Freelancer Name",
+                        offerDetails?.contractorName ?? t('freelancer_name', fallback: "Freelancer Name"),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -383,7 +383,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  offerDetails?.contractorHeading ?? "Professional",
+                  offerDetails?.contractorHeading ?? t('professional', fallback: "Professional"),
                   style: const TextStyle(color: Colors.black54, fontSize: 14),
                   overflow: TextOverflow.ellipsis,
                   maxLines: 2,
@@ -405,7 +405,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        "${offerDetails?.contractorAvgRating ?? "0"} Reviews",
+                        "${offerDetails?.contractorAvgRating ?? "0"} ${t('reviews', fallback: "Reviews")}",
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -478,7 +478,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
 
   Widget _attachmentCard() {
     return _card(
-      title: "Attachments (${offerDetails!.attachments.length})",
+      title: t('attachments', fallback: "Attachments (${offerDetails!.attachments.length})"),
       child: Column(
         children: offerDetails!.attachments.map((attachment) {
           return Container(
@@ -528,23 +528,23 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
     }
 
     return _card(
-      title: "Terms & Conditions",
+      title: t('terms_conditions', fallback: "Terms & Conditions"),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _termRow(
-            title: "Hourly Rate",
+            title: t('hourly_rate', fallback: "Hourly Rate"),
             value: "\$${offerDetails!.contractAmount}/hr",
           ),
           const SizedBox(height: 8),
           _termRow(
-            title: "Max Weekly Limit",
-            value: "${offerDetails!.maxHourLimit} hours/week",
+            title: t('max_weekly_limit', fallback: "Max Weekly Limit"),
+            value: "${offerDetails!.maxHourLimit} ${t('hours_per_week', fallback: "hours/week")}",
           ),
           const SizedBox(height: 8),
           _termRow(
-            title: "Manual Hours",
-            value: offerDetails!.allowManualHour == 1 ? "Allowed" : "Not Allowed",
+            title: t('manual_hours', fallback: "Manual Hours"),
+            value: offerDetails!.allowManualHour == 1 ? t('allowed', fallback: "Allowed") : t('not_allowed', fallback: "Not Allowed"),
           ),
         ],
       ),
@@ -621,13 +621,13 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
   String _getStatusText(int status) {
     switch (status) {
       case 0:
-        return "Pending";
+        return t('pending', fallback: "Pending");
       case 1:
-        return "Approved";
+        return t('approved', fallback: "Approved");
       case 2:
-        return "Rejected";
+        return t('rejected', fallback: "Rejected");
       default:
-        return "Unknown";
+        return t('unknown', fallback: "Unknown");
     }
   }
 

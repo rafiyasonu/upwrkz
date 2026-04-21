@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/cards/my_contract_card.dart';
 
 import '../../../../Utils/date_formatter.dart';
@@ -100,13 +101,13 @@ class _AllContractState extends State<AllContract> {
                       color: Colors.black,
                     ),
                   ),
-        
+
                   const SizedBox(width: 12),
-        
+
                   /// Title
-                  const Text(
-                    "All Contracts",
-                    style: TextStyle(
+                  Text(
+                    t('all_contracts', fallback: "All Contracts"),
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -186,11 +187,11 @@ class _AllContractState extends State<AllContract> {
   Widget _buildTabs() {
     return Row(
       children: [
-        _tabItem("All", 0),
+        _tabItem(t('all', fallback: "All"), 0),
         const SizedBox(width: 10),
-        _tabItem("In Progress", 1),
+        _tabItem(t('in_progress', fallback: "In Progress"), 1),
         const SizedBox(width: 10),
-        _tabItem("Completed", 2),
+        _tabItem(t('completed', fallback: "Completed"), 2),
       ],
     );
   }
@@ -236,12 +237,12 @@ class _AllContractState extends State<AllContract> {
     }
 
     if (contracts.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 30),
+      return Padding(
+        padding: const EdgeInsets.only(top: 30),
         child: Center(
           child: Text(
-            "No contracts found",
-            style: TextStyle(color: Colors.grey),
+            t('no_contracts_found', fallback: "No contracts found"),
+            style: const TextStyle(color: Colors.grey),
           ),
         ),
       );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Utils/amount_formatter.dart';
@@ -241,9 +242,9 @@ class _InvoiceState extends State<Invoice> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Text(
-                  "Invoice List",
-                  style: TextStyle(
+                Text(
+                  t('invoice_list', fallback: "Invoice List"),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
@@ -281,13 +282,13 @@ class _InvoiceState extends State<Invoice> {
       ),
       child: Row(
         children: [
-          _tabItem("All", 0),
+          _tabItem(t('all', fallback: "All"), 0),
           _verticalDivider(),
-          _tabItem("Pending", 1),
+          _tabItem(t('pending', fallback: "Pending"), 1),
           _verticalDivider(),
-          _tabItem("Paid", 2),
+          _tabItem(t('paid', fallback: "Paid"), 2),
           _verticalDivider(),
-          _tabItem("Rejected", 3),
+          _tabItem(t('rejected', fallback: "Rejected"), 3),
         ],
       ),
     );
@@ -322,7 +323,7 @@ class _InvoiceState extends State<Invoice> {
     }
 
     if (filteredInvoices.isEmpty) {
-      return const Center(child: Text("No invoices found"));
+      return Center(child: Text(t('no_invoices_found', fallback: "No invoices found")));
     }
 
     return Column(
@@ -331,7 +332,7 @@ class _InvoiceState extends State<Invoice> {
           return GestureDetector(
             onTap: () => _openInvoice(invoice.invoiceUrl),
             child: InvoiceListCard(
-              title: "Invoice #${invoice.invoiceNumber}",
+              title: t('invoice_hash', fallback: "Invoice #${invoice.invoiceNumber}"),
               budget: AmountFormatter.withCurrency(invoice.total),
               date: DateFormatter.formatDateTime(invoice.invoiceDate),
               status: invoice.statusText,
@@ -350,12 +351,12 @@ class _InvoiceState extends State<Invoice> {
 
         // Show "No more data" message
         if (!hasMoreData && filteredInvoices.isNotEmpty)
-          const Padding(
-            padding: EdgeInsets.all(16.0),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
             child: Center(
               child: Text(
-                "No more invoices to load",
-                style: TextStyle(color: Colors.grey),
+                t('no_more_invoices', fallback: "No more invoices to load"),
+                style: const TextStyle(color: Colors.grey),
               ),
             ),
           ),

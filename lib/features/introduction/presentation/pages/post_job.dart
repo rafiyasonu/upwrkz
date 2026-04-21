@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
 import 'package:upwrkz/features/introduction/presentation/pages/evaluate_bids.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/next_button.dart';
@@ -34,9 +35,9 @@ class PostJob extends StatelessWidget {
 
                     );
                   },
-                  child: const Text(
-                    "Skip",
-                    style: TextStyle(
+                  child: Text(
+                    t('skip', fallback: "Skip"),
+                    style: const TextStyle(
                       color: Colors.black87,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -57,17 +58,17 @@ class PostJob extends StatelessWidget {
 
               /// Title
               RichText(
-                text: const TextSpan(
-                  text: "Post A ",
-                  style: TextStyle(
+                text: TextSpan(
+                  text: t('post_a', fallback: "Post A "),
+                  style: const TextStyle(
                     color: Colors.black,
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),
                   children: [
                     TextSpan(
-                      text: "Job!",
-                      style: TextStyle(
+                      text: t('job', fallback: "Job!"),
+                      style: const TextStyle(
                         color: Color(0xFF5DBB63),
                         fontWeight: FontWeight.bold,
                       ),
@@ -79,10 +80,9 @@ class PostJob extends StatelessWidget {
               const SizedBox(height: 16),
 
               /// Description
-              const Text(
-                "Create a job post and start receiving bids almost instantly. "
-                "Browse through the pool of freelancer ideal for your role.",
-                style: TextStyle(
+              Text(
+                t('post_job_description', fallback: "Create a job post and start receiving bids almost instantly. Browse through the pool of freelancer ideal for your role."),
+                style: const TextStyle(
                   fontSize: 15,
                   color: Colors.black87,
                   height: 1.5,
@@ -105,7 +105,7 @@ class PostJob extends StatelessWidget {
                   ),
                   const Spacer(),
                   NextButton(
-                    text: "Next",
+                    text: t('next', fallback: "Next"),
                     onTap: () {
                       Navigator.push(
                         context,

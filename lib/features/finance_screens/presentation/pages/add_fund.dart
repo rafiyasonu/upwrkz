@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/bottom_navigation/nav_item.dart';
 import 'package:upwrkz/core/widgets/header/header.dart';
 import 'package:upwrkz/core/widgets/sidebar/sidebar.dart';
@@ -24,14 +25,14 @@ class _AddFundState extends State<AddFund> {
   int selectedIndex = 0;
   late Future<List<BottomNavItem>> navItems;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  
+
   // State variables for payment flow
   bool _isLoading = false;
   late PusherChannelsFlutter _pusher;
   bool _isPusherConnected = false;
   bool _isPusherSubscribed = false;
   String? _currentMemberId;
-  
+
   // WebView controller for modal
   WebViewController? _webViewController;
   bool _showWebViewModal = false;
@@ -61,11 +62,11 @@ class _AddFundState extends State<AddFund> {
       final prefs = await SharedPreferences.getInstance();
       final memberId = prefs.getString("member_id") ?? '';
       print('Current member ID: $memberId');
-      
+
       if (memberId.isEmpty) {
         print('Warning: No member ID found in SharedPreferences');
       }
-      
+
       setState(() {
         _currentMemberId = memberId;
       });
@@ -76,7 +77,7 @@ class _AddFundState extends State<AddFund> {
 
   void _initPusher() async {
     _pusher = PusherChannelsFlutter.getInstance();
-    
+
     try {
       await _pusher.init(
         apiKey: 'cbcd86acc8c9caea91bb',
@@ -90,7 +91,7 @@ class _AddFundState extends State<AddFund> {
         onMemberAdded: _onMemberAdded,
         onMemberRemoved: _onMemberRemoved,
       );
-      
+
       await _pusher.connect();
     } catch (e) {
       print('Pusher initialization error: $e');
@@ -112,7 +113,7 @@ class _AddFundState extends State<AddFund> {
 
   void _onConnectionStateChange(dynamic currentState, dynamic previousState) {
     print('Pusher Connection State: $currentState');
-    
+
     if (currentState == 'CONNECTED') {
       setState(() {
         _isPusherConnected = true;
@@ -143,7 +144,7 @@ class _AddFundState extends State<AddFund> {
     print('  Channel: ${event.channelName}');
     print('  Event: ${event.eventName}');
     print('  Data: ${event.data}');
-    
+
     // Only handle events from payment_acknowledgement channel
     if (event.channelName.startsWith('payment_acknowledgement_')) {
       // Parse event data if available
@@ -156,13 +157,13 @@ class _AddFundState extends State<AddFund> {
       } catch (e) {
         print('  Error parsing event data: $e');
       }
-      
+
       // Handle success event
       if (event.eventName == 'success') {
         print('🎉 Payment success event received');
         _handlePaymentSuccess(eventData);
       }
-      // Handle error event  
+      // Handle error event
       else if (event.eventName == 'error') {
         print('❌ Payment error event received');
         _handlePaymentError(eventData);
@@ -196,14 +197,14 @@ class _AddFundState extends State<AddFund> {
   Future<String> _constructPaymentUrl(String method, String amount) async {
     // Validate amount
     if (amount.isEmpty || double.tryParse(amount) == null) {
-      throw Exception('Please enter a valid amount');
+      throw Exception(t('enter_valid_amount', fallback: 'Please enter a valid amount'));
     }
-    
+
     // Validate member ID
     if (_currentMemberId == null || _currentMemberId!.isEmpty) {
-      throw Exception('User not authenticated. Please login again.');
+      throw Exception(t('user_not_authenticated', fallback: 'User not authenticated. Please login again.'));
     }
-    
+
     // Replace with your actual backend URL
     return 'https://upwrkz.com/app/user/makepayment?member_id=$_currentMemberId&amount=$amount&paymentmode=$method';
   }
@@ -211,18 +212,18 @@ class _AddFundState extends State<AddFund> {
   void _handleAddFunds() async {
     // Validation
     if (selectedMethod == null) {
-      _showErrorSnackbar('Please select a payment method');
+      _showErrorSnackbar(t('select_payment_method', fallback: 'Please select a payment method'));
       return;
     }
-    
+
     if (_amountController.text.isEmpty) {
-      _showErrorSnackbar('Please enter an amount');
+      _showErrorSnackbar(t('enter_amount', fallback: 'Please enter an amount'));
       return;
     }
-    
+
     final amount = _amountController.text;
     if (double.tryParse(amount) == null || double.parse(amount) <= 0) {
-      _showErrorSnackbar('Please enter a valid amount');
+      _showErrorSnackbar(t('enter_valid_amount', fallback: 'Please enter a valid amount'));
       return;
     }
 
@@ -233,10 +234,10 @@ class _AddFundState extends State<AddFund> {
     try {
       final url = await _constructPaymentUrl(selectedMethod!, amount);
       print('Payment URL: $url');
-      
+
       // Subscribe to payment channel
       await _subscribeToPaymentChannel();
-      
+
       // Show bottom modal with WebView
       Navigator.push(
         context,
@@ -244,7 +245,7 @@ class _AddFundState extends State<AddFund> {
           builder: (_) => PaymentWebViewScreen(url: url),
         ),
       );
-      
+
     } catch (e) {
       print('Error processing payment: $e');
       _showErrorDialog(e.toString());
@@ -285,7 +286,7 @@ class _AddFundState extends State<AddFund> {
               _isWebViewLoading = false;
             });
             print('Page finished loading: $url');
-            
+
             // Check if this is a success/error page and close modal if needed
             _checkForPaymentCompletion(url);
           },
@@ -297,10 +298,10 @@ class _AddFundState extends State<AddFund> {
           },
           onNavigationRequest: (NavigationRequest request) {
             print('Navigation request: ${request.url}');
-            
+
             // Check if this navigation indicates payment completion
             _checkForPaymentCompletion(request.url);
-            
+
             return NavigationDecision.navigate;
           },
         ),
@@ -310,16 +311,16 @@ class _AddFundState extends State<AddFund> {
 
   void _checkForPaymentCompletion(String url) {
     // Check URL for payment completion indicators
-    if (url.contains('/success') || 
+    if (url.contains('/success') ||
         url.contains('/payment-success') ||
         url.contains('/thank-you') ||
         url.contains('/completed')) {
       // Payment likely completed, keep modal open for Pusher events
       print('Detected payment completion URL');
     }
-    
+
     // Also check for error/cancel URLs
-    if (url.contains('/cancel') || 
+    if (url.contains('/cancel') ||
         url.contains('/error') ||
         url.contains('/failed')) {
       print('Detected payment cancellation/failure URL');
@@ -340,23 +341,23 @@ class _AddFundState extends State<AddFund> {
       print('❌ Cannot subscribe: No member ID available');
       return;
     }
-    
+
     if (!_isPusherConnected) {
       print('❌ Cannot subscribe: Pusher not connected');
       return;
     }
 
     final channelName = 'payment_acknowledgement_$_currentMemberId';
-    
+
     try {
       print('🔔 Subscribing to channel: $channelName');
-      
+
       // First unsubscribe if already subscribed (clean state)
       await _unsubscribeFromPaymentChannel();
-      
+
       // Subscribe to the channel
       await _pusher.subscribe(channelName: channelName);
-      
+
       print('✅ Subscription request sent for: $channelName');
     } catch (e) {
       print('❌ Failed to subscribe to payment channel: $e');
@@ -372,7 +373,7 @@ class _AddFundState extends State<AddFund> {
     }
 
     final channelName = 'payment_acknowledgement_$_currentMemberId';
-    
+
     try {
       if (_isPusherSubscribed) {
         await _pusher.unsubscribe(channelName: channelName);
@@ -390,16 +391,16 @@ class _AddFundState extends State<AddFund> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // Close webview modal
       _closeWebViewModal();
-      
+
       // Show success dialog
       _showSuccessDialog(eventData);
-      
+
       // Reset form
       _amountController.clear();
       setState(() {
         selectedMethod = null;
       });
-      
+
       print('✅ Payment success handled');
     });
   }
@@ -408,18 +409,18 @@ class _AddFundState extends State<AddFund> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // Close webview modal
       _closeWebViewModal();
-      
+
       // Show error dialog
-      String errorMessage = 'Payment failed. Please try again.';
-      
+      String errorMessage = t('payment_failed', fallback: 'Payment failed. Please try again.');
+
       if (eventData != null && eventData['message'] != null) {
         errorMessage = eventData['message'].toString();
       } else if (eventData != null && eventData['error'] != null) {
         errorMessage = eventData['error'].toString();
       }
-      
+
       _showErrorDialog(errorMessage);
-      
+
       print('❌ Payment error handled: $errorMessage');
     });
   }
@@ -437,20 +438,20 @@ class _AddFundState extends State<AddFund> {
   }
 
   void _showSuccessDialog(Map<String, dynamic>? eventData) {
-    String successMessage = 'Funds added successfully to your wallet.';
-    
+    String successMessage = t('funds_added_success', fallback: 'Funds added successfully to your wallet.');
+
     if (eventData != null && eventData['message'] != null) {
       successMessage = eventData['message'].toString();
     } else if (eventData != null && eventData['amount'] != null) {
       final amount = eventData['amount'].toString();
-      successMessage = 'Successfully added \$$amount to your wallet.';
+      successMessage = t('successfully_added_amount', fallback: 'Successfully added \$$amount to your wallet.');
     }
-    
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('Payment Successful', style: TextStyle(color: Colors.green)),
+        title: Text(t('payment_successful', fallback: 'Payment Successful'), style: const TextStyle(color: Colors.green)),
         content: Text(successMessage),
         actions: [
           TextButton(
@@ -459,7 +460,7 @@ class _AddFundState extends State<AddFund> {
               // Refresh wallet balance
               _refreshWalletBalance();
             },
-            child: const Text('OK'),
+            child: Text(t('ok', fallback: 'OK')),
           ),
         ],
       ),
@@ -476,12 +477,12 @@ class _AddFundState extends State<AddFund> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Payment Failed', style: TextStyle(color: Colors.red)),
+        title: Text(t('payment_failed', fallback: 'Payment Failed'), style: const TextStyle(color: Colors.red)),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK'),
+            child: Text(t('ok', fallback: 'OK')),
           ),
         ],
       ),
@@ -526,9 +527,9 @@ class _AddFundState extends State<AddFund> {
                       const SizedBox(width: 12),
 
                       /// Title
-                      const Text(
-                        "Add fund to your wallet",
-                        style: TextStyle(
+                      Text(
+                        t('add_fund_to_wallet', fallback: "Add fund to your wallet"),
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
                         ),
@@ -561,8 +562,8 @@ class _AddFundState extends State<AddFund> {
                               child: TextField(
                                 controller: _amountController,
                                 keyboardType: TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(
-                                  hintText: "0.00",
+                                decoration: InputDecoration(
+                                  hintText: t('amount_hint', fallback: "0.00"),
                                   border: InputBorder.none,
                                   contentPadding: EdgeInsets.zero,
                                 ),
@@ -575,19 +576,19 @@ class _AddFundState extends State<AddFund> {
                       const SizedBox(height: 10),
 
                       // Processing fee
-                      const Row(
+                      Row(
                         children: [
                           Text(
-                            "Processing Fee:",
-                            style: TextStyle(
+                            t('processing_fee', fallback: "Processing Fee:"),
+                            style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
                           ),
-                          SizedBox(width: 5),
+                          const SizedBox(width: 5),
                           Text(
-                            "2.9% + \$0.30",
-                            style: TextStyle(
+                            t('processing_fee_percentage', fallback: "2.9% + \$0.30"),
+                            style: const TextStyle(
                               color: Colors.black54,
                               fontWeight: FontWeight.w500,
                               fontSize: 14,
@@ -599,9 +600,9 @@ class _AddFundState extends State<AddFund> {
                       const SizedBox(height: 25),
 
                       // Payment options title
-                      const Text(
-                        "Payment options",
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                      Text(
+                        t('payment_options', fallback: "Payment options"),
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                       ),
 
                       const SizedBox(height: 10),
@@ -627,21 +628,21 @@ class _AddFundState extends State<AddFund> {
                           ),
                           child: _isLoading
                               ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                  ),
-                                )
-                              : const Text(
-                                  "Open Payment Page",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            ),
+                          )
+                              : Text(
+                            t('open_payment_page', fallback: "Open Payment Page"),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -657,7 +658,7 @@ class _AddFundState extends State<AddFund> {
 
   Widget _buildPaymentMethodCard(Map<String, dynamic> method) {
     final isSelected = selectedMethod == method['id'];
-    
+
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -768,7 +769,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text("Secure Payment"),
+        title: Text(t('secure_payment', fallback: "Secure Payment")),
       ),
       body: Stack(
         children: [

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/login.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/routes/smooth_route.dart';
@@ -73,17 +74,17 @@ class ChooseTalent extends StatelessWidget {
 
               /// Title
               RichText(
-                text: const TextSpan(
-                  text: "Choose The ",
-                  style: TextStyle(
+                text: TextSpan(
+                  text: t('choose_the', fallback: "Choose The "),
+                  style: const TextStyle(
                     color: Colors.black,
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),
                   children: [
                     TextSpan(
-                      text: "Talent",
-                      style: TextStyle(
+                      text: t('talent', fallback: "Talent"),
+                      style: const TextStyle(
                         color: Color(0xFF5DBB63),
                         fontWeight: FontWeight.bold,
                       ),
@@ -95,9 +96,9 @@ class ChooseTalent extends StatelessWidget {
               const SizedBox(height: 16),
 
               /// Description
-              const Text(
-                "Hire the most efficient candidate; get the job done on project or hourly basis. Once it’s over, make secure & hassle-free payments.",
-                style: TextStyle(
+              Text(
+                t('choose_talent_description', fallback: "Hire the most efficient candidate; get the job done on project or hourly basis. Once it's over, make secure & hassle-free payments."),
+                style: const TextStyle(
                   fontSize: 15,
                   color: Colors.black87,
                   height: 1.5,
@@ -120,8 +121,7 @@ class ChooseTalent extends StatelessWidget {
                   ),
                   const Spacer(),
                   NextButton(
-                    text: "Get Started",
-
+                    text: t('get_started', fallback: "Get Started"),
                     onTap: () async {
                       final prefs = await SharedPreferences.getInstance();
                       await prefs.setBool('onboarding_done', true);

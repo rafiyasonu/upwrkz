@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 class MakeDispute extends StatefulWidget {
   final String contractId;
@@ -21,7 +22,7 @@ class MakeDispute extends StatefulWidget {
 class _MakeDisputeState extends State<MakeDispute> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _descriptionController = TextEditingController();
-  
+
   List<PlatformFile> _attachments = [];
   List<Map<String, dynamic>> uploadedFiles = [];
   bool isUploading = false;
@@ -45,7 +46,7 @@ class _MakeDisputeState extends State<MakeDispute> {
       setState(() {
         _attachments.addAll(result.files);
       });
-      
+
       // Auto-upload files
       await _autoUploadSelectedFiles(result.files);
     }
@@ -54,7 +55,7 @@ class _MakeDisputeState extends State<MakeDispute> {
   Future<bool> _uploadAttachment(PlatformFile platformFile) async {
     try {
       final file = File(platformFile.path!);
-      
+
       final response = await AuthUser().callApi(
         method: "CUSTOM_POST",
         api: "/upload_attachment",
@@ -67,41 +68,41 @@ class _MakeDisputeState extends State<MakeDispute> {
 
       if (response is Map<String, dynamic> && response["status"] == 1) {
         final uploadResponse = response["response"]?["upload_response"];
-        
+
         if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
           // Create new file object
           final uploadedFileData = {
             "file_name": uploadResponse["file_name"]?.toString() ?? "",
             "original_name": uploadResponse["original_name"]?.toString() ?? platformFile.name,
           };
-          
+
           setState(() {
             uploadedFiles.add(uploadedFileData);
           });
-          
-          _showSuccess("File uploaded: ${uploadResponse["original_name"] ?? platformFile.name}");
+
+          _showSuccess(t('file_uploaded', fallback: "File uploaded: ${uploadResponse["original_name"] ?? platformFile.name}"));
           return true;
         } else {
-          _showError("Invalid upload response format");
+          _showError(t('invalid_upload_response', fallback: "Invalid upload response format"));
           return false;
         }
       } else {
-        _showError("Upload failed: ${response?["message"] ?? "Unknown error"}");
+        _showError(t('upload_failed', fallback: "Upload failed: ${response?["message"] ?? "Unknown error"}"));
         return false;
       }
     } catch (e) {
-      _showError("Upload error: $e");
+      _showError(t('upload_error', fallback: "Upload error: $e"));
       return false;
     }
   }
 
   Future<void> _autoUploadSelectedFiles(List<PlatformFile> files) async {
     if (files.isEmpty) return;
-    
+
     setState(() {
       isUploading = true;
     });
-    
+
     int successCount = 0;
     for (var file in files) {
       if (file.path != null) {
@@ -109,31 +110,31 @@ class _MakeDisputeState extends State<MakeDispute> {
         if (success) successCount++;
       }
     }
-    
+
     setState(() {
       isUploading = false;
     });
-    
+
     if (successCount > 0) {
-      _showSuccess("$successCount file(s) uploaded successfully!");
+      _showSuccess(t('files_uploaded_success', fallback: "$successCount file(s) uploaded successfully!"));
     }
   }
 
   void _deleteUploadedFile(int index) {
     if (index >= 0 && index < uploadedFiles.length) {
       final file = uploadedFiles[index];
-      
+
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
           backgroundColor: AppColors.backgroundColor,
-          title: Text("Remove File?", style: TextStyle(color: AppColors.primary)),
-          content: Text("Are you sure you want to remove ${file["original_name"]} from this dispute?",
+          title: Text(t('remove_file', fallback: "Remove File?"), style: TextStyle(color: AppColors.primary)),
+          content: Text(t('confirm_remove_file', fallback: "Are you sure you want to remove ${file["original_name"]} from this dispute?"),
               style: TextStyle(color: AppColors.primary.withOpacity(0.8))),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text("Cancel", style: TextStyle(color: AppColors.primary)),
+              child: Text(t('cancel', fallback: "Cancel"), style: TextStyle(color: AppColors.primary)),
             ),
             TextButton(
               onPressed: () {
@@ -141,9 +142,9 @@ class _MakeDisputeState extends State<MakeDispute> {
                   uploadedFiles.removeAt(index);
                 });
                 Navigator.pop(context);
-                _showSuccess("File removed from dispute");
+                _showSuccess(t('file_removed_from_dispute', fallback: "File removed from dispute"));
               },
-              child: Text("Remove", style: TextStyle(color: Colors.red)),
+              child: Text(t('remove', fallback: "Remove"), style: TextStyle(color: Colors.red)),
             ),
           ],
         ),
@@ -175,8 +176,8 @@ class _MakeDisputeState extends State<MakeDispute> {
       setState(() {
         isSubmitting = true;
       });
-     print('ssss m:${widget.contractId}');
-     print('ssss m:${widget.milestoneId}');
+      print('ssss m:${widget.contractId}');
+      print('ssss m:${widget.milestoneId}');
       final response = await AuthUser().callApi(
         method: "CUSTOM_POST",
         api: "/workroom/dispute_request",
@@ -192,16 +193,16 @@ class _MakeDisputeState extends State<MakeDispute> {
       if (response is Map<String, dynamic>) {
         if (response["status"] == 1) {
           // Success
-          _showSuccess("Dispute submitted successfully!");
-          
+          _showSuccess(t('dispute_submitted_success', fallback: "Dispute submitted successfully!"));
+
           // Show success dialog
           showDialog(
             context: context,
             builder: (context) => AlertDialog(
               backgroundColor: AppColors.backgroundColor,
-              title: Text('Dispute Submitted', style: TextStyle(color: AppColors.primary)),
+              title: Text(t('dispute_submitted', fallback: 'Dispute Submitted'), style: TextStyle(color: AppColors.primary)),
               content: Text(
-                'Your dispute has been submitted successfully. Our team will review it within 24-48 hours.',
+                t('dispute_review_message', fallback: 'Your dispute has been submitted successfully. Our team will review it within 24-48 hours.'),
                 style: TextStyle(color: AppColors.primary.withOpacity(0.8)),
               ),
               actions: [
@@ -210,21 +211,21 @@ class _MakeDisputeState extends State<MakeDispute> {
                     Navigator.pop(context); // close dialog
                     Navigator.pop(context, true); // 🔥 send success back
                   },
-                  child: Text('OK', style: TextStyle(color: AppColors.primary)),
+                  child: Text(t('ok', fallback: 'OK'), style: TextStyle(color: AppColors.primary)),
                 ),
               ],
             ),
           );
-          
+
         } else {
           // API returned error
-          _showError(response["message"] ?? "Failed to submit dispute");
+          _showError(response["message"] ?? t('failed_to_submit_dispute', fallback: "Failed to submit dispute"));
         }
       } else {
-        _showError("Invalid response format");
+        _showError(t('invalid_response_format', fallback: "Invalid response format"));
       }
     } catch (e) {
-      _showError("Error submitting dispute: $e");
+      _showError(t('error_submitting_dispute', fallback: "Error submitting dispute: $e"));
     } finally {
       setState(() {
         isSubmitting = false;
@@ -243,13 +244,13 @@ class _MakeDisputeState extends State<MakeDispute> {
       setState(() {
         _descriptionError = true;
       });
-      _showError("Please describe the reason for dispute");
+      _showError(t('please_describe_reason', fallback: "Please describe the reason for dispute"));
       return;
     }
 
     // Check if files are still uploading
     if (isUploading) {
-      _showError("Please wait for files to finish uploading");
+      _showError(t('wait_for_upload', fallback: "Please wait for files to finish uploading"));
       return;
     }
 
@@ -261,7 +262,7 @@ class _MakeDisputeState extends State<MakeDispute> {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
-    
+
     // Dynamic sizing based on screen size
     final descriptionBoxHeight = screenHeight * 0.15;
     final dragDropBoxHeight = screenHeight * 0.16;
@@ -274,7 +275,7 @@ class _MakeDisputeState extends State<MakeDispute> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         iconTheme: IconThemeData(color: AppColors.primary),
-        title: Text('Dispute', style: TextStyle(color: AppColors.primary)),
+        title: Text(t('dispute', fallback: 'Dispute'), style: TextStyle(color: AppColors.primary)),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(screenWidth * 0.05),
@@ -301,7 +302,7 @@ class _MakeDisputeState extends State<MakeDispute> {
                       Icon(Icons.info_outline, size: fontSize * 1.2, color: AppColors.primary),
                       SizedBox(width: screenWidth * 0.02),
                       Text(
-                        'Important Information',
+                        t('important_information', fallback: 'Important Information'),
                         style: TextStyle(
                           fontSize: fontSize,
                           fontWeight: FontWeight.w600,
@@ -312,10 +313,10 @@ class _MakeDisputeState extends State<MakeDispute> {
                   ),
                   SizedBox(height: screenHeight * 0.01),
                   Text(
-                    '• Please provide clear and detailed explanation\n'
-                    '• Include relevant evidence such as screenshots\n'
-                    '• Our team will review within 24-48 hours\n'
-                    '• Both parties will be notified of the dispute',
+                    t('dispute_info_text', fallback: '• Please provide clear and detailed explanation\n'
+                        '• Include relevant evidence such as screenshots\n'
+                        '• Our team will review within 24-48 hours\n'
+                        '• Both parties will be notified of the dispute'),
                     style: TextStyle(
                       fontSize: fontSize * 0.85,
                       color: Colors.black.withOpacity(0.8),
@@ -325,19 +326,19 @@ class _MakeDisputeState extends State<MakeDispute> {
                 ],
               ),
             ),
-            
+
             // Description Section
             Text(
-              'Please Describe the reason',
+              t('describe_reason', fallback: 'Please Describe the reason'),
               style: TextStyle(
                 fontSize: fontSize,
                 fontWeight: FontWeight.w500,
                 color: Colors.black,
               ),
             ),
-            
+
             SizedBox(height: screenHeight * 0.01),
-            
+
             Container(
               height: descriptionBoxHeight,
               decoration: BoxDecoration(
@@ -363,7 +364,7 @@ class _MakeDisputeState extends State<MakeDispute> {
                   fontSize: fontSize * 0.9,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Type your reason here...',
+                  hintText: t('type_reason_hint', fallback: 'Type your reason here...'),
                   hintStyle: TextStyle(
                     color: Colors.black.withOpacity(0.5),
                     fontSize: fontSize * 0.9,
@@ -381,32 +382,32 @@ class _MakeDisputeState extends State<MakeDispute> {
                 },
               ),
             ),
-            
+
             if (_descriptionError) ...[
               SizedBox(height: screenHeight * 0.008),
               Text(
-                'Please describe the reason for dispute',
+                t('please_describe_reason', fallback: 'Please describe the reason for dispute'),
                 style: TextStyle(
                   fontSize: fontSize * 0.8,
                   color: Colors.red,
                 ),
               ),
             ],
-            
+
             SizedBox(height: screenHeight * 0.02),
-            
+
             // Attachments Section
             Text(
-              'Drag & Drop Attachments',
+              t('drag_drop_attachments', fallback: 'Drag & Drop Attachments'),
               style: TextStyle(
                 fontSize: fontSize,
                 fontWeight: FontWeight.w500,
                 color: Colors.black,
               ),
             ),
-            
+
             SizedBox(height: screenHeight * 0.01),
-            
+
             // Drag & Drop Area with upload indicator
             GestureDetector(
               onTap: isUploading ? null : _pickFiles,
@@ -444,7 +445,7 @@ class _MakeDisputeState extends State<MakeDispute> {
                       ),
                     SizedBox(height: screenHeight * 0.015),
                     Text(
-                      isUploading ? 'Uploading...' : 'Drag files here',
+                      isUploading ? t('uploading', fallback: 'Uploading...') : t('drag_files_here', fallback: 'Drag files here'),
                       style: TextStyle(
                         fontSize: fontSize,
                         color: Colors.black.withOpacity(0.7),
@@ -453,7 +454,7 @@ class _MakeDisputeState extends State<MakeDispute> {
                     if (!isUploading) ...[
                       SizedBox(height: screenHeight * 0.008),
                       Text(
-                        'or',
+                        t('or', fallback: 'or'),
                         style: TextStyle(
                           fontSize: fontSize * 0.8,
                           color: Colors.black.withOpacity(0.5),
@@ -466,7 +467,7 @@ class _MakeDisputeState extends State<MakeDispute> {
                           vertical: screenHeight * 0.008,
                         ),
                         child: Text(
-                          'Browse Files',
+                          t('browse_files', fallback: 'Browse Files'),
                           style: TextStyle(
                             fontSize: fontSize * 0.85,
                             color: Colors.black.withOpacity(0.7),
@@ -478,24 +479,24 @@ class _MakeDisputeState extends State<MakeDispute> {
                 ),
               ),
             ),
-            
+
             // File format info
             Padding(
               padding: EdgeInsets.only(top: screenHeight * 0.01),
               child: Text(
-                'Supported formats: Images, PDF, Word, Excel (Max 10MB)',
+                t('supported_formats', fallback: 'Supported formats: Images, PDF, Word, Excel (Max 10MB)'),
                 style: TextStyle(
                   fontSize: fontSize * 0.8,
                   color: Colors.black.withOpacity(0.5),
                 ),
               ),
             ),
-            
+
             // Uploaded Files Section
             if (uploadedFiles.isNotEmpty) ...[
               SizedBox(height: screenHeight * 0.02),
               Text(
-                'Uploaded Files (${uploadedFiles.length}):',
+                t('uploaded_files_count', fallback: 'Uploaded Files (${uploadedFiles.length}):'),
                 style: TextStyle(
                   fontSize: fontSize,
                   fontWeight: FontWeight.w500,
@@ -530,7 +531,7 @@ class _MakeDisputeState extends State<MakeDispute> {
                         SizedBox(width: screenWidth * 0.03),
                         Expanded(
                           child: Text(
-                            file["original_name"] ?? "Unknown file",
+                            file["original_name"] ?? t('unknown_file', fallback: "Unknown file"),
                             style: TextStyle(
                               fontSize: fontSize * 0.9,
                               color: AppColors.primary,
@@ -554,16 +555,16 @@ class _MakeDisputeState extends State<MakeDispute> {
                 },
               ),
             ],
-            
+
             SizedBox(height: screenHeight * 0.03),
-            
+
             // Submit Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: (isUploading || isSubmitting) ? null : _validateAndSubmit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: (isUploading || isSubmitting) 
+                  backgroundColor: (isUploading || isSubmitting)
                       ? AppColors.primary.withOpacity(0.5)
                       : AppColors.primary,
                   foregroundColor: AppColors.backgroundColor,
@@ -575,36 +576,36 @@ class _MakeDisputeState extends State<MakeDispute> {
                 ),
                 child: isSubmitting
                     ? Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: fontSize,
-                            height: fontSize,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(AppColors.backgroundColor),
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Text(
-                            'Submitting...',
-                            style: TextStyle(
-                              fontSize: fontSize * 1.1,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      )
-                    : Text(
-                        'Send Details',
-                        style: TextStyle(
-                          fontSize: fontSize * 1.1,
-                          fontWeight: FontWeight.w600,
-                        ),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: fontSize,
+                      height: fontSize,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.backgroundColor),
                       ),
+                    ),
+                    SizedBox(width: screenWidth * 0.03),
+                    Text(
+                      t('submitting', fallback: 'Submitting...'),
+                      style: TextStyle(
+                        fontSize: fontSize * 1.1,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                )
+                    : Text(
+                  t('send_details', fallback: 'Send Details'),
+                  style: TextStyle(
+                    fontSize: fontSize * 1.1,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
-            
+
             SizedBox(height: screenHeight * 0.02),
           ],
         ),

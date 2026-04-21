@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/Resolution/dispute_details.dart';
 
 import '../../core/routes/smooth_route.dart';
@@ -17,95 +18,13 @@ class _DisputeListState extends State<DisputeList> {
   List<Map<String, dynamic>> disputes = [];
   List<Map<String, dynamic>> filteredDisputes = [];
   bool isLoading = true;
+  bool isLoadingMore = false;
   bool hasError = false;
   String errorMessage = '';
-  bool useStaticData = false;
-
-  // Static data matching your image style
-  final List<Map<String, dynamic>> staticDisputes = [
-    {
-      'id': '123-456-789',
-      'title': 'Website Development Payment Issue',
-      'description':
-          'Client hasn\'t paid for the completed website development project',
-      'status': 'New',
-      'date': 'Jan 21, 2026 • 05:45 AM',
-      'amount': '\$12.00',
-      'milestone_number': '527',
-      'is_new': true,
-    },
-    {
-      'id': '987-654-321',
-      'title': 'Mobile App Bug Fixes',
-      'description': 'Disagreement over bug fixes completion',
-      'status': 'Open',
-      'date': 'Jan 20, 2026 • 02:30 PM',
-      'amount': '\$25.50',
-      'milestone_number': '423',
-      'is_new': false,
-    },
-    {
-      'id': '456-789-123',
-      'title': 'Logo Design Revision',
-      'description':
-          'Client requesting additional revisions beyond agreed scope',
-      'status': 'In Progress',
-      'date': 'Jan 19, 2026 • 11:15 AM',
-      'amount': '\$8.75',
-      'milestone_number': '315',
-      'is_new': false,
-    },
-    {
-      'id': '789-123-456',
-      'title': 'Content Writing Delivery Delay',
-      'description': 'Freelancer delivered content past deadline',
-      'status': 'Resolved',
-      'date': 'Jan 18, 2026 • 09:20 PM',
-      'amount': '\$15.00',
-      'milestone_number': '298',
-      'is_new': false,
-    },
-    {
-      'id': '234-567-890',
-      'title': 'UI/UX Design Quality',
-      'description': 'Client unsatisfied with design quality',
-      'status': 'Under Review',
-      'date': 'Jan 17, 2026 • 03:45 PM',
-      'amount': '\$32.00',
-      'milestone_number': '412',
-      'is_new': false,
-    },
-    {
-      'id': '567-890-123',
-      'title': 'SEO Service Payment',
-      'description': 'Payment dispute for monthly SEO services',
-      'status': 'New',
-      'date': 'Jan 16, 2026 • 10:10 AM',
-      'amount': '\$45.25',
-      'milestone_number': '389',
-      'is_new': true,
-    },
-    {
-      'id': '890-123-567',
-      'title': 'Video Editing Project',
-      'description': 'Scope change disagreement',
-      'status': 'Closed',
-      'date': 'Jan 15, 2026 • 07:30 PM',
-      'amount': '\$18.50',
-      'milestone_number': '276',
-      'is_new': false,
-    },
-    {
-      'id': '345-678-901',
-      'title': 'Social Media Management',
-      'description': 'Performance metrics dispute',
-      'status': 'Rejected',
-      'date': 'Jan 14, 2026 • 01:25 PM',
-      'amount': '\$22.75',
-      'milestone_number': '334',
-      'is_new': false,
-    },
-  ];
+  int currentPage = 1;
+  int totalPages = 1;
+  int totalItems = 0;
+  bool hasMoreData = true;
 
   @override
   void initState() {
@@ -120,105 +39,137 @@ class _DisputeListState extends State<DisputeList> {
     super.dispose();
   }
 
-  Future<void> _loadDisputes() async {
-    setState(() {
-      isLoading = true;
-      hasError = false;
-    });
+  Future<void> _loadDisputes({bool isLoadMore = false}) async {
+    if (isLoadMore) {
+      if (isLoadingMore || !hasMoreData) return;
+      setState(() {
+        isLoadingMore = true;
+      });
+    } else {
+      setState(() {
+        isLoading = true;
+        hasError = false;
+        disputes = [];
+        filteredDisputes = [];
+        currentPage = 1;
+        hasMoreData = true;
+      });
+    }
 
     try {
       final response = await AuthUser().callApi(
         method: "GET",
-        api: "/disputes",
+        api: "/dispute_list",
+        extraQuery: {
+          "page": currentPage.toString(),
+        },
         requireAuth: true,
       );
 
-      if (response is Map<String, dynamic> && response["status"] == 1) {
-        final List<dynamic> disputeList = response["data"] ?? [];
+      print("API Response: $response");
 
-        setState(() {
-          useStaticData = false;
-          disputes = disputeList.map((item) {
-            return {
-              'id': item['id']?.toString() ?? 'N/A',
-              'title': item['title']?.toString() ?? 'No Title',
-              'description': item['description']?.toString() ?? '',
-              'status': item['status']?.toString() ?? 'Open',
-              'date': _formatDate(item['created_at']),
-              'amount': _formatAmount(item['amount']),
-              'milestone_number': item['milestone_number']?.toString() ?? 'N/A',
-              'is_new': item['is_new'] ?? false,
-            };
-          }).toList();
-          filteredDisputes = List.from(disputes);
-        });
+      if (response is Map<String, dynamic>) {
+        // Handle the nested response structure
+        final responseData = response["response"];
+        final status = response["status"];
+
+        if (status == 1 && responseData != null) {
+          final data = responseData["data"];
+
+          if (data != null) {
+            final List<dynamic> disputeList = data["list"] ?? [];
+            totalItems = data["total"] ?? 0;
+            totalPages = data["total_page"] ?? 1;
+
+            // Parse the disputes
+            final newDisputes = disputeList.map((item) {
+              // Extract amount from the response if available
+              double amount = 0.0;
+              if (item['amount'] != null) {
+                amount = double.tryParse(item['amount'].toString()) ?? 0.0;
+              } else if (item['milestone_amount'] != null) {
+                amount = double.tryParse(item['milestone_amount'].toString()) ?? 0.0;
+              } else if (item['contract_amount'] != null) {
+                amount = double.tryParse(item['contract_amount'].toString()) ?? 0.0;
+              }
+
+              return {
+                'project_id': item['project_id']?.toString() ?? 'N/A',
+                'project_title': item['project_title']?.toString() ?? t('no_title', fallback: 'No Title'),
+                'contract_id': item['contract_id']?.toString() ?? 'N/A',
+                'contract_title': item['contract_title']?.toString() ?? '',
+                'milestone_id': item['milestone_id']?.toString() ?? 'N/A',
+                'milestone_title': item['milestone_title']?.toString() ?? t('no_title', fallback: 'No Title'),
+                'last_dispute_date': item['last_dispute_date']?.toString() ?? '',
+                'dispute_status': item['dispute_status']?.toString() ?? '0',
+                'amount': amount,
+              };
+            }).toList();
+
+            if (isLoadMore) {
+              setState(() {
+                disputes.addAll(newDisputes);
+                filteredDisputes = List.from(disputes);
+              });
+            } else {
+              setState(() {
+                disputes = newDisputes;
+                filteredDisputes = List.from(disputes);
+              });
+            }
+
+            // Check if we have more data to load
+            setState(() {
+              hasMoreData = currentPage < totalPages;
+            });
+          } else {
+            if (!isLoadMore) {
+              setState(() {
+                hasError = true;
+                errorMessage = 'No data available';
+              });
+            }
+          }
+        } else {
+          if (!isLoadMore) {
+            setState(() {
+              hasError = true;
+              errorMessage = response['message']?.toString() ?? 'Failed to load disputes';
+            });
+          }
+        }
       } else {
-        _useStaticData();
+        if (!isLoadMore) {
+          setState(() {
+            hasError = true;
+            errorMessage = 'Invalid response format';
+          });
+        }
       }
     } catch (e) {
       print("API Error: $e");
-      _useStaticData();
+      if (!isLoadMore) {
+        setState(() {
+          hasError = true;
+          errorMessage = 'Error loading disputes: ${e.toString()}';
+        });
+      }
     } finally {
       setState(() {
         isLoading = false;
+        isLoadingMore = false;
       });
     }
   }
 
-  void _useStaticData() {
+  Future<void> _loadMoreDisputes() async {
+    if (!hasMoreData || isLoadingMore) return;
+
     setState(() {
-      useStaticData = true;
-      disputes = List.from(staticDisputes);
-      filteredDisputes = List.from(staticDisputes);
+      currentPage++;
     });
-  }
 
-  String _formatDate(String? dateString) {
-    if (dateString == null || dateString.isEmpty) return 'Date not available';
-
-    try {
-      final date = DateTime.parse(dateString);
-      final monthNames = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-
-      final month = monthNames[date.month - 1];
-      final day = date.day;
-      final year = date.year;
-      final hour = date.hour.toString().padLeft(2, '0');
-      final minute = date.minute.toString().padLeft(2, '0');
-      final amPm = date.hour < 12 ? 'AM' : 'PM';
-
-      return '$month $day, $year • $hour:$minute $amPm';
-    } catch (e) {
-      return dateString;
-    }
-  }
-
-  String _formatAmount(dynamic amount) {
-    if (amount == null) return '\$0.00';
-
-    if (amount is String) {
-      if (amount.startsWith('\$')) return amount;
-      return '\$$amount';
-    }
-
-    if (amount is num) {
-      return '\$${amount.toStringAsFixed(2)}';
-    }
-
-    return '\$0.00';
+    await _loadDisputes(isLoadMore: true);
   }
 
   void _onSearchChanged() {
@@ -233,63 +184,54 @@ class _DisputeListState extends State<DisputeList> {
 
     setState(() {
       filteredDisputes = disputes.where((dispute) {
-        final title = dispute['title']?.toString().toLowerCase() ?? '';
-        final description =
-            dispute['description']?.toString().toLowerCase() ?? '';
-        final id = dispute['id']?.toString().toLowerCase() ?? '';
+        final title = dispute['milestone_title']?.toString().toLowerCase() ?? '';
+        final projectTitle = dispute['project_title']?.toString().toLowerCase() ?? '';
+        final contractTitle = dispute['contract_title']?.toString().toLowerCase() ?? '';
+        final id = dispute['project_id']?.toString().toLowerCase() ?? '';
 
         return title.contains(query) ||
-            description.contains(query) ||
+            projectTitle.contains(query) ||
+            contractTitle.contains(query) ||
             id.contains(query);
       }).toList();
     });
   }
 
-  void _refreshData() {
-    _loadDisputes();
+  Future<void> _refreshData() async {
+    setState(() {
+      currentPage = 1;
+      hasMoreData = true;
+    });
+    await _loadDisputes();
   }
 
-  Widget _buildStatusBadge(String status, bool isNew) {
-    if (isNew || status.toLowerCase() == 'new') {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-          color: Colors.green.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.green, width: 1),
-        ),
-        child: Text(
-          'New',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: Colors.green,
-          ),
-        ),
-      );
-    }
-
-    Color statusColor;
-    switch (status.toLowerCase()) {
-      case 'open':
-        statusColor = Colors.blue;
-        break;
-      case 'in progress':
-      case 'under review':
-        statusColor = Colors.orange;
-        break;
-      case 'resolved':
-        statusColor = Colors.green;
-        break;
-      case 'closed':
-        statusColor = Colors.grey;
-        break;
-      case 'rejected':
-        statusColor = Colors.red;
-        break;
+  String _getStatusText(String statusCode) {
+    // Only show two statuses: Open for 0, Closed for 1
+    switch (statusCode) {
+      case '0':
+        return 'Open';
+      case '1':
+        return 'Closed';
       default:
-        statusColor = Colors.blue;
+        return 'Open';
     }
+  }
+
+  Color _getStatusColor(String statusCode) {
+    // Open = Blue, Closed = Green
+    switch (statusCode) {
+      case '0':
+        return Colors.blue;
+      case '1':
+        return Colors.green;
+      default:
+        return Colors.blue;
+    }
+  }
+
+  Widget _buildStatusBadge(String statusCode) {
+    final statusText = _getStatusText(statusCode);
+    final statusColor = _getStatusColor(statusCode);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -299,7 +241,7 @@ class _DisputeListState extends State<DisputeList> {
         border: Border.all(color: statusColor, width: 1),
       ),
       child: Text(
-        status,
+        statusText,
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -309,24 +251,42 @@ class _DisputeListState extends State<DisputeList> {
     );
   }
 
+  String _formatAmount(double amount) {
+    return '\$${amount.toStringAsFixed(2)}';
+  }
+
+  String _formatDate(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return 'Date not available';
+
+    // The API returns date in format "07 Apr, 2026 11:54" or "30 Mar, 2026 14:11"
+    // Extract only the date part (remove time)
+    List<String> parts = dateString.split(' ');
+    if (parts.length >= 3) {
+      // Join first 3 parts: "07", "Apr,", "2026" -> "07 Apr, 2026"
+      return '${parts[0]} ${parts[1]} ${parts[2]}';
+    }
+
+    return dateString;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF6F4F1),
+      backgroundColor: const Color(0xFFF6F4F1),
       appBar: AppBar(
-        backgroundColor: Color(0xFFF6F4F1),
+        backgroundColor: const Color(0xFFF6F4F1),
         elevation: 0,
         scrolledUnderElevation: 0,
         toolbarHeight: 40,
         title: Text(
-          'Dispute List',
-          style: TextStyle(
+          t('dispute_list', fallback: 'Dispute List'),
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
             color: Colors.black,
           ),
         ),
-        iconTheme: IconThemeData(color: Colors.black),
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: Column(
         children: [
@@ -341,7 +301,7 @@ class _DisputeListState extends State<DisputeList> {
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: 'Search by title or description',
+                  hintText: t('search_by_title_or_description', fallback: 'Search by title or description'),
                   hintStyle: TextStyle(color: Colors.grey.shade500),
                   prefixIcon: Icon(Icons.search, color: Colors.grey.shade500),
                   border: InputBorder.none,
@@ -360,66 +320,122 @@ class _DisputeListState extends State<DisputeList> {
           Expanded(
             child: isLoading
                 ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            AppColors.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Loading disputes...',
-                          style: TextStyle(color: Colors.black),
-                        ),
-                      ],
-                    ),
-                  )
-                : filteredDisputes.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.inbox_outlined,
-                          color: Colors.grey.shade400,
-                          size: 64,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          _searchController.text.isEmpty
-                              ? 'No disputes found'
-                              : 'No disputes match your search',
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: _refreshData,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                          ),
-                          child: const Text('Refresh'),
-                        ),
-                      ],
-                    ),
-                  )
-                : RefreshIndicator(
-                    onRefresh: _loadDisputes,
-                    color: AppColors.primary,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(8),
-                      itemCount: filteredDisputes.length,
-                      itemBuilder: (context, index) {
-                        final dispute = filteredDisputes[index];
-                        return _buildDisputeCard(dispute);
-                      },
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.primary,
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  Text(
+                    t('loading_disputes', fallback: 'Loading disputes...'),
+                    style: const TextStyle(color: Colors.black),
+                  ),
+                ],
+              ),
+            )
+                : hasError
+                ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    color: Colors.grey.shade400,
+                    size: 64,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    errorMessage,
+                    style: TextStyle(
+                      color: Colors.grey.shade600,
+                      fontSize: 16,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _refreshData,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text(t('retry', fallback: 'Retry')),
+                  ),
+                ],
+              ),
+            )
+                : filteredDisputes.isEmpty
+                ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.inbox_outlined,
+                    color: Colors.grey.shade400,
+                    size: 64,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    _searchController.text.isEmpty
+                        ? t('no_disputes_found', fallback: 'No disputes found')
+                        : t('no_disputes_match_search', fallback: 'No disputes match your search'),
+                    style: TextStyle(
+                      color: Colors.grey.shade600,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _refreshData,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text(t('refresh', fallback: 'Refresh')),
+                  ),
+                ],
+              ),
+            )
+                : RefreshIndicator(
+              onRefresh: _refreshData,
+              color: AppColors.primary,
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (ScrollNotification scrollInfo) {
+                  if (!isLoadingMore &&
+                      hasMoreData &&
+                      scrollInfo.metrics.pixels >= scrollInfo.metrics.maxScrollExtent - 100) {
+                    _loadMoreDisputes();
+                  }
+                  return false;
+                },
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(8),
+                  itemCount: filteredDisputes.length + (hasMoreData ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index == filteredDisputes.length) {
+                      // Show loader at the bottom
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Center(
+                          child: SizedBox(
+                            height: 40,
+                            width: 40,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                    final dispute = filteredDisputes[index];
+                    return _buildDisputeCard(dispute);
+                  },
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -427,55 +443,47 @@ class _DisputeListState extends State<DisputeList> {
   }
 
   Widget _buildDisputeCard(Map<String, dynamic> dispute) {
+    // Format the date - show only date without time
+    String displayDate = _formatDate(dispute['last_dispute_date']);
+
+    // Use milestone_title as the main title, fallback to project_title or contract_title
+    String displayTitle = dispute['milestone_title']?.isNotEmpty == true
+        ? dispute['milestone_title']
+        : (dispute['project_title']?.isNotEmpty == true
+        ? dispute['project_title']
+        : dispute['contract_title'] ?? 'No Title');
+
+    // Format the amount
+    String formattedAmount = _formatAmount(dispute['amount'] ?? 0.0);
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      color: Colors.white, // White card background
+      color: Colors.white,
       child: InkWell(
         onTap: () {
           Navigator.push(
             context,
             smoothRoute(
               DisputeDetailsScreen(
-                disputeId: dispute['id'],
-                contractId: '',
-                isApproved: false,
+                disputeId: dispute['milestone_id'],
+                contractId: dispute['contract_id'],
+                isApproved: dispute['dispute_status'] == '1',
               ),
             ),
           );
         },
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(15),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ID and Status
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'ID : ${dispute['id']}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  _buildStatusBadge(
-                    dispute['status'],
-                    dispute['is_new'] ?? false,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
               // Title
               Text(
-                dispute['title'],
-                style: TextStyle(
+                displayTitle,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: Colors.black,
@@ -484,58 +492,73 @@ class _DisputeListState extends State<DisputeList> {
                 overflow: TextOverflow.ellipsis,
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
 
-              // Amount
+              // Amount - Dynamic from API
               Text(
-                dispute['amount'],
-                style: TextStyle(
+                formattedAmount,
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
                 ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
-              // Date and Milestone
+              // Date and Status
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(
-                    dispute['date'],
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  Expanded(
+                    child: Text(
+                      displayDate,
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
+                  const SizedBox(width: 8),
+                  _buildStatusBadge(dispute['dispute_status']),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: Text(
-                      'Milestone #${dispute['milestone_number']}',
+                    child: const Text(
+                      'View',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade700,
-                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                 ],
               ),
 
-              // Description (collapsed by default)
+              // Show project/contract info when searching
               if (_searchController.text.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(
-                  dispute['description'],
-                  style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                if (dispute['project_title']?.isNotEmpty == true)
+                  Text(
+                    'Project: ${dispute['project_title']}',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                if (dispute['contract_title']?.isNotEmpty == true && dispute['project_title'] != dispute['contract_title'])
+                  Text(
+                    'Contract: ${dispute['contract_title']}',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
               ],
             ],
           ),

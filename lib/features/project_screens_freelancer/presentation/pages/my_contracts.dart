@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart';
 
 import '../../../../Utils/date_formatter.dart';
@@ -120,9 +121,9 @@ class _MyContractsState extends State<MyContracts> {
                 const SizedBox(width: 12),
 
                 /// Title
-                const Text(
-                  "My Contracts",
-                  style: TextStyle(
+                Text(
+                  t('my_contracts', fallback: "My Contracts"),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
@@ -201,11 +202,11 @@ class _MyContractsState extends State<MyContracts> {
   Widget _buildTabs() {
     return Row(
       children: [
-        _tabItem("All", 0),
+        _tabItem(t('all', fallback: "All"), 0),
         const SizedBox(width: 10),
-        _tabItem("In Progress", 1),
+        _tabItem(t('in_progress', fallback: "In Progress"), 1),
         const SizedBox(width: 10),
-        _tabItem("Completed", 2),
+        _tabItem(t('completed', fallback: "Completed"), 2),
       ],
     );
   }
@@ -252,12 +253,12 @@ class _MyContractsState extends State<MyContracts> {
     }
 
     if (contracts.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 30),
+      return Padding(
+        padding: const EdgeInsets.only(top: 30),
         child: Center(
           child: Text(
-            "No contracts found",
-            style: TextStyle(color: Colors.grey),
+            t('no_contracts_found', fallback: "No contracts found"),
+            style: const TextStyle(color: Colors.grey),
           ),
         ),
       );
@@ -269,7 +270,7 @@ class _MyContractsState extends State<MyContracts> {
           final isCompleted = item.isEnded;
 
           final progressStatus =
-          isCompleted ? "Completed" : "In Progress";
+          isCompleted ? t('completed', fallback: "Completed") : t('in_progress', fallback: "In Progress");
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 0),

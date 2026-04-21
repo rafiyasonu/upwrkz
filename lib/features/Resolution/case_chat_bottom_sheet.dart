@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 class CaseChatBottomSheet extends StatefulWidget {
   final String caseId;
@@ -60,7 +61,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   Map<String, dynamic>? _getUserInfo(String submittedById) {
     final ownerId = widget.contractDetails?['owner_id']?.toString();
     final contractorId = widget.contractDetails?['contractor_id']?.toString();
-    
+
     if (submittedById == ownerId) {
       return widget.contractDetails?['owner'];
     } else if (submittedById == contractorId) {
@@ -89,7 +90,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
 
       if (response is Map<String, dynamic> && response["status"] == 1) {
         final uploadResponse = response["response"]?["upload_response"];
-        
+
         if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
           final uploadedFileData = {
             "name": uploadResponse["original_name"]?.toString() ?? file.path.split('/').last,
@@ -97,23 +98,23 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
             "file_url": "",
             "is_new": "1",
           };
-          
+
           setState(() {
             uploadedFiles.add(uploadedFileData);
           });
-          
-          _showSuccess("File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}");
+
+          _showSuccess(t('file_uploaded', fallback: "File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}"));
           return true;
         } else {
-          _showError("Invalid upload response format");
+          _showError(t('invalid_upload_response', fallback: "Invalid upload response format"));
           return false;
         }
       } else {
-        _showError("Upload failed: ${response?["message"] ?? "Unknown error"}");
+        _showError(t('upload_failed', fallback: "Upload failed: ${response?["message"] ?? "Unknown error"}"));
         return false;
       }
     } catch (e) {
-      _showError("Upload error: $e");
+      _showError(t('upload_error', fallback: "Upload error: $e"));
       return false;
     }
   }
@@ -121,23 +122,23 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   // ---------------- AUTO UPLOAD WHEN FILES ARE SELECTED ----------------
   Future<void> _autoUploadSelectedFiles(List<File> files) async {
     if (files.isEmpty) return;
-    
+
     setState(() {
       isUploading = true;
     });
-    
+
     int successCount = 0;
     for (var file in files) {
       final success = await _uploadAttachment(file);
       if (success) successCount++;
     }
-    
+
     setState(() {
       isUploading = false;
     });
-    
+
     if (successCount > 0) {
-      _showSuccess("$successCount file(s) uploaded successfully!");
+      _showSuccess(t('files_uploaded_success', fallback: "$successCount file(s) uploaded successfully!"));
     }
   }
 
@@ -148,7 +149,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
       setState(() {
         uploadedFiles.removeAt(index);
       });
-      _showSuccess("File removed");
+      _showSuccess(t('file_removed', fallback: "File removed"));
     }
   }
 
@@ -168,7 +169,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   void _addMessageLocally(String message, List<Map<String, dynamic>> attachments) {
     final now = DateTime.now();
     final formattedDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}";
-    
+
     final newMessage = {
       "submission_id": "local_${DateTime.now().millisecondsSinceEpoch}",
       "contract_milestone_id": widget.contractDetails?['contract_milestone_id']?.toString() ?? "",
@@ -183,7 +184,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
       "is_additional": "0",
       "is_local": true, // Mark as local message
     };
-    
+
     setState(() {
       localMessages.insert(0, newMessage); // Add at beginning
     });
@@ -192,9 +193,9 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   // ---------------- SEND MESSAGE ----------------
   Future<void> _sendMessage() async {
     final message = _messageController.text.trim();
-    
+
     if (message.isEmpty && uploadedFiles.isEmpty) {
-      _showError("Please enter a message or attach a file");
+      _showError(t('enter_message_or_attachment', fallback: "Please enter a message or attach a file"));
       return;
     }
 
@@ -231,27 +232,27 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
           'is_additional': '0',
         },
       );
-      
+
       print('Send Message Response: $response');
-      
+
       if (response is Map<String, dynamic> && response["status"] == 1) {
-        _showSuccess("Message sent successfully!");
+        _showSuccess(t('message_sent_success', fallback: "Message sent successfully!"));
         _messageController.clear();
         setState(() {
           uploadedFiles.clear();
           _isSending = false;
-          
+
           // Update the local message to mark as sent to API
           if (localMessages.isNotEmpty && localMessages[0]['is_local'] == true) {
             localMessages[0]['is_local'] = false;
           }
         });
-        
+
       } else {
         setState(() {
-          _errorMessage = response["message"] ?? 'Failed to send message';
+          _errorMessage = response["message"] ?? t('failed_to_send_message', fallback: 'Failed to send message');
           _isSending = false;
-          
+
           // Remove the local message if API failed
           if (localMessages.isNotEmpty && localMessages[0]['is_local'] == true) {
             localMessages.removeAt(0);
@@ -261,9 +262,9 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
     } catch (e) {
       print("Error sending message: $e");
       setState(() {
-        _errorMessage = 'Network error. Please try again.';
+        _errorMessage = t('network_error', fallback: 'Network error. Please try again.');
         _isSending = false;
-        
+
         // Keep the local message on network error (user can retry)
       });
     }
@@ -277,7 +278,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
         mode: LaunchMode.externalApplication,
       );
     } else {
-      _showError("Could not open image");
+      _showError(t('could_not_open_image', fallback: "Could not open image"));
     }
   }
 
@@ -358,7 +359,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Resolution Center',
+                            t('resolution_center', fallback: 'Resolution Center'),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -369,7 +370,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Case #${widget.caseId}',
+                        t('case_hash', fallback: 'Case #${widget.caseId}'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -446,7 +447,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Uploading files...',
+                    t('uploading_files', fallback: 'Uploading files...'),
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.grey.shade600,
@@ -466,8 +467,8 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                 itemCount: uploadedFiles.length,
                 itemBuilder: (context, index) {
                   final file = uploadedFiles[index];
-                  final fileName = file["name"] ?? "file_$index";
-                  
+                  final fileName = file["name"] ?? t('file', fallback: "file_$index");
+
                   return Container(
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.all(8),
@@ -540,7 +541,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                       isDarkMode: isDarkMode,
                     );
                   }).toList(),
-                  
+
                 ],
               ),
             ),
@@ -582,7 +583,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                         Icon(Icons.attach_file, size: 14, color: Colors.grey.shade600),
                         const SizedBox(width: 6),
                         Text(
-                          '${uploadedFiles.length} file(s) attached',
+                          t('files_attached', fallback: '${uploadedFiles.length} file(s) attached'),
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade600,
@@ -591,7 +592,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                       ],
                     ),
                   ),
-                
+
                 Row(
                   children: [
                     /// Attachment Button
@@ -615,7 +616,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                           controller: _messageController,
                           enabled: !isUploading && !_isSending,
                           decoration: InputDecoration(
-                            hintText: 'Type your message...',
+                            hintText: t('type_your_message', fallback: 'Type your message...'),
                             hintStyle: TextStyle(
                               color: Colors.grey.shade500,
                               fontSize: 16,
@@ -655,18 +656,18 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                             : null,
                         icon: _isSending
                             ? SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                             : const Icon(
-                                Icons.send_rounded,
-                                color: Colors.white,
-                                size: 20,
-                              ),
+                          Icons.send_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ],
@@ -689,23 +690,23 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   Widget _buildOtherPartyInfo(bool isDarkMode) {
     final ownerId = widget.contractDetails?['owner_id']?.toString();
     final contractorId = widget.contractDetails?['contractor_id']?.toString();
-    
+
     // Determine who is the other party
     Map<String, dynamic>? otherPartyInfo;
     String otherPartyRole = '';
-    
+
     if (_currentMemberId == ownerId) {
       otherPartyInfo = widget.contractDetails?['contractor'];
-      otherPartyRole = 'Freelancer';
+      otherPartyRole = t('freelancer', fallback: 'Freelancer');
     } else if (_currentMemberId == contractorId) {
       otherPartyInfo = widget.contractDetails?['owner'];
-      otherPartyRole = 'Client';
+      otherPartyRole = t('client', fallback: 'Client');
     }
-    
+
     if (otherPartyInfo == null) return const SizedBox();
-    
-    final otherPartyName = otherPartyInfo['member_name']?.toString() ?? 'Unknown User';
-    
+
+    final otherPartyName = otherPartyInfo['member_name']?.toString() ?? t('unknown_user', fallback: 'Unknown User');
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       child: Container(
@@ -737,7 +738,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Chatting with',
+                    t('chatting_with', fallback: 'Chatting with'),
                     style: TextStyle(
                       fontSize: 11,
                       color: Colors.grey.shade500,
@@ -792,7 +793,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'System Message',
+                  t('system_message', fallback: 'System Message'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -814,7 +815,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                 ),
               ),
               child: Text(
-                'This is a private chat for dispute resolution. All messages will be recorded as part of the case file.',
+                t('private_chat_disclaimer', fallback: 'This is a private chat for dispute resolution. All messages will be recorded as part of the case file.'),
                 style: TextStyle(
                   fontSize: 14,
                   color: isDarkMode ? Colors.white : Colors.black87,
@@ -840,7 +841,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
     required bool isDarkMode,
   }) {
     final formattedDate = _formatDate(date);
-    final userName = userInfo?['member_name']?.toString() ?? 'Unknown User';
+    final userName = userInfo?['member_name']?.toString() ?? t('unknown_user', fallback: 'Unknown User');
     final userInitials = _getUserInitials(userName);
 
     return Container(
@@ -864,7 +865,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                 bottomLeft: const Radius.circular(16),
                 bottomRight: const Radius.circular(16),
               ),
-              border: isLocal 
+              border: isLocal
                   ? Border.all(color: AppColors.primary.withOpacity(0.3), width: 1)
                   : null,
             ),
@@ -881,7 +882,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                       const SizedBox(height: 8),
                     ],
                   ),
-                
+
                 // Message text
                 if (message.isNotEmpty)
                   Padding(
@@ -898,7 +899,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                       ),
                     ),
                   ),
-                
+
                 // Date and sending status
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -923,7 +924,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            'Sending...',
+                            t('sending', fallback: 'Sending...'),
                             style: TextStyle(
                               fontSize: 9,
                               color: Colors.white70,
@@ -950,7 +951,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
               children: [
                 CircleAvatar(
                   radius: 12,
-                  backgroundColor: isFromMe 
+                  backgroundColor: isFromMe
                       ? AppColors.primary.withOpacity(0.3)
                       : (isDarkMode ? Colors.grey.shade700 : Colors.grey.shade300),
                   child: Text(
@@ -974,7 +975,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                   )
                 else if (isFromMe) // Show "Me" for current user
                   Text(
-                    'Me',
+                    t('me', fallback: 'Me'),
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.primary,
@@ -1068,8 +1069,8 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: isFromMe 
-                ? Colors.white.withOpacity(0.2) 
+            color: isFromMe
+                ? Colors.white.withOpacity(0.2)
                 : Colors.grey.shade200,
             borderRadius: BorderRadius.circular(8),
           ),
@@ -1113,11 +1114,11 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   bool _isImageFile(String fileName) {
     final lowerCaseName = fileName.toLowerCase();
     return lowerCaseName.endsWith('.jpg') ||
-           lowerCaseName.endsWith('.jpeg') ||
-           lowerCaseName.endsWith('.png') ||
-           lowerCaseName.endsWith('.gif') ||
-           lowerCaseName.endsWith('.bmp') ||
-           lowerCaseName.endsWith('.webp');
+        lowerCaseName.endsWith('.jpeg') ||
+        lowerCaseName.endsWith('.png') ||
+        lowerCaseName.endsWith('.gif') ||
+        lowerCaseName.endsWith('.bmp') ||
+        lowerCaseName.endsWith('.webp');
   }
 
   String _getUserInitials(String userName) {
@@ -1133,18 +1134,18 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   String _formatDate(String dateString) {
     try {
       if (dateString.isEmpty) return '';
-      
+
       final parts = dateString.split(' ');
       if (parts.isNotEmpty) {
         final datePart = parts[0];
         final timePart = parts.length > 1 ? parts[1].substring(0, 5) : '';
-        
+
         final dateParts = datePart.split('-');
         if (dateParts.length >= 3) {
           return '${dateParts[2]}/${dateParts[1]}/${dateParts[0].substring(2)} ${timePart.isNotEmpty ? 'at $timePart' : ''}'.trim();
         }
       }
-      
+
       return dateString;
     } catch (e) {
       return dateString;
@@ -1156,14 +1157,14 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
       return Icons.picture_as_pdf;
     } else if (_isImageFile(fileName)) {
       return Icons.image;
-    } else if (fileName.toLowerCase().endsWith('.doc') || 
-               fileName.toLowerCase().endsWith('.docx')) {
+    } else if (fileName.toLowerCase().endsWith('.doc') ||
+        fileName.toLowerCase().endsWith('.docx')) {
       return Icons.description;
-    } else if (fileName.toLowerCase().endsWith('.xls') || 
-               fileName.toLowerCase().endsWith('.xlsx')) {
+    } else if (fileName.toLowerCase().endsWith('.xls') ||
+        fileName.toLowerCase().endsWith('.xlsx')) {
       return Icons.table_chart;
-    } else if (fileName.toLowerCase().endsWith('.zip') || 
-               fileName.toLowerCase().endsWith('.rar')) {
+    } else if (fileName.toLowerCase().endsWith('.zip') ||
+        fileName.toLowerCase().endsWith('.rar')) {
       return Icons.folder_zip;
     } else {
       return Icons.insert_drive_file;
@@ -1174,7 +1175,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
     if (fileName.length <= 20) return fileName;
     final extension = fileName.split('.').last;
     final nameWithoutExtension = fileName.substring(0, fileName.lastIndexOf('.'));
-    final truncatedName = nameWithoutExtension.length > 15 
+    final truncatedName = nameWithoutExtension.length > 15
         ? '${nameWithoutExtension.substring(0, 15)}...'
         : nameWithoutExtension;
     return '$truncatedName.$extension';

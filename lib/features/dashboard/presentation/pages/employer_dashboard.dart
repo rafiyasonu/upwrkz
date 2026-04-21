@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/application_details.dart';
 import 'package:upwrkz/features/freelancer_list/presentation/pages/freelancer_list.dart';
@@ -60,6 +62,10 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       if (res["status"] == 1) {
         final data = res["response"];
 
+        // ✅ ADD THIS
+        final prefs = await SharedPreferences.getInstance();
+        prefs.setString('member_name', data["member_name"] ?? "");
+        prefs.setString('organization_name', data["organisation_name"] ?? "");
         setState(() {
           notifications = List<Map<String, dynamic>>.from(
               data["notification_list"] ?? []);
@@ -67,7 +73,6 @@ class _EmployerDashboardState extends State<EmployerDashboard>
           contracts = List<Map<String, dynamic>>.from(
               data["contract_list"] ?? []);
 
-          // Add proposals from API response
           proposals = List<Map<String, dynamic>>.from(
               data["all_proposal"] ?? []);
 
@@ -140,7 +145,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Hi, $memberName 👋",
+                            t('hi', fallback: "Hi, $memberName 👋"),
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 13,
@@ -338,7 +343,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       /// RECENT CONTRACTS
                       if (contracts.isNotEmpty) ...[
                         _sectionTitle(
-                          "Recent Contracts",
+                          t('recent_contracts', fallback: "Recent Contracts"),
                           onTap: () {
                             Navigator.push(
                               context,
@@ -365,7 +370,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                                 c["contract_date"]),
 
                             progressStatus:
-                            completed ? "Completed" : "In Process",
+                            completed ? t('completed', fallback: "Completed") : t('in_process', fallback: "In Process"),
                             progressBg: completed
                                 ? const Color(0xFFBDE9F8)
                                 : const Color(0xFFD7EECE),
@@ -379,7 +384,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                                 smoothRoute(MilestoneContract(
                                   isHourly: c["is_hourly"] == "1",
                                   contractId: c["contract_id"]?.toString() ?? "",
-                                  contractName: c["contract_title"] ?? "Contract Details", // ✅ ADD THIS
+                                  contractName: c["contract_title"] ?? t('contract_details', fallback: "Contract Details"), // ✅ ADD THIS
                                 ),),
                               );
                             },
@@ -649,25 +654,25 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       childAspectRatio: 2.0,
       children: [
         _statItem(
-          "Open Contracts",
+          t('open_contracts', fallback: "Open Contracts"),
           stats!["open_contract"].toString(),
           Icons.folder,
           Colors.orange,
         ),
         _statItem(
-          "Completed Contracts",
+          t('completed_contracts', fallback: "Completed Contracts"),
           stats!["complete_contract"].toString(),
           Icons.done_all,
           Colors.green,
         ),
         _statItem(
-          "Total Spent",
+          t('total_spent', fallback: "Total Spent"),
           "\$${stats!["total_spent"]}",
           Icons.attach_money,
           Colors.blue,
         ),
         _statItem(
-          "Wallet Balance",
+          t('wallet_balance', fallback: "Wallet Balance"),
           "\$${wallet?["balance"] ?? "0"}",
           Icons.wallet,
           Colors.redAccent,
@@ -719,7 +724,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionTitle(
-          "Recent Applications (${proposals.length})",
+          t('recent_applications', fallback: "Recent Applications (${proposals.length})"),
         ),
         const SizedBox(height: 12),
 
@@ -756,14 +761,14 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     String profileImage = proposal["logo"] ?? "https://upwrkz.com/assets/default/images/default/thumb/default-member-logo.svg";
 
     // Get member name
-    String memberName = proposal["member_name"] ?? "Unknown";
+    String memberName = proposal["member_name"] ?? t('unknown', fallback: "Unknown");
 
     // Get member heading/role
-    String memberRole = proposal["member_heading"] ?? "Freelancer";
-    if (memberRole.isEmpty) memberRole = "Freelancer";
+    String memberRole = proposal["member_heading"] ?? t('freelancer', fallback: "Freelancer");
+    if (memberRole.isEmpty) memberRole = t('freelancer', fallback: "Freelancer");
 
     // Get project title
-    String projectTitle = proposal["project_title"] ?? "Project";
+    String projectTitle = proposal["project_title"] ?? t('project', fallback: "Project");
 
     // Get bid amount/rate
     String bidAmount = "";
@@ -1100,4 +1105,3 @@ class EmployerContractCard extends StatelessWidget {
     );
   }
 }
-

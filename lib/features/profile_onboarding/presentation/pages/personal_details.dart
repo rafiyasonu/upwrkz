@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/routes/smooth_route.dart';
@@ -148,9 +149,9 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 0),
-                  const Text(
-                    "Hourly Rate & Availiblity",
-                    style: TextStyle(
+                  Text(
+                    t('hourly_rate_availability', fallback: "Hourly Rate & Availiblity"),
+                    style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
                     ),
@@ -272,9 +273,9 @@ class _PersonalDetailsState extends State<PersonalDetails> {
               ),
               const SizedBox(height: 35),
 
-              const Text(
-                "Hourly Rate",
-                style: TextStyle(
+              Text(
+                t('hourly_rate', fallback: "Hourly Rate"),
+                style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
                   fontSize: 13,
@@ -283,7 +284,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
               const SizedBox(height: 8),
               OnboardingTextField(
                 controller: amountController,
-                label: "Amount",
+                label: t('amount', fallback: "Amount"),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
@@ -293,9 +294,9 @@ class _PersonalDetailsState extends State<PersonalDetails> {
               ),
 
               const SizedBox(height: 15),
-              const Text(
-                "Availability Status",
-                style: TextStyle(
+              Text(
+                t('availability_status', fallback: "Availability Status"),
+                style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
                   fontSize: 13,
@@ -336,7 +337,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                               });
                             },
                           ),
-                          const Text("Available"),
+                          Text(t('available', fallback: "Available")),
                         ],
                       ),
                     ),
@@ -375,7 +376,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                               });
                             },
                           ),
-                          const Text("Not available"),
+                          Text(t('not_available', fallback: "Not available")),
                         ],
                       ),
                     ),
@@ -385,9 +386,9 @@ class _PersonalDetailsState extends State<PersonalDetails> {
               const SizedBox(height: 10),
 
               if (availabilityStatus == AvailabilityStatus.available) ...[
-                const Text(
-                  "Availability Per Week",
-                  style: TextStyle(
+                Text(
+                  t('availability_per_week', fallback: "Availability Per Week"),
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: Colors.black87,
                     fontSize: 13,
@@ -396,7 +397,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                 const SizedBox(height: 10),
                 OnboardingDropdownField(
                   value: selectedAvailabilityName,
-                  hintText: "Select Hours",
+                  hintText: t('select_hours', fallback: "Select Hours"),
                   items: availabilityOptions.map((e) => e["name"]!).toList(),
                   isError: _hasSubmitted && !_isAvailabilityValid,
                   onChanged: (value) {
@@ -416,9 +417,9 @@ class _PersonalDetailsState extends State<PersonalDetails> {
               ],
 
               if (availabilityStatus == AvailabilityStatus.notAvailable) ...[
-                const Text(
-                  "When will you be available?",
-                  style: TextStyle(
+                Text(
+                  t('when_will_you_be_available', fallback: "When will you be available?"),
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: Colors.black87,
                     fontSize: 13,
@@ -427,7 +428,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                 const SizedBox(height: 10),
                 DateSelectField(
                   controller: dobController,
-                  hint: "Select Date",
+                  hint: t('select_date', fallback: "Select Date"),
                   isError: _hasSubmitted && !_isDateValid,
                   onTap: () {
                     _selectDate(context);
@@ -441,7 +442,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: "Submit Profile",
+          title: t('submit_profile', fallback: "Submit Profile"),
           onTap: () async {
             setState(() {
               _hasSubmitted = true;
@@ -490,7 +491,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
               );
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Failed to save profile details")),
+                SnackBar(content: Text(t('failed_to_save_profile_details', fallback: "Failed to save profile details"))),
               );
             }
           },

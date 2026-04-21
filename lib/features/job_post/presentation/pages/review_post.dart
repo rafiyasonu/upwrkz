@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
@@ -7,11 +8,9 @@ import '../../../../core/widgets/bottom_sheets/post_project_step_one.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_three.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_two.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/popups/success.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../project_screens_employer/presentation/pages/all_posting.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class ReviewPost extends StatefulWidget {
   final int? projectId;
@@ -311,7 +310,7 @@ class _ReviewPostState extends State<ReviewPost> {
     if (response != null && response["status"] == 1) {
       debugPrint("✅ JOB POST SUCCESS");
 
-      SuccessDialog.show(context, title: "Job Posted Successfully");
+      SuccessDialog.show(context, title: t('job_posted_successfully', fallback: "Job Posted Successfully"));
 
       await Future.delayed(const Duration(seconds: 1));
 
@@ -330,180 +329,180 @@ class _ReviewPostState extends State<ReviewPost> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: Color(0xFFF6F4F1),
-      drawer: const Sidebar(),// Light green background
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            /// TOP BAR
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const SizedBox(width: 0),
-                  const Text(
-                    "Review Job",
-                    style: TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w900,
+        key: _scaffoldKey,
+        backgroundColor: Color(0xFFF6F4F1),
+        drawer: const Sidebar(),// Light green background
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// TOP BAR
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 0),
+                    Text(
+                      t('review_job', fallback: "Review Job"),
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 25),
+              const SizedBox(height: 25),
 
-            /// STEP INDICATOR
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
+              /// STEP INDICATOR
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  children: [
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
 
-                      /// 01 CIRCLE
-                      Container(
-                        height: 28,
-                        width: 28,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF4C9C2F),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(2),
-                            child: Text(
-                              "04",
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(width: 8),
-
-                      const Text(
-                        "/",
-                        style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF4C9C2F)
-                        ),
-                      ),
-
-                      const SizedBox(width: 8),
-
-                      /// 04 CIRCLE
-                      Container(
-                        height: 28,
-                        width: 28,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
+                        /// 01 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: const BoxDecoration(
                             color: Color(0xFF4C9C2F),
-                            width: 1.5,
+                            shape: BoxShape.circle,
                           ),
-                        ),
-                        child: const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(2),
-                            child: Text(
-                              "04",
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF4C9C2F),
-                                  fontSize: 12
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  /// PROGRESS BAR
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(30),
-                    child: SizedBox(
-                      height: 5,
-                      child: Stack(
-                        children: [
-
-                          /// Background
-                          Container(
-                            width: double.infinity,
-                            color: Colors.grey.shade300,
-                          ),
-
-                          /// Gradient Progress
-                          FractionallySizedBox(
-                            widthFactor: 1, // progress value
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Color(0xFF255812),
-                                    Color(0xFF4FBE27),
-                                  ],
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "04",
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12
                                 ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        const Text(
+                          "/",
+                          style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF4C9C2F)
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        /// 04 CIRCLE
+                        Container(
+                          height: 28,
+                          width: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Color(0xFF4C9C2F),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Text(
+                                "04",
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF4C9C2F),
+                                    fontSize: 12
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  )
-                ],
+
+                    const SizedBox(height: 8),
+
+                    /// PROGRESS BAR
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(30),
+                      child: SizedBox(
+                        height: 5,
+                        child: Stack(
+                          children: [
+
+                            /// Background
+                            Container(
+                              width: double.infinity,
+                              color: Colors.grey.shade300,
+                            ),
+
+                            /// Gradient Progress
+                            FractionallySizedBox(
+                              widthFactor: 1, // progress value
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Color(0xFF255812),
+                                      Color(0xFF4FBE27),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  ],
+                ),
               ),
-            ),
 
-            const SizedBox(height: 35),
+              const SizedBox(height: 35),
 
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
 
 
-                      buildProjectDetailsCard(),
-                      SizedBox(height:16),
+                        buildProjectDetailsCard(),
+                        SizedBox(height:16),
 
-                      buildRequiredDetailsCard(),
-                      SizedBox(height:16),
+                        buildRequiredDetailsCard(),
+                        SizedBox(height:16),
 
-                      buildVisibilityBudgetCard(),
-                      SizedBox(height:30),
+                        buildVisibilityBudgetCard(),
+                        SizedBox(height:30),
 
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
 
-          ],
+            ],
+          ),
         ),
-      ),
         bottomNavigationBar: Padding(
           padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
           child: FullWidthButton(
-            title: "Post this Job",
+            title: t('post_this_job', fallback: "Post this Job"),
             onTap: isPosting ? null : _createProject,
           ),
         )
@@ -599,9 +598,9 @@ class _ReviewPostState extends State<ReviewPost> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Project Details",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+              Text(
+                t('project_details', fallback: "Project Details"),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
               ),
               GestureDetector(
                 onTap: _openEditProjectDetailsSheet,
@@ -655,9 +654,9 @@ class _ReviewPostState extends State<ReviewPost> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "Category:",
-                      style: TextStyle(
+                    Text(
+                      t('category', fallback: "Category:"),
+                      style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700),
                     ),
@@ -671,9 +670,9 @@ class _ReviewPostState extends State<ReviewPost> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "Speciality:",
-                      style: TextStyle(
+                    Text(
+                      t('speciality', fallback: "Speciality:"),
+                      style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700),
                     ),
@@ -769,9 +768,9 @@ class _ReviewPostState extends State<ReviewPost> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Requirements",
-                style: TextStyle(
+              Text(
+                t('requirements', fallback: "Requirements"),
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
                 ),
@@ -827,9 +826,9 @@ class _ReviewPostState extends State<ReviewPost> {
           const SizedBox(height: 14),
 
           /// SCREEN QUESTIONS
-          const Text(
-            "Screen Questions:",
-            style: TextStyle(
+          Text(
+            t('screen_questions', fallback: "Screen Questions:"),
+            style: const TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 14,
             ),
@@ -838,7 +837,7 @@ class _ReviewPostState extends State<ReviewPost> {
           const SizedBox(height: 6),
 
           if (screeningQuestions.isEmpty)
-            const Text("No screening questions")
+            Text(t('no_screening_questions', fallback: "No screening questions"))
           else
             Column(
               children: List.generate(
@@ -888,16 +887,16 @@ class _ReviewPostState extends State<ReviewPost> {
           /// COVER LETTER (kept from previous data)
           Row(
             children: [
-              const Text(
-                "Cover Letter Required:",
-                style: TextStyle(
+              Text(
+                t('cover_letter_required', fallback: "Cover Letter Required:"),
+                style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
               ),
               const SizedBox(width: 6),
               Text(
-                coverLetterRequired ? "Yes" : "No",
+                coverLetterRequired ? t('yes', fallback: "Yes") : t('no', fallback: "No"),
                 style: const TextStyle(fontSize: 14),
               ),
             ],
@@ -935,9 +934,9 @@ class _ReviewPostState extends State<ReviewPost> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Payment & Timeline",
-                style: TextStyle(
+              Text(
+                t('payment_timeline', fallback: "Payment & Timeline"),
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
                 ),
@@ -970,7 +969,7 @@ class _ReviewPostState extends State<ReviewPost> {
 
               Expanded(
                 child: _infoBox(
-                  "Visibility",
+                  t('visibility', fallback: "Visibility"),
                   visibility,
                 ),
               ),
@@ -979,8 +978,8 @@ class _ReviewPostState extends State<ReviewPost> {
 
               Expanded(
                 child: _infoBox(
-                  "Price",
-                  paymentType == "hourly" ? "Per hour" : "Fixed",
+                  t('price', fallback: "Price"),
+                  paymentType == "hourly" ? t('per_hour', fallback: "Per hour") : t('fixed', fallback: "Fixed"),
                 ),
               ),
 
@@ -988,7 +987,7 @@ class _ReviewPostState extends State<ReviewPost> {
 
               Expanded(
                 child: _infoBox(
-                  "Level",
+                  t('level', fallback: "Level"),
                   experienceLevelKey,
                 ),
               ),
@@ -1005,7 +1004,7 @@ class _ReviewPostState extends State<ReviewPost> {
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
-              "Freelancers Need: ${freelancerType == "M" ? freelancerCount : "1"}",
+              t('freelancers_need', fallback: "Freelancers Need: ${freelancerType == "M" ? freelancerCount : "1"}"),
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
@@ -1027,9 +1026,9 @@ class _ReviewPostState extends State<ReviewPost> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          "Project Time:",
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                        Text(
+                          t('project_time', fallback: "Project Time:"),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 4),
                         Text(timeText),
@@ -1042,9 +1041,9 @@ class _ReviewPostState extends State<ReviewPost> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          "Duration:",
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                        Text(
+                          t('duration', fallback: "Duration:"),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 4),
                         Text(durationText),
@@ -1064,9 +1063,9 @@ class _ReviewPostState extends State<ReviewPost> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "Budget:",
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                Text(
+                  t('budget', fallback: "Budget:"),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(budget),

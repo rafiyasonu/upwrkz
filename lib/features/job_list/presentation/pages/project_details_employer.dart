@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/milestone_submit_proposal.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
@@ -53,13 +54,13 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
     final diff = DateTime.now().difference(posted);
 
     if (diff.inDays > 0) {
-      return "${diff.inDays} days ago";
+      return t('days_ago', fallback: "${diff.inDays} days ago");
     } else if (diff.inHours > 0) {
-      return "${diff.inHours} hours ago";
+      return t('hours_ago', fallback: "${diff.inHours} hours ago");
     } else if (diff.inMinutes > 0) {
-      return "${diff.inMinutes} minutes ago";
+      return t('minutes_ago', fallback: "${diff.inMinutes} minutes ago");
     } else {
-      return "Just now";
+      return t('just_now', fallback: "Just now");
     }
   }
 
@@ -71,7 +72,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
             : details == null
-            ? const Center(child: Text("Failed to load job details"))
+            ? Center(child: Text(t('failed_to_load_job_details', fallback: "Failed to load job details")))
             : Padding(
           padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
           child: Column(
@@ -91,9 +92,9 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
-                    "Job Details",
-                    style: TextStyle(
+                  Text(
+                    t('job_details', fallback: "Job Details"),
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -159,7 +160,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Posted about ${postedAgo(details!.postedDate)}',
+                                  t('posted_about', fallback: 'Posted about ${postedAgo(details!.postedDate)}'),
                                   style: const TextStyle(
                                       color: Colors.black54,
                                       fontSize: 13,
@@ -209,21 +210,21 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                         children: [
                           _statChip(details!.projectType),
                           const SizedBox(width: 6),
-                          _statChip("${details!.freelancers} Freelancer"),
+                          _statChip("${details!.freelancers} ${t('freelancer', fallback: "Freelancer")}"),
                           const SizedBox(width: 6),
-                          _statChip("${details!.totalProposal.toString()} Proposal"),
+                          _statChip("${details!.totalProposal.toString()} ${t('proposal', fallback: "Proposal")}"),
                         ],
                       ),
                       const SizedBox(height: 15),
                       _InfoRow(
                         icon: Icons.verified,
                         text: details!.isPaymentVerified
-                            ? "Payment method verified"
-                            : "Payment not verified",
+                            ? t('payment_method_verified', fallback: "Payment method verified")
+                            : t('payment_not_verified', fallback: "Payment not verified"),
                       ),
                       const SizedBox(height: 10),
                       _card(
-                        title: 'Project Description',
+                        title: t('project_description', fallback: 'Project Description'),
                         child: Text(
                           details!.description,
                           style: const TextStyle(fontSize: 14, height: 1.5),
@@ -239,9 +240,9 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              "Project info",
-                              style: TextStyle(
+                            Text(
+                              t('project_info', fallback: "Project info"),
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
                                 color: Colors.black87,
@@ -254,12 +255,12 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                                 children: [
                                   Expanded(
                                     child: _infoItem(
-                                      "Payment Type",
-                                      details!.isHourly ? "Hourly" : "Fixed",
+                                      t('payment_type', fallback: "Payment Type"),
+                                      details!.isHourly ? t('hourly', fallback: "Hourly") : t('fixed', fallback: "Fixed"),
                                     ),
                                   ),
                                   Expanded(
-                                    child: _infoItem("Duration", details!.duration),
+                                    child: _infoItem(t('duration', fallback: "Duration"), details!.duration),
                                   ),
                                 ],
                               ),
@@ -270,10 +271,10 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                               child: Row(
                                 children: [
                                   Expanded(
-                                    child: _infoItem("Experience Level", details!.experienceLevel),
+                                    child: _infoItem(t('experience_level', fallback: "Experience Level"), details!.experienceLevel),
                                   ),
                                   Expanded(
-                                    child: _infoItem("Rate", details!.projectBudget),
+                                    child: _infoItem(t('rate', fallback: "Rate"), details!.projectBudget),
                                   ),
                                 ],
                               ),
@@ -285,9 +286,9 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                       const SizedBox(height: 15),
 
                       // ---------- SKILLS ----------
-                      const Text(
-                        "Skills and Experties",
-                        style: TextStyle(
+                      Text(
+                        t('skills_and_expertise', fallback: "Skills and Experties"),
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -296,9 +297,9 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                       buildSkills(details!.skills),
                       const SizedBox(height: 15),
 
-                      const Text(
-                        "Activities on this job",
-                        style: TextStyle(
+                      Text(
+                        t('activities_on_job', fallback: "Activities on this job"),
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -309,7 +310,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                           Expanded(
                             child: _statCard(
                               details!.totalInvite.toString(),
-                              "Invite",
+                              t('invite', fallback: "Invite"),
                               const Color(0xFF64BE43),
                             ),
                           ),
@@ -317,7 +318,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                           Expanded(
                             child: _statCard(
                               details!.totalInterview.toString(),
-                              "Interviews",
+                              t('interviews', fallback: "Interviews"),
                               const Color(0xFF02A9E5),
                             ),
                           ),
@@ -325,7 +326,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                           Expanded(
                             child: _statCard(
                               details!.totalHires.toString(),
-                              "Hires",
+                              t('hires', fallback: "Hires"),
                               const Color(0xFFFFA91D),
                             ),
                           ),
@@ -516,15 +517,15 @@ Widget clientInfoCard(JobDetailsModel details) {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              "Client Information",
-              style: TextStyle(
+            Text(
+              t('client_information', fallback: "Client Information"),
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
             ),
             Text(
-              "Joined ${DateFormatter.formatDateTime(details.memberSince)}",
+              t('joined', fallback: "Joined ${DateFormatter.formatDateTime(details.memberSince)}"),
               style: const TextStyle(
                 fontSize: 13,
                 color: Colors.black54,
@@ -553,7 +554,7 @@ Widget clientInfoCard(JobDetailsModel details) {
                 const Icon(Icons.star, color: Colors.orange, size: 18),
                 const SizedBox(width: 6),
                 Text(
-                  "${details.clientRating} (${details.clientReviews} Reviews)",
+                  "${details.clientRating} (${details.clientReviews} ${t('reviews', fallback: "Reviews")})",
                   style: const TextStyle(fontSize: 14),
                 ),
               ],
@@ -579,13 +580,13 @@ Widget clientInfoCard(JobDetailsModel details) {
                 const Icon(Icons.description_outlined, size: 18),
                 const SizedBox(width: 6),
                 Text(
-                  "${details.totalProjects} total Project posted",
+                  "${details.totalProjects} ${t('total_project_posted', fallback: "total Project posted")}",
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
             Text(
-              "${details.totalHired} hires",
+              "${details.totalHired} ${t('hires', fallback: "hires")}",
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ],
@@ -599,7 +600,7 @@ Widget clientInfoCard(JobDetailsModel details) {
                 const Icon(Icons.account_balance_wallet_outlined, size: 18),
                 const SizedBox(width: 6),
                 Text(
-                  "Total Spent:",
+                  t('total_spent', fallback: "Total Spent:"),
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
               ],

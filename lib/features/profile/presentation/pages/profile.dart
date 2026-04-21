@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:country_flags/country_flags.dart';
 import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../sidebar_menu_screens/presentation/pages/reviews.dart';
@@ -113,7 +114,7 @@ class _PublicProfileState extends State<PublicProfile>
 
         if (!isAvailable && until != null && until.toString().isNotEmpty) {
           availabilityText =
-          "Offline till ${DateFormat('dd MMM yyyy').format(DateTime.parse(until))}";
+          "${t('offline_till', fallback: "Offline till")} ${DateFormat('dd MMM yyyy').format(DateTime.parse(until))}";
         } else {
           availabilityText = _mapAvailability(perWeek ?? "");
         }
@@ -163,16 +164,16 @@ class _PublicProfileState extends State<PublicProfile>
   }
 
   String _mapAvailability(String? value) {
-    if (value == null || value.isEmpty) return "Not sure";
+    if (value == null || value.isEmpty) return t('not_sure', fallback: "Not sure");
     switch (value.toLowerCase()) {
       case "fulltime":
-        return "More than 30 hrs/week";
+        return t('more_than_30_hrs', fallback: "More than 30 hrs/week");
       case "parttime":
-        return "Less than 30 hrs/week";
+        return t('less_than_30_hrs', fallback: "Less than 30 hrs/week");
       case "notsure":
-        return "Not sure";
+        return t('not_sure', fallback: "Not sure");
       default:
-        return "Not sure";
+        return t('not_sure', fallback: "Not sure");
     }
   }
 
@@ -181,7 +182,7 @@ class _PublicProfileState extends State<PublicProfile>
     if (directName != null && directName.toString().trim().isNotEmpty) {
       return directName.toString();
     }
-    return lang["language_name"] ?? "Unknown";
+    return lang["language_name"] ?? t('unknown', fallback: "Unknown");
   }
   Widget _getSelectedTab() {
     switch (_tabController.index) {
@@ -238,9 +239,9 @@ class _PublicProfileState extends State<PublicProfile>
                         const SizedBox(width: 12),
 
                         /// Title
-                        const Text(
-                          "Profile",
-                          style: TextStyle(
+                        Text(
+                          t('profile', fallback: "Profile"),
+                          style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w600,
                           ),
@@ -356,7 +357,7 @@ class _PublicProfileState extends State<PublicProfile>
                         Padding(
                           padding: const EdgeInsets.only(left: 5, right: 5),
                           child: _sectionTitle(
-                            "Reviews & Ratings",
+                            t('reviews_ratings', fallback: "Reviews & Ratings"),
                             onTap: reviews.length > 2
                                 ? () {
                               Navigator.push(
@@ -404,9 +405,9 @@ class _PublicProfileState extends State<PublicProfile>
                                                 ),
                                               ),
                                               const SizedBox(width: 6),
-                                              const Text(
-                                                "Very Satisfied",
-                                                style: TextStyle(
+                                              Text(
+                                                t('very_satisfied', fallback: "Very Satisfied"),
+                                                style: const TextStyle(
                                                   fontSize: 13,
                                                   color: Colors.black54,
                                                 ),
@@ -417,7 +418,7 @@ class _PublicProfileState extends State<PublicProfile>
                                             ],
                                           ),
                                           Text(
-                                            "Based on $noOfReviews reviews",
+                                            "${t('based_on', fallback: "Based on")} $noOfReviews ${t('reviews', fallback: "reviews")}",
                                             style: const TextStyle(
                                               fontSize: 12,
                                               color: Colors.black54,
@@ -487,7 +488,7 @@ class _PublicProfileState extends State<PublicProfile>
                         Padding(
                           padding: const EdgeInsets.only(left: 5, right: 5),
                           child: _sectionTitle(
-                            "Portfolio",
+                            t('portfolio', fallback: "Portfolio"),
                             onTap: portfolios.length > 1 ? () {} : null,
                           ),
                         ),
@@ -621,7 +622,7 @@ class _PublicProfileState extends State<PublicProfile>
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    "$avgRating ($noOfReviews reviews)",
+                    "$avgRating ($noOfReviews ${t('reviews', fallback: "reviews")})",
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -690,9 +691,9 @@ class _PublicProfileState extends State<PublicProfile>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Total Earnings",
-                style: TextStyle(
+              Text(
+                t('total_earnings', fallback: "Total Earnings"),
+                style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
@@ -718,17 +719,17 @@ class _PublicProfileState extends State<PublicProfile>
               _circleStat(
                 Icons.access_time_outlined,
                 "\$ $hourlyRate",
-                "Hourly Rate",
+                t('hourly_rate', fallback: "Hourly Rate"),
               ),
               _circleStat(
                 Icons.verified_outlined,
                 "$successRate%",
-                "Success Rate",
+                t('success_rate', fallback: "Success Rate"),
               ),
               _circleStat(
                 Icons.hourglass_empty_outlined,
                 totalHours,
-                "Total Hours",
+                t('total_hours', fallback: "Total Hours"),
               ),
             ],
           ),
@@ -762,9 +763,9 @@ class _PublicProfileState extends State<PublicProfile>
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Text(
-                    "Jobs Completed",
-                    style: TextStyle(
+                  Text(
+                    t('jobs_completed', fallback: "Jobs Completed"),
+                    style: const TextStyle(
                       fontSize: 13,
                       color: Colors.black87,
                       fontWeight: FontWeight.w900,
@@ -782,9 +783,9 @@ class _PublicProfileState extends State<PublicProfile>
             text: TextSpan(
               style: const TextStyle(fontSize: 13, color: Colors.black87),
               children: [
-                const TextSpan(
-                  text: "Availability:  ",
-                  style: TextStyle(
+                TextSpan(
+                  text: "${t('availability', fallback: "Availability:")}  ",
+                  style: const TextStyle(
                     color: Colors.black87,
                     fontWeight: FontWeight.w600,
                   ),
@@ -865,9 +866,9 @@ class _PublicProfileState extends State<PublicProfile>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "About",
-              style: TextStyle(
+            Text(
+              t('about', fallback: "About"),
+              style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w900,
                 color: Colors.black87,
@@ -875,7 +876,7 @@ class _PublicProfileState extends State<PublicProfile>
             ),
             const SizedBox(height: 6),
             Text(
-              overview.isNotEmpty ? overview : "No description available",
+              overview.isNotEmpty ? overview : t('no_description_available', fallback: "No description available"),
               style: const TextStyle(
                 color: Colors.black87,
                 fontSize: 13,
@@ -917,29 +918,29 @@ class _PublicProfileState extends State<PublicProfile>
           ),
           labelColor: Colors.white,
           unselectedLabelColor: Colors.black87,
-          tabs: const [
+          tabs: [
             Tab(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                child: Text('Education'),
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text(t('education', fallback: 'Education')),
               ),
             ),
             Tab(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                child: Text('Skills'),
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text(t('skills', fallback: 'Skills')),
               ),
             ),
             Tab(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                child: Text('Experience'),
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text(t('experience', fallback: 'Experience')),
               ),
             ),
             Tab(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                child: Text('Language'),
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                child: Text(t('language', fallback: 'Language')),
               ),
             ),
           ],
@@ -950,10 +951,10 @@ class _PublicProfileState extends State<PublicProfile>
 
   Widget _educationTab() {
     if (educations.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 20),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
         child: Center(
-          child: Text('No education added yet'),
+          child: Text(t('no_education_added', fallback: 'No education added yet')),
         ),
       );
     }
@@ -1014,7 +1015,7 @@ class _PublicProfileState extends State<PublicProfile>
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              "${edu["education_from_year"]} - ${(edu["education_end_year"] == null || edu["education_end_year"].toString().isEmpty) ? "Present" : edu["education_end_year"]}",
+                              "${edu["education_from_year"]} - ${(edu["education_end_year"] == null || edu["education_end_year"].toString().isEmpty) ? t('present', fallback: "Present") : edu["education_end_year"]}",
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: Colors.black54,
@@ -1025,15 +1026,14 @@ class _PublicProfileState extends State<PublicProfile>
                         if (edu["education_area_of_study"] != null)
                           Row(
                             children: [
-                              const Text(
-                                "Area of study:",
-                                style: TextStyle(
+                              Text(
+                                "${t('area_of_study', fallback: "Area of study:")} ",
+                                style: const TextStyle(
                                   fontSize: 13,
                                   color: Colors.black54,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(width: 4),
                               Text(
                                 "${edu["education_area_of_study"]}",
                                 style: const TextStyle(
@@ -1065,10 +1065,10 @@ class _PublicProfileState extends State<PublicProfile>
 
   Widget _skillsTab() {
     if (skills.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 20),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
         child: Center(
-          child: Text('No skills added yet'),
+          child: Text(t('no_skills_added', fallback: 'No skills added yet')),
         ),
       );
     }
@@ -1115,10 +1115,10 @@ class _PublicProfileState extends State<PublicProfile>
 
   Widget _experienceTab() {
     if (experiences.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 20),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
         child: Center(
-          child: Text('No experience added yet'),
+          child: Text(t('no_experience_added', fallback: 'No experience added yet')),
         ),
       );
     }
@@ -1172,7 +1172,7 @@ class _PublicProfileState extends State<PublicProfile>
                         const SizedBox(height: 4),
                         Text(
                           (exp["employment_is_working_on"].toString() == "1")
-                              ? "Present"
+                              ? t('present', fallback: "Present")
                               : "${exp["employment_from"]} - ${exp["employment_to"]}",
                           style: const TextStyle(
                             fontSize: 12,
@@ -1217,10 +1217,10 @@ class _PublicProfileState extends State<PublicProfile>
 
   Widget _languageTab() {
     if (languages.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 20),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
         child: Center(
-          child: Text('No languages added yet'),
+          child: Text(t('no_languages_added', fallback: 'No languages added yet')),
         ),
       );
     }

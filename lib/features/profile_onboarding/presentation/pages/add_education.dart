@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/education.dart';
-import 'package:upwrkz/features/profile_onboarding/presentation/pages/personal_details.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../core/widgets/textfields/onboarding_half_dropdown.dart';
 import '../../../../core/widgets/textfields/onboarding_textfield.dart';
-import '../../../../core/widgets/buttons/two_action_button.dart';
 import '../../../../core/widgets/textfields/pill_description_field.dart';
 
 class AddEducation extends StatefulWidget {
@@ -46,7 +44,7 @@ class _AddEducationState extends State<AddEducation> {
   bool isSaving = false;
 
   final List<String> years = [
-    "Year",
+    t('year', fallback: "Year"),
     ...List.generate(2026 - 1980 + 1,
             (index) => (2026 - index).toString()),
   ];
@@ -57,15 +55,15 @@ class _AddEducationState extends State<AddEducation> {
     areaController.text = edu['area_of_study'] ?? '';
     descriptionController.text = edu['description'] ?? '';
 
-    startYear = edu['from_year']?.toString() ?? "Year";
-    endYear = edu['end_year']?.toString() ?? "Year";
+    startYear = edu['from_year']?.toString() ?? t('year', fallback: "Year");
+    endYear = edu['end_year']?.toString() ?? t('year', fallback: "Year");
   }
 
   bool _isFormValid() {
     setState(() {
       _isSchoolValid = schoolController.text.trim().isNotEmpty;
-      _isStartYearValid = startYear != null && startYear != "Year";
-      _isEndYearValid = endYear != null && endYear != "Year";
+      _isStartYearValid = startYear != null && startYear != t('year', fallback: "Year");
+      _isEndYearValid = endYear != null && endYear != t('year', fallback: "Year");
     });
 
     return _isSchoolValid && _isStartYearValid && _isEndYearValid;
@@ -80,10 +78,10 @@ class _AddEducationState extends State<AddEducation> {
           _isSchoolValid = schoolController.text.trim().isNotEmpty;
           break;
         case 'startYear':
-          _isStartYearValid = startYear != null && startYear != "Year";
+          _isStartYearValid = startYear != null && startYear != t('year', fallback: "Year");
           break;
         case 'endYear':
-          _isEndYearValid = endYear != null && endYear != "Year";
+          _isEndYearValid = endYear != null && endYear != t('year', fallback: "Year");
           break;
       }
     });
@@ -96,8 +94,8 @@ class _AddEducationState extends State<AddEducation> {
     edu = widget.educationData;
     isEdit = edu != null;
 
-    startYear = "Year";
-    endYear = "Year";
+    startYear = t('year', fallback: "Year");
+    endYear = t('year', fallback: "Year");
 
     if (isEdit) {
       _prefillEducation(edu!);
@@ -110,8 +108,8 @@ class _AddEducationState extends State<AddEducation> {
       "degree": degreeController.text.trim(),
       "area_of_study": areaController.text.trim(),
       "description": descriptionController.text.trim(),
-      "from_year": startYear != "Year" ? startYear : null,
-      "end_year": endYear != "Year" ? endYear : null,
+      "from_year": startYear != t('year', fallback: "Year") ? startYear : null,
+      "end_year": endYear != t('year', fallback: "Year") ? endYear : null,
     };
 
     if (isEdit && edu?['id'] != null) {
@@ -184,8 +182,8 @@ class _AddEducationState extends State<AddEducation> {
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Failed to save education"),
+        SnackBar(
+          content: Text(t('failed_to_save_education', fallback: "Failed to save education")),
           backgroundColor: Colors.red,
         ),
       );
@@ -216,7 +214,7 @@ class _AddEducationState extends State<AddEducation> {
                     onPressed: () => Navigator.pop(context),
                   ),
                   Text(
-                    isEdit ? "Edit Education" : "Add Education",
+                    isEdit ? t('edit_education', fallback: "Edit Education") : t('add_education', fallback: "Add Education"),
                     style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
@@ -229,7 +227,7 @@ class _AddEducationState extends State<AddEducation> {
               // ---- School TextField with validation ----
               OnboardingTextField(
                 controller: schoolController,
-                label: "School / College",
+                label: t('school_college', fallback: "School / College"),
                 isError: _hasSubmitted && !_isSchoolValid,
                 onChanged: (value) => _validateField('school'),
               ),
@@ -238,7 +236,7 @@ class _AddEducationState extends State<AddEducation> {
               // ---- Degree TextField (Optional) ----
               OnboardingTextField(
                 controller: degreeController,
-                label: "Degree",
+                label: t('degree', fallback: "Degree"),
               ),
               const SizedBox(height: 14),
 
@@ -252,7 +250,7 @@ class _AddEducationState extends State<AddEducation> {
                         Padding(
                           padding: const EdgeInsets.only(left: 4, bottom: 4),
                           child: Text(
-                            "Start Year",
+                            t('start_year', fallback: "Start Year"),
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: (_hasSubmitted && !_isStartYearValid)
@@ -289,7 +287,7 @@ class _AddEducationState extends State<AddEducation> {
                         Padding(
                           padding: const EdgeInsets.only(left: 4, bottom: 4),
                           child: Text(
-                            "End Year",
+                            t('end_year', fallback: "End Year"),
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: (_hasSubmitted && !_isEndYearValid)
@@ -321,18 +319,18 @@ class _AddEducationState extends State<AddEducation> {
 
               OnboardingTextField(
                 controller: areaController,
-                label: "Area of study (Optional)",
+                label: t('area_of_study_optional', fallback: "Area of study (Optional)"),
               ),
               const SizedBox(height: 15),
 
               PillDescriptionField(
                 controller: descriptionController,
-                hintText: "Description (Optional)",
+                hintText: t('description_optional', fallback: "Description (Optional)"),
               ),
               const Spacer(),
 
               FullWidthButton(
-                title: isSaving ? "Saving..." : "Save",
+                title: isSaving ? t('saving', fallback: "Saving...") : t('save', fallback: "Save"),
                 onTap: isSaving ? null : _saveEducationAndContinue,
               ),
             ],

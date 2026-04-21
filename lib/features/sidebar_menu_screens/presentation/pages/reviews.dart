@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
@@ -172,9 +173,9 @@ class _ReviewsState extends State<Reviews> {
           onTap: () => Navigator.pop(context),
           child: const Icon(Icons.arrow_back, color: Colors.black),
         ),
-        title: const Text(
-          "Reviews",
-          style: TextStyle(
+        title: Text(
+          t('reviews', fallback: "Reviews"),
+          style: const TextStyle(
             color: Colors.black,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -188,7 +189,7 @@ class _ReviewsState extends State<Reviews> {
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
             : reviews.isEmpty
-            ? const Center(child: Text("No reviews available"))
+            ? Center(child: Text(t('no_reviews_available', fallback: "No reviews available")))
             : ListView.separated(
           controller: _scrollController,
           padding: const EdgeInsets.fromLTRB(15, 20, 15, 30),
@@ -301,10 +302,10 @@ class _ReviewsState extends State<Reviews> {
                         text: review,
                         style: textStyle,
                         children: isOverflow
-                            ? const [
+                            ? [
                           TextSpan(
-                            text: "  Read More",
-                            style: TextStyle(
+                            text: t('read_more', fallback: "  Read More"),
+                            style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               color: Colors.blue,
                             ),
@@ -330,12 +331,12 @@ class _ReviewsState extends State<Reviews> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Full Review"),
+        title: Text(t('full_review', fallback: "Full Review")),
         content: Text(review),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("Close"),
+            child: Text(t('close', fallback: "Close")),
           ),
         ],
       ),

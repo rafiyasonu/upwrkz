@@ -1,6 +1,7 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/experience.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -75,12 +76,12 @@ class _AddExperienceState extends State<AddExperience>{
   String? selectedRole;
 
   List<String> role = [
-    "Intern",
-    "Individual Contributor",
-    "Lead",
-    "Manager",
-    "Executive",
-    "Owner",
+    t('intern', fallback: "Intern"),
+    t('individual_contributor', fallback: "Individual Contributor"),
+    t('lead', fallback: "Lead"),
+    t('manager', fallback: "Manager"),
+    t('executive', fallback: "Executive"),
+    t('owner', fallback: "Owner"),
   ];
 
   String? startMonth;
@@ -89,8 +90,19 @@ class _AddExperienceState extends State<AddExperience>{
   String? endYear;
 
   final List<String> months = [
-    "Month", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    "Month",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
   ];
 
   final List<String> years = [
@@ -193,7 +205,7 @@ class _AddExperienceState extends State<AddExperience>{
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Failed to save experience")),
+        SnackBar(content: Text(t('failed_to_save_experience', fallback: "Failed to save experience"))),
       );
     } finally {
       if (mounted) {
@@ -316,7 +328,7 @@ class _AddExperienceState extends State<AddExperience>{
                     onPressed: () => Navigator.pop(context),
                   ),
                   Text(
-                    isEdit ? "Edit Experience" : "Add Experience",
+                    isEdit ? t('edit_experience', fallback: "Edit Experience") : t('add_experience', fallback: "Add Experience"),
                     style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
@@ -333,7 +345,7 @@ class _AddExperienceState extends State<AddExperience>{
                       const SizedBox(height: 12),
                       OnboardingTextField(
                         controller: jobtitleController,
-                        label: "Job title",
+                        label: t('job_title', fallback: "Job title"),
                         isError: _hasSubmitted && jobTitleError != null,
                         errorText: null, // Removed error text
                         onChanged: (_) {
@@ -349,7 +361,7 @@ class _AddExperienceState extends State<AddExperience>{
 
                       OnboardingTextField(
                         controller: companynameController,
-                        label: "Company name",
+                        label: t('company_name', fallback: "Company name"),
                         isError: _hasSubmitted && companyError != null,
                         errorText: null, // Removed error text
                         onChanged: (_) {
@@ -367,7 +379,7 @@ class _AddExperienceState extends State<AddExperience>{
 
                       OnboardingTextField(
                         controller: locationController,
-                        label: "City",
+                        label: t('city', fallback: "City"),
                         isError: _hasSubmitted && cityError != null,
                         errorText: null, // Removed error text
                         onChanged: (_) {
@@ -382,7 +394,7 @@ class _AddExperienceState extends State<AddExperience>{
 
                       OnboardingDropdownField(
                         value: selectedRole,
-                        hintText: "Role",
+                        hintText: t('role', fallback: "Role"),
                         items: role,
                         onChanged: (value) {
                           setState(() => selectedRole = value);
@@ -396,8 +408,8 @@ class _AddExperienceState extends State<AddExperience>{
                       ),
                       const SizedBox(height: 15),
 
-                      const Text("Start Date",
-                          style: TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
+                      Text(t('start_date', fallback: "Start Date"),
+                          style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
 
                       const SizedBox(height: 8),
 
@@ -440,9 +452,9 @@ class _AddExperienceState extends State<AddExperience>{
                       if (!currentlyWorking) ...[
                         const SizedBox(height: 15),
 
-                        const Text(
-                          "End Date",
-                          style: TextStyle(
+                        Text(
+                          t('end_date', fallback: "End Date"),
+                          style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
                             fontSize: 13,
@@ -511,10 +523,10 @@ class _AddExperienceState extends State<AddExperience>{
                               });
                             },
                           ),
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              "I am currently working here",
-                              style: TextStyle(fontSize: 14),
+                              t('currently_working_here', fallback: "I am currently working here"),
+                              style: const TextStyle(fontSize: 14),
                             ),
                           ),
                         ],
@@ -522,11 +534,11 @@ class _AddExperienceState extends State<AddExperience>{
                       const SizedBox(height: 8),
                       PillDescriptionField(
                         controller: descriptionController,
-                        hintText: "Write description here...",
+                        hintText: t('write_description_here', fallback: "Write description here..."),
                       ),
                       const SizedBox(height: 30),
                       FullWidthButton(
-                        title: isSaving ? "Saving..." : "Save",
+                        title: isSaving ? t('saving', fallback: "Saving...") : t('save', fallback: "Save"),
                         onTap: isSaving ? null : _saveExperienceAndContinue,
                       ),
                     ],
@@ -554,7 +566,7 @@ class _AddExperienceState extends State<AddExperience>{
           readOnly: false,
           decoration: InputDecoration(
             suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24),
-            hintText: "Select Country",
+            hintText: t('select_country', fallback: "Select Country"),
             hintStyle: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
             filled: true,
             fillColor: Colors.transparent,

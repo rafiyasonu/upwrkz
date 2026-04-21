@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/sidebar_state.dart';
@@ -143,9 +144,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
           onTap: () => Navigator.pop(context),
           child: const Icon(Icons.arrow_back, color: Colors.black),
         ),
-        title: const Text(
-          "Notifications",
-          style: TextStyle(
+        title: Text(
+          t('notifications', fallback: "Notifications"),
+          style: const TextStyle(
             color: Colors.black,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -159,7 +160,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
             : notifications.isEmpty
-            ? const Center(child: Text("No notifications available"))
+            ? Center(child: Text(t('no_notifications_available', fallback: "No notifications available")))
             : ListView.separated(
           controller: _scrollController,
           itemCount: notifications.length + (hasMorePages ? 1 : 0),
