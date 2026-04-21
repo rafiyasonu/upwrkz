@@ -28,7 +28,8 @@ class _AddFundState extends State<AddFund> {
 
   // State variables for payment flow
   bool _isLoading = false;
-  late PusherChannelsFlutter _pusher;
+  // late PusherChannelsFlutter _pusher;
+  final _pusher = PusherChannelsFlutter.getInstance();
   bool _isPusherConnected = false;
   bool _isPusherSubscribed = false;
   String? _currentMemberId;
@@ -45,12 +46,12 @@ class _AddFundState extends State<AddFund> {
     // Enable hybrid composition if needed for Android
     // WebView.platform = SurfaceAndroidWebView();
     _initializeCurrentUser();
-    _initPusher();
+    // _initPusher();
   }
 
   @override
   void dispose() {
-    _disconnectPusher();
+    // _disconnectPusher();
     if (_webViewController != null) {
       _webViewController = null;
     }
@@ -75,28 +76,30 @@ class _AddFundState extends State<AddFund> {
     }
   }
 
-  void _initPusher() async {
-    _pusher = PusherChannelsFlutter.getInstance();
+  // void _initPusher() async {
+  //   _pusher = PusherChannelsFlutter.getInstance();
+  //
+  //   try {
+  //     await _pusher.init(
+  //       apiKey: 'cbcd86acc8c9caea91bb',
+  //       cluster: 'ap2',
+  //       onConnectionStateChange: _onConnectionStateChange,
+  //       onError: _onError,
+  //       onSubscriptionSucceeded: _onSubscriptionSucceeded,
+  //       onEvent: _onEvent,
+  //       onSubscriptionError: _onSubscriptionError,
+  //       onDecryptionFailure: _onDecryptionFailure,
+  //       onMemberAdded: _onMemberAdded,
+  //       onMemberRemoved: _onMemberRemoved,
+  //     );
+  //
+  //     await _pusher.connect();
+  //   } catch (e) {
+  //     print('Pusher initialization error: $e');
+  //   }
+  // }
 
-    try {
-      await _pusher.init(
-        apiKey: 'cbcd86acc8c9caea91bb',
-        cluster: 'ap2',
-        onConnectionStateChange: _onConnectionStateChange,
-        onError: _onError,
-        onSubscriptionSucceeded: _onSubscriptionSucceeded,
-        onEvent: _onEvent,
-        onSubscriptionError: _onSubscriptionError,
-        onDecryptionFailure: _onDecryptionFailure,
-        onMemberAdded: _onMemberAdded,
-        onMemberRemoved: _onMemberRemoved,
-      );
 
-      await _pusher.connect();
-    } catch (e) {
-      print('Pusher initialization error: $e');
-    }
-  }
 
   void _disconnectPusher() async {
     try {

@@ -35,7 +35,7 @@ class _LoginState extends State<Login> {
   String? emailError;
   String? passwordError;
 
-  late PusherChannelsFlutter _pusher;
+  // late PusherChannelsFlutter _pusher;
   Map<String, dynamic>? _loginResponseData;
   Map<String, dynamic>? _userData; // Store extracted user data
 
@@ -87,19 +87,19 @@ class _LoginState extends State<Login> {
 
   @override
   void dispose() {
-    _disconnectPusher();
+    // _disconnectPusher();
     emailController.dispose();
     passwordController.dispose();
     super.dispose();
   }
 
-  Future<void> _disconnectPusher() async {
-    try {
-      await _pusher.disconnect();
-    } catch (e) {
-      debugPrint("❌ Pusher disconnect error: $e");
-    }
-  }
+  // Future<void> _disconnectPusher() async {
+  //   try {
+  //     await _pusher.disconnect();
+  //   } catch (e) {
+  //     debugPrint("❌ Pusher disconnect error: $e");
+  //   }
+  // }
 
   // ================= ONE SIGNAL =================
 
@@ -135,95 +135,95 @@ class _LoginState extends State<Login> {
 
   // ================= PUSHER REALTIME =================
 
-  Future<void> _initPusher() async {
-    try {
-      final memberId = userSession.memberId;
-
-      if (memberId == null || memberId.isEmpty) {
-        debugPrint("❌ Member ID missing");
-        return;
-      }
-
-      _pusher = PusherChannelsFlutter.getInstance();
-
-      await _pusher.init(
-        apiKey: "12e85646f71c57acb78a",
-        cluster: "ap2",
-        onConnectionStateChange: (current, previous) {
-          debugPrint("🔄 Pusher State: $current");
-        },
-        onError: (message, code, e) {
-          debugPrint("❌ Pusher Error: $message");
-        },
-        onAuthorizer: (channelName, socketId, options) async {
-          debugPrint("🔐 Authorizing: $channelName");
-          debugPrint("🔐 Socket: $socketId");
-
-          // Get user data from stored response
-          final responseData = _loginResponseData?["response"] ?? {};
-          final data = responseData["data"] ?? {};
-
-          // Create user_info object from the response data
-          final userInfo = {
-            "originatesoft_lang": "en",
-            "user_id": memberId,
-            "name": data["profile_name"] ?? data["member_name"] ?? "",
-            "email": emailController.text.trim(),
-            "gender": data["gender"] ?? "",
-            "logo": data["logo"] ?? "",
-          };
-
-          final tokenJson = {"member_id": memberId, "user_info": userInfo};
-
-          debugPrint("🔐 Token JSON: ${jsonEncode(tokenJson)}");
-
-          final tokenData = base64Encode(utf8.encode(jsonEncode(tokenJson)));
-
-          final response = await AuthUser().callApi(
-            method: "POST",
-            api: "/user/pusher/auth",
-            requireAuth: true,
-            data: {
-              "channel_name": channelName,
-              "socket_id": socketId,
-              "tokendata": tokenData,
-            },
-          );
-
-          debugPrint("📥 Pusher Auth Response: $response");
-          return response;
-        },
-      );
-
-      await _pusher.connect();
-      debugPrint("🔄 Waiting for connection...");
-      await Future.delayed(const Duration(seconds: 1));
-
-      await _pusher.subscribe(
-        channelName: "private-channel_room_$memberId",
-        onEvent: (event) {
-          debugPrint("📩 REALTIME EVENT: ${event.data}");
-          try {
-            Map<String, dynamic> data;
-            if (event.data is String) {
-              data = jsonDecode(event.data);
-            } else if (event.data is Map) {
-              data = Map<String, dynamic>.from(event.data);
-            } else {
-              data = {'data': event.data.toString()};
-            }
-            _handlePusherEvent(data);
-          } catch (e) {
-            debugPrint("❌ Error parsing event data: $e");
-          }
-        },
-      );
-
-      debugPrint("✅ Pusher Connected & Subscribed");
-    } catch (e) {
-      debugPrint("❌ Pusher Init Error: $e");
-    }
-  }
+  // Future<void> _initPusher() async {
+  //   try {
+  //     final memberId = userSession.memberId;
+  //
+  //     if (memberId == null || memberId.isEmpty) {
+  //       debugPrint("❌ Member ID missing");
+  //       return;
+  //     }
+  //
+  //     _pusher = PusherChannelsFlutter.getInstance();
+  //
+  //     await _pusher.init(
+  //       apiKey: "12e85646f71c57acb78a",
+  //       cluster: "ap2",
+  //       onConnectionStateChange: (current, previous) {
+  //         debugPrint("🔄 Pusher State: $current");
+  //       },
+  //       onError: (message, code, e) {
+  //         debugPrint("❌ Pusher Error: $message");
+  //       },
+  //       onAuthorizer: (channelName, socketId, options) async {
+  //         debugPrint("🔐 Authorizing: $channelName");
+  //         debugPrint("🔐 Socket: $socketId");
+  //
+  //         // Get user data from stored response
+  //         final responseData = _loginResponseData?["response"] ?? {};
+  //         final data = responseData["data"] ?? {};
+  //
+  //         // Create user_info object from the response data
+  //         final userInfo = {
+  //           "originatesoft_lang": "en",
+  //           "user_id": memberId,
+  //           "name": data["profile_name"] ?? data["member_name"] ?? "",
+  //           "email": emailController.text.trim(),
+  //           "gender": data["gender"] ?? "",
+  //           "logo": data["logo"] ?? "",
+  //         };
+  //
+  //         final tokenJson = {"member_id": memberId, "user_info": userInfo};
+  //
+  //         debugPrint("🔐 Token JSON: ${jsonEncode(tokenJson)}");
+  //
+  //         final tokenData = base64Encode(utf8.encode(jsonEncode(tokenJson)));
+  //
+  //         final response = await AuthUser().callApi(
+  //           method: "POST",
+  //           api: "/user/pusher/auth",
+  //           requireAuth: true,
+  //           data: {
+  //             "channel_name": channelName,
+  //             "socket_id": socketId,
+  //             "tokendata": tokenData,
+  //           },
+  //         );
+  //
+  //         debugPrint("📥 Pusher Auth Response: $response");
+  //         return response;
+  //       },
+  //     );
+  //
+  //     await _pusher.connect();
+  //     debugPrint("🔄 Waiting for connection...");
+  //     await Future.delayed(const Duration(seconds: 1));
+  //
+  //     await _pusher.subscribe(
+  //       channelName: "private-channel_room_$memberId",
+  //       onEvent: (event) {
+  //         debugPrint("📩 REALTIME EVENT: ${event.data}");
+  //         try {
+  //           Map<String, dynamic> data;
+  //           if (event.data is String) {
+  //             data = jsonDecode(event.data);
+  //           } else if (event.data is Map) {
+  //             data = Map<String, dynamic>.from(event.data);
+  //           } else {
+  //             data = {'data': event.data.toString()};
+  //           }
+  //           _handlePusherEvent(data);
+  //         } catch (e) {
+  //           debugPrint("❌ Error parsing event data: $e");
+  //         }
+  //       },
+  //     );
+  //
+  //     debugPrint("✅ Pusher Connected & Subscribed");
+  //   } catch (e) {
+  //     debugPrint("❌ Pusher Init Error: $e");
+  //   }
+  // }
 
   void _handlePusherEvent(Map<String, dynamic> data) {
     debugPrint("🔄 Processing event: $data");
@@ -316,7 +316,7 @@ class _LoginState extends State<Login> {
         await prefs.setBool('onboarding_done', true);
 
         await _registerDeviceWithOneSignal();
-        await _initPusher();
+        // await _initPusher();
 
         if (mounted) {
           Navigator.pushReplacement(

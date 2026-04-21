@@ -26,11 +26,13 @@ class _MessagesTabState extends State<MessagesTab> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
-  final PusherChannelsFlutter _pusher =
-  PusherChannelsFlutter.getInstance();
+  // final PusherChannelsFlutter _pusher =
+  // PusherChannelsFlutter.getInstance();
+
+  final _pusher = PusherChannelsFlutter.getInstance();
 
   PusherChannel? _channel;
-  bool _pusherInitialized = false;
+  // bool _pusherInitialized = false;
 
   ChatApiResponse? chatResponse;
   List<ChatMessage> messages = [];
@@ -39,6 +41,39 @@ class _MessagesTabState extends State<MessagesTab> {
       chatResponse!.data.activeChat.conversationsId;
 
   String? get myUserId => userSession.memberId;
+
+  Future<void> _subscribeChat() async {
+    _channel = await _pusher.subscribe(
+      channelName: chatroomId,
+      onEvent: (event) {
+        if (event.data == null) return;
+
+        final data = jsonDecode(event.data!);
+
+        if (data["roomid"].toString() != chatroomId) return;
+
+        final messageId = data["message_id"].toString();
+        if (messages.any((m) => m.id == messageId)) return;
+
+        final msg = ChatMessage(
+          id: messageId,
+          senderId: data["senderid"].toString(),
+          message: data["message"] ?? "",
+          timestamp: DateTime.parse(
+            data["created_datetime"].replaceFirst(" ", "T"),
+          ),
+          isMe: myUserId != null &&
+              data["senderid"].toString() == myUserId,
+          attachmentUrl: data["attachment"],
+          isImage: data["type"] == "IMAGE",
+          isFile: data["type"] == "ATTACHMENT",
+        );
+
+        setState(() => messages.add(msg));
+        _scrollToBottom();
+      },
+    );
+  }
 
   Future<void> _openFile(String url) async {
     final uri = Uri.parse(url);
@@ -78,7 +113,9 @@ class _MessagesTabState extends State<MessagesTab> {
   Future<void> _init() async {
     await _loadChatMeta();
     await _loadMessages();
-    await _initPusher();
+    // await _initPusher();
+
+    await _subscribeChat();
 
     setState(() {
       _loading = false;
@@ -90,7 +127,7 @@ class _MessagesTabState extends State<MessagesTab> {
     if (_channel != null && chatResponse != null) {
       _pusher.unsubscribe(channelName: chatroomId);
     }
-    _pusher.disconnect();
+    // _pusher.disconnect();
 
     _controller.dispose();
     _scrollController.dispose();
@@ -137,49 +174,49 @@ class _MessagesTabState extends State<MessagesTab> {
     _scrollToBottom();
   }
 
-  Future<void> _initPusher() async {
-    if (_pusherInitialized) return;
-
-    await _pusher.init(
-      apiKey: "12e85646f71c57acb78a",
-      cluster: "ap2",
-    );
-
-    await _pusher.connect();
-    _pusherInitialized = true;
-
-    _channel = await _pusher.subscribe(
-      channelName: chatroomId,
-      onEvent: (event) {
-        if (event.data == null) return;
-
-        final data = jsonDecode(event.data!);
-
-        if (data["roomid"].toString() != chatroomId) return;
-
-        final messageId = data["message_id"].toString();
-        if (messages.any((m) => m.id == messageId)) return;
-
-        final msg = ChatMessage(
-          id: messageId,
-          senderId: data["senderid"].toString(),
-          message: data["message"] ?? "",
-          timestamp: DateTime.parse(
-            data["created_datetime"].replaceFirst(" ", "T"),
-          ),
-          isMe: myUserId != null &&
-              data["senderid"].toString() == myUserId,
-
-          attachmentUrl: data["attachment"],
-          isImage: data["type"] == "IMAGE",
-          isFile: data["type"] == "ATTACHMENT",
-        );
-
-        setState(() => messages.add(msg));
-        _scrollToBottom();
-      },
-    );
-  }
+  // Future<void> _initPusher() async {
+  //   if (_pusherInitialized) return;
+  //
+  //   await _pusher.init(
+  //     apiKey: "12e85646f71c57acb78a",
+  //     cluster: "ap2",
+  //   );
+  //
+  //   await _pusher.connect();
+  //   _pusherInitialized = true;
+  //
+  //   _channel = await _pusher.subscribe(
+  //     channelName: chatroomId,
+  //     onEvent: (event) {
+  //       if (event.data == null) return;
+  //
+  //       final data = jsonDecode(event.data!);
+  //
+  //       if (data["roomid"].toString() != chatroomId) return;
+  //
+  //       final messageId = data["message_id"].toString();
+  //       if (messages.any((m) => m.id == messageId)) return;
+  //
+  //       final msg = ChatMessage(
+  //         id: messageId,
+  //         senderId: data["senderid"].toString(),
+  //         message: data["message"] ?? "",
+  //         timestamp: DateTime.parse(
+  //           data["created_datetime"].replaceFirst(" ", "T"),
+  //         ),
+  //         isMe: myUserId != null &&
+  //             data["senderid"].toString() == myUserId,
+  //
+  //         attachmentUrl: data["attachment"],
+  //         isImage: data["type"] == "IMAGE",
+  //         isFile: data["type"] == "ATTACHMENT",
+  //       );
+  //
+  //       setState(() => messages.add(msg));
+  //       _scrollToBottom();
+  //     },
+  //   );
+  // }
 
   Future<void> sendMessage(String text) async {
     if (text.trim().isEmpty) return;
