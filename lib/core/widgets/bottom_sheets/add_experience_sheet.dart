@@ -1,12 +1,16 @@
+import 'dart:convert';
+import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
-import '../../../Utils/auth_user.dart';
+import '../../../features/authentication/services/country_service.dart';
 import '../../constants/colors.dart';
-import '../../session/session.dart';
 import '../buttons/full_width_button.dart';
-import '../textfields/pill_text_field.dart';
-import '../textfields/pill_half_text_field.dart';
-import '../textfields/pill_dropdown_field.dart';
+import '../textfields/onboarding_textfield.dart';
+import '../textfields/onboarding_dropdown_field.dart';
+import '../textfields/onboarding_half_dropdown.dart';
 import '../textfields/pill_description_field.dart';
+import '../../../../Utils/auth_user.dart';
+import '../../../../core/session/session.dart';
+import '../../localization/t.dart';
 
 class AddExperienceSheet extends StatefulWidget {
   const AddExperienceSheet({Key? key}) : super(key: key);
@@ -16,42 +20,47 @@ class AddExperienceSheet extends StatefulWidget {
 }
 
 class _AddExperienceSheetState extends State<AddExperienceSheet> {
-  // Text Controllers
-  final _jobTitleCtrl = TextEditingController();
-  final _companyCtrl = TextEditingController();
-  final _locationCtrl = TextEditingController();
-  final _descriptionCtrl = TextEditingController();
+  final TextEditingController jobTitleCtrl = TextEditingController();
+  final TextEditingController companyCtrl = TextEditingController();
+  final TextEditingController cityCtrl = TextEditingController();
+  final TextEditingController countryCtrl = TextEditingController();
+  final TextEditingController descriptionCtrl = TextEditingController();
 
-  // Dropdown Values
-  String? jobType = "Select";
-  String? workMode = "Select";
-  String? selectedRole;
   bool currentlyWorking = false;
+  String? selectedRole;
 
-  // Date fields
   String? startMonth;
   String? startYear;
   String? endMonth;
   String? endYear;
 
-  // Dropdown Lists
-  final List<String> jobTypes = [
-    "Select",
-    "Full time",
-    "Part time",
-    "Contract",
-    "Internship",
-    "Freelance",
-  ];
+  bool isCountryLoading = true;
+  List<Map<String, dynamic>> countries = [];
+  List<Map<String, dynamic>> filteredCountries = [];
+  bool isLoadingCountries = true;
+  bool isDropdownOpen = false;
+  bool hasCountries = true;
+  String? selectedCountryCode;
+  String? selectedCountryName;
 
-  final List<String> workModes = [
-    "Select",
-    "Remote",
-    "Work From Office",
-    "Hybrid",
-  ];
+  late TextEditingController _searchCtrl;
+  final FocusNode _searchFocusNode = FocusNode();
+
+  final AuthUser authUser = AuthUser();
+
+  // Role mapping between numeric API values and display names
+  final Map<String, String> roleNameToValue = {
+    "Not Specified": "0",
+    "Intern": "1",
+    "Individual Contributor": "2",
+    "Lead": "3",
+    "Manager": "4",
+    "Executive": "5",
+    "Owner": "6",
+  };
 
   final List<String> roleList = [
+    "Not Specified",
     "Intern",
     "Individual Contributor",
     "Lead",
@@ -61,7 +70,7 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
   ];
 
   final List<String> months = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Month", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
   ];
 
@@ -71,99 +80,171 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
             (index) => (2026 - index).toString()),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl = TextEditingController();
+    _searchCtrl.addListener(_onSearchChanged);
+    _loadCountries();
+    selectedRole = roleList[0]; // Default to Not Specified
+  }
+
+  Future<void> _loadCountries() async {
+    try {
+      final response = await authUser.callApi(
+        method: "GET",
+        api: "/country",
+        extraQuery: {
+          "member_id": userSession.memberId,
+          "originatesoft_lang": "en",
+        },
+      );
+
+      if (response != null && response["status"] == 1) {
+        final list = response["response"]?["data"]?["list"] as List?;
+
+        if (list != null && list.isNotEmpty) {
+          countries = list.map<Map<String, dynamic>>((country) {
+            return {
+              "code": country["country_code_short"]?.toString().toLowerCase() ?? "",
+              "name": country["country_name"]?.toString() ?? "",
+            };
+          }).where((c) => c["code"].length == 2).toList();
+
+          countries.sort((a, b) => a["name"].compareTo(b["name"]));
+          filteredCountries = List.from(countries);
+          hasCountries = countries.isNotEmpty;
+        } else {
+          hasCountries = false;
+        }
+      } else {
+        hasCountries = false;
+      }
+    } catch (e) {
+      debugPrint("Error loading countries: $e");
+      hasCountries = false;
+    } finally {
+      setState(() => isLoadingCountries = false);
+    }
+  }
+
+  void _onSearchChanged() {
+    _filterCountries(_searchCtrl.text);
+  }
+
+  void _filterCountries(String query) {
+    setState(() {
+      filteredCountries = countries.where((c) {
+        final name = c["name"]?.toString().toLowerCase() ?? "";
+        return name.contains(query.toLowerCase());
+      }).toList();
+    });
+  }
+
+  void _toggleDropdown() {
+    setState(() {
+      isDropdownOpen = !isDropdownOpen;
+      if (isDropdownOpen) {
+        _searchFocusNode.requestFocus();
+      } else {
+        _searchCtrl.clear();
+        _filterCountries("");
+      }
+    });
+  }
+
+  void _selectCountry(Map<String, dynamic> country) {
+    setState(() {
+      selectedCountryCode = country["code"];
+      selectedCountryName = country["name"];
+      countryCtrl.text = country["name"];
+      isDropdownOpen = false;
+      _searchCtrl.clear();
+      _filterCountries("");
+    });
+    _searchFocusNode.unfocus();
+  }
+
   Future<void> _saveExperience() async {
-    final authUser = AuthUser();
-
-    // Validate required fields
-    if (_jobTitleCtrl.text.trim().isEmpty) {
+    if (jobTitleCtrl.text.isEmpty || companyCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please enter job title"),
-          backgroundColor: Colors.red,
-        ),
+        const SnackBar(content: Text("Please fill in all required fields")),
       );
       return;
     }
 
-    if (_companyCtrl.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please enter company name"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    // Show loading indicator
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
+      builder: (_) => const Center(child: CircularProgressIndicator()),
     );
 
     try {
-      // Split location into city and country if needed
-      String? city;
-      String? country;
+      Map<String, dynamic> formData = {
+        "title": jobTitleCtrl.text.trim(),
+        "company": companyCtrl.text.trim(),
+      };
 
-      if (_locationCtrl.text.trim().isNotEmpty) {
-        final locationParts = _locationCtrl.text.trim().split(',');
-        if (locationParts.length >= 2) {
-          city = locationParts[0].trim();
-          country = locationParts[1].trim();
-        } else {
-          city = _locationCtrl.text.trim();
-          country = "Unknown";
+      if (cityCtrl.text.trim().isNotEmpty) {
+        formData["city"] = cityCtrl.text.trim();
+      }
+
+      // Send country code (2-letter, e.g. "IN")
+      if (selectedCountryCode != null && selectedCountryCode!.isNotEmpty) {
+        formData["country"] = selectedCountryCode!.toUpperCase();
+      } else if (countryCtrl.text.trim().isNotEmpty) {
+        formData["country"] = countryCtrl.text.trim();
+      }
+
+      if (selectedRole != null && selectedRole != "Not Specified") {
+        formData["role"] = roleNameToValue[selectedRole] ?? "0";
+      }
+
+      // Dates - send numeric months (e.g., 3 for March)
+      if (startMonth != null && startMonth != "Month") {
+        int monthIdx = months.indexOf(startMonth!);
+        if (monthIdx > 0) {
+          formData["frommonth"] = monthIdx.toString();
         }
       }
 
-      // Format dates for backend
-      String fromDate = _formatDateForBackend(startMonth, startYear);
-      String toDate = currentlyWorking ? "0000-00-00" : _formatDateForBackend(endMonth, endYear);
+      if (startYear != null && startYear != "Year") {
+        formData["fromyear"] = startYear;
+      }
 
-      // Prepare payload
-      final payload = {
-        "title": _jobTitleCtrl.text.trim(),
-        "company": _companyCtrl.text.trim(),
-        "city": city,
-        "country": country,
-        "role": selectedRole,
-        "job_type": jobType == "Select" ? null : jobType,
-        "work_mode": workMode == "Select" ? null : workMode,
-        "frommonth": startMonth?.toLowerCase(),
-        "fromyear": startYear,
-        "tomonth": endMonth?.toLowerCase(),
-        "toyear": endYear,
-        "employment_is_working_on": currentlyWorking ? "1" : "0",
-        "description": _descriptionCtrl.text.trim().isNotEmpty
-            ? _descriptionCtrl.text.trim()
-            : null,
-      };
+      if (!currentlyWorking) {
+        if (endMonth != null && endMonth != "Month") {
+          int monthIdx = months.indexOf(endMonth!);
+          if (monthIdx > 0) {
+            formData["tomonth"] = monthIdx.toString();
+          }
+        }
+        if (endYear != null && endYear != "Year") {
+          formData["toyear"] = endYear;
+        }
+      }
 
-      // Remove null/empty values
-      payload.removeWhere((k, v) => v == null || v == "");
+      formData["employment_is_working_on"] = currentlyWorking ? "1" : "0";
 
-      debugPrint('📤 Sending experience data: $payload');
+      if (descriptionCtrl.text.trim().isNotEmpty) {
+        formData["description"] = descriptionCtrl.text.trim();
+      }
+
 
       final response = await authUser.callApi(
         method: "POST",
         api: "/user/save_profile",
-        data: payload,
         extraQuery: {
           "for": "employment",
           "originatesoft_lang": "en",
           "member_id": userSession.memberId,
         },
+        data: formData,
       );
 
-      // Close loading dialog
-      if (context.mounted) Navigator.pop(context);
-
-      debugPrint('📥 Response: $response');
+      Navigator.pop(context);
 
       if (response != null && response["status"] == 1) {
-        // Success - close the bottom sheet and signal refresh
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -174,31 +255,17 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
           Navigator.pop(context, true);
         }
       } else {
-        // Show error with specific messages
         if (mounted) {
-          String errorMessage = response?["message"] ?? "Failed to save experience";
-
-          if (response?["response"]?["errors"] != null) {
-            final errors = response["response"]["errors"] as List;
-            if (errors.isNotEmpty) {
-              errorMessage = errors.map((e) => e["message"]).join("\n");
-            }
-          }
-
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(errorMessage),
+              content: Text(response?["message"] ?? "Failed to add experience"),
               backgroundColor: Colors.red,
             ),
           );
         }
       }
     } catch (e) {
-      // Close loading dialog
-      if (context.mounted) Navigator.pop(context);
-
-      debugPrint("❌ Error saving experience: $e");
-
+      Navigator.pop(context);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -210,252 +277,307 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
     }
   }
 
-  String _formatDateForBackend(String? month, String? year) {
-    if (month == null || year == null || year.isEmpty) {
-      return "0000-00-00";
-    }
-
-    int monthNumber = _monthNameToNumber(month);
-    return "$year-${monthNumber.toString().padLeft(2, '0')}-01";
-  }
-
-  int _monthNameToNumber(String monthName) {
-    const monthNames = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-
-    int index = monthNames.indexOf(monthName);
-    return index + 1;
-  }
-
   @override
   void dispose() {
-    _jobTitleCtrl.dispose();
-    _companyCtrl.dispose();
-    _locationCtrl.dispose();
-    _descriptionCtrl.dispose();
+    jobTitleCtrl.dispose();
+    companyCtrl.dispose();
+    cityCtrl.dispose();
+    countryCtrl.dispose();
+    descriptionCtrl.dispose();
+    _searchCtrl.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
-  Widget _label(String text) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 2),
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-            color: Colors.black87,
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: GestureDetector(
+        onTap: () {
+          if (isDropdownOpen) {
+            setState(() {
+              isDropdownOpen = false;
+              _searchCtrl.clear();
+              _filterCountries("");
+              _searchFocusNode.unfocus();
+            });
+          }
+        },
+        child: Container(
+          height: MediaQuery.of(context).size.height * 0.9,
+          decoration: BoxDecoration(
+            color: Color(0xFFF6F4F1),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                  ),
+                ),
+                child: Text(
+                  t('add_experience', fallback: "Add Experience"),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Form Fields
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Column(
+                    children: [
+                      OnboardingTextField(
+                        controller: jobTitleCtrl,
+                        label: "Job title *",
+                      ),
+                      const SizedBox(height: 15),
+
+                      OnboardingTextField(
+                        controller: companyCtrl,
+                        label: "Company name *",
+                      ),
+                      const SizedBox(height: 15),
+
+                      _countryDropdown(),
+                      const SizedBox(height: 15),
+
+                      OnboardingTextField(
+                        controller: cityCtrl,
+                        label: "City",
+                      ),
+                      const SizedBox(height: 15),
+
+                      OnboardingDropdownField(
+                        value: selectedRole,
+                        hintText: "Select Role",
+                        items: roleList,
+                        onChanged: (v) => setState(() => selectedRole = v),
+                      ),
+                      const SizedBox(height: 15),
+
+                      // Start Date
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Start Date *",
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OnboardingHalfDropdown(
+                              value: startMonth ?? "Month",
+                              items: months,
+                              onChanged: (v) => setState(() => startMonth = v),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: OnboardingHalfDropdown(
+                              value: startYear ?? "Year",
+                              items: years,
+                              onChanged: (v) => setState(() => startYear = v),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      if (!currentlyWorking) ...[
+                        const SizedBox(height: 15),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "End Date *",
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OnboardingHalfDropdown(
+                                value: endMonth ?? "Month",
+                                items: months,
+                                onChanged: (v) => setState(() => endMonth = v),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: OnboardingHalfDropdown(
+                                value: endYear ?? "Year",
+                                items: years,
+                                onChanged: (v) => setState(() => endYear = v),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+
+                      // Currently Working Checkbox
+                      Row(
+                        children: [
+                          Checkbox(
+                            value: currentlyWorking,
+                            activeColor: AppColors.primary,
+                            onChanged: (v) {
+                              setState(() {
+                                currentlyWorking = v ?? false;
+                                if (currentlyWorking) {
+                                  endMonth = null;
+                                  endYear = null;
+                                }
+                              });
+                            },
+                          ),
+                          const Expanded(
+                            child: Text("I am currently working here"),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 15),
+
+                      // Description
+                      PillDescriptionField(
+                        controller: descriptionCtrl,
+                        hintText: "Write description here...",
+                      ),
+
+                      const SizedBox(height: 30),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Save Button
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: FullWidthButton(
+                  title: "Add Experience",
+                  onTap: _saveExperience,
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF6F4F1),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
+  Widget _countryDropdown() {
+    if (isLoadingCountries) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (!hasCountries) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.black12),
+          borderRadius: BorderRadius.circular(13),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Header
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-              ),
-            ),
-            child: const Text(
-              'Add Experience',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-          ),
+        child: const Text("No country available"),
+      );
+    }
 
-          // Scrollable Form
-          Flexible(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                left: 18,
-                right: 18,
-                top: 20,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: _toggleDropdown,
+          child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: Colors.black12),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  _label("Job title *"),
-                  const SizedBox(height: 8),
-                  PillTextField(
-                      controller: _jobTitleCtrl,
-                      hintText: "Enter job title"
-                  ),
-                  const SizedBox(height: 18),
-
-                  _label("Company name *"),
-                  const SizedBox(height: 8),
-                  PillTextField(
-                      controller: _companyCtrl,
-                      hintText: "Enter company name"
-                  ),
-                  const SizedBox(height: 18),
-
-                  _label("Role"),
-                  const SizedBox(height: 8),
-                  PillDropdownField(
-                    value: selectedRole ?? "Select",
-                    options: ["Select", ...roleList],
-                    onChanged: (v) {
-                      if (v != "Select") {
-                        setState(() => selectedRole = v);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 18),
-
-                  _label("Job type"),
-                  const SizedBox(height: 8),
-                  PillDropdownField(
-                    value: jobType,
-                    options: jobTypes,
-                    onChanged: (v) => setState(() => jobType = v),
-                  ),
-                  const SizedBox(height: 18),
-
-                  _label("Location (City, Country)"),
-                  const SizedBox(height: 8),
-                  PillTextField(
-                      controller: _locationCtrl,
-                      hintText: "e.g., New York, USA"
-                  ),
-                  const SizedBox(height: 18),
-
-                  _label("Work mode"),
-                  const SizedBox(height: 8),
-                  PillDropdownField(
-                    value: workMode,
-                    options: workModes,
-                    onChanged: (v) => setState(() => workMode = v),
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Start Date
-                  _label("Start Date *"),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: PillHalfTextField(
-                          value: startMonth,
-                          hintText: "Month",
-                          items: months,
-                          onChanged: (v) => setState(() => startMonth = v),
-                        ),
+                  Container(
+                    width: 28,
+                    alignment: Alignment.center,
+                    child: selectedCountryCode != null
+                        ? SizedBox(
+                      height: 16,
+                      width: 24,
+                      child: CountryFlag.fromCountryCode(
+                        selectedCountryCode!.toUpperCase(),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: PillHalfTextField(
-                          value: startYear,
-                          hintText: "Year",
-                          items: years,
-                          onChanged: (v) => setState(() => startYear = v),
-                        ),
-                      ),
-                    ],
+                    )
+                        : const Icon(Icons.public, size: 20, color: Colors.black45),
                   ),
-
-                  const SizedBox(height: 18),
-
-                  // End Date (only show if not currently working)
-                  if (!currentlyWorking) ...[
-                    _label("End Date *"),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: PillHalfTextField(
-                            value: endMonth,
-                            hintText: "Month",
-                            items: months,
-                            onChanged: (v) => setState(() => endMonth = v),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: PillHalfTextField(
-                            value: endYear,
-                            hintText: "Year",
-                            items: years,
-                            onChanged: (v) => setState(() => endYear = v),
-                          ),
-                        ),
-                      ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: isDropdownOpen
+                        ? TextField(
+                      controller: _searchCtrl,
+                      focusNode: _searchFocusNode,
+                      decoration: const InputDecoration(
+                        hintText: "Search country...",
+                        hintStyle: TextStyle(color: Colors.black87, fontSize: 14),
+                        border: InputBorder.none,
+                        isDense: true,
+                      ),
+                    )
+                        : Text(
+                      selectedCountryName ?? "Select Country",
+                      style: const TextStyle(color: Colors.black87, fontSize: 14),
                     ),
-                    const SizedBox(height: 6),
-                  ],
-
-                  // Currently Working Checkbox
-                  Row(
-                    children: [
-                      Checkbox(
-                        value: currentlyWorking,
-                        activeColor: AppColors.primary,
-                        onChanged: (v) {
-                          setState(() {
-                            currentlyWorking = v ?? false;
-                            if (currentlyWorking) {
-                              endMonth = null;
-                              endYear = null;
-                            }
-                          });
-                        },
-                      ),
-                      const Expanded(
-                        child: Text(
-                          "I am currently working here",
-                          style: TextStyle(fontSize: 14),
-                        ),
-                      ),
-                    ],
                   ),
-
-                  const SizedBox(height: 10),
-
-                  // Description
-                  _label("Description (Optional)"),
-                  const SizedBox(height: 8),
-                  PillDescriptionField(
-                    controller: _descriptionCtrl,
-                    hintText: "Describe your responsibilities and achievements...",
+                  Icon(
+                    isDropdownOpen
+                        ? Icons.arrow_drop_up
+                        : Icons.arrow_drop_down,
                   ),
-
-                  const SizedBox(height: 30),
-
-                  // Save Button
-                  FullWidthButton(
-                    title: "Add Experience",
-                    onTap: _saveExperience,
-                  ),
-                  const SizedBox(height: 10),
                 ],
-              ),
+              )
+          ),
+        ),
+
+        if (isDropdownOpen)
+          Container(
+            margin: const EdgeInsets.only(top: 4),
+            height: 200,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: filteredCountries.isEmpty
+                ? const Center(child: Text("No countries found"))
+                : ListView.builder(
+              itemCount: filteredCountries.length,
+              itemBuilder: (_, i) {
+                final c = filteredCountries[i];
+                return ListTile(
+                  leading: SizedBox(
+                    width: 24,
+                    height: 16,
+                    child: CountryFlag.fromCountryCode(
+                      c["code"].toUpperCase(),
+                    ),
+                  ),
+                  title: Text(c["name"]),
+                  onTap: () => _selectCountry(c),
+                );
+              },
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }

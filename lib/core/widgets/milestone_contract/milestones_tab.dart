@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/t.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/features/Resolution/dispute_details.dart';
@@ -184,14 +185,14 @@ class _MilestonesTabState extends State<MilestonesTab> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Confirm Initiate"),
+        title: Text(t('confirm_initiate', fallback: "Confirm Initiate")),
         content: Text(
-          "Are you sure you want to initiate the milestone:\n\"$milestoneTitle\"?",
+          "${t('are_you_sure_you_want_to_initiate_the_milestone', fallback: "Are you sure you want to initiate the milestone")}:\n\"$milestoneTitle\"?",
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("Cancel", style: TextStyle(color: Colors.black)),
+            child: Text(t('cancel', fallback: "Cancel"), style: const TextStyle(color: Colors.black)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -199,9 +200,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
               _initiateMilestone(milestoneId);
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-            child: const Text(
-              "Yes, Initiate",
-              style: TextStyle(color: Colors.white),
+            child: Text(
+              t('yes_initiate', fallback: "Yes, Initiate"),
+              style: const TextStyle(color: Colors.white),
             ),
           ),
         ],
@@ -214,12 +215,12 @@ class _MilestonesTabState extends State<MilestonesTab> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Success", style: TextStyle(color: Colors.green)),
+        title: Text(t('success', fallback: "Success"), style: const TextStyle(color: Colors.green)),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("OK"),
+            child: Text(t('ok', fallback: "OK")),
           ),
         ],
       ),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Utils/auth_user.dart';
@@ -40,9 +41,11 @@ class TranslationService {
 
       // Temporary example - REPLACE WITH YOUR ACTUAL API
       final response = await _callYourApi(langCode);
+      debugPrint("📥 Translation API Response ($langCode) = $response");
 
       if (response != null && response["status"] == 1) {
-        final data = Map<String, dynamic>.from(response["data"]);
+        // The API returns translations in the "response" field, not "data"
+        final data = Map<String, dynamic>.from(response["response"]);
         _translations = data.map(
               (key, value) => MapEntry(key.toLowerCase(), value.toString()),
         );
@@ -52,9 +55,13 @@ class TranslationService {
           "cached_translations_$langCode",
           jsonEncode(_translations),
         );
+        debugPrint("✅ Loaded ${_translations.length} translations from API");
+        if (_translations.isNotEmpty) {
+          debugPrint("📝 Sample translations: ${_translations.entries.take(5).map((e) => "${e.key}: ${e.value}").join(", ")}");
+        }
       }
     } catch (e) {
-      print("Error loading translations from API: $e");
+      debugPrint("❌ Error loading translations from API: $e");
     }
   }
 
@@ -64,12 +71,11 @@ class TranslationService {
     final authUser = AuthUser(); // Your auth class
     return await authUser.callApi(
       method: "GET",
-      api: "languages/lists/$langCode",
+      api: "/all_language_key",
+      data: {"originatesoft_lang": langCode},
       requireAuth: false,
     );
 
-    print("⚠️ Please implement your actual API call in _callYourApi() method");
-    return null;
   }
 
   /// Load from cache
@@ -91,14 +97,27 @@ class TranslationService {
         .replaceAll(RegExp(r'[^a-z0-9_&]'), '')
         .replaceAll(RegExp(r'_+'), '_');
 
-    _generatedKeys.add(key);
+    if (_translations.containsKey(key)) {
+      return _translations[key]!;
+    }
 
-    // Optional: Print generated keys for debugging
-    // Future.delayed(const Duration(milliseconds: 500), () {
-    //   print("🧠 GENERATED KEYS: ${_generatedKeys.join(", ")}");
-    // });
+    // Try finding a key that ends with this key (handles prefixes like dashboard_freelancer_)
+    try {
+      final match = _translations.keys.firstWhere(
+        (k) => k.endsWith("_$key"),
+        orElse: () => "",
+      );
+      if (match.isNotEmpty) {
+        return _translations[match]!;
+      }
+    } catch (_) {}
 
-    return _translations[key] ?? fallback ?? text;
+    if (!_generatedKeys.contains(key)) {
+      _generatedKeys.add(key);
+      debugPrint("⚠️ Missing Translation Key: '$key' (Text: '$text')");
+    }
+
+    return fallback ?? text;
   }
 
   /// Language Name (Dynamic)

@@ -14,6 +14,18 @@ import '../../../Utils/auth_user.dart';
 class ShowProfileSheet extends StatefulWidget {
   const ShowProfileSheet({Key? key}) : super(key: key);
 
+  // Static cache lives on the public widget class so it can be cleared externally
+  static SidebarProfileModel? _cachedProfile;
+  static String? _cachedMemberType;
+  static bool _isFetching = false;
+
+  /// Clears the static cache to force a reload the next time the sheet is shown
+  static void clearCache() {
+    _cachedProfile = null;
+    _cachedMemberType = null;
+    _isFetching = false;
+  }
+
   @override
   State<ShowProfileSheet> createState() => _ShowProfileSheetState();
 }
@@ -24,11 +36,6 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
   SidebarProfileModel? profile;
   bool isLoading = true;
 
-  // Add a static cache to prevent multiple fetches
-  static SidebarProfileModel? _cachedProfile;
-  static String? _cachedMemberType;
-  static bool _isFetching = false;
-
   @override
   void initState() {
     super.initState();
@@ -37,19 +44,19 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
 
   Future<void> _loadProfileFromStorage() async {
     // Return cached data if available
-    if (_cachedProfile != null && _cachedMemberType != null) {
+    if (ShowProfileSheet._cachedProfile != null && ShowProfileSheet._cachedMemberType != null) {
       setState(() {
-        profile = _cachedProfile;
-        memberType = _cachedMemberType;
+        profile = ShowProfileSheet._cachedProfile;
+        memberType = ShowProfileSheet._cachedMemberType;
         isLoading = false;
       });
       return;
     }
 
     // Prevent multiple simultaneous fetches
-    if (_isFetching) return;
+    if (ShowProfileSheet._isFetching) return;
 
-    _isFetching = true;
+    ShowProfileSheet._isFetching = true;
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -71,11 +78,11 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
           print('🟢 Extracted userData: $userData');
 
           // 🔥 Simplified and correct
-          final prefs = await SharedPreferences.getInstance();
+          final prefs2 = await SharedPreferences.getInstance();
 
           final String userName =
               userData['member_name'] ??
-                  prefs.getString('member_name') ??
+                  prefs2.getString('member_name') ??
                   'No Name';
           final String userImage = userData['logo'] ?? '';
 
@@ -88,18 +95,11 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
             userData['member_heading']?.isNotEmpty == true ? 'F' : 'C';
           }
 
-          final String organizationName =
-              userData['organization_name'] ??
-                  userData['organisation_name'] ??
-                  prefs.getString('organization_name') ??
-                  userData['profile_name'] ??
-                  'Client';
-
           final newProfile = SidebarProfileModel(
             name: userName,
             designation: memberTypeValue == 'C'
                 ? (userData['profile_name'] ??
-                prefs.getString('organization_name') ??
+                prefs2.getString('organization_name') ??
                 'Client')
                 : (userData['member_heading'] ?? 'Freelancer'),
             image: userImage,
@@ -117,8 +117,8 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
           print('✅ isFreelancer (session): ${userSession.isFreelancer.value}');
 
           // Cache the data
-          _cachedProfile = newProfile;
-          _cachedMemberType = isEmployer;
+          ShowProfileSheet._cachedProfile = newProfile;
+          ShowProfileSheet._cachedMemberType = isEmployer;
 
           if (mounted) {
             setState(() {
@@ -142,7 +142,7 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
         });
       }
     } finally {
-      _isFetching = false;
+      ShowProfileSheet._isFetching = false;
     }
   }
 
@@ -229,8 +229,8 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
               await prefs.remove('profile_image');
 
               // Clear cache on logout
-              _cachedProfile = null;
-              _cachedMemberType = null;
+              ShowProfileSheet._cachedProfile = null;
+              ShowProfileSheet._cachedMemberType = null;
 
               userSession.isFreelancer.value = false;
 

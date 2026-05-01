@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../Utils/auth_user.dart';
+import '../../../core/localization/t.dart';
 import '../../../features/contract/data/models/term_model.dart';
 
 class TermsTab extends StatefulWidget {
@@ -46,7 +47,7 @@ class _TermsTabState extends State<TermsTab> {
     }
 
     if (termResponse == null) {
-      return const Center(child: Text("Failed to load contract terms"));
+      return Center(child: Text(t('failed_to_load_contract_terms', fallback: 'Failed to load contract terms')));
     }
 
     final details = termResponse!.data!.contractDetails;
@@ -140,21 +141,21 @@ class _TermsTabState extends State<TermsTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _row("Project", details.projectTitle),
-              _row("Contract", details.contractTitle),
-              _row("Type", details.isHourly ? "Hourly" : "Fixed"),
-              _row("Amount", "₹ ${details.contractAmount}"),
-              _row("Contract Date", details.contractDate),
-              _row("Max Hours", details.maxHourLimit),
+              _row(t('project', fallback: 'Project'), details.projectTitle),
+              _row(t('contract', fallback: 'Contract'), details.contractTitle),
+              _row(t('type', fallback: 'Type'), details.isHourly ? t('hourly', fallback: 'Hourly') : t('fixed', fallback: 'Fixed')),
+              _row(t('amount', fallback: 'Amount'), "₹ ${details.contractAmount}"),
+              _row(t('contract_date', fallback: 'Contract Date'), details.contractDate),
+              _row(t('max_hours', fallback: 'Max Hours'), details.maxHourLimit),
               _row(
-                "Manual Hours",
-                details.allowManualHour ? "Allowed" : "Not Allowed",
+                t('manual_hours', fallback: 'Manual Hours'),
+                details.allowManualHour ? t('allowed', fallback: 'Allowed') : t('not_allowed', fallback: 'Not Allowed'),
               ),
 
               const SizedBox(height: 12),
-              const Text(
-                "Description",
-                style: TextStyle(fontWeight: FontWeight.w600),
+              Text(
+                t('description', fallback: 'Description'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 4),
               Text(details.description),
@@ -217,8 +218,8 @@ class _TermsTabState extends State<TermsTab> {
               const Icon(Icons.close, size: 20, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
-                "View Offer",
-                style: TextStyle(
+                t('view_offer', fallback: 'View Offer'),
+                style: const TextStyle(
                   color: Colors.black54,
                   fontWeight: FontWeight.w500,
                   fontSize: 16,
@@ -234,7 +235,7 @@ class _TermsTabState extends State<TermsTab> {
               const Icon(Icons.add, size: 20, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
-                "View Original Proposal",
+                t('view_original_proposal', fallback: 'View Original Proposal'),
                 style: const TextStyle(
                   color: Colors.black54,
                   fontWeight: FontWeight.w600,
@@ -250,7 +251,7 @@ class _TermsTabState extends State<TermsTab> {
               const Icon(Icons.error_outline, size: 20, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
-                "View original job posting",
+                t('view_original_job_posting', fallback: 'View original job posting'),
                 style: const TextStyle(
                   color: Colors.black54,
                   fontWeight: FontWeight.w600,

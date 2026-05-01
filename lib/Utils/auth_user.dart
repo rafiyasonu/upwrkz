@@ -44,7 +44,9 @@ class AuthUser {
       final sessionToken = userSession.authToken;
 
       debugPrint('🔍 AuthUser - Session Member ID: $sessionMemberId');
-      debugPrint('🔍 AuthUser - Has Token: ${sessionToken != null && sessionToken.isNotEmpty}');
+      debugPrint(
+        '🔍 AuthUser - Has Token: ${sessionToken != null && sessionToken.isNotEmpty}',
+      );
 
       // Use session data if available
       if (sessionMemberId != null && sessionMemberId.isNotEmpty) {
@@ -59,7 +61,6 @@ class AuthUser {
       // Fallback: Try to load from stored member data if session is empty
       if ((sessionMemberId == null || sessionMemberId.isEmpty) ||
           (sessionToken == null || sessionToken.isEmpty)) {
-
         debugPrint('⚠️ Session empty, trying fallback from stored data');
         final storedData = await getMemberData();
         final stored = storedData?["response"]?["data"];
@@ -85,7 +86,9 @@ class AuthUser {
               userType: stored["user_type"],
             );
 
-            debugPrint('✅ Session restored from stored data - Member ID: $memberId');
+            debugPrint(
+              '✅ Session restored from stored data - Member ID: $memberId',
+            );
           }
 
           if (memberToken != null && memberToken.toString().isNotEmpty) {
@@ -95,14 +98,15 @@ class AuthUser {
       }
 
       // Final check for member_id
-      if (!queryParams.containsKey("member_id") || queryParams["member_id"]!.isEmpty) {
+      if (!queryParams.containsKey("member_id") ||
+          queryParams["member_id"]!.isEmpty) {
         debugPrint('❌ member_id missing — session not initialized');
 
         // Don't throw exception, return error response
         return {
           "status": 0,
           "message": "Session not initialized. Please login again.",
-          "needs_login": true
+          "needs_login": true,
         };
       }
     }
@@ -110,8 +114,12 @@ class AuthUser {
     // Build URL
     Uri url;
     if (method == "GET") {
-      url = Uri.parse(baseURL + api)
-          .replace(queryParameters: {...queryParams, ...data.map((k, v) => MapEntry(k, v.toString()))});
+      url = Uri.parse(baseURL + api).replace(
+        queryParameters: {
+          ...queryParams,
+          ...data.map((k, v) => MapEntry(k, v.toString())),
+        },
+      );
     } else {
       url = Uri.parse(baseURL + api).replace(queryParameters: queryParams);
     }
@@ -165,19 +173,18 @@ class AuthUser {
         return {
           "status": 0,
           "message": "Session expired. Please login again.",
-          "needs_login": true
+          "needs_login": true,
         };
       }
 
       final responseBody = jsonDecode(response.body);
       return responseBody;
-
     } catch (e, stack) {
       print("❌ ERROR: $e");
       print("📍 STACK: $stack");
       return {
         "status": 0,
-        "message": "Unexpected error occurred: ${e.toString()}"
+        "message": "Unexpected error occurred: ${e.toString()}",
       };
     }
   }
@@ -186,8 +193,10 @@ class AuthUser {
   /// MULTIPART FORM-DATA HANDLER
   /// --------------------------
   Future<http.Response> _sendMultipartRequest(
-      Uri url, Map<String, String> headers, Map<String, dynamic> data) async {
-
+    Uri url,
+    Map<String, String> headers,
+    Map<String, dynamic> data,
+  ) async {
     var request = http.MultipartRequest("POST", url);
 
     request.headers.addAll(headers);

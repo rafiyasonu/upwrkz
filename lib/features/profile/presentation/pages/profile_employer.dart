@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/localization/t.dart';
+import 'package:upwrkz/core/widgets/bottom_sheets/show_profile_sheet.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -81,7 +83,7 @@ class _ProfileEmployerState extends State<ProfileEmployer>
   void _navigateToDashboardAndClearStack() {
     Navigator.of(context).pushAndRemoveUntil(
       smoothRoute(const BaseNavScreen(initialIndex: 0)),
-          (route) => false,
+      (route) => false,
     );
   }
 
@@ -102,8 +104,6 @@ class _ProfileEmployerState extends State<ProfileEmployer>
         return;
       }
 
-
-
       if (mounted) {
         setState(() {
           _isInitialized = true;
@@ -121,7 +121,6 @@ class _ProfileEmployerState extends State<ProfileEmployer>
       }
     }
   }
-
 
   Future<void> fetchProfileDetails() async {
     if (!mounted) return;
@@ -248,36 +247,49 @@ class _ProfileEmployerState extends State<ProfileEmployer>
       final response = await authUser.callApi(
         method: "POST",
         api: "/user/edit_save_profile_employer",
-        extraQuery: {
-          "for": "logo",
-          "originatesoft_lang": "en",
-        },
-        data: {
-          "logo_data": base64,
-        },
+        extraQuery: {"for": "logo", "originatesoft_lang": "en"},
+        data: {"logo_data": base64},
       );
 
       if (response != null && response["status"] == 1) {
         setState(() {
           profileImageUrl = response["response"]["data"]["attachment"]["logo"];
-          _pickedProfileImage = null; // Clear picked image after successful upload
+          _pickedProfileImage =
+              null; // Clear picked image after successful upload
         });
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                backgroundColor: Colors.green,
-                content: Text(t('profile_photo_updated_successfully', fallback: "Profile photo updated successfully"))),
+              backgroundColor: Colors.green,
+              content: Text(
+                t(
+                  'profile_photo_updated_successfully',
+                  fallback: "Profile photo updated successfully",
+                ),
+              ),
+            ),
           );
         }
 
         // Refresh profile details to get updated data
         await fetchProfileDetails();
+
+        // 🔥 Sync with SharedPreferences
+        if (profileImageUrl != null) {
+          await _syncSharedPreferences(logo: profileImageUrl);
+        }
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(t('failed_to_update_profile_photo', fallback: "Failed to update profile photo"))),
+              content: Text(
+                t(
+                  'failed_to_update_profile_photo',
+                  fallback: "Failed to update profile photo",
+                ),
+              ),
+            ),
           );
         }
       }
@@ -285,7 +297,14 @@ class _ProfileEmployerState extends State<ProfileEmployer>
       debugPrint('❌ Error uploading image: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(t('error_updating_profile_photo', fallback: "Error updating profile photo"))),
+          SnackBar(
+            content: Text(
+              t(
+                'error_updating_profile_photo',
+                fallback: "Error updating profile photo",
+              ),
+            ),
+          ),
         );
       }
     }
@@ -519,18 +538,14 @@ class _ProfileEmployerState extends State<ProfileEmployer>
               backgroundColor: const Color(0xFF64BE43),
               child: _isUploadingImage
                   ? const SizedBox(
-                width: 12,
-                height: 12,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-                  : const Icon(
-                Icons.camera_alt,
-                size: 14,
-                color: Colors.white,
-              ),
+                      width: 12,
+                      height: 12,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : const Icon(Icons.camera_alt, size: 14, color: Colors.white),
             ),
           ),
         ),
@@ -550,7 +565,7 @@ class _ProfileEmployerState extends State<ProfileEmployer>
         profileImageUrl!,
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) =>
-        const Icon(Icons.person, size: 50, color: Colors.grey),
+            const Icon(Icons.person, size: 50, color: Colors.grey),
       );
     }
 
@@ -571,7 +586,9 @@ class _ProfileEmployerState extends State<ProfileEmployer>
           children: [
             Expanded(
               child: Text(
-                memberName.isNotEmpty ? memberName : t('no_name', fallback: "No Name"),
+                memberName.isNotEmpty
+                    ? memberName
+                    : t('no_name', fallback: "No Name"),
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
@@ -641,11 +658,11 @@ class _ProfileEmployerState extends State<ProfileEmployer>
         Text(
           isEmployer
               ? (organisation.isNotEmpty
-              ? organisation
-              : t('no_organization', fallback: "No Organization"))
+                    ? organisation
+                    : t('no_organization', fallback: "No Organization"))
               : (memberHeading.isNotEmpty
-              ? memberHeading
-              : t('no_designation', fallback: "No Designation")),
+                    ? memberHeading
+                    : t('no_designation', fallback: "No Designation")),
           style: const TextStyle(
             fontSize: 13,
             color: Colors.black54,
@@ -656,11 +673,13 @@ class _ProfileEmployerState extends State<ProfileEmployer>
     );
   }
 
-  Future<void> _updateBasicInfo(String name, String value, bool isEmployer) async {
+  Future<void> _updateBasicInfo(
+    String name,
+    String value,
+    bool isEmployer,
+  ) async {
     try {
-      final Map<String, dynamic> body = {
-        "name": name,
-      };
+      final Map<String, dynamic> body = {"name": name};
 
       if (isEmployer) {
         body["organization_name"] = value; // ✅ FIXED HERE
@@ -671,10 +690,7 @@ class _ProfileEmployerState extends State<ProfileEmployer>
       final response = await authUser.callApi(
         method: "POST",
         api: "/user/edit_save_profile_employer",
-        extraQuery: {
-          "for": "basic",
-          "originatesoft_lang": "en",
-        },
+        extraQuery: {"for": "basic", "originatesoft_lang": "en"},
         data: body,
       );
 
@@ -684,24 +700,112 @@ class _ProfileEmployerState extends State<ProfileEmployer>
       if (response != null && response["status"] == 1) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              backgroundColor: Colors.green,
-              content: Text(t('profile_updated_successfully', fallback: 'Profile updated successfully'))),
+            backgroundColor: Colors.green,
+            content: Text(
+              t(
+                'profile_updated_successfully',
+                fallback: 'Profile updated successfully',
+              ),
+            ),
+          ),
         );
 
         await fetchProfileDetails();
+
+        // 🔥 Sync with SharedPreferences
+        await _syncSharedPreferences(
+          name: name,
+          organization: isEmployer ? value : null,
+        );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(t('failed_to_update_profile', fallback: 'Failed to update profile'))),
+          SnackBar(
+            content: Text(
+              t(
+                'failed_to_update_profile',
+                fallback: 'Failed to update profile',
+              ),
+            ),
+          ),
         );
       }
     } catch (e) {
       print("Error: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('error_updating_profile', fallback: 'Error updating profile'))),
+        SnackBar(
+          content: Text(
+            t('error_updating_profile', fallback: 'Error updating profile'),
+          ),
+        ),
       );
     }
   }
 
+  Future<void> _syncSharedPreferences({
+    String? name,
+    String? organization,
+    String? logo,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      if (name != null) {
+        await prefs.setString('member_name', name);
+        await prefs.setString('name', name); // Sync both keys
+      }
+      if (organization != null) {
+        await prefs.setString('profile_name', organization);
+        await prefs.setString('organization_name', organization);
+      }
+      if (logo != null) {
+        await prefs.setString('logo', logo);
+      }
+
+      final memberDataString = prefs.getString('member_data');
+      if (memberDataString != null && memberDataString.isNotEmpty) {
+        final memberData = jsonDecode(memberDataString);
+        if (memberData["status"] == 1 && memberData["response"] != null) {
+          final response = memberData["response"];
+
+          // Handle both nested and flat structures
+          final Map<String, dynamic> data =
+              response.containsKey("data") ? response["data"] : response;
+
+          if (name != null) {
+            data["member_name"] = name;
+            // For Freelancer, it's at response level too in some places
+            if (!response.containsKey("data")) {
+              response["member_name"] = name;
+            }
+          }
+          if (organization != null) {
+            data["profile_name"] = organization;
+            data["organisation_name"] = organization;
+          }
+          if (logo != null) {
+            data["logo"] = logo;
+            if (!response.containsKey("data")) {
+              response["logo"] = logo;
+            }
+          }
+
+          await prefs.setString('member_data', jsonEncode(memberData));
+          debugPrint('✅ Synced profile data to SharedPreferences');
+        }
+      }
+
+      // 🔥 Update UserSession if possible
+      if (name != null) {
+        userSession.updateUserInfo(name: name);
+      }
+
+      // 🔥 Clear ShowProfileSheet cache to force reload
+      ShowProfileSheet.clearCache();
+
+    } catch (e) {
+      debugPrint('❌ Error syncing SharedPreferences: $e');
+    }
+  }
 }
 
 // EditBasicInfoSheet remains the same
@@ -727,7 +831,6 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
   late TextEditingController _nameController;
   late TextEditingController _headingController;
   final _formKey = GlobalKey<FormState>();
-
 
   @override
   void initState() {
@@ -769,10 +872,7 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
             padding: const EdgeInsets.all(20),
             child: Text(
               t('edit_basic_info', fallback: 'Edit Basic Info'),
-              style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
             ),
           ),
           Padding(
@@ -798,7 +898,9 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFF64BE43)),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF64BE43),
+                          ),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -818,8 +920,14 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                       controller: _headingController,
                       decoration: InputDecoration(
                         hintText: widget.isEmployer
-                            ? t('organization_name', fallback: 'Organization Name')
-                            : t('designation_title', fallback: 'Designation / Title'),
+                            ? t(
+                                'organization_name',
+                                fallback: 'Organization Name',
+                              )
+                            : t(
+                                'designation_title',
+                                fallback: 'Designation / Title',
+                              ),
                         hintStyle: TextStyle(color: Colors.grey[400]),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -831,7 +939,9 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFF64BE43)),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF64BE43),
+                          ),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -854,7 +964,14 @@ class _EditBasicInfoSheetState extends State<EditBasicInfoSheet> {
 
                         if (name.isEmpty && value.isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(t('nothing_to_update', fallback: "Nothing to update"))),
+                            SnackBar(
+                              content: Text(
+                                t(
+                                  'nothing_to_update',
+                                  fallback: "Nothing to update",
+                                ),
+                              ),
+                            ),
                           );
                           return;
                         }

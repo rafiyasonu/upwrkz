@@ -113,7 +113,6 @@ class ContractDetails {
     required this.milestones,
     required this.disputedMilestone,
     required this.projectStatus,
-
   });
 
   factory ContractDetails.fromJson(Map<String, dynamic> json) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/t.dart';
 import '../../../Utils/auth_user.dart';
 import '../../constants/colors.dart';
 import '../buttons/full_width_button.dart';
@@ -62,7 +63,7 @@ class _AddEducationSheetState extends State<AddEducationSheet> {
       Navigator.pop(context, true); // ✅ JUST CLOSE
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Failed to save education")),
+        SnackBar(content: Text(t('failed_to_save_education', fallback: "Failed to save education"))),
       );
     }
   }
@@ -102,9 +103,9 @@ class _AddEducationSheetState extends State<AddEducationSheet> {
       child: SafeArea(
         child: Container(
           padding: const EdgeInsets.only(bottom: 20),
-          decoration: BoxDecoration(
-            color: Color(0xFFF6F4F1), // SAME AS EDIT SHEET
-            borderRadius: const BorderRadius.only(
+          decoration: const BoxDecoration(
+            color: Color(0xFFF6F4F1),
+            borderRadius: BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
             ),
@@ -113,62 +114,49 @@ class _AddEducationSheetState extends State<AddEducationSheet> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Header UI EXACTLY SAME
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                  padding: const EdgeInsets.all(16),
                   decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(20),
-                      topRight: Radius.circular(20),
-                    ),
+                    color: Color(0xFFF9FAFB),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                   ),
-                  child: const Text(
-                    'Add Education',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  child: Text(
+                    t('add_education', fallback: 'Add Education'),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                 ),
-            
-                const SizedBox(height: 20),
-            
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      PillTextField(controller: _schoolCtrl, hintText: "School / College"),
+                      PillTextField(
+                        controller: _schoolCtrl,
+                        hintText: t('school_college', fallback: "School / College"),
+                      ),
                       const SizedBox(height: 15),
-            
-                      PillTextField(controller: _degreeCtrl, hintText: "Degree"),
+                      PillTextField(
+                        controller: _degreeCtrl,
+                        hintText: t('degree', fallback: "Degree"),
+                      ),
                       const SizedBox(height: 15),
-            
                       Row(
                         children: [
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                PillHalfTextField(
-                                  value: selectedStartYear,
-                                  hintText: "Year",
-                                  items: years,
-                                  onChanged: (v) => setState(() => selectedStartYear = v),
-                                ),
-                              ],
+                            child: PillHalfTextField(
+                              value: selectedStartYear,
+                              hintText: t('start_year', fallback: "Year"),
+                              items: years,
+                              onChanged: (v) => setState(() => selectedStartYear = v),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                PillHalfTextField(
-                                  value: selectedEndYear,
-                                  hintText: "Year",
-                                  items: years,
-                                  onChanged: (v) => setState(() => selectedEndYear = v),
-                                ),
-                              ],
+                            child: PillHalfTextField(
+                              value: selectedEndYear,
+                              hintText: t('end_year', fallback: "Year"),
+                              items: years,
+                              onChanged: (v) => setState(() => selectedEndYear = v),
                             ),
                           ),
                         ],
@@ -176,23 +164,17 @@ class _AddEducationSheetState extends State<AddEducationSheet> {
                       const SizedBox(height: 15),
                       PillTextField(
                         controller: _areaCtrl,
-                        hintText: "Enter area of study",
+                        hintText: t('enter_area_of_study', fallback: "Enter area of study"),
                       ),
-            
                       const SizedBox(height: 15),
-            
                       PillDescriptionField(
                         controller: _descriptionCtrl,
-                        hintText: "Write description",
+                        hintText: t('write_description', fallback: "Write description"),
                       ),
-            
                       const SizedBox(height: 30),
-            
                       FullWidthButton(
-                        title: "Add Education",
-                        onTap: () {
-                          _saveEducation();
-                        },
+                        title: t('add_education', fallback: "Add Education"),
+                        onTap: _saveEducation,
                       )
                     ],
                   ),

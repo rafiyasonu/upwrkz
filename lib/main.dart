@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -14,6 +15,10 @@ import 'core/session/session.dart';
 import 'core/theme/theme.dart';
 import 'features/introduction/presentation/pages/splash_screen.dart';
 import 'features/chatboat/presentation/pages/chat_screen.dart';
+import 'features/project_screens_freelancer/presentation/pages/offer_details.dart';
+import 'features/project_screens_employer/presentation/pages/offer_detail_employer.dart';
+import 'features/contract/presentation/pages/contract_screen.dart';
+import 'features/project_screens_freelancer/data/models/offer_model.dart';
 
 /// ✅ Global Navigator Key
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -86,8 +91,12 @@ void main() async {
 
     // Set external user ID if logged in
     if (userSession.memberId != null && userSession.memberId!.isNotEmpty) {
-      OneSignal.login(userSession.memberId!);
-      debugPrint('✅ OneSignal user ID set: ${userSession.memberId}');
+      final memberId = userSession.memberId!;
+      OneSignal.login(memberId);
+      debugPrint('✅ OneSignal user ID set: $memberId');
+
+      // Refresh device token on backend
+      _refreshDeviceToken(memberId);
     }
 
     debugPrint('✅ OneSignal initialized');
@@ -96,6 +105,31 @@ void main() async {
   }
 
   runApp(MyApp(languageCode: savedLanguage));
+}
+
+/// ✅ Refresh device token on backend (OneSignal Player ID)
+Future<void> _refreshDeviceToken(String memberId) async {
+  try {
+    final pushSub = OneSignal.User.pushSubscription;
+    final playerId = pushSub.id;
+
+    if (playerId != null && playerId.isNotEmpty) {
+      debugPrint("🆔 Refreshing OneSignal Player ID: $playerId");
+      
+      await AuthUser().callApi(
+        method: "POST",
+        api: "/user/add_device",
+        requireAuth: true,
+        data: {
+          "device_type": Platform.isIOS ? "ios" : "android",
+          "device_token": playerId,
+        },
+      );
+      debugPrint("✅ Device token refreshed on backend");
+    }
+  } catch (e) {
+    debugPrint("⚠️ Failed to refresh device token: $e");
+  }
 }
 
 ////////////////////////////////////////////////////////////
@@ -184,7 +218,61 @@ Future<void> _handleNotificationNavigation(Map<String, dynamic>? data) async {
         );
       });
     } catch (e) {
-      debugPrint("❌ Navigation Error: $e");
+      debugPrint("❌ Error handling message navigation: $e");
+    }
+  } else if (screen == "OfferDetails") {
+    final contractId = data["contract_id"]?.toString();
+    final projectId = data["project_id"]?.toString();
+
+    if (contractId != null && projectId != null) {
+      debugPrint("🔵 Navigating to OfferDetails for Contract ID: $contractId");
+
+      // Create a dummy OfferModel since the page requires it
+      // The page will load the full details from API using the contractId (offerId)
+      final dummyOffer = OfferModel(
+        offerId: contractId,
+        projectId: projectId,
+        projectTitle: "", // Will be loaded by the page
+        contractAmount: 0,
+        isHourly: false,
+        status: OfferStatus.pending,
+        contractDate: "",
+        isContractEnded: false,
+      );
+
+      Future.delayed(const Duration(milliseconds: 500), () {
+        navigatorKey.currentState?.push(
+          smoothRoute(OfferDetails(offer: dummyOffer)),
+        );
+      });
+    }
+  } else if (screen == "ContractDetails") {
+    final contractId = data["contract_id"]?.toString();
+    final isHourly = data["is_hourly"] == "1" || data["is_hourly"] == true;
+
+    if (contractId != null) {
+      Future.delayed(const Duration(milliseconds: 500), () async {
+        final prefs = await SharedPreferences.getInstance();
+        final memberType = prefs.getString("member_type") ?? "";
+
+        if (memberType == "F") {
+          // Freelancer side
+          debugPrint("🔵 Navigating to MilestoneContract for Freelancer. ID: $contractId");
+          navigatorKey.currentState?.push(
+            smoothRoute(MilestoneContract(
+              contractId: contractId,
+              contractName: "Contract #$contractId",
+              isHourly: isHourly,
+            )),
+          );
+        } else {
+          // Employer side (default)
+          debugPrint("🔵 Navigating to OfferDetailEmployer for Employer. ID: $contractId");
+          navigatorKey.currentState?.push(
+            smoothRoute(OfferDetailEmployer(contractId: contractId)),
+          );
+        }
+      });
     }
   }
 }

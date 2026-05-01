@@ -1664,6 +1664,7 @@ class _SendProposalState extends State<SendProposal> {
       "projectfile": json.encode(projectfileData),
       "bid_duration": widget.isHourly == true ? "" : _getTimelineKey(),
       "question_data_json": json.encode(questionDataJson),
+      "pushtarget": "1",
     };
 
     // Handle bid_by_project

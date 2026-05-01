@@ -249,6 +249,7 @@ class _AddHourPageState extends State<AddHourPage> {
         'end_date': _formatDate(_endDate!),
         'duration_hour': hours.toString(),
         'duration_minutes': minutes.toString(),
+        'pushtarget': '1',
       };
 
       if (uploadedFiles.isNotEmpty) {

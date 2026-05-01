@@ -155,6 +155,7 @@ class _EndContractScreenState extends State<EndContractScreen> {
         'communication': communicationRating.toInt(),
         'cooperation': cooperationRating.toInt(),
         'comment': feedbackText,
+        'pushtarget': '1', // ✅ Enable Push Notification
       };
       final res = await AuthUser().callApi(
         method: "CUSTOM_POST",

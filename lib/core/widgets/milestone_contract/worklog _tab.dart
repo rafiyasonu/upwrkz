@@ -125,7 +125,8 @@ class _WorklogsContentState extends State<WorklogsContent> {
         data: {
           "sid": logId,
           "cid": widget.contractId,
-          "action_type": 'accept'
+          "action_type": 'accept',
+          "pushtarget": '1', // ✅ Enable Push Notification
         },
         requireAuth: true,
       );
@@ -178,6 +179,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
           "cid": widget.contractId,
           "action_type": 'deny',
           "reason": reason,
+          "pushtarget": '1', // ✅ Enable Push Notification
         },
         requireAuth: true,
       );
@@ -191,7 +193,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("Work log rejected successfully!"),
-              backgroundColor: Colors.red,
+              backgroundColor: Colors.green,
             ),
           );
         }
@@ -238,6 +240,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
     try {
       Map<String, dynamic> requestData = {
         "cid": widget.contractId,
+        "pushtarget": '1', // ✅ Enable Push Notification
       };
 
       List<String> pidList = selectedLogIds.toList();
@@ -346,15 +349,16 @@ class _WorklogsContentState extends State<WorklogsContent> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (_) => Padding(
+      builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           left: 16,
           right: 16,
-          top: 16,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          top: 18,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -364,14 +368,24 @@ class _WorklogsContentState extends State<WorklogsContent> {
               "Reject Work Log",
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 15),
             TextField(
               controller: reasonController,
-              maxLines: 4,
+              maxLines: 3,
+              cursorHeight: 18,
               decoration: InputDecoration(
                 hintText: "Enter rejection reason",
+                hintStyle: const TextStyle(fontSize: 14, color: Colors.grey),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.primary, width: 1),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.primary, width: 1.2),
+                ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
             ),
@@ -380,6 +394,13 @@ class _WorklogsContentState extends State<WorklogsContent> {
               children: [
                 Expanded(
                   child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
                     onPressed: () => Navigator.pop(context),
                     child: const Text("Cancel"),
                   ),
@@ -389,6 +410,9 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     onPressed: () async {
                       if (reasonController.text.trim().isEmpty) {

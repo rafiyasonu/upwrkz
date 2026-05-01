@@ -111,8 +111,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
     Navigator.pop(context);
 
     // Handle Hire action
-    if (actionKey == "hire") {
-      Navigator.push(
+      final result = await Navigator.push(
         context,
         smoothRoute(
           HireFreelancer(
@@ -126,8 +125,11 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
           ),
         ),
       );
+
+      if (result == true && mounted) {
+        _loadDetails(); // ✅ Refresh list instantly
+      }
       return;
-    }
 
     // Handle Messages action
     if (actionKey == "messages") {

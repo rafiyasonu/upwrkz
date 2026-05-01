@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -52,6 +54,43 @@ class _OtpScreenState extends State<OtpScreen> {
   final AuthUser _authUser = AuthUser();
 
   final List<FocusNode> otpFocusNodes = List.generate(4, (_) => FocusNode());
+
+  Future<void> _registerDeviceWithOneSignal() async {
+    try {
+      final memberId = userSession.memberId;
+      if (memberId == null || memberId.isEmpty) return;
+
+      // 1️⃣ Login to OneSignal
+      OneSignal.login(memberId);
+      debugPrint("🔔 OneSignal login called for: $memberId");
+
+      final granted = await OneSignal.Notifications.requestPermission(true);
+      debugPrint("🔔 Notification permission granted: $granted");
+
+      if (!granted) return;
+
+      final pushSub = OneSignal.User.pushSubscription;
+      final playerId = pushSub.id;
+
+      debugPrint("🆔 OneSignal Player ID: $playerId");
+
+      if (playerId == null || playerId.isEmpty) return;
+
+      final response = await AuthUser().callApi(
+        method: "POST",
+        api: "/user/add_device",
+        requireAuth: true,
+        data: {
+          "device_type": Platform.isIOS ? "ios" : "android",
+          "device_token": playerId,
+        },
+      );
+
+      debugPrint("📱 Add device response: $response");
+    } catch (e) {
+      debugPrint("❌ Add device failed: $e");
+    }
+  }
 
   Future<void> _verifyOtp() async {
     final otp = otpControllers.map((c) => c.text).join();
@@ -115,7 +154,10 @@ class _OtpScreenState extends State<OtpScreen> {
         },
       );
 
-      // 5️⃣ NAVIGATE
+      // 5️⃣ REGISTER DEVICE WITH ONESIGNAL
+      await _registerDeviceWithOneSignal();
+
+      // 6️⃣ NAVIGATE
       final targetPage = widget.isFreelancer
           ? UploadProfile()
           : const JobPostStepOne(projectId: '');

@@ -273,9 +273,9 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                             ),
                           ),
                           const SizedBox(height: 1),
-                          const Text(
-                            "Good Morning",
-                            style: TextStyle(
+                           Text(
+                            t('good_morning', fallback: "Good Morning"),
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -343,13 +343,13 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                       color: Colors.white.withOpacity(0.20),
                       borderRadius: BorderRadius.circular(30),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(Icons.search, color: Colors.white70),
                         SizedBox(width: 10),
                         Text(
-                          "Search Jobs...",
-                          style: TextStyle(color: Colors.white70, fontSize: 15),
+                          t('search_jobs_ellipsis', fallback: "Search Jobs..."),
+                          style: const TextStyle(color: Colors.white70, fontSize: 15),
                         ),
                       ],
                     ),
@@ -515,13 +515,13 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               color: Colors.orange.shade50,
                               borderRadius: BorderRadius.circular(30),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.access_time, color: Colors.orange, size: 18),
                                 SizedBox(width: 8),
                                 Text(
-                                  "Verification is under process",
+                                  t('verification_under_process', fallback: "Verification is under process"),
                                   style: TextStyle(
                                     color: Colors.orange,
                                     fontWeight: FontWeight.w600,
@@ -554,13 +554,13 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                 ),
                                 borderRadius: BorderRadius.circular(30),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(Icons.verified_user, color: Colors.white, size: 16),
                                   SizedBox(width: 8),
                                   Text(
-                                    "Verify your Profile",
+                                    t('verify_your_profile', fallback: "Verify your Profile"),
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.w600,

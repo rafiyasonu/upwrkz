@@ -105,6 +105,13 @@ class _LoginState extends State<Login> {
 
   Future<void> _registerDeviceWithOneSignal() async {
     try {
+      final memberId = userSession.memberId;
+      if (memberId == null || memberId.isEmpty) return;
+
+      // 1️⃣ Login to OneSignal with memberId
+      OneSignal.login(memberId);
+      debugPrint("🔔 OneSignal login called for: $memberId");
+
       final granted = await OneSignal.Notifications.requestPermission(true);
       debugPrint("🔔 Notification permission granted: $granted");
 
@@ -154,6 +161,18 @@ class _LoginState extends State<Login> {
         },
         onError: (message, code, e) {
           debugPrint("❌ Pusher Error: $message");
+        },
+        onMemberAdded: (channelName, member) {
+          debugPrint("👥 [Presence] Member Joined: ${member.userInfo} on $channelName");
+        },
+        onMemberRemoved: (channelName, member) {
+          debugPrint("👥 [Presence] Member Left: ${member.userInfo} on $channelName");
+        },
+        onSubscriptionSucceeded: (channelName, data) {
+          debugPrint("✅ Subscribed to $channelName");
+          if (channelName.startsWith("presence-")) {
+            debugPrint("👥 [Presence] Initial Members on $channelName: $data");
+          }
         },
         onAuthorizer: (channelName, socketId, options) async {
           debugPrint("🔐 Authorizing: $channelName");
@@ -219,7 +238,10 @@ class _LoginState extends State<Login> {
         },
       );
 
-      debugPrint("✅ Pusher Connected & Subscribed");
+      // Subscribe to presence channel to see online users
+      await _pusher.subscribe(channelName: "presence-online");
+
+      debugPrint("✅ Pusher Connected & Subscribed to Realtime and Presence");
     } catch (e) {
       debugPrint("❌ Pusher Init Error: $e");
     }

@@ -132,8 +132,8 @@ class _HireFreelancerState extends State<HireFreelancer> {
                   padding: const EdgeInsets.symmetric(vertical: 15),
                 ),
                 onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.pop(context);
+                  Navigator.pop(context); // close dialog
+                  Navigator.pop(context, true); // ✅ return success result
                 },
                 child: Text(
                   t('ok', fallback: "OK"),
@@ -221,6 +221,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
       "bid_details": descriptionController.text,
       "i_agree": "1",
       "bid_by_project": depositFull ? "1" : "0",
+      "pushtarget": "1", // ✅ Enable OneSignal Push Notification
     };
 
     if (isHourly) {
@@ -876,11 +877,11 @@ class _HireFreelancerState extends State<HireFreelancer> {
   Widget _priceTypeToggle() {
     return Row(
       children: [
-        _toggleButton(t('fixed_price', fallback: "Fixed Price"), !isHourly, () {
+        _toggleButton(t('hire_fixed_price', fallback: "Fixed Price"), !isHourly, () {
           setState(() => isHourly = false);
         }),
         const SizedBox(width: 12),
-        _toggleButton(t('hourly_price', fallback: "Hourly Price"), isHourly, () {
+        _toggleButton(t('hire_hourly_price', fallback: "Hourly Price"), isHourly, () {
           setState(() => isHourly = true);
         }),
       ],

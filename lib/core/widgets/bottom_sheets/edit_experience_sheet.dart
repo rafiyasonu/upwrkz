@@ -111,147 +111,58 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
   }
 
   void _prefillData(Map<String, dynamic> exp) {
-    debugPrint('📝 Prefilling experience data: $exp');
-
     // Job Title
     jobTitleCtrl.text = exp["employment_title"]?.toString() ?? "";
 
     // Company
     companyCtrl.text = exp["employment_company"]?.toString() ?? "";
 
-    // City - check both possible field names
-    cityCtrl.text = exp["employment_city"]?.toString() ??
-        exp["employment_location"]?.toString() ??
-        "";
+    // City
+    cityCtrl.text = exp["employment_city"]?.toString() ?? "";
 
-    // Country - Try multiple possible field names
-    // The API returns country_name as null, so try to get from other sources
-    String? countryValue = exp["country_name"]?.toString() ??
-        exp["country"]?.toString() ??
-        exp["employment_country"]?.toString() ??
-        "";
-
-    // If country is null/empty, try to get from memberInfo or default
-    if (countryValue.isEmpty) {
-      // You might want to set a default or leave empty
-      countryValue = "";
-    }
-
-    countryCtrl.text = countryValue;
-
-    // Store country name for pre-selection in dropdown
-    if (countryValue.isNotEmpty) {
-      selectedCountryName = countryValue;
-      debugPrint('📝 Country prefilled: "$countryValue"');
-    } else {
-      debugPrint('📝 No country data available for this experience');
-    }
+    // Country
+    countryCtrl.text = exp["country_name"]?.toString() ?? "";
 
     // Role - Map numeric values to display names
-    String? rawRole = exp["employment_role"]?.toString() ??
-        exp["role"]?.toString() ??
-        "";
-
-    debugPrint('📝 Raw role value from API: "$rawRole"');
-
-    if (rawRole.isNotEmpty) {
-      // Try to map numeric role to display name
-      if (roleValueToName.containsKey(rawRole)) {
-        selectedRole = roleValueToName[rawRole];
-        debugPrint('✅ Mapped role value "$rawRole" to "${selectedRole}"');
-      }
-      // If it's already a display name, use it directly
-      else if (roleList.contains(rawRole)) {
-        selectedRole = rawRole;
-        debugPrint('✅ Using direct role name "$selectedRole"');
-      }
-      // Try to parse as integer (1-6)
-      else {
-        final index = int.tryParse(rawRole);
-        if (index != null && index >= 0 && index <= 6) {
-          selectedRole = roleValueToName[rawRole] ?? roleList[0];
-          debugPrint('✅ Converted numeric role "$rawRole" to "${selectedRole}"');
-        } else {
-          selectedRole = roleList[0]; // Default to "Not Specified"
-          debugPrint('⚠️ Unknown role value: "$rawRole", defaulting to "${selectedRole}"');
-        }
-      }
+    String? rawRole = exp["employment_role"]?.toString() ?? "";
+    if (rawRole.isNotEmpty && roleValueToName.containsKey(rawRole)) {
+      selectedRole = roleValueToName[rawRole];
     } else {
-      selectedRole = roleList[0]; // Default to "Not Specified"
-      debugPrint('⚠️ No role value found, defaulting to "${selectedRole}"');
+      selectedRole = roleList[0];
     }
 
     // Description
-    descriptionCtrl.text = exp["employment_description"]?.toString() ??
-        exp["description"]?.toString() ??
-        "";
+    descriptionCtrl.text = exp["employment_description"]?.toString() ?? "";
 
-    // Currently working - handle null case
+    // Currently working
     currentlyWorking = exp["employment_is_working_on"]?.toString() == "1";
 
     // Parse dates
     _parseDates(exp);
-
-    debugPrint('✅ Prefilled - selectedRole: "$selectedRole"');
-    debugPrint('✅ Prefilled - country: "$countryValue"');
-    debugPrint('✅ Currently working: $currentlyWorking');
   }
 
   void _parseDates(Map<String, dynamic> exp) {
-    // Try to parse from_date and to_date first (full dates from API)
-    String? fromDate = exp["employment_from"]?.toString();
-    String? toDate = exp["employment_to"]?.toString();
+    // fromyear / frommonth are what the API returns after saving
+    final rawFromMonth = exp["frommonth"]?.toString();
+    final rawFromYear = exp["fromyear"]?.toString();
+    final rawToMonth = exp["tomonth"]?.toString();
+    final rawToYear = exp["toyear"]?.toString();
 
-    if (fromDate != null && fromDate.isNotEmpty && fromDate != "0000-00-00") {
-      try {
-        DateTime date = DateTime.parse(fromDate);
-        startMonth = _monthNumberToName(date.month.toString());
-        startYear = date.year.toString();
-        debugPrint('📅 Parsed from date: $startMonth $startYear');
-      } catch (e) {
-        debugPrint('❌ Error parsing from date: $e');
-        _parseIndividualDates(exp);
-      }
-    } else {
-      debugPrint('📅 No valid from date, checking individual fields');
-      _parseIndividualDates(exp);
-    }
+    startMonth = (rawFromMonth != null && rawFromMonth.isNotEmpty)
+        ? _monthNumberToName(rawFromMonth)
+        : null;
+    startYear = (rawFromYear != null && rawFromYear.isNotEmpty)
+        ? rawFromYear
+        : null;
 
-    // Parse end date if not currently working
     if (!currentlyWorking) {
-      if (toDate != null && toDate.isNotEmpty && toDate != "0000-00-00") {
-        try {
-          DateTime date = DateTime.parse(toDate);
-          endMonth = _monthNumberToName(date.month.toString());
-          endYear = date.year.toString();
-          debugPrint('📅 Parsed to date: $endMonth $endYear');
-        } catch (e) {
-          debugPrint('❌ Error parsing to date: $e');
-          endMonth = "Month";
-          endYear = years.first;
-        }
-      } else {
-        endMonth = "Month";
-        endYear = years.first;
-      }
+      endMonth = (rawToMonth != null && rawToMonth.isNotEmpty)
+          ? _monthNumberToName(rawToMonth)
+          : null;
+      endYear = (rawToYear != null && rawToYear.isNotEmpty)
+          ? rawToYear
+          : null;
     }
-  }
-
-  void _parseIndividualDates(Map<String, dynamic> exp) {
-    // Start date from individual fields
-    startMonth = exp["employment_from_month"]?.toString() ??
-        exp["from_month"]?.toString() ??
-        "Month";
-    startYear = exp["employment_from_year"]?.toString() ??
-        exp["from_year"]?.toString() ??
-        years.first;
-
-    // Ensure month is in correct format
-    if (startMonth != "Month" && startMonth?.length == 2) {
-      startMonth = _monthNumberToName(startMonth);
-    }
-
-    debugPrint('📅 Individual dates - start: $startMonth $startYear');
   }
 
   String? _monthNumberToName(String? monthNum) {
@@ -378,7 +289,6 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         "id": employmentId,
       };
 
-      // Only send if NOT empty
       if (jobTitleCtrl.text.trim().isNotEmpty) {
         formData["title"] = jobTitleCtrl.text.trim();
       }
@@ -391,21 +301,24 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         formData["city"] = cityCtrl.text.trim();
       }
 
-      // Send country name, not code
-      if (countryCtrl.text.trim().isNotEmpty) {
+      // Send country code (2-letter, e.g. "IN")
+      if (selectedCountryCode != null && selectedCountryCode!.isNotEmpty) {
+        formData["country"] = selectedCountryCode!.toUpperCase();
+      } else if (countryCtrl.text.trim().isNotEmpty) {
         formData["country"] = countryCtrl.text.trim();
       }
 
-      // Convert role display name to numeric value for API
+      // Role
       if (selectedRole != null && selectedRole!.isNotEmpty) {
-        String roleValue = roleNameToValue[selectedRole] ?? "0";
-        formData["role"] = roleValue;
-        debugPrint('📤 Sending role: "$selectedRole" -> "$roleValue"');
+        formData["role"] = roleNameToValue[selectedRole] ?? "0";
       }
 
-      // Month validation
+      // Dates - send numeric months (e.g., 3 for March)
       if (startMonth != null && startMonth != "Month") {
-        formData["frommonth"] = startMonth!.toLowerCase();
+        int monthIdx = months.indexOf(startMonth!);
+        if (monthIdx > 0) {
+          formData["frommonth"] = monthIdx.toString();
+        }
       }
 
       if (startYear != null && startYear != "Year") {
@@ -414,15 +327,17 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
 
       if (!currentlyWorking) {
         if (endMonth != null && endMonth != "Month") {
-          formData["tomonth"] = endMonth!.toLowerCase();
+          int monthIdx = months.indexOf(endMonth!);
+          if (monthIdx > 0) {
+            formData["tomonth"] = monthIdx.toString();
+          }
         }
-
         if (endYear != null && endYear != "Year") {
           formData["toyear"] = endYear;
         }
       }
 
-      // Always send working status
+      // Working status
       formData["employment_is_working_on"] = currentlyWorking ? "1" : "0";
 
       if (descriptionCtrl.text.trim().isNotEmpty) {
@@ -730,7 +645,9 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
                       ),
                     )
                         : Text(
-                      selectedCountryName ?? "Select Country",
+                      (selectedCountryName != null && selectedCountryName!.isNotEmpty)
+                          ? selectedCountryName!
+                          : "Select Country",
                       style: TextStyle(
                           color: selectedCountryName != null
                               ? Colors.black87

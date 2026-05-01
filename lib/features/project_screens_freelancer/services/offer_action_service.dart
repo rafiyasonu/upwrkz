@@ -12,6 +12,7 @@ class OfferActionService {
       data: {
         "offer_id": offerId,
         "action_type": "accept",
+        "pushtarget": "1", // ✅ Enable Push Notification
       },
     );
 
@@ -29,6 +30,7 @@ class OfferActionService {
       data: {
         "offer_id": offerId,
         "action_type": "reject",
+        "pushtarget": "1", // ✅ Enable Push Notification
       },
     );
 

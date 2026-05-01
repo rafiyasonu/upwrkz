@@ -11,6 +11,8 @@ import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/widgets/bottom_sheets/show_profile_sheet.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
@@ -108,7 +110,7 @@ class _EditProfileState extends State<EditProfile>
   void _navigateToDashboardAndClearStack() {
     Navigator.of(context).pushAndRemoveUntil(
       smoothRoute(const BaseNavScreen(initialIndex: 0)),
-          (route) => false,
+      (route) => false,
     );
   }
 
@@ -129,10 +131,7 @@ class _EditProfileState extends State<EditProfile>
         return;
       }
 
-      await Future.wait([
-        fetchProfileDetails(),
-        fetchReviews(),
-      ]);
+      await Future.wait([fetchProfileDetails(), fetchReviews()]);
 
       if (mounted) {
         setState(() {
@@ -199,13 +198,8 @@ class _EditProfileState extends State<EditProfile>
       final response = await authUser.callApi(
         method: "POST",
         api: "/user/save_profile",
-        extraQuery: {
-          "for": "logo",
-          "originatesoft_lang": "en",
-        },
-        data: {
-          "logo_data": base64,
-        },
+        extraQuery: {"for": "logo", "originatesoft_lang": "en"},
+        data: {"logo_data": base64},
       );
 
       if (response != null && response["status"] == 1) {
@@ -214,8 +208,42 @@ class _EditProfileState extends State<EditProfile>
         });
 
         if (mounted) {
+          // 🔥 Update SharedPreferences to keep local data in sync
+          try {
+            final prefs = await SharedPreferences.getInstance();
+            final memberDataString = prefs.getString('member_data');
+            if (memberDataString != null && memberDataString.isNotEmpty) {
+              final memberData = jsonDecode(memberDataString);
+              if (memberData["status"] == 1 && memberData["response"] != null) {
+                final responseData = memberData["response"];
+                final newLogo =
+                    response["response"]["data"]["attachment"]["logo"];
+
+                // Handle both nested and flat structures
+                if (responseData.containsKey("data")) {
+                  responseData["data"]["logo"] = newLogo;
+                } else {
+                  responseData["logo"] = newLogo;
+                }
+
+                await prefs.setString('member_data', jsonEncode(memberData));
+                await prefs.setString('logo', newLogo); // 🔥 Sync separate key
+                debugPrint('✅ Updated logo in SharedPreferences');
+              }
+            }
+          } catch (e) {
+            debugPrint('❌ Error updating SharedPreferences: $e');
+          }
+
+          // 🔥 Clear ShowProfileSheet cache
+          ShowProfileSheet.clearCache();
+
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(t('profile_photo_updated', fallback: "Profile photo updated"))),
+            SnackBar(
+              content: Text(
+                t('profile_photo_updated', fallback: "Profile photo updated"),
+              ),
+            ),
           );
         }
       }
@@ -223,7 +251,14 @@ class _EditProfileState extends State<EditProfile>
       debugPrint('❌ Error uploading image: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(t('failed_to_update_profile_photo', fallback: "Failed to update profile photo"))),
+          SnackBar(
+            content: Text(
+              t(
+                'failed_to_update_profile_photo',
+                fallback: "Failed to update profile photo",
+              ),
+            ),
+          ),
         );
       }
     }
@@ -277,11 +312,11 @@ class _EditProfileState extends State<EditProfile>
   }
 
   bool _isTextOverflow(
-      String text,
-      TextStyle style,
-      double maxWidth, {
-        int maxLines = 3,
-      }) {
+    String text,
+    TextStyle style,
+    double maxWidth, {
+    int maxLines = 3,
+  }) {
     final tp = TextPainter(
       text: TextSpan(text: text, style: style),
       maxLines: maxLines,
@@ -355,7 +390,10 @@ class _EditProfileState extends State<EditProfile>
     return TextSpan(
       children: [
         TextSpan(text: trimmedText + ellipsis, style: textStyle),
-        TextSpan(text: t('read_more', fallback: " Read more"), style: readMoreStyle),
+        TextSpan(
+          text: t('read_more', fallback: " Read more"),
+          style: readMoreStyle,
+        ),
       ],
     );
   }
@@ -391,15 +429,17 @@ class _EditProfileState extends State<EditProfile>
     }
   }
 
-  void _confirmDeleteEducation(
-      String educationId,
-      Map<String, dynamic> edu,
-      ) {
+  void _confirmDeleteEducation(String educationId, Map<String, dynamic> edu) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         title: Text(t('delete_education', fallback: "Delete Education")),
-        content: Text(t('confirm_delete_education', fallback: "Are you sure you want to delete this education?")),
+        content: Text(
+          t(
+            'confirm_delete_education',
+            fallback: "Are you sure you want to delete this education?",
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -415,20 +455,32 @@ class _EditProfileState extends State<EditProfile>
                 setState(() {
                   _deletedEducationIds.add(educationId);
                   educations.removeWhere(
-                        (e) => e["education_id"].toString() == educationId,
+                    (e) => e["education_id"].toString() == educationId,
                   );
                 });
 
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(t('education_deleted_successfully', fallback: "Education deleted successfully"))),
+                    SnackBar(
+                      content: Text(
+                        t(
+                          'education_deleted_successfully',
+                          fallback: "Education deleted successfully",
+                        ),
+                      ),
+                    ),
                   );
                 }
               } else {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(t('failed_to_delete_education', fallback: "Failed to delete education")),
+                      content: Text(
+                        t(
+                          'failed_to_delete_education',
+                          fallback: "Failed to delete education",
+                        ),
+                      ),
                     ),
                   );
                 }
@@ -452,7 +504,12 @@ class _EditProfileState extends State<EditProfile>
       context: context,
       builder: (_) => AlertDialog(
         title: Text(t('delete_language', fallback: "Delete Language")),
-        content: Text(t('confirm_delete_language', fallback: "Are you sure you want to delete this language?")),
+        content: Text(
+          t(
+            'confirm_delete_language',
+            fallback: "Are you sure you want to delete this language?",
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -467,15 +524,20 @@ class _EditProfileState extends State<EditProfile>
               if (success && mounted) {
                 setState(() {
                   languages.removeWhere(
-                        (e) =>
-                    e["member_language_id"].toString() == memberLanguageId,
+                    (e) =>
+                        e["member_language_id"].toString() == memberLanguageId,
                   );
                 });
 
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(t('language_deleted_successfully', fallback: "Language deleted successfully")),
+                      content: Text(
+                        t(
+                          'language_deleted_successfully',
+                          fallback: "Language deleted successfully",
+                        ),
+                      ),
                     ),
                   );
                 }
@@ -483,7 +545,12 @@ class _EditProfileState extends State<EditProfile>
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(t('failed_to_delete_language', fallback: "Failed to delete language")),
+                      content: Text(
+                        t(
+                          'failed_to_delete_language',
+                          fallback: "Failed to delete language",
+                        ),
+                      ),
                     ),
                   );
                 }
@@ -535,7 +602,8 @@ class _EditProfileState extends State<EditProfile>
 
         debugPrint('✅ Profile data received successfully');
 
-        final allSkillsList = response["response"]?["options"]?["all_skills"] ?? [];
+        final allSkillsList =
+            response["response"]?["options"]?["all_skills"] ?? [];
 
         Map<String, String> skillNameToIdMap = {};
         for (var skill in allSkillsList) {
@@ -546,7 +614,9 @@ class _EditProfileState extends State<EditProfile>
           }
         }
 
-        debugPrint('🔍 Created skill mapping for ${skillNameToIdMap.length} skills');
+        debugPrint(
+          '🔍 Created skill mapping for ${skillNameToIdMap.length} skills',
+        );
 
         profileCountryCode = data["memberInfo"]?["country"];
         profileData = data;
@@ -568,7 +638,10 @@ class _EditProfileState extends State<EditProfile>
         debugPrint('  - available_per_week: $perWeek');
         debugPrint('  - isAvailable parsed: $isAvailable');
 
-        if (!isAvailable && until != null && until.toString().isNotEmpty && until.toString() != "null") {
+        if (!isAvailable &&
+            until != null &&
+            until.toString().isNotEmpty &&
+            until.toString() != "null") {
           try {
             String untilStr = until.toString();
             DateTime parsedDate;
@@ -580,7 +653,11 @@ class _EditProfileState extends State<EditProfile>
             } else if (untilStr.contains('/')) {
               List<String> parts = untilStr.split('/');
               if (parts.length == 3) {
-                parsedDate = DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                parsedDate = DateTime(
+                  int.parse(parts[2]),
+                  int.parse(parts[1]),
+                  int.parse(parts[0]),
+                );
               } else {
                 parsedDate = DateTime.parse(untilStr);
               }
@@ -588,7 +665,8 @@ class _EditProfileState extends State<EditProfile>
               parsedDate = DateTime.parse(untilStr);
             }
 
-            availabilityText = "${t('offline_till', fallback: "Offline till")} ${DateFormat('dd MMM yyyy').format(parsedDate)}";
+            availabilityText =
+                "${t('offline_till', fallback: "Offline till")} ${DateFormat('dd MMM yyyy').format(parsedDate)}";
             debugPrint('📅 Set availabilityText to: $availabilityText');
           } catch (e) {
             debugPrint('Error parsing date: $until, error: $e');
@@ -596,7 +674,9 @@ class _EditProfileState extends State<EditProfile>
           }
         } else {
           availabilityText = _mapAvailability(perWeek ?? "");
-          debugPrint('📅 Set availabilityText (available) to: $availabilityText');
+          debugPrint(
+            '📅 Set availabilityText (available) to: $availabilityText',
+          );
         }
 
         profileImageUrl = memberInfo?["logo"];
@@ -625,13 +705,12 @@ class _EditProfileState extends State<EditProfile>
               debugPrint('⚠️ Warning: Could not find ID for skill: $skillName');
             }
 
-            return {
-              "skill_name": skillName,
-              "skill_id": skillId,
-            };
+            return {"skill_name": skillName, "skill_id": skillId};
           }).toList();
 
-          debugPrint('🔍 Loaded ${skills.length} skills from API with IDs: ${skills.map((s) => "${s["skill_name"]}(${s["skill_id"]})").toList()}');
+          debugPrint(
+            '🔍 Loaded ${skills.length} skills from API with IDs: ${skills.map((s) => "${s["skill_name"]}(${s["skill_id"]})").toList()}',
+          );
         } else {
           skills = [];
           debugPrint('🔍 No skills found in API response');
@@ -649,7 +728,13 @@ class _EditProfileState extends State<EditProfile>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(response?["message"] ?? t('failed_to_load_profile', fallback: "Failed to load profile")),
+              content: Text(
+                response?["message"] ??
+                    t(
+                      'failed_to_load_profile',
+                      fallback: "Failed to load profile",
+                    ),
+              ),
               backgroundColor: Colors.red,
             ),
           );
@@ -666,17 +751,21 @@ class _EditProfileState extends State<EditProfile>
 
       if (options != null) {
         languageOptions = (options["all_language"] as List? ?? [])
-            .map<Map<String, String>>((e) => {
-          "id": e["language_id"].toString(),
-          "name": e["language_name"].toString(),
-        })
+            .map<Map<String, String>>(
+              (e) => {
+                "id": e["language_id"].toString(),
+                "name": e["language_name"].toString(),
+              },
+            )
             .toList();
 
         languageLevelOptions = (options["language_preference"] as List? ?? [])
-            .map<Map<String, String>>((e) => {
-          "id": e["language_preference_id"].toString(),
-          "name": e["language_preference_name"].toString(),
-        })
+            .map<Map<String, String>>(
+              (e) => {
+                "id": e["language_preference_id"].toString(),
+                "name": e["language_preference_name"].toString(),
+              },
+            )
             .toList();
       }
     } catch (e) {
@@ -693,7 +782,7 @@ class _EditProfileState extends State<EditProfile>
       final saved = savedLanguages.first;
 
       final pref = languageLevelOptions.firstWhere(
-            (e) => e["name"] == saved["language_preference_name"],
+        (e) => e["name"] == saved["language_preference_name"],
         orElse: () => {},
       );
 
@@ -735,7 +824,8 @@ class _EditProfileState extends State<EditProfile>
           for (var country in list) {
             if (country["country_code"]?.toString() == countryCode) {
               newCountryName = country["country_name"]?.toString() ?? "";
-              newCountryCode = country["country_code_short"]?.toString() ?? countryCode;
+              newCountryCode =
+                  country["country_code_short"]?.toString() ?? countryCode;
               break;
             }
           }
@@ -764,10 +854,7 @@ class _EditProfileState extends State<EditProfile>
       final response = await authUser.callApi(
         method: "POST",
         api: "/user/edit_save_profile",
-        extraQuery: {
-          "for": "basic",
-          "originatesoft_lang": "en",
-        },
+        extraQuery: {"for": "basic", "originatesoft_lang": "en"},
         data: {
           "name": name,
           "heading": designation,
@@ -780,14 +867,64 @@ class _EditProfileState extends State<EditProfile>
         await fetchProfileDetails();
 
         if (mounted) {
+          // 🔥 Update SharedPreferences to keep local data in sync
+          try {
+            final prefs = await SharedPreferences.getInstance();
+            final memberDataString = prefs.getString('member_data');
+            if (memberDataString != null && memberDataString.isNotEmpty) {
+              final memberData = jsonDecode(memberDataString);
+              if (memberData["status"] == 1 && memberData["response"] != null) {
+                final responseData = memberData["response"];
+
+                // Handle both nested and flat structures
+                if (responseData.containsKey("data")) {
+                  // Employer structure
+                  responseData["data"]["profile_name"] = name;
+                } else {
+                  // Freelancer structure
+                  responseData["member_name"] = name;
+                  responseData["member_heading"] = designation;
+                }
+
+                await prefs.setString('member_data', jsonEncode(memberData));
+                
+                // 🔥 Sync separate keys
+                await prefs.setString('member_name', name);
+                await prefs.setString('name', name);
+                if (responseData.containsKey("data")) {
+                   await prefs.setString('profile_name', name);
+                } else {
+                   await prefs.setString('profile_name', name);
+                }
+
+                debugPrint('✅ Updated member_data in SharedPreferences');
+              }
+            }
+          } catch (e) {
+            debugPrint('❌ Error updating SharedPreferences: $e');
+          }
+
+          // 🔥 Clear ShowProfileSheet cache
+          ShowProfileSheet.clearCache();
+
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(t('profile_updated_successfully', fallback: "Profile updated successfully"))),
+            SnackBar(
+              content: Text(
+                t(
+                  'profile_updated_successfully',
+                  fallback: "Profile updated successfully",
+                ),
+              ),
+            ),
           );
         }
       } else {
         await fetchProfileDetails();
 
-        String errorMsg = t('failed_to_update_profile', fallback: "Failed to update profile");
+        String errorMsg = t(
+          'failed_to_update_profile',
+          fallback: "Failed to update profile",
+        );
         if (response != null && response["response"]?["errors"] != null) {
           final errors = response["response"]["errors"] as List;
           if (errors.isNotEmpty) {
@@ -807,7 +944,11 @@ class _EditProfileState extends State<EditProfile>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(t('error_updating_profile', fallback: "Error updating profile"))),
+          SnackBar(
+            content: Text(
+              t('error_updating_profile', fallback: "Error updating profile"),
+            ),
+          ),
         );
       }
     }
@@ -940,7 +1081,7 @@ class _EditProfileState extends State<EditProfile>
                               ),
                             ],
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -986,17 +1127,19 @@ class _EditProfileState extends State<EditProfile>
                       child: _sectionTitle(
                         t('reviews_ratings', fallback: "Reviews & Ratings"),
                         onTap: () {
-                          Navigator.push(
-                            context,
-                            smoothRoute(const Reviews()),
-                          );
+                          Navigator.push(context, smoothRoute(const Reviews()));
                         },
                       ),
                     ),
                     const SizedBox(height: 8),
                     _infoCard(
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 15, 5),
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          15,
+                          15,
+                          15,
+                          5,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1004,7 +1147,10 @@ class _EditProfileState extends State<EditProfile>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.transparent,
                                     borderRadius: BorderRadius.circular(12),
@@ -1012,15 +1158,21 @@ class _EditProfileState extends State<EditProfile>
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(Icons.star, color: Colors.orange, size: 32),
+                                      const Icon(
+                                        Icons.star,
+                                        color: Colors.orange,
+                                        size: 32,
+                                      ),
                                       const SizedBox(width: 10),
                                       Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
                                               Text(
-                                                memberInfo?["avg_rating"] ?? "0",
+                                                memberInfo?["avg_rating"] ??
+                                                    "0",
                                                 style: const TextStyle(
                                                   fontSize: 22,
                                                   fontWeight: FontWeight.bold,
@@ -1028,45 +1180,59 @@ class _EditProfileState extends State<EditProfile>
                                               ),
                                               const SizedBox(width: 6),
                                               Text(
-                                                t('very_satisfied', fallback: "Very Satisfied"),
+                                                t(
+                                                  'very_satisfied',
+                                                  fallback: "Very Satisfied",
+                                                ),
                                                 style: const TextStyle(
                                                   fontSize: 13,
                                                   color: Colors.black54,
                                                 ),
                                               ),
                                               const SizedBox(width: 4),
-                                              const Icon(Icons.verified, color: Colors.orange, size: 16)
+                                              const Icon(
+                                                Icons.verified,
+                                                color: Colors.orange,
+                                                size: 16,
+                                              ),
                                             ],
                                           ),
                                           Text(
                                             "${t('based_on', fallback: "Based on")} ${memberInfo?["no_of_reviews"] ?? "0"} ${t('reviews', fallback: "reviews")}",
                                             style: const TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.black54,
-                                                fontWeight: FontWeight.w900
+                                              fontSize: 12,
+                                              color: Colors.black54,
+                                              fontWeight: FontWeight.w900,
                                             ),
-                                          )
+                                          ),
                                         ],
-                                      )
+                                      ),
                                     ],
                                   ),
                                 ),
                                 const SizedBox(height: 14),
-                                for (int i = 0; i < reviews.take(2).length; i++) ...[
+                                for (
+                                  int i = 0;
+                                  i < reviews.take(2).length;
+                                  i++
+                                ) ...[
                                   _reviewItem(
                                     reviews[i]["member_name"] ?? "",
                                     DateTime.parse(reviews[i]["review_date"]),
                                     double.tryParse(
-                                      reviews[i]["average_review"]?.toString() ?? "0",
-                                    )?.round() ?? 0,
+                                          reviews[i]["average_review"]
+                                                  ?.toString() ??
+                                              "0",
+                                        )?.round() ??
+                                        0,
                                     reviews[i]["review_comments"] ?? "",
                                     avatar: reviews[i]["logo"],
                                   ),
                                   if (i != reviews.take(2).length - 1)
                                     const Divider(color: Color(0xFFEDEDED)),
-                                ]
+                                ],
                               ],
-                            )
+                            ),
                           ],
                         ),
                       ),
@@ -1075,9 +1241,7 @@ class _EditProfileState extends State<EditProfile>
                   ],
                   const SizedBox(height: 10),
                   if (portfolios.isNotEmpty) ...[
-                    _sectionTitle(
-                      t('portfolio', fallback: "Portfolio"),
-                    ),
+                    _sectionTitle(t('portfolio', fallback: "Portfolio")),
                     const SizedBox(height: 10),
                     _portfolioSlider(),
                   ],
@@ -1105,10 +1269,7 @@ class _EditProfileState extends State<EditProfile>
             ),
             child: ClipOval(
               child: _pickedProfileImage != null
-                  ? Image.file(
-                _pickedProfileImage!,
-                fit: BoxFit.cover,
-              )
+                  ? Image.file(_pickedProfileImage!, fit: BoxFit.cover)
                   : _profileImageWidget(),
             ),
           ),
@@ -1123,15 +1284,11 @@ class _EditProfileState extends State<EditProfile>
               backgroundColor: const Color(0xFF64BE43),
               child: _isUploadingImage
                   ? const SizedBox(
-                width: 0,
-                height: 0,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-                  : const Icon(
-                Icons.camera_alt,
-                size: 15,
-                color: Colors.white,
-              ),
+                      width: 0,
+                      height: 0,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.camera_alt, size: 15, color: Colors.white),
             ),
           ),
         ),
@@ -1148,7 +1305,7 @@ class _EditProfileState extends State<EditProfile>
           profileImageUrl!,
           fit: BoxFit.cover,
           placeholderBuilder: (_) =>
-          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              const Center(child: CircularProgressIndicator(strokeWidth: 2)),
         );
       }
 
@@ -1156,7 +1313,7 @@ class _EditProfileState extends State<EditProfile>
         profileImageUrl!,
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) =>
-        const Icon(Icons.person, size: 50, color: Colors.grey),
+            const Icon(Icons.person, size: 50, color: Colors.grey),
       );
     }
 
@@ -1176,8 +1333,13 @@ class _EditProfileState extends State<EditProfile>
           children: [
             Expanded(
               child: Text(
-                memberName.isNotEmpty ? memberName : t('no_name', fallback: "No Name"),
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+                memberName.isNotEmpty
+                    ? memberName
+                    : t('no_name', fallback: "No Name"),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ),
             GestureDetector(
@@ -1188,8 +1350,8 @@ class _EditProfileState extends State<EditProfile>
                   backgroundColor: Colors.transparent,
                   builder: (ctx) => Padding(
                     padding: EdgeInsets.only(
-                        bottom: MediaQuery.of(ctx).viewInsets.bottom,
-                        top: 25
+                      bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                      top: 25,
                     ),
                     child: EditBasicInfoSheet(
                       name: memberName,
@@ -1226,7 +1388,9 @@ class _EditProfileState extends State<EditProfile>
         ),
         const SizedBox(height: 1),
         Text(
-          memberHeading.isNotEmpty ? memberHeading : t('no_designation', fallback: "No Designation"),
+          memberHeading.isNotEmpty
+              ? memberHeading
+              : t('no_designation', fallback: "No Designation"),
           style: const TextStyle(
             fontSize: 13,
             color: Colors.black54,
@@ -1245,11 +1409,7 @@ class _EditProfileState extends State<EditProfile>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.star,
-                    color: Colors.amber,
-                    size: 16,
-                  ),
+                  const Icon(Icons.star, color: Colors.amber, size: 16),
                   const SizedBox(width: 4),
                   Text(
                     "$avgRating ($noOfReviews)",
@@ -1272,7 +1432,8 @@ class _EditProfileState extends State<EditProfile>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (displayCountryCode != null && displayCountryCode!.length == 2)
+                  if (displayCountryCode != null &&
+                      displayCountryCode!.length == 2)
                     SizedBox(
                       width: 18,
                       height: 12,
@@ -1291,7 +1452,7 @@ class _EditProfileState extends State<EditProfile>
                   ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ],
@@ -1332,7 +1493,9 @@ class _EditProfileState extends State<EditProfile>
             data["is_available"] = "0";
             data["not_available_until"] = formattedDate;
             data["available_per_week"] = "";
-            debugPrint('📅 Saving offline until date: $formattedDate, is_available: 0');
+            debugPrint(
+              '📅 Saving offline until date: $formattedDate, is_available: 0',
+            );
           } catch (e) {
             debugPrint('❌ Error parsing date: $e');
             data["is_available"] = "0";
@@ -1348,7 +1511,9 @@ class _EditProfileState extends State<EditProfile>
         data["is_available"] = "1";
         data["available_per_week"] = availabilityValue;
         data["not_available_until"] = "";
-        debugPrint('📅 Saving available with per_week: $availabilityValue, is_available: 1');
+        debugPrint(
+          '📅 Saving available with per_week: $availabilityValue, is_available: 1',
+        );
       }
 
       final response = await authUser.callApi(
@@ -1371,11 +1536,21 @@ class _EditProfileState extends State<EditProfile>
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(t('profile_updated_successfully', fallback: "Profile updated successfully"))),
+            SnackBar(
+              content: Text(
+                t(
+                  'profile_updated_successfully',
+                  fallback: "Profile updated successfully",
+                ),
+              ),
+            ),
           );
         }
       } else {
-        String errorMsg = t('failed_to_update_profile', fallback: "Failed to update profile");
+        String errorMsg = t(
+          'failed_to_update_profile',
+          fallback: "Failed to update profile",
+        );
         if (response != null && response["response"]?["errors"] != null) {
           final errors = response["response"]["errors"] as List;
           if (errors.isNotEmpty) {
@@ -1393,7 +1568,11 @@ class _EditProfileState extends State<EditProfile>
       debugPrint("❌ Error saving about info: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(t('error_updating_profile', fallback: "Error updating profile"))),
+          SnackBar(
+            content: Text(
+              t('error_updating_profile', fallback: "Error updating profile"),
+            ),
+          ),
         );
       }
     }
@@ -1407,10 +1586,7 @@ class _EditProfileState extends State<EditProfile>
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10),
         ],
       ),
       child: Column(
@@ -1443,24 +1619,36 @@ class _EditProfileState extends State<EditProfile>
               GestureDetector(
                 onTap: () async {
                   String currentAvailability;
-                  final isAvailable = memberInfo?["is_available"]?.toString() == "1";
+                  final isAvailable =
+                      memberInfo?["is_available"]?.toString() == "1";
 
-                  debugPrint('📅 Current availability state: is_available=${memberInfo?["is_available"]}, isAvailable=$isAvailable');
+                  debugPrint(
+                    '📅 Current availability state: is_available=${memberInfo?["is_available"]}, isAvailable=$isAvailable',
+                  );
 
                   if (!isAvailable) {
-                    final until = memberInfo?["not_available_until"]?.toString();
+                    final until = memberInfo?["not_available_until"]
+                        ?.toString();
                     if (until != null && until.isNotEmpty && until != "null") {
                       currentAvailability = "offline_until:$until";
-                      debugPrint('📅 Setting currentAvailability (offline): $currentAvailability');
+                      debugPrint(
+                        '📅 Setting currentAvailability (offline): $currentAvailability',
+                      );
                     } else {
                       currentAvailability = "offline_until:";
-                      debugPrint('📅 Setting currentAvailability (offline no date)');
+                      debugPrint(
+                        '📅 Setting currentAvailability (offline no date)',
+                      );
                     }
                   } else {
-                    currentAvailability = _mapAvailablePerWeekToKey(
-                      memberInfo?["available_per_week"],
-                    ) ?? "";
-                    debugPrint('📅 Setting currentAvailability (available): $currentAvailability');
+                    currentAvailability =
+                        _mapAvailablePerWeekToKey(
+                          memberInfo?["available_per_week"],
+                        ) ??
+                        "";
+                    debugPrint(
+                      '📅 Setting currentAvailability (available): $currentAvailability',
+                    );
                   }
 
                   final result = await showModalBottomSheet(
@@ -1475,7 +1663,9 @@ class _EditProfileState extends State<EditProfile>
                   );
 
                   if (result != null && mounted) {
-                    debugPrint('📅 Result from bottom sheet: ${result["availabilityValue"]}');
+                    debugPrint(
+                      '📅 Result from bottom sheet: ${result["availabilityValue"]}',
+                    );
                     await _saveAboutInfo(
                       hourlyRate: result["hourlyRate"],
                       availabilityValue: result["availabilityValue"],
@@ -1484,7 +1674,8 @@ class _EditProfileState extends State<EditProfile>
 
                     setState(() {
                       hourlyRate = result["hourlyRate"] ?? hourlyRate;
-                      availabilityText = result["availabilityDisplay"] ?? availabilityText;
+                      availabilityText =
+                          result["availabilityDisplay"] ?? availabilityText;
                     });
                   }
                 },
@@ -1545,18 +1736,18 @@ class _EditProfileState extends State<EditProfile>
                   Text(
                     totalJobs,
                     style: const TextStyle(
-                        fontSize: 13,
-                        color: Color(0xFF64BE43),
-                        fontWeight: FontWeight.w900
+                      fontSize: 13,
+                      color: Color(0xFF64BE43),
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                   const SizedBox(width: 4),
                   Text(
                     t('jobs_completed', fallback: "Jobs Completed"),
                     style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w900
+                      fontSize: 13,
+                      color: Colors.black87,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                 ],
@@ -1605,18 +1796,12 @@ class _EditProfileState extends State<EditProfile>
         const SizedBox(height: 6),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w900,
-          ),
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 1),
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Colors.black87,
-          ),
+          style: const TextStyle(fontSize: 12, color: Colors.black87),
         ),
       ],
     );
@@ -1653,25 +1838,37 @@ class _EditProfileState extends State<EditProfile>
           tabs: [
             Tab(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 5,
+                ),
                 child: Text(t('education', fallback: 'Education')),
               ),
             ),
             Tab(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 5,
+                ),
                 child: Text(t('skills', fallback: 'Skills')),
               ),
             ),
             Tab(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                child: Text(t('experience', fallback: 'Experience')),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 5,
+                ),
+                child: Text(t('my_experience', fallback: 'Experience')),
               ),
             ),
             Tab(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 5,
+                ),
                 child: Text(t('language', fallback: 'Language')),
               ),
             ),
@@ -1688,7 +1885,10 @@ class _EditProfileState extends State<EditProfile>
           const SizedBox(height: 20),
           Text(t('no_education_added', fallback: 'No education added yet')),
           const SizedBox(height: 10),
-          _addButton(t('add_education', fallback: "+ Add Education"), () => _openAddEducation()),
+          _addButton(
+            t('add_education', fallback: "+ Add Education"),
+            () => _openAddEducation(),
+          ),
         ],
       );
     }
@@ -1825,12 +2025,15 @@ class _EditProfileState extends State<EditProfile>
                         ),
                       ),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),
           const SizedBox(height: 10),
-          _addButton(t('add_education', fallback: "+ Add Education"), () => _openAddEducation()),
+          _addButton(
+            t('add_education', fallback: "+ Add Education"),
+            () => _openAddEducation(),
+          ),
         ],
       ),
     );
@@ -1857,9 +2060,7 @@ class _EditProfileState extends State<EditProfile>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => AddEducationSheet(
-        profileData: profileData!,
-      ),
+      builder: (context) => AddEducationSheet(profileData: profileData!),
     );
 
     if (result == true) {
@@ -1884,7 +2085,12 @@ class _EditProfileState extends State<EditProfile>
         setState(() {});
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(t('experience_updated_successfully', fallback: "Experience updated successfully")),
+            content: Text(
+              t(
+                'experience_updated_successfully',
+                fallback: "Experience updated successfully",
+              ),
+            ),
             backgroundColor: Colors.green,
           ),
         );
@@ -1913,10 +2119,8 @@ class _EditProfileState extends State<EditProfile>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => AddSkillSheet(
-        profileData: profileData,
-        existingSkills: skills,
-      ),
+      builder: (context) =>
+          AddSkillSheet(profileData: profileData, existingSkills: skills),
     );
 
     if (result != null && mounted) {
@@ -1925,9 +2129,12 @@ class _EditProfileState extends State<EditProfile>
       });
 
       try {
-        List<String> existingSkillIds = skills.map((skill) {
-          return skill["skill_id"]?.toString() ?? "";
-        }).where((id) => id.isNotEmpty).toList();
+        List<String> existingSkillIds = skills
+            .map((skill) {
+              return skill["skill_id"]?.toString() ?? "";
+            })
+            .where((id) => id.isNotEmpty)
+            .toList();
 
         List<String> newSkillIds = List<String>.from(result["skill_ids"]);
 
@@ -1938,9 +2145,7 @@ class _EditProfileState extends State<EditProfile>
         debugPrint('📤 New skill IDs: $newSkillIds');
         debugPrint('📤 All skill IDs to send: $allSkillIds');
 
-        Map<String, dynamic> formData = {
-          "skills": allSkillIds.join(',')
-        };
+        Map<String, dynamic> formData = {"skills": allSkillIds.join(',')};
 
         final response = await authUser.callApi(
           method: "POST",
@@ -1965,7 +2170,9 @@ class _EditProfileState extends State<EditProfile>
             });
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text("${newSkillIds.length} ${t('skills_added_successfully', fallback: "skill(s) added successfully")}"),
+                content: Text(
+                  "${newSkillIds.length} ${t('skills_added_successfully', fallback: "skill(s) added successfully")}",
+                ),
                 backgroundColor: Colors.green,
               ),
             );
@@ -1978,7 +2185,13 @@ class _EditProfileState extends State<EditProfile>
 
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(response?["message"] ?? t('failed_to_add_skills', fallback: "Failed to add skills")),
+                content: Text(
+                  response?["message"] ??
+                      t(
+                        'failed_to_add_skills',
+                        fallback: "Failed to add skills",
+                      ),
+                ),
                 backgroundColor: Colors.red,
               ),
             );
@@ -1992,7 +2205,9 @@ class _EditProfileState extends State<EditProfile>
           });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text("${t('error_adding_skills', fallback: "Error adding skills")}: ${e.toString()}"),
+              content: Text(
+                "${t('error_adding_skills', fallback: "Error adding skills")}: ${e.toString()}",
+              ),
               backgroundColor: Colors.red,
             ),
           );
@@ -2006,9 +2221,7 @@ class _EditProfileState extends State<EditProfile>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => AddLanguageSheet(
-        profileData: profileData,
-      ),
+      builder: (context) => AddLanguageSheet(profileData: profileData),
     );
 
     if (result != null && mounted) {
@@ -2028,10 +2241,7 @@ class _EditProfileState extends State<EditProfile>
             "member_id": userSession.memberId,
             "for": "language",
           },
-          data: {
-            "language": languageId,
-            "language_preference": proficiencyId,
-          },
+          data: {"language": languageId, "language_preference": proficiencyId},
         );
 
         if (response != null && response["status"] == 1) {
@@ -2043,7 +2253,9 @@ class _EditProfileState extends State<EditProfile>
             });
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text("${result["language"]} ${t('added_successfully', fallback: "added successfully")}"),
+                content: Text(
+                  "${result["language"]} ${t('added_successfully', fallback: "added successfully")}",
+                ),
                 backgroundColor: Colors.green,
               ),
             );
@@ -2055,7 +2267,12 @@ class _EditProfileState extends State<EditProfile>
             });
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(t('failed_to_add_language', fallback: "Failed to add language")),
+                content: Text(
+                  t(
+                    'failed_to_add_language',
+                    fallback: "Failed to add language",
+                  ),
+                ),
                 backgroundColor: Colors.red,
               ),
             );
@@ -2069,7 +2286,9 @@ class _EditProfileState extends State<EditProfile>
           });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(t('error_adding_language', fallback: "Error adding language")),
+              content: Text(
+                t('error_adding_language', fallback: "Error adding language"),
+              ),
               backgroundColor: Colors.red,
             ),
           );
@@ -2113,7 +2332,10 @@ class _EditProfileState extends State<EditProfile>
           const SizedBox(height: 20),
           Text(t('no_experience_added', fallback: 'No experience added yet')),
           const SizedBox(height: 10),
-          _addButton(t('add_experience', fallback: "+ Add Experience"), () => _openAddExperience()),
+          _addButton(
+            t('add_experience', fallback: "+ Add Experience"),
+            () => _openAddExperience(),
+          ),
         ],
       );
     }
@@ -2140,7 +2362,11 @@ class _EditProfileState extends State<EditProfile>
                       color: Colors.blue,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.work, color: Colors.white, size: 20),
+                    child: const Icon(
+                      Icons.work,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -2210,7 +2436,10 @@ class _EditProfileState extends State<EditProfile>
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
-                              _truncateDescription(exp["employment_description"].toString(), 100),
+                              _truncateDescription(
+                                exp["employment_description"].toString(),
+                                100,
+                              ),
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Colors.black87,
@@ -2241,7 +2470,8 @@ class _EditProfileState extends State<EditProfile>
                       const SizedBox(height: 8),
                       GestureDetector(
                         onTap: () {
-                          final employmentId = exp["employment_id"]?.toString() ??
+                          final employmentId =
+                              exp["employment_id"]?.toString() ??
                               exp["id"]?.toString();
                           if (employmentId != null) {
                             _confirmDeleteExperience(employmentId, exp);
@@ -2259,7 +2489,10 @@ class _EditProfileState extends State<EditProfile>
               ),
             ),
           const SizedBox(height: 8),
-          _addButton(t('add_experience', fallback: "+ Add Experience"), () => _openAddExperience()),
+          _addButton(
+            t('add_experience', fallback: "+ Add Experience"),
+            () => _openAddExperience(),
+          ),
         ],
       ),
     );
@@ -2406,15 +2639,17 @@ class _EditProfileState extends State<EditProfile>
     return "";
   }
 
-  void _confirmDeleteExperience(
-      String employmentId,
-      Map<String, dynamic> exp,
-      ) {
+  void _confirmDeleteExperience(String employmentId, Map<String, dynamic> exp) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         title: Text(t('delete_experience', fallback: "Delete Experience")),
-        content: Text(t('confirm_delete_experience', fallback: "Are you sure you want to delete this experience?")),
+        content: Text(
+          t(
+            'confirm_delete_experience',
+            fallback: "Are you sure you want to delete this experience?",
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -2429,20 +2664,32 @@ class _EditProfileState extends State<EditProfile>
               if (success) {
                 setState(() {
                   experiences.removeWhere(
-                        (e) => e["employment_id"].toString() == employmentId,
+                    (e) => e["employment_id"].toString() == employmentId,
                   );
                 });
 
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(t('experience_deleted_successfully', fallback: "Experience deleted successfully"))),
+                    SnackBar(
+                      content: Text(
+                        t(
+                          'experience_deleted_successfully',
+                          fallback: "Experience deleted successfully",
+                        ),
+                      ),
+                    ),
                   );
                 }
               } else {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(t('failed_to_delete_experience', fallback: "Failed to delete experience")),
+                      content: Text(
+                        t(
+                          'failed_to_delete_experience',
+                          fallback: "Failed to delete experience",
+                        ),
+                      ),
                     ),
                   );
                 }
@@ -2467,9 +2714,7 @@ class _EditProfileState extends State<EditProfile>
         "originatesoft_lang": "en",
         "member_id": userSession.memberId,
       },
-      data: {
-        "id": employmentId,
-      },
+      data: {"id": employmentId},
     );
 
     return response != null &&
@@ -2484,7 +2729,10 @@ class _EditProfileState extends State<EditProfile>
           const SizedBox(height: 20),
           Text(t('no_languages_added', fallback: 'No languages added yet')),
           const SizedBox(height: 10),
-          _addButton(t('add_language', fallback: "+ Add Language"), () => _openAddLanguage()),
+          _addButton(
+            t('add_language', fallback: "+ Add Language"),
+            () => _openAddLanguage(),
+          ),
         ],
       );
     }
@@ -2493,10 +2741,12 @@ class _EditProfileState extends State<EditProfile>
       padding: const EdgeInsets.only(top: 12),
       child: Column(
         children: [
-          for (final lang in languages)
-            _languageTile(lang),
+          for (final lang in languages) _languageTile(lang),
           const SizedBox(height: 12),
-          _addButton(t('add_language', fallback: "+ Add Language"), () => _openAddLanguage()),
+          _addButton(
+            t('add_language', fallback: "+ Add Language"),
+            () => _openAddLanguage(),
+          ),
         ],
       ),
     );
@@ -2523,12 +2773,12 @@ class _EditProfileState extends State<EditProfile>
   }
 
   Widget _reviewItem(
-      String name,
-      DateTime datetime,
-      int rating,
-      String text, {
-        String? avatar,
-      }) {
+    String name,
+    DateTime datetime,
+    int rating,
+    String text, {
+    String? avatar,
+  }) {
     final dateStr = DateFormat('d MMM yyyy, hh:mm a').format(datetime);
 
     return Padding(
@@ -2576,7 +2826,7 @@ class _EditProfileState extends State<EditProfile>
                     Row(
                       children: List.generate(
                         5,
-                            (i) => Icon(
+                        (i) => Icon(
                           i < rating ? Icons.star : Icons.star_border,
                           size: 14,
                           color: Colors.orange,
@@ -2591,14 +2841,9 @@ class _EditProfileState extends State<EditProfile>
           const SizedBox(height: 10),
           RichText(
             text: TextSpan(
-              style: const TextStyle(
-                fontSize: 13,
-                color: Colors.black87,
-              ),
+              style: const TextStyle(fontSize: 13, color: Colors.black87),
               children: [
-                TextSpan(
-                  text: text,
-                ),
+                TextSpan(text: text),
                 TextSpan(
                   text: t('read_more', fallback: " Read More"),
                   style: const TextStyle(
@@ -2631,7 +2876,7 @@ class _EditProfileState extends State<EditProfile>
           image: imageUrl.isNotEmpty
               ? NetworkImage(imageUrl)
               : const AssetImage('assets/images/portfolio1.png')
-          as ImageProvider,
+                    as ImageProvider,
           fit: BoxFit.cover,
         ),
       ),
@@ -2725,11 +2970,7 @@ class _EditProfileState extends State<EditProfile>
             onTap: () => _confirmDeleteSkill(skill),
             child: Container(
               padding: const EdgeInsets.all(0),
-              child: const Icon(
-                Icons.delete,
-                color: Colors.red,
-                size: 20,
-              ),
+              child: const Icon(Icons.delete, color: Colors.red, size: 20),
             ),
           ),
         ],
@@ -2744,7 +2985,12 @@ class _EditProfileState extends State<EditProfile>
       context: context,
       builder: (_) => AlertDialog(
         title: Text(t('delete_skill', fallback: "Delete Skill")),
-        content: Text(t('confirm_delete_skill', fallback: "Are you sure you want to delete '$skillName'?")),
+        content: Text(
+          t(
+            'confirm_delete_skill',
+            fallback: "Are you sure you want to delete '$skillName'?",
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -2781,9 +3027,7 @@ class _EditProfileState extends State<EditProfile>
 
       debugPrint('📤 Remaining skill IDs after delete: $remainingSkillIds');
 
-      Map<String, dynamic> formData = {
-        "skills": remainingSkillIds.join(',')
-      };
+      Map<String, dynamic> formData = {"skills": remainingSkillIds.join(',')};
 
       final response = await authUser.callApi(
         method: "POST",
@@ -2806,7 +3050,9 @@ class _EditProfileState extends State<EditProfile>
           });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text("${skill["skill_name"]} ${t('deleted_successfully', fallback: "deleted successfully")}"),
+              content: Text(
+                "${skill["skill_name"]} ${t('deleted_successfully', fallback: "deleted successfully")}",
+              ),
               backgroundColor: Colors.green,
             ),
           );
@@ -2818,7 +3064,9 @@ class _EditProfileState extends State<EditProfile>
           });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(t('failed_to_delete_skill', fallback: "Failed to delete skill")),
+              content: Text(
+                t('failed_to_delete_skill', fallback: "Failed to delete skill"),
+              ),
               backgroundColor: Colors.red,
             ),
           );
@@ -2832,7 +3080,9 @@ class _EditProfileState extends State<EditProfile>
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(t('error_deleting_skill', fallback: "Error deleting skill")),
+            content: Text(
+              t('error_deleting_skill', fallback: "Error deleting skill"),
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -2886,11 +3136,7 @@ class _EditProfileState extends State<EditProfile>
           ),
           InkWell(
             onTap: () => _confirmDeleteLanguage(lang),
-            child: const Icon(
-              Icons.delete,
-              color: Colors.red,
-              size: 20,
-            ),
+            child: const Icon(Icons.delete, color: Colors.red, size: 20),
           ),
         ],
       ),
@@ -2985,13 +3231,14 @@ class _EditProfileState extends State<EditProfile>
                           backgroundColor: Colors.transparent,
                           builder: (ctx) => Padding(
                             padding: EdgeInsets.only(
-                                bottom: MediaQuery.of(ctx).viewInsets.bottom,
-                                top: 25
+                              bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                              top: 25,
                             ),
                             child: EditBasicInfoSheet(
                               name: memberName,
                               designation: memberHeading,
-                              countryCode: displayCountryCode?.toLowerCase() ?? "",
+                              countryCode:
+                                  displayCountryCode?.toLowerCase() ?? "",
                               description: memberInfo?["member_overview"] ?? "",
                             ),
                           ),
@@ -3068,7 +3315,10 @@ class _EditProfileState extends State<EditProfile>
               children: [
                 Text(
                   t('about', fallback: "About"),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Flexible(
@@ -3107,7 +3357,8 @@ class _EditProfileState extends State<EditProfile>
   }
 
   String _mapAvailability(String? value) {
-    if (value == null || value.isEmpty) return t('not_sure', fallback: "Not sure");
+    if (value == null || value.isEmpty)
+      return t('not_sure', fallback: "Not sure");
 
     switch (value) {
       case "FullTime":
@@ -3125,12 +3376,8 @@ class _EditProfileState extends State<EditProfile>
     final response = await authUser.callApi(
       method: "POST",
       api: "/user/save_profile",
-      extraQuery: {
-        "for": "delete_education",
-      },
-      data: {
-        "id": educationId,
-      },
+      extraQuery: {"for": "delete_education"},
+      data: {"id": educationId},
     );
 
     return response != null &&
@@ -3147,9 +3394,7 @@ class _EditProfileState extends State<EditProfile>
         "member_id": userSession.memberId,
         "originatesoft_lang": "en",
       },
-      data: {
-        "id": memberLanguageId,
-      },
+      data: {"id": memberLanguageId},
     );
 
     return response != null &&
@@ -3158,10 +3403,10 @@ class _EditProfileState extends State<EditProfile>
   }
 
   Widget _sectionTitle(
-      String title, {
-        bool showNew = false,
-        VoidCallback? onTap,
-      }) {
+    String title, {
+    bool showNew = false,
+    VoidCallback? onTap,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,

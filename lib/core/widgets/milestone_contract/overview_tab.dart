@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/t.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/end_contract_screen.dart';
 import 'package:upwrkz/features/freelancer_list/presentation/pages/hire_freelancer.dart';
@@ -86,6 +87,7 @@ class _OverviewTabState extends State<OverviewTab> {
         data: {
           "cid": widget.contractId.toString(),
           "action_type": "pause",
+          "pushtarget": "1", // ✅ Enable Push Notification
         },
         requireAuth: true,
       );
@@ -95,8 +97,8 @@ class _OverviewTabState extends State<OverviewTab> {
       if (response != null && response['status'] == 1) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Contract paused successfully"),
+            SnackBar(
+              content: Text(t('contract_paused_successfully', fallback: 'Contract paused successfully')),
               backgroundColor: Colors.green,
             ),
           );
@@ -157,6 +159,7 @@ class _OverviewTabState extends State<OverviewTab> {
         data: {
           "cid": widget.contractId.toString(),
           "action_type": "start",
+          "pushtarget": "1",
         },
         requireAuth: true,
       );
@@ -166,8 +169,8 @@ class _OverviewTabState extends State<OverviewTab> {
       if (response != null && response['status'] == 1) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Contract started successfully"),
+            SnackBar(
+              content: Text(t('contract_started_successfully', fallback: 'Contract started successfully')),
               backgroundColor: Colors.green,
             ),
           );
@@ -216,12 +219,12 @@ class _OverviewTabState extends State<OverviewTab> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text("Pause Contract"),
-          content: const Text("Are you sure you want to pause this contract?"),
+          title: Text(t('pause_contract', fallback: 'Pause Contract')),
+          content: Text(t('confirm_pause', fallback: 'Are you sure you want to pause this contract?')),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel"),
+              child: Text(t('cancel', fallback: 'Cancel')),
             ),
             ElevatedButton(
               onPressed: () {
@@ -229,7 +232,7 @@ class _OverviewTabState extends State<OverviewTab> {
                 _pauseContract();
               },
               style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-              child: const Text("Pause", style: TextStyle(color: Colors.white)),
+              child: Text(t('pause', fallback: 'Pause'), style: const TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -242,12 +245,12 @@ class _OverviewTabState extends State<OverviewTab> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text("Start Contract"),
-          content: const Text("Are you sure you want to start this contract?"),
+          title: Text(t('confirm_initiate', fallback: 'Confirm Initiate')),
+          content: Text(t('confirm_start', fallback: 'Are you sure you want to start this contract?')),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel"),
+              child: Text(t('cancel', fallback: 'Cancel')),
             ),
             ElevatedButton(
               onPressed: () {
@@ -255,7 +258,7 @@ class _OverviewTabState extends State<OverviewTab> {
                 _startContract();
               },
               style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-              child: const Text("Start", style: TextStyle(color: Colors.white)),
+              child: Text(t('start', fallback: 'Start'), style: const TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -286,7 +289,7 @@ class _OverviewTabState extends State<OverviewTab> {
     }
 
     if (contract == null) {
-      return const Center(child: Text("Contract details not available"));
+      return Center(child: Text(t('contract_details_not_available', fallback: 'Contract details not available')));
     }
 
     return Column(
@@ -385,14 +388,14 @@ class _OverviewTabState extends State<OverviewTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _activityRow("Total Bill", "\$${contract!.totalBill}"),
-              _activityRow("In Escrow", "\$${contract!.inEscrow ?? 0}"),
-              _activityRow("Amount Paid", "\$${contract!.milestonePaid ?? 0}"),
-              _activityRow("Remaining", "\$${contract!.balanceRemain ?? 0}"),
-              _activityRow("Total Hour", contract!.totalHour),
-              _activityRow("Accepted", contract!.totalApproved),
-              _activityRow("Pending", contract!.totalPending),
-              _activityRow("Yet to Bill", "\$${contract!.yetToBill ?? 0}"),
+              _activityRow(t('total_bill', fallback: 'Total Bill'), "\$${contract!.totalBill}"),
+              _activityRow(t('in_escrow', fallback: 'In Escrow'), "\$${contract!.inEscrow ?? 0}"),
+              _activityRow(t('amount_paid', fallback: 'Amount Paid'), "\$${contract!.milestonePaid ?? 0}"),
+              _activityRow(t('remaining', fallback: 'Remaining'), "\$${contract!.balanceRemain ?? 0}"),
+              _activityRow(t('total_hour', fallback: 'Total Hour'), contract!.totalHour),
+              _activityRow(t('accepted', fallback: 'Accepted'), contract!.totalApproved),
+              _activityRow(t('pending', fallback: 'Pending'), contract!.totalPending),
+              _activityRow(t('yet_to_bill', fallback: 'Yet to Bill'), "\$${contract!.yetToBill ?? 0}"),
             ],
           ),
         ),
@@ -405,7 +408,7 @@ class _OverviewTabState extends State<OverviewTab> {
         if (contract!.isContractEnded == "1" && memberType != 'C')
           Container(
             child: FullWidthButton(
-              title: "Send Feedback",
+              title: t('send_feedback', fallback: 'Send Feedback'),
                 onTap: () async {
                   final result = await Navigator.push(
                     context,
@@ -423,7 +426,7 @@ class _OverviewTabState extends State<OverviewTab> {
         else if (contract!.isContractEnded == "0")
           Container(
             child: FullWidthButton(
-              title: "End Contract",
+              title: t('end_contract', fallback: 'End Contract'),
                 onTap: () async {
                   final result = await Navigator.push(
                     context,
@@ -450,15 +453,15 @@ class _OverviewTabState extends State<OverviewTab> {
     if (memberType == 'C') {
       // Always show New Contract and Add Fund options for memberType 'C'
       menuItems.addAll([
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: "new_contract",
           child: Row(
             children: [
-              Icon(Icons.add_business, size: 20, color: Colors.black54),
-              SizedBox(width: 6),
+              const Icon(Icons.add_business, size: 20, color: Colors.black54),
+              const SizedBox(width: 6),
               Text(
-                "New Contract",
-                style: TextStyle(
+                t('new_contract', fallback: 'New Contract'),
+                style: const TextStyle(
                   color: Colors.black54,
                   fontWeight: FontWeight.w500,
                   fontSize: 16,
@@ -467,15 +470,15 @@ class _OverviewTabState extends State<OverviewTab> {
             ],
           ),
         ),
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: "add_fund",
           child: Row(
             children: [
-              Icon(Icons.add, size: 20, color: Colors.black54),
-              SizedBox(width: 6),
+              const Icon(Icons.add, size: 20, color: Colors.black54),
+              const SizedBox(width: 6),
               Text(
-                "Add Fund",
-                style: TextStyle(
+                t('add_fund', fallback: 'Add Fund'),
+                style: const TextStyle(
                   color: Colors.black54,
                   fontWeight: FontWeight.w500,
                   fontSize: 16,
@@ -501,7 +504,7 @@ class _OverviewTabState extends State<OverviewTab> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  isProcessing ? "Processing..." : "Start Contract",
+                  isProcessing ? t('processing', fallback: 'Processing...') : t('start_contract', fallback: 'Start Contract'),
                   style: TextStyle(
                     color: isProcessing ? Colors.grey : Colors.green,
                     fontWeight: FontWeight.w500,
@@ -526,7 +529,7 @@ class _OverviewTabState extends State<OverviewTab> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  isProcessing ? "Processing..." : "Pause Contract",
+                  isProcessing ? t('processing', fallback: 'Processing...') : t('pause_contract', fallback: 'Pause Contract'),
                   style: TextStyle(
                     color: isProcessing ? Colors.grey : Colors.orange,
                     fontWeight: FontWeight.w500,
@@ -590,7 +593,7 @@ class _OverviewTabState extends State<OverviewTab> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          title: const Text("Add Fund"),
+          title: Text(t('add_fund', fallback: 'Add Fund')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -602,7 +605,7 @@ class _OverviewTabState extends State<OverviewTab> {
                   keyboardType: TextInputType.number,
                   style: const TextStyle(fontSize: 14),
                   decoration: InputDecoration(
-                    hintText: "Enter amount",
+                    hintText: t('enter_amount', fallback: 'Enter amount'),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
@@ -630,7 +633,7 @@ class _OverviewTabState extends State<OverviewTab> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel"),
+              child: Text(t('cancel', fallback: 'Cancel')),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -645,7 +648,7 @@ class _OverviewTabState extends State<OverviewTab> {
 
                 if (amount.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Enter amount")),
+                    SnackBar(content: Text(t('enter_amount', fallback: 'Enter amount'))),
                   );
                   return;
                 }
@@ -653,7 +656,7 @@ class _OverviewTabState extends State<OverviewTab> {
                 Navigator.pop(context);
                 _addFund(amount);
               },
-              child: const Text("OK"),
+              child: Text(t('ok', fallback: 'OK')),
             ),
           ],
         );

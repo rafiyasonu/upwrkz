@@ -210,8 +210,8 @@ class _VerifyProfileState extends State<VerifyProfile> {
       var response = await request.send();
       var responseData = await http.Response.fromStream(response);
 
-      debugPrint("📤 Response status: ${response.statusCode}");
-      debugPrint("📤 Response body: ${responseData.body}");
+      // debugPrint("📤 Response status: ${response.statusCode}");
+      // debugPrint("📤 Response body: ${responseData.body}");
 
       if (response.statusCode == 200) {
         final json = jsonDecode(responseData.body);

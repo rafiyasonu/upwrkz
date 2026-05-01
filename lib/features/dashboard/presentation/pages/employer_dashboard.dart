@@ -222,13 +222,13 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       color: Colors.white.withOpacity(0.20),
                       borderRadius: BorderRadius.circular(30),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        Icon(Icons.search, color: Colors.white70),
-                        SizedBox(width: 10),
+                        const Icon(Icons.search, color: Colors.white70),
+                        const SizedBox(width: 10),
                         Text(
-                          "Search Freelancers...",
-                          style: TextStyle(color: Colors.white70, fontSize: 15),
+                          t('search_freelancers_ellipsis', fallback: "Search Freelancers..."),
+                          style: const TextStyle(color: Colors.white70, fontSize: 15),
                         ),
                       ],
                     ),
@@ -251,9 +251,9 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              "Wallet Balance",
-                              style: TextStyle(
+                            Text(
+                              t('wallet_balance', fallback: "Wallet Balance"),
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: Colors.black87,
                                 fontWeight: FontWeight.w500,
@@ -286,9 +286,9 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                             color: const Color(0xFF64BE43), // Green button
                             borderRadius: BorderRadius.circular(30),
                           ),
-                          child: const Text(
-                            "Add Money",
-                            style: TextStyle(
+                          child: Text(
+                            t('add_money', fallback: "Add Money"),
+                            style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,

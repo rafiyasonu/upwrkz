@@ -137,18 +137,22 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
       final memberHeadingValue = widget.memberHeading ?? freelancer?["role"] ?? '';
       final logoValue = widget.logo ?? freelancer?["profileImage"] ?? '';
 
-      Navigator.push(
+      final result = await Navigator.push(
         context,
         smoothRoute(HireFreelancer(
           projectId: projectId.toString(),
           bidId: bidId,
-          projectTitle: '',
+          projectTitle: apiData?["projects"]?["project"]?["project_title"]?.toString() ?? '',
           memberId: memberId,
           memberName: memberNameValue,
           memberHeading: memberHeadingValue,
           logo: logoValue,
         )),
       );
+
+      if (result == true && mounted) {
+        _loadData(); // ✅ Refresh page data instantly
+      }
       return;
     }
 

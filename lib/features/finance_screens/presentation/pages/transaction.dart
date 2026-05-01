@@ -61,12 +61,14 @@ class _TransactionState extends State<Transaction> {
     fetchTransactions();
     _requestPermissions();
   }
+
   Future<void> _initMediaStore() async {
     await MediaStore.ensureInitialized();
 
     // ✅ REQUIRED
     MediaStore.appFolder = "Upwrkz";
   }
+
   // Request permissions on app start
   Future<void> _requestPermissions() async {
     if (Platform.isAndroid) {
@@ -172,13 +174,16 @@ class _TransactionState extends State<Transaction> {
           final videosStatus = await Permission.videos.status;
           final audioStatus = await Permission.audio.status;
 
-          if (!photosStatus.isGranted && !videosStatus.isGranted && !audioStatus.isGranted) {
+          if (!photosStatus.isGranted &&
+              !videosStatus.isGranted &&
+              !audioStatus.isGranted) {
             final result = await [
               Permission.photos,
               Permission.videos,
               Permission.audio,
             ].request();
-            hasPermission = result[Permission.photos]?.isGranted == true ||
+            hasPermission =
+                result[Permission.photos]?.isGranted == true ||
                 result[Permission.videos]?.isGranted == true ||
                 result[Permission.audio]?.isGranted == true;
           } else {
@@ -193,8 +198,14 @@ class _TransactionState extends State<Transaction> {
         if (!hasPermission) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text("Storage permission denied. Cannot download file."),
+              SnackBar(
+                content: Text(
+                  t(
+                    'storage_permission_denied',
+                    fallback:
+                        'Storage permission denied. Cannot download file.',
+                  ),
+                ),
                 backgroundColor: Colors.red,
               ),
             );
@@ -232,7 +243,6 @@ class _TransactionState extends State<Transaction> {
           res["response"] != null &&
           res["response"]["data"] != null &&
           res["response"]["data"]["csv"] != null) {
-
         final csvData = res["response"]["data"]["csv"];
         final fileUrl = csvData["url"];
         final fileName = csvData["file_name"];
@@ -240,9 +250,11 @@ class _TransactionState extends State<Transaction> {
         if (fileUrl != null && fileName != null) {
           // Show downloading message
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               backgroundColor: Colors.green,
-              content: Text("Downloading file..."),
+              content: Text(
+                t('downloading_file', fallback: 'Downloading file...'),
+              ),
               duration: Duration(seconds: 1),
             ),
           );
@@ -260,24 +272,39 @@ class _TransactionState extends State<Transaction> {
             );
           } else if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text("Failed to download CSV file"),
+              SnackBar(
+                content: Text(
+                  t(
+                    'failed_to_download_csv',
+                    fallback: 'Failed to download CSV file',
+                  ),
+                ),
                 backgroundColor: Colors.red,
               ),
             );
           }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Invalid CSV response from server"),
+            SnackBar(
+              content: Text(
+                t(
+                  'invalid_csv_response',
+                  fallback: 'Invalid CSV response from server',
+                ),
+              ),
               backgroundColor: Colors.red,
             ),
           );
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Failed to get CSV data from server"),
+          SnackBar(
+            content: Text(
+              t(
+                'failed_to_get_csv_data',
+                fallback: 'Failed to get CSV data from server',
+              ),
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -287,7 +314,12 @@ class _TransactionState extends State<Transaction> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Error downloading CSV: ${e.toString()}"),
+            content: Text(
+              t(
+                'error_downloading_csv',
+                fallback: 'Error downloading CSV: ${e.toString()}',
+              ),
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -307,7 +339,6 @@ class _TransactionState extends State<Transaction> {
       final response = await http.get(Uri.parse(url));
 
       if (response.statusCode == 200) {
-
         // ✅ Use MediaStore (BEST for Android 10+)
         final result = await MediaStore().saveFile(
           tempFilePath: await _createTempFile(response.bodyBytes, fileName),
@@ -359,6 +390,7 @@ class _TransactionState extends State<Transaction> {
                   ),
                 ),
                 const SizedBox(width: 12),
+
                 /// Title
                 Text(
                   t('transaction_history', fallback: "Transaction History"),
@@ -465,7 +497,10 @@ class _TransactionState extends State<Transaction> {
 
                     // ---------------- SHOW TRANSACTION BUTTON ----------------
                     FullWidthButton(
-                      title: t('show_transaction_history', fallback: "Show Transaction History"),
+                      title: t(
+                        'show_transaction_history',
+                        fallback: "Show Transaction History",
+                      ),
                       onTap: () {
                         setState(() => isLoading = true);
                         fetchTransactions(applyFilter: true);
@@ -479,28 +514,35 @@ class _TransactionState extends State<Transaction> {
                       child: Container(
                         height: 48,
                         decoration: BoxDecoration(
-                          color: isDownloading ? Colors.grey.shade300 : Colors.transparent,
+                          color: isDownloading
+                              ? Colors.grey.shade300
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(40),
-                          border: Border.all(color: AppColors.primary, width: 2),
+                          border: Border.all(
+                            color: AppColors.primary,
+                            width: 2,
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: isDownloading
                             ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-                          ),
-                        )
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    AppColors.primary,
+                                  ),
+                                ),
+                              )
                             : Text(
-                          t('download_csv', fallback: "Download CSV"),
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                                t('download_csv', fallback: "Download CSV"),
+                                style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -550,7 +592,10 @@ class _TransactionState extends State<Transaction> {
                         padding: const EdgeInsets.only(top: 20),
                         child: Center(
                           child: Text(
-                              t('no_transactions_found', fallback: "No transactions found")
+                            t(
+                              'no_transactions_found',
+                              fallback: "No transactions found",
+                            ),
                           ),
                         ),
                       )
@@ -563,13 +608,14 @@ class _TransactionState extends State<Transaction> {
                         separatorBuilder: (_, __) => const SizedBox(height: 15),
                         itemBuilder: (context, index) {
                           final item = transactions[index];
-                          final amount = double.tryParse(item["Amount"].toString()) ?? 0;
+                          final amount =
+                              double.tryParse(item["Amount"].toString()) ?? 0;
                           final isCredit = amount > 0;
 
                           return transactionCard(
                             title: item["description"] ?? "",
                             amountText:
-                            "${isCredit ? t('credit', fallback: "Credit") : t('debit', fallback: "Debit")}: \$${amount.abs().toStringAsFixed(2)}, "
+                                "${isCredit ? t('credit', fallback: "Credit") : t('debit', fallback: "Debit")}: \$${amount.abs().toStringAsFixed(2)}, "
                                 "${t('date', fallback: "Date")}: ${DateFormatter.formatDateTime(item["transaction_date"])}",
                             status: item["status"] == "1"
                                 ? t('success', fallback: "Success")

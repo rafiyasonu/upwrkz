@@ -576,7 +576,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             style: const TextStyle(color: Colors.black87, fontSize: 16),
           ),
         ),
-        body: const Center(child: Text("Failed to load milestone details")),
+        body: Center(child: Text(t('failed_to_load_milestone_details', fallback: 'Failed to load milestone details'))),
       );
     }
 

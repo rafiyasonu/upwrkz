@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../localization/t.dart';
 import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/employer_dashboard.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/freelancer_dashboard.dart';
@@ -121,7 +122,7 @@ Future<List<BottomNavItem>> buildNavItems() async {
       ),
 
       BottomNavItem(
-        label: "Proposals",
+        label: t('proposals', fallback: "Proposals"),
         icon: Icons.code,
           onTap: (context) async {
             await Navigator.push(
@@ -161,7 +162,7 @@ Future<List<BottomNavItem>> buildNavItems() async {
           }
       ),
       BottomNavItem(
-        label: "Jobs",
+        label: t('jobs', fallback: "Jobs"),
         icon: Icons.work_outline,
         onTap: (context) {
           Navigator.push(
@@ -229,7 +230,7 @@ Future<List<BottomNavItem>> buildNavItems() async {
       ),
 
       BottomNavItem(
-        label: "Add Post",
+        label: t('add_post', fallback: "Add Post"),
         icon: Icons.add,
         onTap: (context) async {
           await Navigator.push(
@@ -267,7 +268,7 @@ Future<List<BottomNavItem>> buildNavItems() async {
         },
       ),
       BottomNavItem(
-        label: "Freelancers",
+        label: t('freelancers', fallback: "Freelancers"),
         icon: Icons.people_outline,
         onTap: (context) {
           Navigator.push(

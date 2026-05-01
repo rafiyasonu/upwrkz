@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,6 +32,7 @@ import '../../../features/project_screens_freelancer/presentation/pages/my_propo
 import '../../../features/sidebar_menu_screens/presentation/pages/favorite_jobs.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/reviews.dart';
 import '../../../features/sidebar_menu_screens/presentation/pages/settings.dart';
+import '../../localization/t.dart';
 import '../../routes/smooth_route.dart';
 
 class Sidebar extends StatefulWidget {
@@ -155,6 +157,15 @@ class _SidebarState extends State<Sidebar> {
 
   Future<void> logout(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
+    
+    // 1️⃣ Logout from OneSignal
+    try {
+      OneSignal.logout();
+      debugPrint("🔔 OneSignal logout called");
+    } catch (e) {
+      debugPrint("❌ OneSignal logout error: $e");
+    }
+
     await prefs.remove('member_data');
     await prefs.remove('member_type');
     userSession.isFreelancer.value = false;
@@ -225,7 +236,7 @@ class _SidebarState extends State<Sidebar> {
                           /// DASHBOARD
                           SidebarItem(
                             icon: Icons.dashboard_outlined,
-                            label: "Dashboard",
+                            label: t('dashboard', fallback: 'Dashboard'),
                             isActive: activeMenu == "Dashboard",
                             onTap: () {
                               activeSidebarItem.value = "Dashboard";
@@ -240,7 +251,7 @@ class _SidebarState extends State<Sidebar> {
                           /// MESSAGE
                           SidebarItem(
                             icon: Icons.message_outlined,
-                            label: "Message",
+                            label: t('chats', fallback: 'Chats'),
                             isActive: activeMenu == "Message",
                             onTap: () {
                               activeSidebarItem.value = "Message";
@@ -258,7 +269,7 @@ class _SidebarState extends State<Sidebar> {
                             builder: (_, count, __) {
                               return SidebarItem(
                                 icon: Icons.notifications_none,
-                                label: "Notifications",
+                                label: t('notifications', fallback: 'Notifications'),
                                 badgeCount: count > 0 ? count : null,
                                 isActive: activeMenu == "Notifications",
                                 onTap: () {
@@ -276,7 +287,7 @@ class _SidebarState extends State<Sidebar> {
                           /// FAVORITE
                           SidebarItem(
                             icon: Icons.favorite_border,
-                            label: "Favorite",
+                            label: t('favorite', fallback: 'Favorite'),
                             isActive: activeMenu == "Favorite",
                             onTap: () {
                               activeSidebarItem.value = "Favorite";
@@ -301,7 +312,7 @@ class _SidebarState extends State<Sidebar> {
                           /// FAVORITE
                           SidebarItem(
                             icon: Icons.favorite_border,
-                            label: "Resolutions",
+                            label: t('resolutions', fallback: 'Resolutions'),
                             isActive: activeMenu == "Resolutions",
                             onTap: () {
                               activeSidebarItem.value = "Resolutions";
@@ -319,7 +330,7 @@ class _SidebarState extends State<Sidebar> {
                             builder: (_, count, __) {
                               return SidebarItem(
                                 icon: Icons.star_border,
-                                label: "Reviews",
+                                label: t('reviews', fallback: 'Reviews'),
                                 badgeCount: count > 0 ? count : null,
                                 isActive: activeMenu == "Reviews",
                                 onTap: () {
@@ -337,7 +348,7 @@ class _SidebarState extends State<Sidebar> {
                           /// FINANCE
                           SidebarItem(
                             icon: Icons.bar_chart_outlined,
-                            label: "Finance",
+                            label: t('finance', fallback: 'Finance'),
                             showArrow: true,
                             isExpanded: expandedMenu == "finance",
                             isActive: activeMenu == "Finance",
@@ -372,7 +383,7 @@ class _SidebarState extends State<Sidebar> {
                           /// PROJECTS
                           SidebarItem(
                             icon: Icons.insert_drive_file_outlined,
-                            label: "Projects",
+                            label: t('projects', fallback: 'Projects'),
                             showArrow: true,
                             isExpanded: expandedMenu == "projects",
                             isActive: activeMenu == "Projects",
@@ -431,7 +442,7 @@ class _SidebarState extends State<Sidebar> {
                           /// SETTINGS
                           SidebarItem(
                             icon: Icons.settings,
-                            label: "Settings",
+                            label: t('settings', fallback: 'Settings'),
                             isActive: activeMenu == "Settings",
                             onTap: () {
                               activeSidebarItem.value = "Settings";
