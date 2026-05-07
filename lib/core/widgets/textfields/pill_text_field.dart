@@ -4,6 +4,7 @@ class PillTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
   final bool readOnly;
+  final TextCapitalization textCapitalization;
   final VoidCallback? onTap;
 
   const PillTextField({
@@ -11,6 +12,7 @@ class PillTextField extends StatelessWidget {
     required this.controller,
     required this.hintText,
     this.readOnly = false,
+    this.textCapitalization = TextCapitalization.none,
     this.onTap,
   }) : super(key: key);
 
@@ -28,6 +30,7 @@ class PillTextField extends StatelessWidget {
       child: TextField(
         controller: controller,
         readOnly: readOnly,
+        textCapitalization: textCapitalization,
         onTap: onTap,
         decoration: InputDecoration(
           hintText: hintText,

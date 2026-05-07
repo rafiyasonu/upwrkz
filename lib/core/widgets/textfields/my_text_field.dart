@@ -47,6 +47,7 @@ class MyTextField extends StatelessWidget {
           keyboardType: keyboardType,
           textCapitalization: textCapitalization,
           cursorColor: Colors.grey,
+          cursorHeight: 18,
           onChanged: onChanged,
           inputFormatters: inputFormatters,
           decoration: InputDecoration(
