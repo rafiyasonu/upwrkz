@@ -110,9 +110,18 @@ class _ResetPasswordState extends State<ResetPassword> {
             (route) => false,
       );
     } else {
+      String errorMessage = response?["message"] ?? t('failed_reset_password', fallback: "Failed to reset password");
+
+      // Check if there are specific field errors
+      final errors = response?["response"]?["errors"];
+      if (errors is List && errors.isNotEmpty) {
+        errorMessage = errors.first["message"] ?? errorMessage;
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(response?["message"] ?? t('failed_reset_password', fallback: "Failed to reset password")),
+          backgroundColor: Colors.red,
+          content: Text(errorMessage),
         ),
       );
     }

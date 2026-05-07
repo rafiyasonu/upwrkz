@@ -25,6 +25,8 @@ class DynamicButton extends StatelessWidget {
           backgroundColor: isEnabled
               ? AppColors.primary
               : const Color(0xFFD8262E).withOpacity(0.5),
+          splashFactory: NoSplash.splashFactory,
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
           ),

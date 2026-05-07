@@ -60,8 +60,11 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
 
     setState(() => isLoading = true);
 
+    // ⏳ Wait for 2 seconds to show the loader (UX improvement)
+    await Future.delayed(const Duration(seconds: 2));
+
     // ✅ OTP verified locally (backend will verify on reset)
-    setState(() => isLoading = false);
+    if (mounted) setState(() => isLoading = false);
 
     Navigator.push(
       context,
@@ -156,7 +159,7 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
                 child: Text(
                   t('enter_otp_description', fallback: "Enter the 4-digit code sent to your email"),
                   style: const TextStyle(
-                    color: AppColors.textColor,
+                    color: AppColors.primary,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
