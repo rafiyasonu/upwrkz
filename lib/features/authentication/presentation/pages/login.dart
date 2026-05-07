@@ -494,10 +494,15 @@ class _LoginState extends State<Login> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: _navigateToForgotPassword,
+                    style: TextButton.styleFrom(
+                      splashFactory: NoSplash.splashFactory,
+                      foregroundColor: AppColors.textColor,
+                    ).copyWith(
+                      overlayColor: WidgetStateProperty.all(Colors.transparent),
+                    ),
                     child: Text(
                       t('forgot_password', fallback: "Forgot Password"),
                       style: const TextStyle(
-                        color: AppColors.textColor,
                         fontWeight: FontWeight.w500,
                         fontSize: 13,
                       ),
