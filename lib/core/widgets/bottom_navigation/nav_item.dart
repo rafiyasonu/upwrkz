@@ -14,6 +14,7 @@ import 'package:upwrkz/features/project_screens_freelancer/presentation/pages/my
 import '../../routes/smooth_route.dart';
 import '../bottom_sheets/show_profile_sheet.dart';
 import 'bottom_navigation bar.dart';
+export 'bottom_navigation bar.dart';
 
 Future<List<BottomNavItem>> buildNavItems() async {
   final prefs = await SharedPreferences.getInstance();

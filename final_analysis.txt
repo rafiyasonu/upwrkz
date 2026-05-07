@@ -1,0 +1,10 @@
+Analyzing employer_dashboard.dart...                            
+
+   info - Parameter 'key' could be a super parameter - lib\features\dashboard\presentation\pages\employer_dashboard.dart:22:9 - use_super_parameters
+   info - Don't invoke 'print' in production code - lib\features\dashboard\presentation\pages\employer_dashboard.dart:101:7 - avoid_print
+   info - Unnecessary braces in a string interpolation - lib\features\dashboard\presentation\pages\employer_dashboard.dart:285:34 - unnecessary_brace_in_string_interps
+   info - Unnecessary use of 'toList' in a spread - lib\features\dashboard\presentation\pages\employer_dashboard.dart:413:28 - unnecessary_to_list_in_spreads
+warning - The declaration '_infoCard' isn't referenced - lib\features\dashboard\presentation\pages\employer_dashboard.dart:616:10 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\dashboard\presentation\pages\employer_dashboard.dart:629:33 - deprecated_member_use
+   info - Don't invoke 'print' in production code - lib\features\dashboard\presentation\pages\employer_dashboard.dart:969:17 - avoid_print
+

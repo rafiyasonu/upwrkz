@@ -19,7 +19,7 @@ import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class EmployerDashboard extends StatefulWidget {
   final String? contractId;
-  const EmployerDashboard({Key? key, this.isHourly, this.contractId,}) : super(key: key);
+  const EmployerDashboard({super.key, this.isHourly, this.contractId,});
   final bool? isHourly;
   @override
   State<EmployerDashboard> createState() => _EmployerDashboardState();
@@ -29,7 +29,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     with SingleTickerProviderStateMixin {
 
   int selectedIndex = 0;
-  late List<BottomNavItem> navItems;
+  List<BottomNavItem> navItems = [];
   bool get isHourly => widget.isHourly ?? false;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -48,8 +48,17 @@ class _EmployerDashboardState extends State<EmployerDashboard>
   @override
   void initState() {
     super.initState();
-    navItems = buildNavItems();
+    _initNavItems();
     fetchDashboard();
+  }
+
+  Future<void> _initNavItems() async {
+    final items = await buildNavItems();
+    if (mounted) {
+      setState(() {
+        navItems = items;
+      });
+    }
   }
 
   Future<void> fetchDashboard() async {
@@ -89,7 +98,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
         setState(() => isLoading = false);
       }
     } catch (e) {
-      print("❌ Employer Dashboard error: $e");
+      debugPrint("❌ Employer Dashboard error: $e");
       if (mounted) setState(() => isLoading = false);
     }
   }
@@ -101,6 +110,17 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       key: _scaffoldKey,
       backgroundColor: AppColors.backgroundColor,
       drawer: const Sidebar(),
+      bottomNavigationBar: navItems.isEmpty
+          ? null
+          : AppBottomNavigationBar(
+        selectedIndex: selectedIndex,
+        items: navItems,
+        onItemSelected: (index) {
+          setState(() {
+            selectedIndex = index;
+          });
+        },
+      ),
 
       body: Column(
         children: [
@@ -128,7 +148,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       child: Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.20),
+                          color: Colors.white.withValues(alpha: 0.20),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -146,7 +166,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            t('hi', fallback: "Hi, $memberName 👋"),
+                            "${t('hi', fallback: "Hi")}, $memberName 👋",
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 13,
@@ -178,7 +198,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.20),
+                              color: Colors.white.withValues(alpha: 0.20),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
@@ -220,7 +240,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                     height: 46,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.20),
+                      color: Colors.white.withValues(alpha: 0.20),
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: Row(
@@ -262,7 +282,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              "\$${walletBalance}",
+                              "\$$walletBalance",
                               style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
@@ -390,7 +410,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                               );
                             },
                           );
-                        }).toList(),
+                        }),
                         const SizedBox(height: 30),
                         // Column(
                         //   mainAxisSize: MainAxisSize.min,
@@ -465,7 +485,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(blurRadius: 6, color: Colors.black.withOpacity(0.05)),
+          BoxShadow(blurRadius: 6, color: Colors.black.withValues(alpha: 0.05)),
         ],
       ),
       child: Row(
@@ -593,56 +613,6 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     );
   }
 
-  Widget _infoCard({
-    required String imagePath,   // <-- replaced IconData with imagePath
-    required String title,
-    required String amount,
-  }) {
-    return Container(
-      width: 120,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 10,
-            spreadRadius: 1,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Image.asset(
-            imagePath,
-            height: 28,
-            width: 28,
-            fit: BoxFit.contain,
-          ),
-          const SizedBox(height: 5),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            amount,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 17,
-              color: Colors.black,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
   Widget _statsGrid() {
     if (stats == null) return const SizedBox();
 
@@ -790,7 +760,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     String reviewCount = proposal["no_of_reviews"]?.toString() ?? "0";
 
     // Get success rate
-    String successRate = proposal["success_rate"]?.toString() ?? "0";
+    // String successRate = proposal["success_rate"]?.toString() ?? "0";
 
     return Container(
       width: 260,
@@ -800,7 +770,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -936,7 +906,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
           Container(
             height: 38,
             decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.08),
+              color: Colors.green.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(30),
               border: Border.all(color: Colors.green),
             ),
@@ -946,7 +916,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
               onTap: () {
                 String bidId = proposal["bid_id"]?.toString() ?? "";
 
-                print("🟢 Bid ID: $bidId");
+                debugPrint("🟢 Bid ID: $bidId");
                 Navigator.push(
                     context,
                     smoothRoute(ApplicationDetailsScreen(
@@ -1026,7 +996,7 @@ class EmployerContractCard extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               blurRadius: 6,
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
             ),
           ],
         ),
