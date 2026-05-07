@@ -43,7 +43,10 @@ class _LoginState extends State<ForgotPassword> {
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(t("OTP sent to your email"))));
+      ).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.primary,
+          content: Text(t("OTP sent to your email"))));
 
       // 🔜 NEXT STEP (recommended):
       // Navigate to OTP verification screen for password reset
@@ -72,7 +75,8 @@ class _LoginState extends State<ForgotPassword> {
   }
 
   bool _isValidEmail(String email) {
-    return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
+    return RegExp(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
+        .hasMatch(email);
   }
 
   void _validateForm() {
@@ -166,7 +170,8 @@ class _LoginState extends State<ForgotPassword> {
 
               // Login Button
               DynamicButton(
-                text: isLoading ? "Submitting..." : "Submit",
+                text: "Submit",
+                isLoading: isLoading,
                 isEnabled: isButtonEnabled && !isLoading,
                 onPressed: _forgotPassword,
               ),

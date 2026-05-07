@@ -98,7 +98,9 @@ class _ResetPasswordState extends State<ResetPassword> {
 
     if (response != null && response["status"] == 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('password_reset_success', fallback: "Password reset successfully"))),
+        SnackBar(
+           backgroundColor: AppColors.primary,
+          content: Text(t('password_reset_success', fallback: "Password reset successfully"))),
       );
 
       // 🔁 Navigate to Login screen
@@ -174,9 +176,8 @@ class _ResetPasswordState extends State<ResetPassword> {
               const SizedBox(height: 30),
 
               DynamicButton(
-                text: isLoading
-                    ? t('verifying', fallback: "Verifying...")
-                    : t('reset_password', fallback: "Reset Password"),
+                text: t('reset_password', fallback: "Reset Password"),
+                isLoading: isLoading,
                 isEnabled: isButtonEnabled && !isLoading,
                 onPressed: _resetPassword,
               ),

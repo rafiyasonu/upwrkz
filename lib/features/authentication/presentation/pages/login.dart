@@ -508,9 +508,8 @@ class _LoginState extends State<Login> {
                 const SizedBox(height: 12),
 
                 DynamicButton(
-                  text: isLoading
-                      ? t('please_wait', fallback: "Please wait...")
-                      : t('login', fallback: "Login"),
+                  text: t('login', fallback: "Login"),
+                  isLoading: isLoading,
                   isEnabled: !isLoading && isButtonEnabled,
                   onPressed: _login,
                 ),

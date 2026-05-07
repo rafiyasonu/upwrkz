@@ -343,7 +343,8 @@ class _SignupState extends State<Signup> {
                 const SizedBox(height: 30),
 
                 DynamicButton(
-                  text: isLoading ? t('creating', fallback: "Creating...") : t('get_otp', fallback: "Get OTP"),
+                  text: t('get_otp', fallback: "Get OTP"),
+                  isLoading: isLoading,
                   isEnabled: isButtonEnabled && !isLoading,
                   onPressed: _createAccount,
                 ),

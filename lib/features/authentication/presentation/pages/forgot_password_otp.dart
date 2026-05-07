@@ -47,7 +47,7 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
   }
 
   Future<void> _verifyOtp() async {
-    if (!isButtonEnabled || isLoading) return;
+    if (isLoading) return;
 
     final otp = _getOtp();
 
@@ -76,11 +76,16 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
   }
 
   void _validateOtp() {
+    final isComplete = otpControllers.every(
+      (controller) => controller.text.isNotEmpty,
+    );
     setState(() {
-      isButtonEnabled = otpControllers.every(
-            (controller) => controller.text.isNotEmpty,
-      );
+      isButtonEnabled = isComplete;
     });
+
+    if (isComplete) {
+      _verifyOtp();
+    }
   }
 
   @override
@@ -165,9 +170,8 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
               const SizedBox(height: 30),
 
               DynamicButton(
-                text: isLoading
-                    ? t('verifying', fallback: "Verifying...")
-                    : t('verify_otp', fallback: "Verify OTP"),
+                text: t('verify_otp', fallback: "Verify OTP"),
+                isLoading: isLoading,
                 isEnabled: isButtonEnabled && !isLoading,
                 onPressed: _verifyOtp,
               ),
