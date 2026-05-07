@@ -39,6 +39,7 @@ class _SignupState extends State<Signup> {
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _countryOverlayEntry;
   bool _isDropdownOpen = false;
+  BuildContext? _countryFieldContext;
 
   List<Map<String, dynamic>> filteredCountries = [];
 
@@ -531,11 +532,13 @@ class _SignupState extends State<Signup> {
 
   Widget countryDropdown() {
     if (isCountryLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
 
     return Builder(
-      builder: (fieldContext) => CompositedTransformTarget(
+      builder: (fieldContext) {
+        _countryFieldContext = fieldContext; // always up-to-date reference
+        return CompositedTransformTarget(
         link: _layerLink,
         child: TextField(
           controller: selectedCountryController,
@@ -543,6 +546,7 @@ class _SignupState extends State<Signup> {
           readOnly: false,
           cursorHeight: 18,
           cursorColor: Colors.grey,
+          scrollPadding: const EdgeInsets.only(bottom: 300),
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.public, color: Colors.grey, size: 18),
             suffixIcon: const Icon(
@@ -586,8 +590,9 @@ class _SignupState extends State<Signup> {
             }
           },
         ),
-      ),
-    );
+      );
+    },
+  );
   }
 
   void _filterCountries(String query) {
@@ -621,8 +626,26 @@ class _SignupState extends State<Signup> {
     }
 
     _countryOverlayEntry = OverlayEntry(
-      builder: (context) => Stack(
-        children: [
+      builder: (overlayContext) {
+        const dropdownHeight = 270.0;
+        final keyboardHeight = MediaQuery.of(overlayContext).viewInsets.bottom;
+        final screenHeight = MediaQuery.of(overlayContext).size.height;
+
+        // Compute vertical offset dynamically (accounts for keyboard)
+        double verticalOffset = size.height + 6;
+        final fieldBox = _countryFieldContext?.findRenderObject() as RenderBox?;
+        if (fieldBox != null && fieldBox.attached) {
+          final currentPos = fieldBox.localToGlobal(Offset.zero);
+          final fieldBottom = currentPos.dy + fieldBox.size.height;
+          final dropdownBottom = fieldBottom + 6 + dropdownHeight;
+          final availableBottom = screenHeight - keyboardHeight - 8;
+          if (dropdownBottom > availableBottom) {
+            verticalOffset = size.height + 6 - (dropdownBottom - availableBottom);
+          }
+        }
+
+        return Stack(
+          children: [
           // Transparent barrier to detect outside taps
           Positioned.fill(
             child: GestureDetector(
@@ -636,7 +659,7 @@ class _SignupState extends State<Signup> {
             child: CompositedTransformFollower(
               link: _layerLink,
               showWhenUnlinked: false,
-              offset: Offset(0, size.height + 6),
+              offset: Offset(0, verticalOffset),
               child: Material(
                 elevation: 4,
                 borderRadius: BorderRadius.circular(12),
@@ -693,8 +716,9 @@ class _SignupState extends State<Signup> {
               ),
             ),
           ),
-        ],
-      ),
+          ],
+        );
+      },
     );
 
     Overlay.of(context).insert(_countryOverlayEntry!);
