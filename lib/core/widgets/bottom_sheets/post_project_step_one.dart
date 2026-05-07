@@ -48,7 +48,8 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
 
   File? selectedFile;
   bool isUploading = false;
-  String? attachmentOriginalName;
+  String? attachmentOriginalName; // JSON STRING
+  String? attachmentDisplayName; // UI NAME
 
   @override
   void initState() {
@@ -57,6 +58,7 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
     titleController.text = widget.title;
     descriptionController.text = widget.description;
     attachmentOriginalName = widget.attachmentOriginalName;
+    attachmentDisplayName = widget.attachmentOriginalName; // Initially same, updated after upload
 
     _loadProjectOptions();
   }
@@ -111,10 +113,16 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
       },
     );
 
+    setState(() => isUploading = false);
+
     if (response != null && response["status"] == 1) {
+      final uploadData = response["response"]["upload_response"];
       setState(() {
-        attachmentOriginalName =
-        response["response"]["upload_response"]["original_name"];
+        final String fileName = uploadData["file_name"] ?? "";
+        final String originalName = uploadData["original_name"] ?? "";
+        
+        attachmentOriginalName = '{"file_name":"$fileName","original_name":"$originalName"}';
+        attachmentDisplayName = originalName;
       });
     }
   }
@@ -241,12 +249,20 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
                           ),
                           const SizedBox(height: 1),
                           Text(
-                            attachmentOriginalName ?? "Upload File",
+                            attachmentDisplayName ?? "Upload File",
                             style: const TextStyle(
                               fontSize: 12,
                               color: Color(0xFF9E9E9E),
                             ),
                           ),
+                          if (attachmentDisplayName == null)
+                            const Text(
+                              "Max size: 2MB",
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Color(0xFFBDBDBD),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -256,6 +272,12 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
                         height: 18,
                         width: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else if (attachmentDisplayName != null)
+                      const Icon(
+                        Icons.check_circle,
+                        color: Colors.green,
+                        size: 20,
                       ),
                   ],
                 ),

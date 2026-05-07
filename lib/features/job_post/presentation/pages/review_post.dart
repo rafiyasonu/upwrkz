@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 
@@ -503,6 +504,7 @@ class _ReviewPostState extends State<ReviewPost> {
           padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
           child: FullWidthButton(
             title: t('post_this_job', fallback: "Post this Job"),
+            isLoading: isPosting,
             onTap: isPosting ? null : _createProject,
           ),
         )
@@ -580,6 +582,18 @@ class _ReviewPostState extends State<ReviewPost> {
         ],
       ),
     );
+  }
+
+  String _getAttachmentDisplayName(String value) {
+    if (value.startsWith('{')) {
+      try {
+        final data = jsonDecode(value);
+        return data["original_name"] ?? value;
+      } catch (e) {
+        return value;
+      }
+    }
+    return value;
   }
 
   Widget buildProjectDetailsCard() {
@@ -701,7 +715,7 @@ class _ReviewPostState extends State<ReviewPost> {
                   const Icon(Icons.insert_drive_file, size: 16),
                   const SizedBox(width: 6),
                   Text(
-                    attachmentOriginalName!,
+                    _getAttachmentDisplayName(attachmentOriginalName!),
                     style: const TextStyle(fontSize: 13),
                   ),
                 ],

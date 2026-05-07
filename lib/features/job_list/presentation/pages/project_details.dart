@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/job_list/data/models/job_model.dart';
@@ -68,6 +69,14 @@ class _JobDetailsState extends State<JobDetails> {
 
   @override
   Widget build(BuildContext context) {
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light, // For iOS
+      ),
+    );
+
     return Scaffold(
       backgroundColor:  Color(0xFFF6F4F1),
 
@@ -220,14 +229,17 @@ class _JobDetailsState extends State<JobDetails> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          _statChip(details!.projectType),
-                          const SizedBox(width: 6),
-                          _statChip("${details!.freelancers} ${t('freelancer', fallback: "Freelancer")}"),
-                          const SizedBox(width: 6),
-                          _statChip("${details!.totalProposal.toString()} ${t('proposal', fallback: "Proposal")}"),
-                        ],
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _statChip(details!.projectType),
+                            const SizedBox(width: 6),
+                            _statChip("${details!.freelancers} ${t('freelancer', fallback: "Freelancer")}"),
+                            const SizedBox(width: 6),
+                            _statChip("${details!.totalProposal.toString()} ${t('proposal', fallback: "Proposal")}"),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 15),
                       _InfoRow(

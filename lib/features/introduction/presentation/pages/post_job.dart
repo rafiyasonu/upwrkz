@@ -59,7 +59,7 @@ class PostJob extends StatelessWidget {
               /// Title
               RichText(
                 text: TextSpan(
-                  text: t('post_a', fallback: "Post A "),
+                  text: t('post_a', fallback: "Post a "),
                   style: const TextStyle(
                     color: Colors.black,
                     fontSize: 28,
@@ -67,7 +67,7 @@ class PostJob extends StatelessWidget {
                   ),
                   children: [
                     TextSpan(
-                      text: t('job', fallback: "Job!"),
+                      text: t('jobs', fallback: "Job!"),
                       style: const TextStyle(
                         color: Color(0xFF5DBB63),
                         fontWeight: FontWeight.bold,

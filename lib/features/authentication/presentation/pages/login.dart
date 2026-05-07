@@ -64,7 +64,10 @@ class _LoginState extends State<Login> {
       // Password validation - only show error if field is not empty but invalid
       if (passwordController.text.isNotEmpty &&
           !_isValidPassword(passwordController.text)) {
-        passwordError = t('password_min_length', fallback: "Minimum 6 letters or numbers");
+        passwordError = t(
+          'password_min_length',
+          fallback: "Minimum 6 letters or numbers",
+        );
       } else {
         passwordError = null;
       }
@@ -72,9 +75,9 @@ class _LoginState extends State<Login> {
       // Button is enabled only if both fields are non-empty AND valid
       isButtonEnabled =
           emailController.text.isNotEmpty &&
-              passwordController.text.isNotEmpty &&
-              _isValidEmail(emailController.text) &&
-              _isValidPassword(passwordController.text);
+          passwordController.text.isNotEmpty &&
+          _isValidEmail(emailController.text) &&
+          _isValidPassword(passwordController.text);
     });
   }
 
@@ -163,10 +166,14 @@ class _LoginState extends State<Login> {
           debugPrint("❌ Pusher Error: $message");
         },
         onMemberAdded: (channelName, member) {
-          debugPrint("👥 [Presence] Member Joined: ${member.userInfo} on $channelName");
+          debugPrint(
+            "👥 [Presence] Member Joined: ${member.userInfo} on $channelName",
+          );
         },
         onMemberRemoved: (channelName, member) {
-          debugPrint("👥 [Presence] Member Left: ${member.userInfo} on $channelName");
+          debugPrint(
+            "👥 [Presence] Member Left: ${member.userInfo} on $channelName",
+          );
         },
         onSubscriptionSucceeded: (channelName, data) {
           debugPrint("✅ Subscribed to $channelName");
@@ -262,7 +269,12 @@ class _LoginState extends State<Login> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(t('new_message', fallback: 'New message: ${data['message'] ?? ''}')),
+                content: Text(
+                  t(
+                    'new_message',
+                    fallback: 'New message: ${data['message'] ?? ''}',
+                  ),
+                ),
                 backgroundColor: Colors.blue,
                 duration: const Duration(seconds: 3),
                 behavior: SnackBarBehavior.floating,
@@ -284,7 +296,12 @@ class _LoginState extends State<Login> {
 
   void _login() async {
     if (!isButtonEnabled) {
-      _showError(t('please_enter_valid_credentials', fallback: "Please enter valid email and password"));
+      _showError(
+        t(
+          'please_enter_valid_credentials',
+          fallback: "Please enter valid email and password",
+        ),
+      );
       return;
     }
 
@@ -347,12 +364,17 @@ class _LoginState extends State<Login> {
           );
         }
       } else {
-        _showError(response?["message"] ?? t('invalid_credentials', fallback: "Invalid email or password"));
+        _showError(
+          response?["message"] ??
+              t('invalid_credentials', fallback: "Invalid email or password"),
+        );
         setState(() => isLoading = false);
       }
     } catch (e) {
       setState(() => isLoading = false);
-      _showError(t('error_occurred', fallback: "An error occurred. Please try again."));
+      _showError(
+        t('error_occurred', fallback: "An error occurred. Please try again."),
+      );
       debugPrint("❌ Login error: $e");
     }
   }
@@ -423,7 +445,11 @@ class _LoginState extends State<Login> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Text(
-                    t('login_description', fallback: "Enter your email and password to securely access and manage your account."),
+                    t(
+                      'login_description',
+                      fallback:
+                          "Enter your email and password to securely access and manage your account.",
+                    ),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: AppColors.textColor,
@@ -503,11 +529,18 @@ class _LoginState extends State<Login> {
                     ),
                     GestureDetector(
                       onTap: _navigateToSignUp,
-                      child: Text(
-                        t('sign_up_now', fallback: "Sign up now"),
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 4,
+                        ),
+                        child: Text(
+                          t('sign_up_now', fallback: "Sign up now"),
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),

@@ -4,6 +4,7 @@ import 'package:upwrkz/core/localization/t.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/sidebar_state.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
+import '../../../../core/session/session.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -61,9 +62,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
         method: "GET",
         api: "/user/notification",
         data: {
-          "page": pageToLoad.toString(), // ✅ REQUIRED
-          "member_id": "1", // Add member_id if needed
-          "originatesoft_lang": "en", // Add language parameter
+          "page": pageToLoad.toString(),
+          "member_id": userSession.memberId ?? "",
+          "originatesoft_lang": "en",
         },
       );
 

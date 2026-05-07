@@ -199,12 +199,13 @@ class _AddEducationState extends State<AddEducation> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF6F4F1),
-      resizeToAvoidBottomInset: false,
+      backgroundColor: const Color(0xFFF6F4F1),
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               /// TOP BAR
               Row(
@@ -214,7 +215,9 @@ class _AddEducationState extends State<AddEducation> {
                     onPressed: () => Navigator.pop(context),
                   ),
                   Text(
-                    isEdit ? t('edit_education', fallback: "Edit Education") : t('add_education', fallback: "Add Education"),
+                    isEdit
+                        ? t('edit_education', fallback: "Edit Education")
+                        : t('add_education', fallback: "Add Education"),
                     style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
@@ -223,115 +226,127 @@ class _AddEducationState extends State<AddEducation> {
                 ],
               ),
               const SizedBox(height: 24),
-
-              // ---- School TextField with validation ----
-              OnboardingTextField(
-                controller: schoolController,
-                label: t('school_college', fallback: "School / College"),
-                isError: _hasSubmitted && !_isSchoolValid,
-                onChanged: (value) => _validateField('school'),
-              ),
-              const SizedBox(height: 15),
-
-              // ---- Degree TextField (Optional) ----
-              OnboardingTextField(
-                controller: degreeController,
-                label: t('degree', fallback: "Degree"),
-              ),
-              const SizedBox(height: 14),
-
-              Row(
-                children: [
-                  // -------- Start Year with validation --------
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 4, bottom: 4),
-                          child: Text(
-                            t('start_year', fallback: "Start Year"),
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: (_hasSubmitted && !_isStartYearValid)
-                                  ? Colors.red
-                                  : Colors.black87,
-                              fontSize: 12,
+ 
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      // ---- School TextField with validation ----
+                      OnboardingTextField(
+                        controller: schoolController,
+                        label: t('school_college', fallback: "School / College"),
+                        isError: _hasSubmitted && !_isSchoolValid,
+                        onChanged: (value) => _validateField('school'),
+                      ),
+                      const SizedBox(height: 15),
+ 
+                      // ---- Degree TextField (Optional) ----
+                      OnboardingTextField(
+                        controller: degreeController,
+                        label: t('degree', fallback: "Degree"),
+                      ),
+                      const SizedBox(height: 14),
+ 
+                      Row(
+                        children: [
+                          // -------- Start Year with validation --------
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.only(left: 4, bottom: 4),
+                                  child: Text(
+                                    t('start_year', fallback: "Start Year"),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black87,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                                OnboardingHalfDropdown(
+                                  value: startYear,
+                                  items: years,
+                                  onChanged: (value) {
+                                    setState(() => startYear = value);
+                                    _validateField('startYear');
+                                  },
+                                  isError: _hasSubmitted && !_isStartYearValid,
+                                  height: 48,
+                                  borderRadius: 13,
+                                  borderColor: Colors.black12,
+                                  iconColor: Colors.grey,
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        OnboardingHalfDropdown(
-                          value: startYear,
-                          items: years,
-                          onChanged: (value) {
-                            setState(() => startYear = value);
-                            _validateField('startYear');
-                          },
-                          isError: _hasSubmitted && !_isStartYearValid,
-                          height: 48,
-                          borderRadius: 13,
-                          borderColor: Colors.black12,
-                          iconColor: Colors.grey,
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  // -------- End Year with validation --------
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 4, bottom: 4),
-                          child: Text(
-                            t('end_year', fallback: "End Year"),
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: (_hasSubmitted && !_isEndYearValid)
-                                  ? Colors.red
-                                  : Colors.black87,
-                              fontSize: 12,
+ 
+                          const SizedBox(width: 12),
+ 
+                          // -------- End Year with validation --------
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.only(left: 4, bottom: 4),
+                                  child: Text(
+                                    t('end_year', fallback: "End Year"),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black87,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                                OnboardingHalfDropdown(
+                                  value: endYear,
+                                  items: years,
+                                  onChanged: (value) {
+                                    setState(() => endYear = value);
+                                    _validateField('endYear');
+                                  },
+                                  isError: _hasSubmitted && !_isEndYearValid,
+                                  height: 48,
+                                  borderRadius: 13,
+                                  borderColor: Colors.black12,
+                                  iconColor: Colors.grey,
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        OnboardingHalfDropdown(
-                          value: endYear,
-                          items: years,
-                          onChanged: (value) {
-                            setState(() => endYear = value);
-                            _validateField('endYear');
-                          },
-                          isError: _hasSubmitted && !_isEndYearValid,
-                          height: 48,
-                          borderRadius: 13,
-                          borderColor: Colors.black12,
-                          iconColor: Colors.grey,
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                      const SizedBox(height: 15),
+ 
+                      OnboardingTextField(
+                        controller: areaController,
+                        label: t('area_of_study_optional',
+                            fallback: "Area of study (Optional)"),
+                      ),
+                      const SizedBox(height: 15),
+ 
+                      PillDescriptionField(
+                        controller: descriptionController,
+                        hintText: t('description_optional',
+                            fallback: "Description (Optional)"),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 15),
-
-              OnboardingTextField(
-                controller: areaController,
-                label: t('area_of_study_optional', fallback: "Area of study (Optional)"),
-              ),
-              const SizedBox(height: 15),
-
-              PillDescriptionField(
-                controller: descriptionController,
-                hintText: t('description_optional', fallback: "Description (Optional)"),
-              ),
-              const Spacer(),
-
-              FullWidthButton(
-                title: isSaving ? t('saving', fallback: "Saving...") : t('save', fallback: "Save"),
-                onTap: isSaving ? null : _saveEducationAndContinue,
+ 
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: FullWidthButton(
+                  title: t('save', fallback: "Save"),
+                  isLoading: isSaving,
+                  onTap: isSaving ? null : _saveEducationAndContinue,
+                ),
               ),
             ],
           ),

@@ -19,50 +19,76 @@ class BaseNavScreen extends StatefulWidget {
 
 class _BaseNavScreenState extends State<BaseNavScreen> {
   late int _selectedIndex;
+  Future<List<BottomNavItem>>? _navItemsFuture;
+  bool? _lastIsFreelancer;
 
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex;
+    _initNavItems();
+    userSession.isFreelancer.addListener(_initNavItems);
+  }
+
+  void _initNavItems() {
+    final currentIsFreelancer = userSession.isFreelancer.value;
+    if (_lastIsFreelancer == currentIsFreelancer && _navItemsFuture != null) {
+      return;
+    }
+    _lastIsFreelancer = currentIsFreelancer;
+
+    if (mounted) {
+      setState(() {
+        _navItemsFuture = buildNavItems();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    userSession.isFreelancer.removeListener(_initNavItems);
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: userSession.isFreelancer,
-      builder: (context, isFreelancer, _) {
-        return FutureBuilder<List<BottomNavItem>>(
-          future: buildNavItems(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
-              );
-            }
+    return FutureBuilder<List<BottomNavItem>>(
+      future: _navItemsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            snapshot.data == null) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-            if (snapshot.hasError) {
-              return Scaffold(
-                body: Center(
-                  child: Text(t('Error: ${snapshot.error}')),
-                ),
-              );
-            }
+        if (snapshot.hasError) {
+          return Scaffold(
+            body: Center(
+              child: Text(t('Error: ${snapshot.error}')),
+            ),
+          );
+        }
 
-            final navItems = snapshot.data!;
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-            return Scaffold(
-              body: navItems[_selectedIndex].screen,
-              bottomNavigationBar: AppBottomNavigationBar(
-                selectedIndex: _selectedIndex,
-                items: navItems,
-                onItemSelected: (index) {
-                  setState(() {
-                    _selectedIndex = index;
-                  });
-                },
-              ),
-            );
-          },
+        final navItems = snapshot.data!;
+
+        return Scaffold(
+          body: navItems[_selectedIndex].screen,
+          bottomNavigationBar: AppBottomNavigationBar(
+            selectedIndex: _selectedIndex,
+            items: navItems,
+            onItemSelected: (index) {
+              setState(() {
+                _selectedIndex = index;
+              });
+            },
+          ),
         );
       },
     );

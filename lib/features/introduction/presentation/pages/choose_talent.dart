@@ -83,7 +83,7 @@ class ChooseTalent extends StatelessWidget {
                   ),
                   children: [
                     TextSpan(
-                      text: t('talent', fallback: "Talent"),
+                      text: t('talentt', fallback: "Talent"),
                       style: const TextStyle(
                         color: Color(0xFF5DBB63),
                         fontWeight: FontWeight.bold,
@@ -97,7 +97,11 @@ class ChooseTalent extends StatelessWidget {
 
               /// Description
               Text(
-                t('choose_talent_description', fallback: "Hire the most efficient candidate; get the job done on project or hourly basis. Once it's over, make secure & hassle-free payments."),
+                t(
+                  'choose_talent_description',
+                  fallback:
+                      "Hire the most efficient candidate; get the job done on project or hourly basis. Once it's over, make secure & hassle-free payments.",
+                ),
                 style: const TextStyle(
                   fontSize: 15,
                   color: Colors.black87,
@@ -112,11 +116,11 @@ class ChooseTalent extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      _dot(active: false),
+                      const SizedBox(width: 6),
+                      _dot(active: false),
+                      const SizedBox(width: 6),
                       _dot(active: true),
-                      const SizedBox(width: 6),
-                      _dot(active: false),
-                      const SizedBox(width: 6),
-                      _dot(active: false),
                     ],
                   ),
                   const Spacer(),
@@ -128,7 +132,7 @@ class ChooseTalent extends StatelessWidget {
                       Navigator.pushAndRemoveUntil(
                         context,
                         smoothRoute(const Login()),
-                            (route) => false,
+                        (route) => false,
                       );
                     },
                   ),

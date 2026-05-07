@@ -134,7 +134,7 @@ class _EducationState extends State<Education> {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF64BE43),
+                          color: Colors.grey,
                         ),
                       ),
                     ),
@@ -270,7 +270,7 @@ class _EducationState extends State<Education> {
                   padding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: Colors.grey.shade300),
                   ),

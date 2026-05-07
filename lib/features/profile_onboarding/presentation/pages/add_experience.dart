@@ -27,11 +27,12 @@ class AddExperience extends StatefulWidget {
   State<AddExperience> createState() => _AddExperienceState();
 }
 
-class _AddExperienceState extends State<AddExperience>{
+class _AddExperienceState extends State<AddExperience> {
   final TextEditingController jobtitleController = TextEditingController();
   final TextEditingController companynameController = TextEditingController();
   final TextEditingController locationController = TextEditingController();
-  final TextEditingController selectedCountryController = TextEditingController();
+  final TextEditingController selectedCountryController =
+      TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   bool isCountryLoading = true;
   final FocusNode countryFocusNode = FocusNode();
@@ -102,13 +103,12 @@ class _AddExperienceState extends State<AddExperience>{
     "Sep",
     "Oct",
     "Nov",
-    "Dec"
+    "Dec",
   ];
 
   final List<String> years = [
     "Year",
-    ...List.generate(2026 - 1980 + 1,
-            (index) => (2026 - index).toString()),
+    ...List.generate(2026 - 1980 + 1, (index) => (2026 - index).toString()),
   ];
 
   Map<String, dynamic> _buildExperiencePayload() {
@@ -127,8 +127,7 @@ class _AddExperienceState extends State<AddExperience>{
         "tomonth": endMonth != null && endMonth != "Month"
             ? _monthToNumber(endMonth!)
             : null,
-      if (!currentlyWorking)
-        "toyear": endYear != "Year" ? endYear : null,
+      if (!currentlyWorking) "toyear": endYear != "Year" ? endYear : null,
       "description": descriptionController.text.trim(),
     }..removeWhere((key, value) => value == null || value == "");
   }
@@ -155,15 +154,12 @@ class _AddExperienceState extends State<AddExperience>{
         method: "POST",
         api: "/user/save_profile",
         data: payload,
-        extraQuery: {
-          "for": "employment",
-        },
+        extraQuery: {"for": "employment"},
       );
 
       if (response != null &&
           response["status"] == 1 &&
           response["response"]?["data"] != null) {
-
         final experienceId = response["response"]["data"]["id"];
 
         final newExperience = Map<String, dynamic>.from(payload);
@@ -178,13 +174,14 @@ class _AddExperienceState extends State<AddExperience>{
         } else if (rawExperience is Map<String, dynamic>) {
           widget.profileData["experience"] = [rawExperience];
         } else if (rawExperience is List) {
-          widget.profileData["experience"] =
-          List<Map<String, dynamic>>.from(rawExperience);
+          widget.profileData["experience"] = List<Map<String, dynamic>>.from(
+            rawExperience,
+          );
         }
 
         if (isEdit) {
           final index = widget.profileData["experience"].indexWhere(
-                (e) => e["id"].toString() == exp?['id'].toString(),
+            (e) => e["id"].toString() == exp?['id'].toString(),
           );
 
           if (index != -1) {
@@ -205,7 +202,14 @@ class _AddExperienceState extends State<AddExperience>{
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('failed_to_save_experience', fallback: "Failed to save experience"))),
+        SnackBar(
+          content: Text(
+            t(
+              'failed_to_save_experience',
+              fallback: "Failed to save experience",
+            ),
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -230,8 +234,8 @@ class _AddExperienceState extends State<AddExperience>{
 
     currentlyWorking =
         exp['employment_is_working_on'] == 1 ||
-            exp['employment_is_working_on'] == "1" ||
-            exp['employment_is_working_on'] == true;
+        exp['employment_is_working_on'] == "1" ||
+        exp['employment_is_working_on'] == true;
 
     if (!currentlyWorking) {
       endMonth = _monthNumberToName(exp['tomonth']);
@@ -243,22 +247,39 @@ class _AddExperienceState extends State<AddExperience>{
     setState(() {
       jobTitleError = jobtitleController.text.trim().isEmpty ? "error" : null;
       companyError = companynameController.text.trim().isEmpty ? "error" : null;
-      countryError = selectedCountryController.text.trim().isEmpty ? "error" : null;
+      countryError = selectedCountryController.text.trim().isEmpty
+          ? "error"
+          : null;
       cityError = locationController.text.trim().isEmpty ? "error" : null;
-      roleError = (selectedRole == null || selectedRole!.isEmpty) ? "error" : null;
-      startDateError = (startMonth == null || startMonth == "Month" || startYear == null || startYear == "Year") ? "error" : null;
-      endDateError = (!currentlyWorking && (endMonth == null || endMonth == "Month" || endYear == null || endYear == "Year")) ? "error" : null;
+      roleError = (selectedRole == null || selectedRole!.isEmpty)
+          ? "error"
+          : null;
+      startDateError =
+          (startMonth == null ||
+              startMonth == "Month" ||
+              startYear == null ||
+              startYear == "Year")
+          ? "error"
+          : null;
+      endDateError =
+          (!currentlyWorking &&
+              (endMonth == null ||
+                  endMonth == "Month" ||
+                  endYear == null ||
+                  endYear == "Year"))
+          ? "error"
+          : null;
     });
   }
 
   bool get isFormValid =>
       jobTitleError == null &&
-          companyError == null &&
-          countryError == null &&
-          cityError == null &&
-          roleError == null &&
-          startDateError == null &&
-          endDateError == null;
+      companyError == null &&
+      countryError == null &&
+      cityError == null &&
+      roleError == null &&
+      startDateError == null &&
+      endDateError == null;
 
   @override
   void initState() {
@@ -299,9 +320,9 @@ class _AddExperienceState extends State<AddExperience>{
     setState(() {
       countryList = rawList.map((item) {
         return {
-          "name": item["country_name"],                 // ✅ UI expects this
-          "code": item["country_code_short"],           // ✅ IN (flag)
-          "api_code": item["country_code"],             // optional
+          "name": item["country_name"], // ✅ UI expects this
+          "code": item["country_code_short"], // ✅ IN (flag)
+          "api_code": item["country_code"], // optional
         };
       }).toList();
 
@@ -313,7 +334,8 @@ class _AddExperienceState extends State<AddExperience>{
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF6F4F1),
+      backgroundColor: const Color(0xFFF6F4F1),
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
@@ -328,7 +350,9 @@ class _AddExperienceState extends State<AddExperience>{
                     onPressed: () => Navigator.pop(context),
                   ),
                   Text(
-                    isEdit ? t('edit_experience', fallback: "Edit Experience") : t('add_experience', fallback: "Add Experience"),
+                    isEdit
+                        ? t('edit_experience', fallback: "Edit Experience")
+                        : t('add_experience', fallback: "Add Experience"),
                     style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
@@ -404,12 +428,20 @@ class _AddExperienceState extends State<AddExperience>{
                             });
                           }
                         },
-                        isError: _hasSubmitted && roleError != null, // Added error border
+                        isError:
+                            _hasSubmitted &&
+                            roleError != null, // Added error border
                       ),
                       const SizedBox(height: 15),
 
-                      Text(t('start_date', fallback: "Start Date"),
-                          style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.black87, fontSize: 13)),
+                      Text(
+                        t('start_date', fallback: "Start Date"),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                          fontSize: 13,
+                        ),
+                      ),
 
                       const SizedBox(height: 8),
 
@@ -427,7 +459,9 @@ class _AddExperienceState extends State<AddExperience>{
                                   });
                                 }
                               },
-                              isError: _hasSubmitted && startDateError != null, // Added error border
+                              isError:
+                                  _hasSubmitted &&
+                                  startDateError != null, // Added error border
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -443,7 +477,9 @@ class _AddExperienceState extends State<AddExperience>{
                                   });
                                 }
                               },
-                              isError: _hasSubmitted && startDateError != null, // Added error border
+                              isError:
+                                  _hasSubmitted &&
+                                  startDateError != null, // Added error border
                             ),
                           ),
                         ],
@@ -477,7 +513,9 @@ class _AddExperienceState extends State<AddExperience>{
                                     });
                                   }
                                 },
-                                isError: _hasSubmitted && endDateError != null, // Added error border
+                                isError:
+                                    _hasSubmitted &&
+                                    endDateError != null, // Added error border
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -493,7 +531,9 @@ class _AddExperienceState extends State<AddExperience>{
                                     });
                                   }
                                 },
-                                isError: _hasSubmitted && endDateError != null, // Added error border
+                                isError:
+                                    _hasSubmitted &&
+                                    endDateError != null, // Added error border
                               ),
                             ),
                           ],
@@ -525,7 +565,10 @@ class _AddExperienceState extends State<AddExperience>{
                           ),
                           Expanded(
                             child: Text(
-                              t('currently_working_here', fallback: "I am currently working here"),
+                              t(
+                                'currently_working_here',
+                                fallback: "I am currently working here",
+                              ),
                               style: const TextStyle(fontSize: 14),
                             ),
                           ),
@@ -534,15 +577,24 @@ class _AddExperienceState extends State<AddExperience>{
                       const SizedBox(height: 8),
                       PillDescriptionField(
                         controller: descriptionController,
-                        hintText: t('write_description_here', fallback: "Write description here..."),
+                        hintText: t(
+                          'write_description_here',
+                          fallback: "Write description here...",
+                        ),
                       ),
-                      const SizedBox(height: 30),
-                      FullWidthButton(
-                        title: isSaving ? t('saving', fallback: "Saving...") : t('save', fallback: "Save"),
-                        onTap: isSaving ? null : _saveExperienceAndContinue,
-                      ),
+                      const SizedBox(height: 20),
                     ],
                   ),
+                ),
+              ),
+
+              /// ➡ SAVE BUTTON (Pinned to bottom/keyboard)
+              Padding(
+                padding: const EdgeInsets.only(top: 10, bottom: 10),
+                child: FullWidthButton(
+                  title: t('save', fallback: "Save"),
+                  isLoading: isSaving,
+                  onTap: isSaving ? null : _saveExperienceAndContinue,
                 ),
               ),
             ],
@@ -554,7 +606,7 @@ class _AddExperienceState extends State<AddExperience>{
 
   Widget countryDropdown() {
     if (isCountryLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
 
     return Builder(
@@ -565,23 +617,38 @@ class _AddExperienceState extends State<AddExperience>{
           focusNode: countryFocusNode,
           readOnly: false,
           decoration: InputDecoration(
-            suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 24),
+            suffixIcon: const Icon(
+              Icons.arrow_drop_down,
+              color: Colors.grey,
+              size: 24,
+            ),
             hintText: t('select_country', fallback: "Select Country"),
-            hintStyle: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w600),
+            hintStyle: const TextStyle(
+              color: Colors.black54,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
             filled: true,
             fillColor: Colors.transparent,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
               borderSide: BorderSide(
-                color: (_hasSubmitted && countryError != null) ? Colors.red : Colors.black12,
+                color: (_hasSubmitted && countryError != null)
+                    ? Colors.red
+                    : Colors.black12,
                 width: 1,
               ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
               borderSide: BorderSide(
-                color: (_hasSubmitted && countryError != null) ? Colors.red : Colors.black12,
+                color: (_hasSubmitted && countryError != null)
+                    ? Colors.red
+                    : Colors.black12,
                 width: 1,
               ),
             ),
@@ -607,99 +674,117 @@ class _AddExperienceState extends State<AddExperience>{
 
   void _showCountryDropdown(BuildContext context) {
     if (_countryOverlayEntry != null) {
-      _countryOverlayEntry!.remove();
+      _countryOverlayEntry?.remove();
       _countryOverlayEntry = null;
+      countryFocusNode.unfocus();
+      return;
     }
-    final ScrollController _scrollController = ScrollController();
-
+ 
+    final ScrollController scrollController = ScrollController();
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
-
+ 
     if (filteredCountries.isEmpty) {
       filteredCountries = List.from(countryList);
     }
-
+ 
     _countryOverlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        width: size.width,
-        child: CompositedTransformFollower(
-          link: _layerLink,
-          showWhenUnlinked: false,
-          offset: Offset(0, size.height + 6),
-          child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(12),
+      builder: (context) => Stack(
+        children: [
+          /// BACKGROUND TAP DETECTOR (to close when tapping outside)
+          GestureDetector(
+            onTap: () {
+              _countryOverlayEntry?.remove();
+              _countryOverlayEntry = null;
+              countryFocusNode.unfocus();
+            },
             child: Container(
-              height: 270,
-              decoration: BoxDecoration(
-                color: Colors.white,
+              color: Colors.transparent,
+              width: double.infinity,
+              height: double.infinity,
+            ),
+          ),
+ 
+          Positioned(
+            width: size.width,
+            child: CompositedTransformFollower(
+              link: _layerLink,
+              showWhenUnlinked: false,
+              offset: Offset(0, size.height + 6),
+              child: Material(
+                elevation: 4,
                 borderRadius: BorderRadius.circular(12),
-              ),
-              child: Scrollbar(
-                controller: _scrollController,
-                thumbVisibility: true,
-                child: ListView.builder(
-                  controller: _scrollController,
-                  padding: EdgeInsets.zero,
-                  itemCount: filteredCountries.length,
-                  itemBuilder: (context, index) {
-                    final country = filteredCountries[index];
-
-                    final name = country["name"]?.toString() ?? "";
-                    final code = country["code"]?.toString() ?? "";
-
-                    if (name.isEmpty) {
-                      return const SizedBox.shrink(); // ⛔ skip invalid rows
-                    }
-
-                    return ListTile(
-                      leading: code.length == 2
-                          ? SizedBox(
-                        width: 28,
-                        height: 20,
-                        child: CountryFlag.fromCountryCode(code.toUpperCase()),
-                      )
-                          : const SizedBox(width: 28),
-                      title: Text(name),
-                      onTap: () {
-                        selectedCountryController.text = name;
-                        selectedCountry = country;
-
-                        _countryOverlayEntry?.remove();
-                        _countryOverlayEntry = null;
-
-                        // Clear error when country is selected after submission attempt
-                        if (_hasSubmitted && countryError != null) {
-                          setState(() {
-                            countryError = null;
-                          });
+                child: Container(
+                  height: 270,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Scrollbar(
+                    controller: scrollController,
+                    thumbVisibility: true,
+                    child: ListView.builder(
+                      controller: scrollController,
+                      padding: EdgeInsets.zero,
+                      itemCount: filteredCountries.length,
+                      itemBuilder: (context, index) {
+                        final country = filteredCountries[index];
+ 
+                        final name = country["name"]?.toString() ?? "";
+                        final code = country["code"]?.toString() ?? "";
+ 
+                        if (name.isEmpty) {
+                          return const SizedBox.shrink(); // ⛔ skip invalid rows
                         }
+ 
+                        return ListTile(
+                          leading: code.length == 2
+                              ? SizedBox(
+                                  width: 28,
+                                  height: 20,
+                                  child: CountryFlag.fromCountryCode(
+                                    code.toUpperCase(),
+                                  ),
+                                )
+                              : const SizedBox(width: 28),
+                          title: Text(name),
+                          onTap: () {
+                            selectedCountryController.text = name;
+                            selectedCountry = country;
+ 
+                            _countryOverlayEntry?.remove();
+                            _countryOverlayEntry = null;
+                            countryFocusNode.unfocus();
+ 
+                            // Clear error when country is selected after submission attempt
+                            if (_hasSubmitted && countryError != null) {
+                              setState(() {
+                                countryError = null;
+                              });
+                            }
+                          },
+                        );
                       },
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
-
+ 
     Overlay.of(context, rootOverlay: true).insert(_countryOverlayEntry!);
   }
 
   void _filterCountries(String query) {
     setState(() {
-      filteredCountries = countryList
-          .where((c) {
+      filteredCountries = countryList.where((c) {
         final name = c["name"];
         if (name == null) return false;
-        return name
-            .toString()
-            .toLowerCase()
-            .contains(query.toLowerCase());
-      })
-          .toList();
+        return name.toString().toLowerCase().contains(query.toLowerCase());
+      }).toList();
     });
   }
 }
@@ -708,8 +793,19 @@ String? _monthNumberToName(dynamic value) {
   if (value == null) return null;
 
   const months = [
-    '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    '',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   final int? index = int.tryParse(value.toString());

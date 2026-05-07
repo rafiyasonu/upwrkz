@@ -4,6 +4,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 class DynamicButton extends StatelessWidget {
   final String text;
   final bool isEnabled;
+  final bool isLoading;
   final VoidCallback? onPressed;
 
   const DynamicButton({
@@ -11,6 +12,7 @@ class DynamicButton extends StatelessWidget {
     required this.text,
     required this.isEnabled,
     required this.onPressed,
+    this.isLoading = false,
   });
 
   @override
@@ -27,15 +29,24 @@ class DynamicButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(30),
           ),
         ),
-        onPressed: isEnabled ? onPressed : null,
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontSize: 16,
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        onPressed: isEnabled && !isLoading ? onPressed : null,
+        child: isLoading
+            ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
+            : Text(
+                text,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
       ),
     );
   }

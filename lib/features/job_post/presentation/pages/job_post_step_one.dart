@@ -52,7 +52,8 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
 
   File? selectedFile;
   bool isUploading = false;
-  String? attachmentOriginalName; // BACKEND VALUE ONLY
+  String? attachmentOriginalName; // BACKEND VALUE (JSON STRING)
+  String? attachmentDisplayName; // UI DISPLAY VALUE
 
   int? projectId;
 
@@ -127,7 +128,12 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
       print("upload: $uploadData");
 
       setState(() {
-        attachmentOriginalName = uploadData["original_name"]; // ✅ REQUIRED
+        final String fileName = uploadData["file_name"] ?? "";
+        final String originalName = uploadData["original_name"] ?? "";
+        
+        // Store as JSON string for backend
+        attachmentOriginalName = '{"file_name":"$fileName","original_name":"$originalName"}';
+        attachmentDisplayName = originalName;
       });
       print("upload name: $attachmentOriginalName");
       ScaffoldMessenger.of(context).showSnackBar(
@@ -368,7 +374,10 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
           title: t('continue', fallback: "Continue"),
+          isLoading: isLoading,
           onTap: () async {
+            // Dismiss keyboard
+            FocusScope.of(context).unfocus();
 
             if (titleController.text.isEmpty ||
                 selectedCategory == null ||
@@ -490,12 +499,20 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                     ),
                     const SizedBox(height: 1),
                     Text(
-                      attachmentOriginalName ?? t('upload_file', fallback: "Upload File"),
+                      attachmentDisplayName ?? t('upload_file', fallback: "Upload File"),
                       style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFF9E9E9E),
                       ),
                     ),
+                    if (attachmentDisplayName == null)
+                      const Text(
+                        "Max size: 2MB",
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Color(0xFFBDBDBD),
+                        ),
+                      ),
                   ],
                 ),
               ),

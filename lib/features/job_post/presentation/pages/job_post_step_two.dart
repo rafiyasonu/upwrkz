@@ -346,6 +346,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                       );
 
                                       questionInputController.clear();
+                                      FocusScope.of(context).unfocus();
                                     });
                                   },
                                   child: Container(
@@ -723,6 +724,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
           title: t('continue', fallback: "Continue"),
+          isLoading: isLoading,
           onTap: () {
             if (selectedProjectTypeKey == null || selectedSkills.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -757,6 +759,9 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
             debugPrint("Cover Letter Required: $isCoverLetterRequired");
 
             debugPrint("Attachment Name: ${widget.attachmentOriginalName}");
+
+            // Dismiss keyboard
+            FocusScope.of(context).unfocus();
 
             debugPrint("====== NAVIGATING TO STEP 3 ======");
 

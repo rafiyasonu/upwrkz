@@ -41,11 +41,12 @@ class OtpScreen extends StatefulWidget {
 class _OtpScreenState extends State<OtpScreen> {
   final List<TextEditingController> otpControllers = List.generate(
     4,
-        (_) => TextEditingController(),
+    (_) => TextEditingController(),
   );
 
   bool isButtonEnabled = false;
-  bool isLoading = false;
+  bool isVerifying = false;
+  bool isResending = false;
 
   Timer? _timer;
   int _secondsRemaining = 60;
@@ -95,7 +96,7 @@ class _OtpScreenState extends State<OtpScreen> {
   Future<void> _verifyOtp() async {
     final otp = otpControllers.map((c) => c.text).join();
 
-    setState(() => isLoading = true);
+    setState(() => isVerifying = true);
 
     final response = await _authUser.callApi(
       method: "POST",
@@ -105,7 +106,7 @@ class _OtpScreenState extends State<OtpScreen> {
       extraQuery: {"member_id": widget.memberId},
     );
 
-    setState(() => isLoading = false);
+ 
 
     if (response != null && response["status"] == 1) {
       final prefs = await SharedPreferences.getInstance();
@@ -136,13 +137,13 @@ class _OtpScreenState extends State<OtpScreen> {
 
       print(
         "🔥 ACTIVE SESSION => "
-            "memberId=${userSession.memberId}, "
-            "name=${userSession.name}, "
-            "country=${userSession.countryCode}",
+        "memberId=${userSession.memberId}, "
+        "name=${userSession.name}, "
+        "country=${userSession.countryCode}",
       );
 
       // 4️⃣ SAVE NAME & COUNTRY TO BACKEND
-      await _authUser.callApi(
+      _authUser.callApi(
         method: "POST",
         api: "/user/save_profile",
         extraQuery: {"for": "basic_info"},
@@ -155,7 +156,7 @@ class _OtpScreenState extends State<OtpScreen> {
       );
 
       // 5️⃣ REGISTER DEVICE WITH ONESIGNAL
-      await _registerDeviceWithOneSignal();
+      _registerDeviceWithOneSignal();
 
       // 6️⃣ NAVIGATE
       final targetPage = widget.isFreelancer
@@ -165,8 +166,23 @@ class _OtpScreenState extends State<OtpScreen> {
       Navigator.pushAndRemoveUntil(
         context,
         smoothRoute(targetPage),
-            (_) => false,
+        (_) => false,
       );
+    } else {
+      setState(() => isVerifying = false);
+      // 🔴 Show error message from backend
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              response?["message"] ?? t('invalid_otp', fallback: "Invalid OTP"),
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
@@ -186,7 +202,7 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   Future<void> _resendOtpApi() async {
-    setState(() => isLoading = true);
+    setState(() => isResending = true);
 
     final response = await _authUser.callApi(
       method: "POST",
@@ -200,7 +216,7 @@ class _OtpScreenState extends State<OtpScreen> {
       },
     );
 
-    setState(() => isLoading = false);
+    setState(() => isResending = false);
 
     if (response != null && response["status"] == 1) {
       final otp = response["response"]?["code"];
@@ -210,22 +226,48 @@ class _OtpScreenState extends State<OtpScreen> {
 
       _startTimer();
 
+      // 🧹 Clear existing fields for the new OTP
+      for (var controller in otpControllers) {
+        controller.clear();
+      }
+      _validateOtp();
+      if (mounted) {
+        FocusScope.of(context).requestFocus(otpFocusNodes[0]);
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('otp_resent_success', fallback: "OTP has been resent successfully"))),
+        SnackBar(
+          backgroundColor: AppColors.primary,
+          content: Text(
+            t(
+              'otp_resent_success',
+              fallback: "OTP has been resent successfully",
+            ),
+          ),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(response?["message"] ?? t('failed_resend_otp', fallback: "Failed to resend OTP"))),
+        SnackBar(
+          content: Text(
+            response?["message"] ??
+                t('failed_resend_otp', fallback: "Failed to resend OTP"),
+          ),
+        ),
       );
     }
   }
 
   void _validateOtp() {
+    bool complete = otpControllers.every((c) => c.text.isNotEmpty);
     setState(() {
-      isButtonEnabled = otpControllers.every(
-            (controller) => controller.text.isNotEmpty,
-      );
+      isButtonEnabled = complete;
     });
+
+    // 🚀 AUTO-VERIFY: If all fields are filled, trigger verification automatically
+    if (complete && !isVerifying && !isResending) {
+      _verifyOtp();
+    }
   }
 
   @override
@@ -293,7 +335,10 @@ class _OtpScreenState extends State<OtpScreen> {
 
               Center(
                 child: Text(
-                  t('enter_otp_description', fallback: "Enter the 4-digit code sent to your email"),
+                  t(
+                    'enter_otp_description',
+                    fallback: "Enter the 4-digit code sent to your email",
+                  ),
                   style: const TextStyle(
                     color: AppColors.textColor,
                     fontSize: 14,
@@ -309,10 +354,9 @@ class _OtpScreenState extends State<OtpScreen> {
               const SizedBox(height: 30),
 
               DynamicButton(
-                text: isLoading
-                    ? t('verifying', fallback: "Verifying...")
-                    : t('verify_otp', fallback: "Verify OTP"),
-                isEnabled: isButtonEnabled && !isLoading,
+                text: t('verify_otp', fallback: "Verify OTP"),
+                isEnabled: isButtonEnabled && !isResending,
+                isLoading: isVerifying,
                 onPressed: _verifyOtp,
               ),
 
@@ -410,26 +454,30 @@ class _OtpScreenState extends State<OtpScreen> {
     return Center(
       child: _showResend
           ? GestureDetector(
-        onTap: isLoading ? null : _resendOtpApi,
-        child: Text(
-          isLoading
-              ? t('resending', fallback: "Resending...")
-              : t('resend_otp', fallback: "Resend OTP"),
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: AppColors.primary,
-          ),
-        ),
-      )
+              onTap: (isVerifying || isResending) ? null : _resendOtpApi,
+              child: Text(
+                isResending
+                    ? t('resending', fallback: "Resending...")
+                    : t('resend_otp', fallback: "Resend OTP"),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.primary,
+                ),
+              ),
+            )
           : Text(
-        t('resend_otp_in', fallback: "Resend OTP in 00:${_secondsRemaining.toString().padLeft(2, '0')}"),
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: Colors.grey,
-        ),
-      ),
+              t(
+                'resend_otp_in',
+                fallback:
+                    "Resend OTP in 00:${_secondsRemaining.toString().padLeft(2, '0')}",
+              ),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Colors.grey,
+              ),
+            ),
     );
   }
 }

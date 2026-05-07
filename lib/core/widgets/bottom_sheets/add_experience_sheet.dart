@@ -1,7 +1,5 @@
-import 'dart:convert';
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
-import '../../../features/authentication/services/country_service.dart';
 import '../../constants/colors.dart';
 import '../buttons/full_width_button.dart';
 import '../textfields/onboarding_textfield.dart';
@@ -13,7 +11,7 @@ import '../../../../core/session/session.dart';
 import '../../localization/t.dart';
 
 class AddExperienceSheet extends StatefulWidget {
-  const AddExperienceSheet({Key? key}) : super(key: key);
+  const AddExperienceSheet({super.key});
 
   @override
   State<AddExperienceSheet> createState() => _AddExperienceSheetState();
@@ -50,7 +48,6 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
 
   // Role mapping between numeric API values and display names
   final Map<String, String> roleNameToValue = {
-    "Not Specified": "0",
     "Intern": "1",
     "Individual Contributor": "2",
     "Lead": "3",
@@ -60,7 +57,6 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
   };
 
   final List<String> roleList = [
-    "Not Specified",
     "Intern",
     "Individual Contributor",
     "Lead",
@@ -196,7 +192,7 @@ class _AddExperienceSheetState extends State<AddExperienceSheet> {
         formData["country"] = countryCtrl.text.trim();
       }
 
-      if (selectedRole != null && selectedRole != "Not Specified") {
+      if (selectedRole != null) {
         formData["role"] = roleNameToValue[selectedRole] ?? "0";
       }
 

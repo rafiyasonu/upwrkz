@@ -302,6 +302,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                         OnboardingTextField(
                           controller: freelancerController,
                           label: t('enter_no_of_freelancer', fallback: "Enter no. of freelancer *"), // Added asterisk
+                          keyboardType: TextInputType.number,
                         ),
                       ],
 
@@ -400,126 +401,94 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                         OnboardingTextField(
                           controller: budgetController,
                           label: t('enter_fixed_budget', fallback: "Enter your fixed budget *"), // Added asterisk
+                          keyboardType: TextInputType.number,
                         ),
                       ],
 
+                      const SizedBox(height: 40),
+
+                      FullWidthButton(
+                        title: t('continue', fallback: "Continue"),
+                        isLoading: isLoading,
+                        onTap: () {
+                          // COMMON REQUIRED
+                          if (selectedVisibility == null ||
+                              selectedFreelancer == null ||
+                              selectedPaymenttype == null ||
+                              selectedExperienceKey == null) {
+                            _showError(t('fill_all_required_fields', fallback: "Please fill all required fields"));
+                            return;
+                          }
+
+                          // Freelancer count only if multiple
+                          if (selectedFreelancer == "M" &&
+                              freelancerController.text.trim().isEmpty) {
+                            _showError(t('enter_number_of_freelancers', fallback: "Please enter number of freelancers"));
+                            return;
+                          }
+
+                          // HOURLY VALIDATION
+                          if (selectedPaymenttype == "hourly") {
+                            if (selectedDurationKey == null ||
+                                selectedTimeRequiredKey == null) {
+                              _showError(t('fill_duration_time_required', fallback: "Please fill duration and time required"));
+                              return;
+                            }
+                          }
+
+                          // FIXED VALIDATION
+                          if (selectedPaymenttype == "fixed") {
+                            if (budgetController.text.trim().isEmpty) {
+                              _showError(t('please_enter_budget', fallback: "Please enter your budget"));
+                              return;
+                            }
+                          }
+
+                          // Dismiss keyboard
+                          FocusScope.of(context).unfocus();
+
+                          // ✅ NAVIGATE
+                          Navigator.push(
+                            context,
+                            smoothRoute(ReviewPost(
+                              // STEP 1
+                              title: widget.title,
+                              description: widget.description,
+
+                              categoryId: widget.categoryId,
+                              subCategoryId: widget.subCategoryId,
+
+                              categoryName: widget.categoryName,
+                              subCategoryName: widget.subCategoryName,
+
+                              // STEP 2
+                              projectType: widget.projectType,
+                              skills: widget.skills,
+                              screeningQuestions: widget.screeningQuestions,
+                              coverLetterRequired: widget.coverLetterRequired,
+                              attachmentOriginalName: widget.attachmentOriginalName,
+
+                              // STEP 3
+                              visibility: selectedVisibility!,
+                              freelancerType: selectedFreelancer!,
+                              freelancerCount: freelancerController.text,
+                              paymentType: selectedPaymenttype!,
+                              experienceLevelKey: selectedExperienceKey!,
+                              durationKey: selectedDurationKey,
+                              timeRequiredKey: selectedTimeRequiredKey,
+                              budget: budgetController.text,
+                            )),
+                          );
+                        },
+                      ),
+
+                      const SizedBox(height: 20),
                     ],
                   ),
                 ),
               ),
             ),
           ],
-        ),
-      ),
-
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
-        child: FullWidthButton(
-            title: t('continue', fallback: "Continue"),
-            onTap: () {
-              // COMMON REQUIRED
-              if (selectedVisibility == null ||
-                  selectedFreelancer == null ||
-                  selectedPaymenttype == null ||
-                  selectedExperienceKey == null) {
-                _showError(t('fill_all_required_fields', fallback: "Please fill all required fields"));
-                return;
-              }
-
-              // Freelancer count only if multiple
-              if (selectedFreelancer == "M" &&
-                  freelancerController.text.trim().isEmpty) {
-                _showError(t('enter_number_of_freelancers', fallback: "Please enter number of freelancers"));
-                return;
-              }
-
-              // HOURLY VALIDATION
-              if (selectedPaymenttype == "hourly") {
-                if (selectedDurationKey == null ||
-                    selectedTimeRequiredKey == null) {
-                  _showError(t('fill_duration_time_required', fallback: "Please fill duration and time required"));
-                  return;
-                }
-              }
-
-              // FIXED VALIDATION
-              if (selectedPaymenttype == "fixed") {
-                if (budgetController.text.trim().isEmpty) {
-                  _showError(t('please_enter_budget', fallback: "Please enter your budget"));
-                  return;
-                }
-              }
-
-              /// ===== DEBUG LOGS =====
-              debugPrint("====== STEP 3 DATA SUCCESS ======");
-
-              debugPrint("Title: ${widget.title}");
-              debugPrint("Description: ${widget.description}");
-              debugPrint("Category ID: ${widget.categoryId}");
-              debugPrint("Sub Category ID: ${widget.subCategoryId}");
-
-              debugPrint("Project Type: ${widget.projectType}");
-
-              debugPrint("Selected Skills:");
-              for (var skill in widget.skills) {
-                debugPrint("Skill ID: ${skill["skill_id"]}, Skill Name: ${skill["skill_name"]}");
-              }
-
-              debugPrint("Screening Questions: ${widget.screeningQuestions.join(", ")}");
-
-              debugPrint("Cover Letter Required: ${widget.coverLetterRequired}");
-
-              debugPrint("Attachment: ${widget.attachmentOriginalName}");
-
-              debugPrint("Visibility: $selectedVisibility");
-
-              debugPrint("Freelancer Type: $selectedFreelancer");
-              debugPrint("Freelancer Count: ${freelancerController.text}");
-
-              debugPrint("Payment Type: $selectedPaymenttype");
-
-              debugPrint("Experience Level Key: $selectedExperienceKey");
-
-              debugPrint("Duration Key: $selectedDurationKey");
-              debugPrint("Time Required Key: $selectedTimeRequiredKey");
-
-              debugPrint("Budget: ${budgetController.text}");
-
-              debugPrint("====== NAVIGATING TO REVIEW POST ======");
-
-              // ✅ NAVIGATE
-              Navigator.push(
-                context,
-                smoothRoute(ReviewPost(
-                  // STEP 1
-                  title: widget.title,
-                  description: widget.description,
-
-                  categoryId: widget.categoryId,
-                  subCategoryId: widget.subCategoryId,
-
-                  categoryName: widget.categoryName,
-                  subCategoryName: widget.subCategoryName,
-
-                  // STEP 2
-                  projectType: widget.projectType,
-                  skills: widget.skills,
-                  screeningQuestions: widget.screeningQuestions,
-                  coverLetterRequired: widget.coverLetterRequired,
-                  attachmentOriginalName: widget.attachmentOriginalName,
-
-                  // STEP 3
-                  visibility: selectedVisibility!,
-                  freelancerType: selectedFreelancer!,
-                  freelancerCount: freelancerController.text,
-                  paymentType: selectedPaymenttype!,
-                  experienceLevelKey: selectedExperienceKey!,
-                  durationKey: selectedDurationKey,
-                  timeRequiredKey: selectedTimeRequiredKey,
-                  budget: budgetController.text,
-                ),),
-              );
-            }
         ),
       ),
     );

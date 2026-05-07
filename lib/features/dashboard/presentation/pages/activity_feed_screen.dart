@@ -133,101 +133,51 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
 
     // Handle Messages action
     if (actionKey == "messages") {
-      // Show loading dialog
       showDialog(
         context: context,
         barrierDismissible: false,
         builder: (context) => const Center(
-          child: CircularProgressIndicator(
-            color: AppColors.primary,
-          ),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
 
       try {
         final myUserId = await _getMyUserId();
 
-        if (myUserId.isEmpty) {
-          if (context.mounted) Navigator.pop(context);
-          _showErrorSnackbar(t('user_not_logged_in', fallback: 'User not logged in'));
-          return;
-        }
-
-        // First, try to get existing conversations
-        final conversationsResponse = await _authUser.callApi(
-          method: "GET",
-          api: "/user/conversations",
-          extraQuery: {
-            "user_id": myUserId,
+        final response = await _authUser.callApi(
+          method: "POST",
+          api: "/user/getroom",
+          data: {
+            "user_id": memberId, // Other user's ID
+            "project_id": widget.projectId,
           },
           requireAuth: true,
         );
 
-        String? chatroomId;
-        String? projectName;
+        if (context.mounted) Navigator.pop(context); // Close loader
 
-        if (conversationsResponse != null && conversationsResponse['status'] == 1) {
-          final List conversations = conversationsResponse['response']?['data']?['conversations'] ?? [];
+        if (response != null && response["status"] == 1) {
+          final roomData = response["response"]["data"];
+          final chatroomId = roomData["chatroom_id"].toString();
 
-          // Find conversation with this freelancer for this project
-          for (var conv in conversations) {
-            final String otherUserId = conv['other_user_id']?.toString() ?? '';
-            final String convProjectId = conv['project_id']?.toString() ?? '';
-
-            if (otherUserId == memberId && convProjectId == widget.projectId) {
-              chatroomId = conv['chatroom_id']?.toString();
-              projectName = conv['project_name']?.toString();
-              break;
-            }
-          }
-        }
-
-        // If no existing conversation, try to create one
-        if (chatroomId == null) {
-          final createResponse = await _authUser.callApi(
-            method: "POST",
-            api: "/user/create_chatroom",
-            data: {
-              "user_id": memberId,
-              "project_id": widget.projectId,
-              "project_name": widget.projectTitle,
-            },
-            requireAuth: true,
-          );
-
-          if (createResponse != null &&
-              createResponse['status'] == 1 &&
-              createResponse['response']?['chatroom_id'] != null) {
-            chatroomId = createResponse['response']['chatroom_id'].toString();
-            projectName = widget.projectTitle;
-          }
-        }
-
-        // Close loading dialog
-        if (context.mounted) Navigator.pop(context);
-
-        // Navigate to chat screen if we have a chatroom ID
-        if (chatroomId != null && chatroomId.isNotEmpty) {
           if (context.mounted) {
             Navigator.push(
               context,
-              smoothRoute(
-                ChatScreen(
-                  name: memberName,
-                  profileUrl: logo,
-                  chatroomId: chatroomId,
-                  myUserId: myUserId,
-                  projectName: projectName ?? widget.projectTitle,
-                ),
-              ),
+              smoothRoute(ChatScreen(
+                name: memberName,
+                profileUrl: logo,
+                chatroomId: chatroomId,
+                myUserId: myUserId,
+                projectName: widget.projectTitle,
+              )),
             );
           }
         } else {
-          _showErrorSnackbar(t('could_not_start_conversation', fallback: 'Could not start conversation. Please try again.'));
+          _showErrorSnackbar(t('failed_to_initialize_chat', fallback: "Failed to initialize chat"));
         }
       } catch (e) {
         if (context.mounted) Navigator.pop(context);
-        _showErrorSnackbar(t('error_starting_conversation', fallback: 'Error starting conversation: $e'));
+        _showErrorSnackbar(t('error_starting_conversation', fallback: 'Error: $e'));
       }
       return;
     }

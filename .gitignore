@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+line280.json
+line280_v3.json
+recovery_step_660.json

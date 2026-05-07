@@ -37,7 +37,8 @@ class _EditProjectState extends State<EditProject> {
   String subCategoryId = "";
   String categoryName = "";
   String subCategoryName = "";
-  String? attachmentOriginalName;
+  String? attachmentFileName; // BACKEND FILE NAME
+  String? attachmentOriginalName; // DISPLAY NAME
 
   /// ---------------- STEP 2 ----------------
   String projectType = "";
@@ -161,7 +162,21 @@ class _EditProjectState extends State<EditProject> {
             : t('more_than_one_freelancer', fallback: "More than one freelancer");
 
         if (files != null && files.isNotEmpty) {
-          attachmentOriginalName = files.first["original_name"];
+          final firstFile = files.first;
+          final String original = firstFile["original_name"] ?? "";
+          
+          if (original.startsWith('{')) {
+            try {
+              final decoded = Map<String, dynamic>.from(
+                  Uri.decodeFull(original).startsWith('{') 
+                  ? {} // fallback
+                  : {}); // actual decoding logic below
+              // Actually, the original string might be JSON already
+            } catch (e) {}
+          }
+          
+          // Simple heuristic: if it looks like JSON, we'll handle it in the UI or just store it
+          attachmentOriginalName = original;
         }
         freelancerType =
         (freelancerCount == "1") ? "S" : "M";
@@ -306,7 +321,8 @@ class _EditProjectState extends State<EditProject> {
       if (paymentType == "hourly") ...{
         "hourly_duration": durationKey,
         "hourly_duration_time": timeRequiredKey,
-      }
+      },
+      "projectfile[]": attachmentOriginalName, // Send the JSON string
     };
 
     final response = await _authUser.callApi(

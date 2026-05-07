@@ -1,6 +1,5 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
-import '../../../features/authentication/services/country_service.dart';
 import '../../constants/colors.dart';
 import '../buttons/full_width_button.dart';
 import '../textfields/onboarding_textfield.dart';
@@ -13,10 +12,7 @@ import '../../../../core/session/session.dart';
 class EditExperienceSheet extends StatefulWidget {
   final Map<String, dynamic> experienceData;
 
-  const EditExperienceSheet({
-    Key? key,
-    required this.experienceData,
-  }) : super(key: key);
+  const EditExperienceSheet({super.key, required this.experienceData});
 
   @override
   State<EditExperienceSheet> createState() => _EditExperienceSheetState();
@@ -58,7 +54,6 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
   // Role mapping between numeric API values and display names
   // IMPORTANT: Include "0" as "Not Specified" or similar
   final Map<String, String> roleValueToName = {
-    "0": "Not Specified",  // Add this for role value "0"
     "1": "Intern",
     "2": "Individual Contributor",
     "3": "Lead",
@@ -68,7 +63,6 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
   };
 
   final Map<String, String> roleNameToValue = {
-    "Not Specified": "0",  // Add this for the default option
     "Intern": "1",
     "Individual Contributor": "2",
     "Lead": "3",
@@ -78,7 +72,6 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
   };
 
   final List<String> roleList = [
-    "Not Specified",  // Add this as first option
     "Intern",
     "Individual Contributor",
     "Lead",
@@ -88,14 +81,24 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
   ];
 
   final List<String> months = [
-    "Month","Jan","Feb","Mar","Apr","May","Jun",
-    "Jul","Aug","Sep","Oct","Nov","Dec"
+    "Month",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
   ];
 
   final List<String> years = [
     "Year",
-    ...List.generate(2026 - 1980 + 1,
-            (index) => (2026 - index).toString()),
+    ...List.generate(2026 - 1980 + 1, (index) => (2026 - index).toString()),
   ];
 
   @override
@@ -143,10 +146,40 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
 
   void _parseDates(Map<String, dynamic> exp) {
     // fromyear / frommonth are what the API returns after saving
-    final rawFromMonth = exp["frommonth"]?.toString();
-    final rawFromYear = exp["fromyear"]?.toString();
-    final rawToMonth = exp["tomonth"]?.toString();
-    final rawToYear = exp["toyear"]?.toString();
+    String? rawFromMonth = exp["frommonth"]?.toString();
+    String? rawFromYear = exp["fromyear"]?.toString();
+    String? rawToMonth = exp["tomonth"]?.toString();
+    String? rawToYear = exp["toyear"]?.toString();
+
+    // Fallback to employment_from
+    final employmentFrom = exp["employment_from"]?.toString();
+    if (employmentFrom != null &&
+        employmentFrom.isNotEmpty &&
+        employmentFrom != "null" &&
+        employmentFrom != "0000-00-00") {
+      try {
+        final date = DateTime.parse(employmentFrom);
+        rawFromMonth ??= date.month.toString();
+        rawFromYear ??= date.year.toString();
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    // Fallback to employment_to
+    final employmentTo = exp["employment_to"]?.toString();
+    if (employmentTo != null &&
+        employmentTo.isNotEmpty &&
+        employmentTo != "null" &&
+        employmentTo != "0000-00-00") {
+      try {
+        final date = DateTime.parse(employmentTo);
+        rawToMonth ??= date.month.toString();
+        rawToYear ??= date.year.toString();
+      } catch (e) {
+        // ignore
+      }
+    }
 
     startMonth = (rawFromMonth != null && rawFromMonth.isNotEmpty)
         ? _monthNumberToName(rawFromMonth)
@@ -159,9 +192,7 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
       endMonth = (rawToMonth != null && rawToMonth.isNotEmpty)
           ? _monthNumberToName(rawToMonth)
           : null;
-      endYear = (rawToYear != null && rawToYear.isNotEmpty)
-          ? rawToYear
-          : null;
+      endYear = (rawToYear != null && rawToYear.isNotEmpty) ? rawToYear : null;
     }
   }
 
@@ -169,8 +200,18 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
     if (monthNum == null) return "Month";
 
     const monthNames = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     // If it's already a month name, return it
@@ -202,12 +243,17 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         final list = response["response"]?["data"]?["list"] as List?;
 
         if (list != null && list.isNotEmpty) {
-          countries = list.map<Map<String, dynamic>>((country) {
-            return {
-              "code": country["country_code_short"]?.toString().toLowerCase() ?? "",
-              "name": country["country_name"]?.toString() ?? "",
-            };
-          }).where((c) => c["code"].length == 2).toList();
+          countries = list
+              .map<Map<String, dynamic>>((country) {
+                return {
+                  "code":
+                      country["country_code_short"]?.toString().toLowerCase() ??
+                      "",
+                  "name": country["country_name"]?.toString() ?? "",
+                };
+              })
+              .where((c) => c["code"].length == 2)
+              .toList();
 
           countries.sort((a, b) => a["name"].compareTo(b["name"]));
           filteredCountries = List.from(countries);
@@ -216,7 +262,7 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
           // Prefill selected country from experience data
           if (countryCtrl.text.isNotEmpty) {
             final found = countries.firstWhere(
-                  (c) => c["name"].toLowerCase() == countryCtrl.text.toLowerCase(),
+              (c) => c["name"].toLowerCase() == countryCtrl.text.toLowerCase(),
               orElse: () => {},
             );
 
@@ -225,9 +271,13 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
                 selectedCountryCode = found["code"];
                 selectedCountryName = found["name"];
               });
-              debugPrint('✅ Pre-selected country: ${found["name"]} (${found["code"]})');
+              debugPrint(
+                '✅ Pre-selected country: ${found["name"]} (${found["code"]})',
+              );
             } else {
-              debugPrint('⚠️ Could not find country match for: ${countryCtrl.text}');
+              debugPrint(
+                '⚠️ Could not find country match for: ${countryCtrl.text}',
+              );
               // Don't set selectedCountryName if not found in list
             }
           } else {
@@ -280,14 +330,13 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
 
     try {
       // Get employment ID
-      String employmentId = widget.experienceData["employment_id"]?.toString() ??
+      String employmentId =
+          widget.experienceData["employment_id"]?.toString() ??
           widget.experienceData["id"]?.toString() ??
           "";
 
       // Prepare data for API
-      Map<String, dynamic> formData = {
-        "id": employmentId,
-      };
+      Map<String, dynamic> formData = {"id": employmentId};
 
       if (jobTitleCtrl.text.trim().isNotEmpty) {
         formData["title"] = jobTitleCtrl.text.trim();
@@ -375,7 +424,9 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(response?["message"] ?? "Failed to update experience"),
+              content: Text(
+                response?["message"] ?? "Failed to update experience",
+              ),
               backgroundColor: Colors.red,
             ),
           );
@@ -422,7 +473,10 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
               // Header
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 15,
+                ),
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.only(
@@ -459,10 +513,7 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
                       _countryDropdown(),
                       const SizedBox(height: 15),
 
-                      OnboardingTextField(
-                        controller: cityCtrl,
-                        label: "City",
-                      ),
+                      OnboardingTextField(controller: cityCtrl, label: "City"),
                       const SizedBox(height: 15),
 
                       OnboardingDropdownField(
@@ -607,63 +658,69 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
         GestureDetector(
           onTap: _toggleDropdown,
           child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: Colors.black12),
-              ),
-              child: Row(
-                children: [
-                  // Prefix Icon (Flag or Default Icon)
-                  Container(
-                    width: 28,
-                    alignment: Alignment.center,
-                    child: selectedCountryCode != null
-                        ? SizedBox(
-                      height: 16,
-                      width: 24,
-                      child: CountryFlag.fromCountryCode(
-                        selectedCountryCode!.toUpperCase(),
-                      ),
-                    )
-                        : const Icon(Icons.public, size: 20, color: Colors.black45),
-                  ),
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: Colors.black12),
+            ),
+            child: Row(
+              children: [
+                // Prefix Icon (Flag or Default Icon)
+                Container(
+                  width: 28,
+                  alignment: Alignment.center,
+                  child: selectedCountryCode != null
+                      ? SizedBox(
+                          height: 16,
+                          width: 24,
+                          child: CountryFlag.fromCountryCode(
+                            selectedCountryCode!.toUpperCase(),
+                          ),
+                        )
+                      : const Icon(
+                          Icons.public,
+                          size: 20,
+                          color: Colors.black45,
+                        ),
+                ),
 
-                  const SizedBox(width: 10),
+                const SizedBox(width: 10),
 
-                  Expanded(
-                    child: isDropdownOpen
-                        ? TextField(
-                      controller: _searchCtrl,
-                      focusNode: _searchFocusNode,
-                      decoration: const InputDecoration(
-                        hintText: "Search country...",
-                        hintStyle: TextStyle(color: Colors.black87, fontSize: 14),
-                        border: InputBorder.none,
-                        isDense: true,
-                      ),
-                    )
-                        : Text(
-                      (selectedCountryName != null && selectedCountryName!.isNotEmpty)
-                          ? selectedCountryName!
-                          : "Select Country",
-                      style: TextStyle(
-                          color: selectedCountryName != null
-                              ? Colors.black87
-                              : Colors.black87,
-                          fontSize: 14
-                      ),
-                    ),
-                  ),
+                Expanded(
+                  child: isDropdownOpen
+                      ? TextField(
+                          controller: _searchCtrl,
+                          focusNode: _searchFocusNode,
+                          decoration: const InputDecoration(
+                            hintText: "Search country...",
+                            hintStyle: TextStyle(
+                              color: Colors.black87,
+                              fontSize: 14,
+                            ),
+                            border: InputBorder.none,
+                            isDense: true,
+                          ),
+                        )
+                      : Text(
+                          (selectedCountryName != null &&
+                                  selectedCountryName!.isNotEmpty)
+                              ? selectedCountryName!
+                              : "Select Country",
+                          style: TextStyle(
+                            color: selectedCountryName != null
+                                ? Colors.black87
+                                : Colors.black87,
+                            fontSize: 14,
+                          ),
+                        ),
+                ),
 
-                  Icon(
-                    isDropdownOpen
-                        ? Icons.arrow_drop_up
-                        : Icons.arrow_drop_down,
-                  ),
-                ],
-              )
+                Icon(
+                  isDropdownOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+                ),
+              ],
+            ),
           ),
         ),
 
@@ -678,23 +735,23 @@ class _EditExperienceSheetState extends State<EditExperienceSheet> {
             child: filteredCountries.isEmpty
                 ? const Center(child: Text("No countries found"))
                 : ListView.builder(
-              itemCount: filteredCountries.length,
-              itemBuilder: (_, i) {
-                final c = filteredCountries[i];
+                    itemCount: filteredCountries.length,
+                    itemBuilder: (_, i) {
+                      final c = filteredCountries[i];
 
-                return ListTile(
-                  leading: SizedBox(
-                    width: 24,
-                    height: 16,
-                    child: CountryFlag.fromCountryCode(
-                      c["code"].toUpperCase(),
-                    ),
+                      return ListTile(
+                        leading: SizedBox(
+                          width: 24,
+                          height: 16,
+                          child: CountryFlag.fromCountryCode(
+                            c["code"].toUpperCase(),
+                          ),
+                        ),
+                        title: Text(c["name"]),
+                        onTap: () => _selectCountry(c),
+                      );
+                    },
                   ),
-                  title: Text(c["name"]),
-                  onTap: () => _selectCountry(c),
-                );
-              },
-            ),
           ),
       ],
     );

@@ -11,6 +11,8 @@ class MyTextField extends StatelessWidget {
   final Function(String)? onChanged;
   final VoidCallback? onSuffixTap;
   final List<TextInputFormatter>? inputFormatters;
+  final FocusNode? focusNode;
+  final TextCapitalization textCapitalization;
 
   // 🔴 Error support
   final String? errorText;
@@ -27,8 +29,10 @@ class MyTextField extends StatelessWidget {
     this.onChanged,
     this.onSuffixTap,
     this.inputFormatters,
+    this.focusNode,
     this.errorText,
     this.isError = false,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   @override
@@ -38,8 +42,10 @@ class MyTextField extends StatelessWidget {
       children: [
         TextField(
           controller: controller,
+          focusNode: focusNode,
           obscureText: obscureText,
           keyboardType: keyboardType,
+          textCapitalization: textCapitalization,
           cursorColor: Colors.grey,
           onChanged: onChanged,
           inputFormatters: inputFormatters,

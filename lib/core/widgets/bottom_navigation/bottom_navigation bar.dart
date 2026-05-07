@@ -97,8 +97,9 @@ class AppBottomNavigationBar extends StatelessWidget {
                   final item = items[index];
                   final isSelected = selectedIndex == index;
 
-                  return Expanded(
+                    return Expanded(
                     child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
                       onTap: () => _handleTap(context, index),
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 6),
@@ -131,6 +132,7 @@ class AppBottomNavigationBar extends StatelessWidget {
               top: -24,
               left: (barWidth - fabSize) / 2,
               child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () => _handleTap(context, 2),
                 child: Column(
                   children: [

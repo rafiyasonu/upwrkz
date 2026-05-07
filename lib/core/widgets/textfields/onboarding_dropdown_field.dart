@@ -26,8 +26,8 @@ class OnboardingDropdownField extends StatelessWidget {
 
         hint: Text(
           hintText,
-          style: TextStyle(
-              color: isError ? Colors.red : Colors.black54, // Change hint color based on error
+          style: const TextStyle(
+              color: Colors.black54,
               fontSize: 13,
               fontWeight: FontWeight.w600
           ),
@@ -60,19 +60,19 @@ class OnboardingDropdownField extends StatelessWidget {
           value: e,
           child: Text(
             e,
-            style: const TextStyle(color: Colors.black87),
+            style: const TextStyle(color: Colors.black87, fontSize: 14),
           ),
         ))
             .toList(),
 
         onChanged: onChanged,
 
-        iconStyleData: IconStyleData(
+        iconStyleData: const IconStyleData(
           icon: Padding(
-            padding: const EdgeInsetsDirectional.only(end: 14),
+            padding: EdgeInsetsDirectional.only(end: 14),
             child: Icon(
               Icons.arrow_drop_down,
-              color: isError ? Colors.red : Colors.grey, // Change icon color based on error
+              color: Colors.grey,
             ),
           ),
         ),

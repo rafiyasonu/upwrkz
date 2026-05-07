@@ -36,6 +36,7 @@ class OnboardingTextField extends StatelessWidget {
       children: [
         TextField(
           textCapitalization: TextCapitalization.sentences,
+          magnifierConfiguration: TextMagnifierConfiguration.disabled,
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
@@ -48,7 +49,7 @@ class OnboardingTextField extends StatelessWidget {
             labelText: label,
             floatingLabelBehavior: FloatingLabelBehavior.never,
             labelStyle: TextStyle(
-                color: isError ? Colors.red : Colors.black54, // Change hint color based on error
+                color: Colors.black54, 
                 fontSize: 13,
                 fontWeight: FontWeight.w600
             ),

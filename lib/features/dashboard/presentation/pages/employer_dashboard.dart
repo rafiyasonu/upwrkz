@@ -28,9 +28,9 @@ class EmployerDashboard extends StatefulWidget {
 class _EmployerDashboardState extends State<EmployerDashboard>
     with SingleTickerProviderStateMixin {
 
-  int selectedIndex = 0; // Profile tab active by default
-  final navItems = buildNavItems();
-  bool get isHourly => widget.isHourly??false;
+  int selectedIndex = 0;
+  late List<BottomNavItem> navItems;
+  bool get isHourly => widget.isHourly ?? false;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   bool isLoading = true;
@@ -48,6 +48,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
   @override
   void initState() {
     super.initState();
+    navItems = buildNavItems();
     fetchDashboard();
   }
 
