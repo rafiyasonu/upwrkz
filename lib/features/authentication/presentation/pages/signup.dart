@@ -695,7 +695,7 @@ class _SignupState extends State<Signup> {
                   elevation: 4,
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    height: 220,
+                    height: 240,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
