@@ -420,7 +420,7 @@ class _ExperienceState extends State<Experience> {
                 const SizedBox(height: 2),
 
                 Text(
-                  "$company",
+                  "$company${role.isNotEmpty ? ' | $role' : ''}",
                   style: const TextStyle(
                     fontSize: 12,
                     color: Colors.black54,
@@ -446,6 +446,20 @@ class _ExperienceState extends State<Experience> {
                     color: Colors.black54,
                   ),
                 ),
+
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    description,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Colors.black45,
+                      height: 1.3,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
             ),
           ),

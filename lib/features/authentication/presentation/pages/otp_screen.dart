@@ -106,8 +106,6 @@ class _OtpScreenState extends State<OtpScreen> {
       extraQuery: {"member_id": widget.memberId},
     );
 
- 
-
     if (response != null && response["status"] == 1) {
       final prefs = await SharedPreferences.getInstance();
 

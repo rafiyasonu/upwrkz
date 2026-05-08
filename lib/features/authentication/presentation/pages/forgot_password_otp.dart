@@ -25,7 +25,7 @@ class ForgotPasswordOtp extends StatefulWidget {
 class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
   final List<TextEditingController> otpControllers = List.generate(
     4,
-        (_) => TextEditingController(),
+    (_) => TextEditingController(),
   );
 
   bool isButtonEnabled = false;
@@ -52,9 +52,13 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
     final otp = _getOtp();
 
     if (otp.length != 4) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(t('enter_valid_otp', fallback: "Please enter valid OTP"))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            t('enter_valid_otp', fallback: "Please enter valid OTP"),
+          ),
+        ),
+      );
       return;
     }
 
@@ -157,7 +161,10 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
 
               Center(
                 child: Text(
-                  t('enter_otp_description', fallback: "Enter the 4-digit code sent to your email"),
+                  t(
+                    'enter_otp_description',
+                    fallback: "Enter the 4-digit code sent to your email",
+                  ),
                   style: const TextStyle(
                     color: AppColors.primary,
                     fontSize: 14,

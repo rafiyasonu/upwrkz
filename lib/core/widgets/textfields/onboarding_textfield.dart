@@ -42,6 +42,7 @@ class OnboardingTextField extends StatelessWidget {
           keyboardType: keyboardType,
           inputFormatters: inputFormatters,
           cursorColor: Colors.grey,
+          cursorHeight: 18,
           onChanged: onChanged,
           decoration: InputDecoration(
             filled: true,
@@ -49,15 +50,21 @@ class OnboardingTextField extends StatelessWidget {
             labelText: label,
             floatingLabelBehavior: FloatingLabelBehavior.never,
             labelStyle: TextStyle(
-                color: Colors.black54, 
-                fontSize: 13,
-                fontWeight: FontWeight.w600
+              color: Colors.black54,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
             ),
             suffixIcon: suffixIcon != null
-                ? Icon(suffixIcon, color: isError ? Colors.red : Colors.grey, size: 19) // Change icon color based on error
+                ? Icon(
+                    suffixIcon,
+                    color: isError ? Colors.red : Colors.grey,
+                    size: 19,
+                  ) // Change icon color based on error
                 : null,
-            contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 10,
+            ),
 
             // 🔴 ERROR BORDER - only show red border, no error text
             enabledBorder: OutlineInputBorder(

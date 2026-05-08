@@ -338,7 +338,7 @@ class _AddExperienceState extends State<AddExperience> {
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -360,13 +360,13 @@ class _AddExperienceState extends State<AddExperience> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       OnboardingTextField(
                         controller: jobtitleController,
                         label: t('job_title', fallback: "Job title"),
@@ -381,7 +381,7 @@ class _AddExperienceState extends State<AddExperience> {
                           }
                         },
                       ),
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 12),
 
                       OnboardingTextField(
                         controller: companynameController,
@@ -397,9 +397,9 @@ class _AddExperienceState extends State<AddExperience> {
                         },
                       ),
 
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 12),
                       countryDropdown(),
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 12),
 
                       OnboardingTextField(
                         controller: locationController,
@@ -414,7 +414,7 @@ class _AddExperienceState extends State<AddExperience> {
                           }
                         },
                       ),
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 12),
 
                       OnboardingDropdownField(
                         value: selectedRole,
@@ -432,7 +432,7 @@ class _AddExperienceState extends State<AddExperience> {
                             _hasSubmitted &&
                             roleError != null, // Added error border
                       ),
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 12),
 
                       Text(
                         t('start_date', fallback: "Start Date"),
@@ -486,7 +486,7 @@ class _AddExperienceState extends State<AddExperience> {
                       ),
 
                       if (!currentlyWorking) ...[
-                        const SizedBox(height: 15),
+                        const SizedBox(height: 12),
 
                         Text(
                           t('end_date', fallback: "End Date"),
@@ -539,7 +539,7 @@ class _AddExperienceState extends State<AddExperience> {
                           ],
                         ),
                       ],
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 0),
 
                       Row(
                         children: [
@@ -574,7 +574,7 @@ class _AddExperienceState extends State<AddExperience> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 5),
                       PillDescriptionField(
                         controller: descriptionController,
                         hintText: t(
@@ -590,7 +590,7 @@ class _AddExperienceState extends State<AddExperience> {
 
               /// ➡ SAVE BUTTON (Pinned to bottom/keyboard)
               Padding(
-                padding: const EdgeInsets.only(top: 10, bottom: 10),
+                padding: const EdgeInsets.only(top: 10, bottom: 0),
                 child: FullWidthButton(
                   title: t('save', fallback: "Save"),
                   isLoading: isSaving,
@@ -606,7 +606,9 @@ class _AddExperienceState extends State<AddExperience> {
 
   Widget countryDropdown() {
     if (isCountryLoading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
     }
 
     return Builder(
@@ -616,6 +618,9 @@ class _AddExperienceState extends State<AddExperience> {
           controller: selectedCountryController,
           focusNode: countryFocusNode,
           readOnly: false,
+          cursorHeight: 18,
+          cursorColor: Colors.grey,
+          magnifierConfiguration: TextMagnifierConfiguration.disabled,
           decoration: InputDecoration(
             suffixIcon: const Icon(
               Icons.arrow_drop_down,
@@ -679,15 +684,15 @@ class _AddExperienceState extends State<AddExperience> {
       countryFocusNode.unfocus();
       return;
     }
- 
+
     final ScrollController scrollController = ScrollController();
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
- 
+
     if (filteredCountries.isEmpty) {
       filteredCountries = List.from(countryList);
     }
- 
+
     _countryOverlayEntry = OverlayEntry(
       builder: (context) => Stack(
         children: [
@@ -704,7 +709,7 @@ class _AddExperienceState extends State<AddExperience> {
               height: double.infinity,
             ),
           ),
- 
+
           Positioned(
             width: size.width,
             child: CompositedTransformFollower(
@@ -715,7 +720,7 @@ class _AddExperienceState extends State<AddExperience> {
                 elevation: 4,
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  height: 270,
+                  height: 220,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
@@ -729,14 +734,14 @@ class _AddExperienceState extends State<AddExperience> {
                       itemCount: filteredCountries.length,
                       itemBuilder: (context, index) {
                         final country = filteredCountries[index];
- 
+
                         final name = country["name"]?.toString() ?? "";
                         final code = country["code"]?.toString() ?? "";
- 
+
                         if (name.isEmpty) {
                           return const SizedBox.shrink(); // ⛔ skip invalid rows
                         }
- 
+
                         return ListTile(
                           leading: code.length == 2
                               ? SizedBox(
@@ -751,11 +756,11 @@ class _AddExperienceState extends State<AddExperience> {
                           onTap: () {
                             selectedCountryController.text = name;
                             selectedCountry = country;
- 
+
                             _countryOverlayEntry?.remove();
                             _countryOverlayEntry = null;
                             countryFocusNode.unfocus();
- 
+
                             // Clear error when country is selected after submission attempt
                             if (_hasSubmitted && countryError != null) {
                               setState(() {
@@ -774,7 +779,7 @@ class _AddExperienceState extends State<AddExperience> {
         ],
       ),
     );
- 
+
     Overlay.of(context, rootOverlay: true).insert(_countryOverlayEntry!);
   }
 

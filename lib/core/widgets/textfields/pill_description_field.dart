@@ -18,20 +18,26 @@ class PillDescriptionField extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: Colors.black12,
-          width: 1,
-        ),
+        border: Border.all(color: Colors.black12, width: 1),
       ),
       child: TextField(
         textCapitalization: TextCapitalization.sentences,
         controller: controller,
         maxLines: maxLines,
+        magnifierConfiguration: TextMagnifierConfiguration.disabled,
+        cursorHeight: 18,
+        cursorColor: Colors.grey,
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: TextStyle(color: Colors.black54, fontWeight: FontWeight.w600, fontSize: 13),
-          contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          hintStyle: TextStyle(
+            color: Colors.black54,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 10,
+          ),
           border: InputBorder.none,
         ),
         style: const TextStyle(

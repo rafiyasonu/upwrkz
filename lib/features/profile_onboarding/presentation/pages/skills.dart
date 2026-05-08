@@ -11,6 +11,7 @@ import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../freelancer_list/data/models/freelancer_filter_model.dart';
 import 'add_experience.dart';
+import 'package:flutter_typeahead/flutter_typeahead.dart';
 
 class Skills extends StatefulWidget {
   final Map<String, dynamic> profileData;
@@ -27,6 +28,9 @@ class _SkillsState extends State<Skills> {
   static const int maxCollapsedSuggested = 6; // you can change this
 
   final TextEditingController skillController = TextEditingController();
+  final SuggestionsController<Skill> _suggestionsController = SuggestionsController<Skill>();
+  final FocusNode _skillFocusNode = FocusNode();
+  bool _isAlreadyFocused = false;
 
   List<Skill> allSkills = [];
   List<Skill> selectedSkills = [];
@@ -50,6 +54,19 @@ class _SkillsState extends State<Skills> {
   void initState() {
     super.initState();
     fetchSkills();
+
+    _skillFocusNode.addListener(() {
+      if (!_skillFocusNode.hasFocus) {
+        _isAlreadyFocused = false;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _skillFocusNode.dispose();
+    skillController.dispose();
+    super.dispose();
   }
 
   Future<void> fetchSkills() async {
@@ -117,11 +134,7 @@ class _SkillsState extends State<Skills> {
     }
   }
 
-  @override
-  void dispose() {
-    skillController.dispose();
-    super.dispose();
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +289,10 @@ class _SkillsState extends State<Skills> {
                       /// 🔍 TYPEAHEAD SKILLS
                       TypeAheadField<Skill>(
                         controller: skillController, // ✅ IMPORTANT
+                        suggestionsController: _suggestionsController,
+                        focusNode: _skillFocusNode,
                         hideOnUnfocus: true,
+                        debounceDuration: Duration.zero,
                         suggestionsCallback: (pattern) {
                           return allSkills
                               .where(
@@ -295,12 +311,15 @@ class _SkillsState extends State<Skills> {
                           return TextField(
                             controller:
                             controller, // this is now skillController
-                            focusNode: focusNode,
+                            focusNode: _skillFocusNode,
                             magnifierConfiguration: TextMagnifierConfiguration.disabled,
+                            cursorHeight: 18,
+                            cursorColor: Colors.grey,
                             onTap: () {
-                              if (focusNode.hasFocus) {
-                                focusNode.unfocus();
+                              if (_isAlreadyFocused) {
+                                _skillFocusNode.unfocus();
                               }
+                              _isAlreadyFocused = true;
                             },
                             decoration: InputDecoration(
                               filled: true,
@@ -353,9 +372,11 @@ class _SkillsState extends State<Skills> {
                           setState(() {
                             selectedSkills.add(skill);
                           });
+                          _suggestionsController.refresh();
 
-                          // ✅ CLEAR SEARCH FIELD AFTER SELECTION
+                          // ✅ CLEAR SEARCH FIELD AND UNFOCUS AFTER SELECTION
                           skillController.clear();
+                          FocusScope.of(context).unfocus();
                         },
 
                         decorationBuilder: (context, child) {
@@ -467,6 +488,7 @@ class _SkillsState extends State<Skills> {
                     setState(() {
                       selectedSkills.remove(skill);
                     });
+                    _suggestionsController.refresh();
                   },
                 ),
 
@@ -581,6 +603,7 @@ class _SkillsState extends State<Skills> {
                     setState(() {
                       selectedSkills.add(skill);
                     });
+                    _suggestionsController.refresh();
                   },
                   child: Chip(
                     label: Text(
