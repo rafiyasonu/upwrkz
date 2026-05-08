@@ -105,7 +105,7 @@ class _ExperienceState extends State<Experience> {
                     const SizedBox(width: 0),
 
                     Text(
-                      t('experience', fallback: "Experience"),
+                      t('experiencee', fallback: "Experience"),
                       style: const TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w900,
@@ -138,7 +138,7 @@ class _ExperienceState extends State<Experience> {
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF64BE43),
+                            color: Colors.grey,
                           ),
                         ),
                       ),
@@ -353,7 +353,7 @@ class _ExperienceState extends State<Experience> {
         ),
         /// CONTINUE BUTTON
         bottomNavigationBar: Padding(
-          padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
+          padding: const EdgeInsets.fromLTRB(15, 0, 15, 25),
           child: SizedBox(
             width: double.infinity,
             child: FullWidthButton(
@@ -416,44 +416,20 @@ class _ExperienceState extends State<Experience> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-
-                const SizedBox(height: 2),
-
-                Text(
-                  "$company${role.isNotEmpty ? ' | $role' : ''}",
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.black54,
-                  ),
-                ),
-
-                const SizedBox(height: 6),
-
-                Text(
-                  duration,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.black54,
-                  ),
-                ),
-
-                const SizedBox(height: 2),
-
-                Text(
-                  "$location",
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.black54,
-                  ),
-                ),
+const SizedBox(height: 5),
+                _infoRow(Icons.business, "$company${role.isNotEmpty ? ' | $role' : ''}"),
+                const SizedBox(height: 4),
+                _infoRow(Icons.calendar_today, duration),
+                const SizedBox(height: 4),
+                _infoRow(Icons.location_on_outlined, location),
 
                 if (description.isNotEmpty) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Text(
                     description,
                     style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.black45,
+                      fontSize: 12,
+                      color: Colors.black87,
                       height: 1.3,
                     ),
                     maxLines: 3,
@@ -501,6 +477,26 @@ class _ExperienceState extends State<Experience> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _infoRow(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: Colors.black45),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.black54,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 

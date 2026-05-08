@@ -268,7 +268,7 @@ class _EducationState extends State<Education> {
                 child: Container(
                   width: double.infinity,
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
@@ -313,7 +313,7 @@ class _EducationState extends State<Education> {
         ),
       ),
       bottomNavigationBar:  Padding(
-        padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
+        padding: const EdgeInsets.fromLTRB(15, 0, 15, 25),
         child: FullWidthButton(
           title: t('continue', fallback: "Continue"),
           onTap: () {

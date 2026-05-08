@@ -44,7 +44,7 @@ class _AddEducationState extends State<AddEducation> {
   bool isSaving = false;
 
   final List<String> years = [
-    t('year', fallback: "Year"),
+    "Year",
     ...List.generate(2026 - 1980 + 1,
             (index) => (2026 - index).toString()),
   ];
@@ -55,15 +55,15 @@ class _AddEducationState extends State<AddEducation> {
     areaController.text = edu['area_of_study'] ?? '';
     descriptionController.text = edu['description'] ?? '';
 
-    startYear = edu['from_year']?.toString() ?? t('year', fallback: "Year");
-    endYear = edu['end_year']?.toString() ?? t('year', fallback: "Year");
+    startYear = edu['from_year']?.toString() ?? "Year";
+    endYear = edu['end_year']?.toString() ?? "Year";
   }
 
   bool _isFormValid() {
     setState(() {
       _isSchoolValid = schoolController.text.trim().isNotEmpty;
-      _isStartYearValid = startYear != null && startYear != t('year', fallback: "Year");
-      _isEndYearValid = endYear != null && endYear != t('year', fallback: "Year");
+      _isStartYearValid = startYear != null && startYear != "Year";
+      _isEndYearValid = endYear != null && endYear != "Year";
     });
 
     return _isSchoolValid && _isStartYearValid && _isEndYearValid;
@@ -78,10 +78,10 @@ class _AddEducationState extends State<AddEducation> {
           _isSchoolValid = schoolController.text.trim().isNotEmpty;
           break;
         case 'startYear':
-          _isStartYearValid = startYear != null && startYear != t('year', fallback: "Year");
+          _isStartYearValid = startYear != null && startYear != "Year";
           break;
         case 'endYear':
-          _isEndYearValid = endYear != null && endYear != t('year', fallback: "Year");
+          _isEndYearValid = endYear != null && endYear != "Year";
           break;
       }
     });
@@ -94,8 +94,8 @@ class _AddEducationState extends State<AddEducation> {
     edu = widget.educationData;
     isEdit = edu != null;
 
-    startYear = t('year', fallback: "Year");
-    endYear = t('year', fallback: "Year");
+    startYear = "Year";
+    endYear = "Year";
 
     if (isEdit) {
       _prefillEducation(edu!);
@@ -108,8 +108,8 @@ class _AddEducationState extends State<AddEducation> {
       "degree": degreeController.text.trim(),
       "area_of_study": areaController.text.trim(),
       "description": descriptionController.text.trim(),
-      "from_year": startYear != t('year', fallback: "Year") ? startYear : null,
-      "end_year": endYear != t('year', fallback: "Year") ? endYear : null,
+      "from_year": startYear != "Year" ? startYear : null,
+      "end_year": endYear != "Year" ? endYear : null,
     };
 
     if (isEdit && edu?['id'] != null) {
@@ -268,6 +268,7 @@ class _AddEducationState extends State<AddEducation> {
                                 ),
                                 OnboardingHalfDropdown(
                                   value: startYear,
+                                  hintText: "Year",
                                   items: years,
                                   onChanged: (value) {
                                     setState(() => startYear = value);
@@ -304,6 +305,7 @@ class _AddEducationState extends State<AddEducation> {
                                 ),
                                 OnboardingHalfDropdown(
                                   value: endYear,
+                                  hintText: "Year",
                                   items: years,
                                   onChanged: (value) {
                                     setState(() => endYear = value);

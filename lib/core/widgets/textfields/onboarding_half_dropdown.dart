@@ -22,7 +22,10 @@ class OnboardingHalfDropdown extends StatelessWidget {
     this.borderRadius = 13,
     this.borderColor = Colors.black12,
     this.iconColor = Colors.grey,
+    this.hintText = "Select",
   });
+
+  final String hintText;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +40,7 @@ class OnboardingHalfDropdown extends StatelessWidget {
 
         // ✅ safe hint with error color
         hint: Text(
-          isLoading ? "Loading..." : "Select",
+          isLoading ? "Loading..." : hintText,
           style: TextStyle(
             color: isError ? Colors.red : Colors.grey, // Change hint color based on error
             fontSize: 14,
@@ -90,7 +93,7 @@ class OnboardingHalfDropdown extends StatelessWidget {
 
         // Dropdown Style
         dropdownStyleData: DropdownStyleData(
-          maxHeight: 200,
+          maxHeight: 190,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),

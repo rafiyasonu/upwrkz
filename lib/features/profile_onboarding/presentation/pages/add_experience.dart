@@ -229,8 +229,8 @@ class _AddExperienceState extends State<AddExperience> {
     descriptionController.text = exp['description'] ?? '';
 
     // ✅ FIXED MONTH/YEAR PREFILL
-    startMonth = _monthNumberToName(exp['frommonth']);
-    startYear = exp['fromyear']?.toString();
+    startMonth = _monthNumberToName(exp['frommonth']) ?? "Month";
+    startYear = exp['fromyear']?.toString() ?? "Year";
 
     currentlyWorking =
         exp['employment_is_working_on'] == 1 ||
@@ -238,8 +238,8 @@ class _AddExperienceState extends State<AddExperience> {
         exp['employment_is_working_on'] == true;
 
     if (!currentlyWorking) {
-      endMonth = _monthNumberToName(exp['tomonth']);
-      endYear = exp['toyear']?.toString();
+      endMonth = _monthNumberToName(exp['tomonth']) ?? "Month";
+      endYear = exp['toyear']?.toString() ?? "Year";
     }
   }
 
@@ -435,7 +435,7 @@ class _AddExperienceState extends State<AddExperience> {
                       const SizedBox(height: 12),
 
                       Text(
-                        t('start_date', fallback: "Start Date"),
+                        t('start_datee', fallback: "Start Date"),
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           color: Colors.black87,
@@ -450,6 +450,7 @@ class _AddExperienceState extends State<AddExperience> {
                           Expanded(
                             child: OnboardingHalfDropdown(
                               value: startMonth,
+                              hintText: t('month', fallback: "Month"),
                               items: months,
                               onChanged: (value) {
                                 setState(() => startMonth = value);
@@ -468,6 +469,7 @@ class _AddExperienceState extends State<AddExperience> {
                           Expanded(
                             child: OnboardingHalfDropdown(
                               value: startYear,
+                              hintText: t('year', fallback: "Year"),
                               items: years,
                               onChanged: (value) {
                                 setState(() => startYear = value);
@@ -489,7 +491,7 @@ class _AddExperienceState extends State<AddExperience> {
                         const SizedBox(height: 12),
 
                         Text(
-                          t('end_date', fallback: "End Date"),
+                          t('end_datee', fallback: "End Date"),
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
@@ -504,6 +506,7 @@ class _AddExperienceState extends State<AddExperience> {
                             Expanded(
                               child: OnboardingHalfDropdown(
                                 value: endMonth,
+                                hintText: t('month', fallback: "Month"),
                                 items: months,
                                 onChanged: (value) {
                                   setState(() => endMonth = value);
@@ -522,6 +525,7 @@ class _AddExperienceState extends State<AddExperience> {
                             Expanded(
                               child: OnboardingHalfDropdown(
                                 value: endYear,
+                                hintText: t('year', fallback: "Year"),
                                 items: years,
                                 onChanged: (value) {
                                   setState(() => endYear = value);
