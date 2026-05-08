@@ -25,7 +25,7 @@ class _SignupState extends State<Signup> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController selectedCountryController =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController usernameController = TextEditingController();
   final FocusNode countryFocusNode = FocusNode();
 
@@ -68,27 +68,27 @@ class _SignupState extends State<Signup> {
 
     countryList = rawCountries
         .where((c) {
-      final name = c["country_name"] ?? c["name"];
-      final iso2 = c["country_code_short"] ?? c["iso2"] ?? c["code"];
+          final name = c["country_name"] ?? c["name"];
+          final iso2 = c["country_code_short"] ?? c["iso2"] ?? c["code"];
 
-      return name != null &&
-          name.toString().trim().isNotEmpty &&
-          iso2 != null &&
-          iso2.toString().length == 2;
-    })
+          return name != null &&
+              name.toString().trim().isNotEmpty &&
+              iso2 != null &&
+              iso2.toString().length == 2;
+        })
         .map((c) {
-      final iso2 = c["country_code_short"] ?? c["iso2"] ?? c["code"];
+          final iso2 = c["country_code_short"] ?? c["iso2"] ?? c["code"];
 
-      return {
-        "country_name": c["country_name"] ?? c["name"],
+          return {
+            "country_name": c["country_name"] ?? c["name"],
 
-        // ✅ 3-letter code (send to backend)
-        "country_code": c["country_code"],
+            // ✅ 3-letter code (send to backend)
+            "country_code": c["country_code"],
 
-        // ✅ 2-letter code (flag only)
-        "country_code_short": iso2,
-      };
-    })
+            // ✅ 2-letter code (flag only)
+            "country_code_short": iso2,
+          };
+        })
         .toList();
 
     // 🔑 RESTORE FROM SESSION
@@ -108,6 +108,7 @@ class _SignupState extends State<Signup> {
 
   @override
   void dispose() {
+    _closeCountryDropdown();
     nameController.dispose();
     usernameController.dispose();
     emailController.dispose();
@@ -147,7 +148,10 @@ class _SignupState extends State<Signup> {
       // EMAIL - only show error if not empty but invalid
       if (emailController.text.isNotEmpty &&
           !_isValidEmail(emailController.text)) {
-        emailError = t('enter_valid_email', fallback: "Enter a valid email address");
+        emailError = t(
+          'enter_valid_email',
+          fallback: "Enter a valid email address",
+        );
       } else {
         emailError = null;
       }
@@ -155,7 +159,10 @@ class _SignupState extends State<Signup> {
       // PASSWORD - only show error if not empty but invalid
       if (passwordController.text.isNotEmpty &&
           !_isValidPassword(passwordController.text)) {
-        passwordError = t('password_requirement', fallback: "Min 6 characters, use only letters and numbers.");
+        passwordError = t(
+          'password_requirement',
+          fallback: "Min 6 characters, use only letters and numbers.",
+        );
       } else {
         passwordError = null;
       }
@@ -167,22 +174,22 @@ class _SignupState extends State<Signup> {
       // - Username is provided for freelancers
       bool isNameValid =
           nameController.text.isNotEmpty &&
-              _isValidFullName(nameController.text);
+          _isValidFullName(nameController.text);
       bool isEmailValid =
           emailController.text.isNotEmpty &&
-              _isValidEmail(emailController.text);
+          _isValidEmail(emailController.text);
       bool isPasswordValid =
           passwordController.text.isNotEmpty &&
-              _isValidPassword(passwordController.text);
+          _isValidPassword(passwordController.text);
       bool isUsernameValid =
           !isFreelancer || usernameController.text.isNotEmpty;
 
       isButtonEnabled =
           isNameValid &&
-              isEmailValid &&
-              isPasswordValid &&
-              selectedCountry != null &&
-              isUsernameValid;
+          isEmailValid &&
+          isPasswordValid &&
+          selectedCountry != null &&
+          isUsernameValid;
     });
   }
 
@@ -226,7 +233,10 @@ class _SignupState extends State<Signup> {
         ),
       );
     } else {
-      String errorMessage = t('signup_failed', fallback: "Signup failed. Try again");
+      String errorMessage = t(
+        'signup_failed',
+        fallback: "Signup failed. Try again",
+      );
 
       final errors = data?["response"]?["errors"];
       if (errors is List && errors.isNotEmpty) {
@@ -271,7 +281,11 @@ class _SignupState extends State<Signup> {
 
                 const SizedBox(height: 10),
                 Text(
-                  t('signup_description', fallback: "Create a new account to get started and enjoy seamless access to your account"),
+                  t(
+                    'signup_description',
+                    fallback:
+                        "Create a new account to get started and enjoy seamless access to your account",
+                  ),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: AppColors.textColor,
@@ -426,9 +440,17 @@ class _SignupState extends State<Signup> {
       ),
       child: Row(
         children: [
-          _tabButton(t('freelancer', fallback: "Freelancer"), Icons.engineering, true),
+          _tabButton(
+            t('freelancer', fallback: "Freelancer"),
+            Icons.engineering,
+            true,
+          ),
           const SizedBox(width: 6),
-          _tabButton(t('employer', fallback: "Employer"), Icons.business_center, false),
+          _tabButton(
+            t('employer', fallback: "Employer"),
+            Icons.business_center,
+            false,
+          ),
         ],
       ),
     );
@@ -532,67 +554,73 @@ class _SignupState extends State<Signup> {
 
   Widget countryDropdown() {
     if (isCountryLoading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
     }
 
     return Builder(
       builder: (fieldContext) {
         _countryFieldContext = fieldContext; // always up-to-date reference
         return CompositedTransformTarget(
-        link: _layerLink,
-        child: TextField(
-          controller: selectedCountryController,
-          focusNode: countryFocusNode,
-          readOnly: false,
-          cursorHeight: 18,
-          cursorColor: Colors.grey,
-          scrollPadding: const EdgeInsets.only(bottom: 300),
-          decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.public, color: Colors.grey, size: 18),
-            suffixIcon: const Icon(
-              Icons.arrow_drop_down,
-              color: Colors.grey,
-              size: 24,
+          link: _layerLink,
+          child: TextField(
+            controller: selectedCountryController,
+            focusNode: countryFocusNode,
+            readOnly: false,
+            cursorHeight: 18,
+            cursorColor: Colors.grey,
+            scrollPadding: const EdgeInsets.only(bottom: 300),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(
+                Icons.public,
+                color: Colors.grey,
+                size: 18,
+              ),
+              suffixIcon: const Icon(
+                Icons.arrow_drop_down,
+                color: Colors.grey,
+                size: 24,
+              ),
+              hintText: t('select_country', fallback: "Select Country"),
+              hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(30),
+                borderSide: const BorderSide(color: Colors.black12, width: 1),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(30),
+                borderSide: const BorderSide(color: Colors.black12, width: 1),
+              ),
             ),
-            hintText: t('select_country', fallback: "Select Country"),
-            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
-              borderSide: const BorderSide(color: Colors.black12, width: 1),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
-              borderSide: const BorderSide(color: Colors.black12, width: 1),
-            ),
+
+            onTap: () {
+              if (_isDropdownOpen) {
+                _closeCountryDropdown();
+              } else {
+                _showCountryDropdown(fieldContext);
+              }
+            },
+
+            onChanged: (value) {
+              _filterCountries(value);
+              if (!_isDropdownOpen) {
+                _showCountryDropdown(fieldContext);
+              } else {
+                // Refresh overlay with filtered results
+                _countryOverlayEntry?.markNeedsBuild();
+              }
+            },
           ),
-
-          onTap: () {
-            if (_isDropdownOpen) {
-              _closeCountryDropdown();
-            } else {
-              _showCountryDropdown(fieldContext);
-            }
-          },
-
-          onChanged: (value) {
-            _filterCountries(value);
-            if (!_isDropdownOpen) {
-              _showCountryDropdown(fieldContext);
-            } else {
-              // Refresh overlay with filtered results
-              _countryOverlayEntry?.markNeedsBuild();
-            }
-          },
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
   }
 
   void _filterCountries(String query) {
@@ -608,8 +636,10 @@ class _SignupState extends State<Signup> {
   void _closeCountryDropdown() {
     _countryOverlayEntry?.remove();
     _countryOverlayEntry = null;
-    setState(() => _isDropdownOpen = false);
-    FocusScope.of(context).unfocus();
+    if (mounted) {
+      setState(() => _isDropdownOpen = false);
+      FocusScope.of(context).unfocus();
+    }
   }
 
   void _showCountryDropdown(BuildContext context) {
@@ -627,7 +657,7 @@ class _SignupState extends State<Signup> {
 
     _countryOverlayEntry = OverlayEntry(
       builder: (overlayContext) {
-        const dropdownHeight = 270.0;
+        const dropdownHeight = 200.0;
         final keyboardHeight = MediaQuery.of(overlayContext).viewInsets.bottom;
         final screenHeight = MediaQuery.of(overlayContext).size.height;
 
@@ -640,82 +670,87 @@ class _SignupState extends State<Signup> {
           final dropdownBottom = fieldBottom + 6 + dropdownHeight;
           final availableBottom = screenHeight - keyboardHeight - 8;
           if (dropdownBottom > availableBottom) {
-            verticalOffset = size.height + 6 - (dropdownBottom - availableBottom);
+            verticalOffset =
+                size.height + 6 - (dropdownBottom - availableBottom);
           }
         }
 
         return Stack(
           children: [
-          // Transparent barrier to detect outside taps
-          Positioned.fill(
-            child: GestureDetector(
-              onTap: _closeCountryDropdown,
-              behavior: HitTestBehavior.translucent,
-              child: const SizedBox.expand(),
+            // Transparent barrier to detect outside taps
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: _closeCountryDropdown,
+                behavior: HitTestBehavior.translucent,
+                child: const SizedBox.expand(),
+              ),
             ),
-          ),
-          Positioned(
-            width: size.width,
-            child: CompositedTransformFollower(
-              link: _layerLink,
-              showWhenUnlinked: false,
-              offset: Offset(0, verticalOffset),
-              child: Material(
-                elevation: 4,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  height: 270,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Scrollbar(
-                    controller: _scrollController,
-                    thumbVisibility: true,
-                    child: ListView.builder(
+            Positioned(
+              width: size.width,
+              child: CompositedTransformFollower(
+                link: _layerLink,
+                showWhenUnlinked: false,
+                offset: Offset(0, verticalOffset),
+                child: Material(
+                  elevation: 4,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    height: 220,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Scrollbar(
                       controller: _scrollController,
-                      padding: EdgeInsets.zero,
-                      itemCount: filteredCountries.length,
-                      itemBuilder: (context, index) {
-                        final country = filteredCountries[index];
-                        final countryName =
-                            country["country_name"]?.toString() ?? "";
-                        final code =
-                            country["country_code_short"]?.toString() ?? "";
+                      thumbVisibility: true,
+                      child: ListView.builder(
+                        controller: _scrollController,
+                        padding: EdgeInsets.zero,
+                        itemCount: filteredCountries.length,
+                        itemBuilder: (context, index) {
+                          final country = filteredCountries[index];
+                          final countryName =
+                              country["country_name"]?.toString() ?? "";
+                          final code =
+                              country["country_code_short"]?.toString() ?? "";
 
-                        return ListTile(
-                          leading: code.length == 2
-                              ? SizedBox(
-                            width: 28,
-                            height: 20,
-                            child: CountryFlag.fromCountryCode(
-                              code.toUpperCase(),
+                          return ListTile(
+                            leading: code.length == 2
+                                ? SizedBox(
+                                    width: 28,
+                                    height: 20,
+                                    child: CountryFlag.fromCountryCode(
+                                      code.toUpperCase(),
+                                    ),
+                                  )
+                                : const SizedBox(width: 28),
+
+                            title: Text(
+                              countryName.isNotEmpty
+                                  ? countryName
+                                  : t(
+                                      'unknown_country',
+                                      fallback: "Unknown Country",
+                                    ),
                             ),
-                          )
-                              : const SizedBox(width: 28),
 
-                          title: Text(
-                            countryName.isNotEmpty
-                                ? countryName
-                                : t('unknown_country', fallback: "Unknown Country"),
-                          ),
-
-                          onTap: countryName.isEmpty
-                              ? null
-                              : () {
-                            selectedCountryController.text = countryName;
-                            selectedCountry = country;
-                            _closeCountryDropdown();
-                            _validateForm();
-                          },
-                        );
-                      },
+                            onTap: countryName.isEmpty
+                                ? null
+                                : () {
+                                    selectedCountryController.text =
+                                        countryName;
+                                    selectedCountry = country;
+                                    _closeCountryDropdown();
+                                    _validateForm();
+                                  },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
           ],
         );
       },
@@ -727,8 +762,8 @@ class _SignupState extends State<Signup> {
   Map<String, dynamic>? findCountryByCode(String iso3Code) {
     try {
       return countryList.firstWhere(
-            (c) =>
-        c["country_code"] != null &&
+        (c) =>
+            c["country_code"] != null &&
             c["country_code"].toString().toUpperCase() ==
                 iso3Code.toUpperCase(),
       );
