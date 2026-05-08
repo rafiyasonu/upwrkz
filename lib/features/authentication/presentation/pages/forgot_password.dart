@@ -62,6 +62,7 @@ class _LoginState extends State<ForgotPassword> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
+          backgroundColor: AppColors.error,
           content: Text(t(response?["message"] ?? "Something went wrong")),
         ),
       );

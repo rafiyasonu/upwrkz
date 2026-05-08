@@ -50,6 +50,7 @@ class MyTextField extends StatelessWidget {
           cursorHeight: 18,
           onChanged: onChanged,
           inputFormatters: inputFormatters,
+          magnifierConfiguration: TextMagnifierConfiguration.disabled,
           decoration: InputDecoration(
             filled: true,
             fillColor: Colors.white,

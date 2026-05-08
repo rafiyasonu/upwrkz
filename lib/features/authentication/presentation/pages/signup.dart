@@ -91,15 +91,9 @@ class _SignupState extends State<Signup> {
         })
         .toList();
 
-    // 🔑 RESTORE FROM SESSION
-    final savedCode = userSession.countryCode;
-    if (savedCode != null && savedCode.isNotEmpty) {
-      final country = findCountryByCode(savedCode);
-      if (country != null) {
-        selectedCountry = country;
-        selectedCountryController.text = country["country_name"];
-      }
-    }
+    // Ensure signup starts with an empty country selection
+    selectedCountry = null;
+    selectedCountryController.clear();
 
     setState(() {
       isCountryLoading = false;
@@ -571,6 +565,7 @@ class _SignupState extends State<Signup> {
             cursorHeight: 18,
             cursorColor: Colors.grey,
             scrollPadding: const EdgeInsets.only(bottom: 300),
+            magnifierConfiguration: TextMagnifierConfiguration.disabled,
             decoration: InputDecoration(
               prefixIcon: const Icon(
                 Icons.public,

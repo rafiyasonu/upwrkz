@@ -125,17 +125,19 @@ class _SkillsState extends State<Skills> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Color(0xFFF6F4F1),
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-          child: isLoading
-              ? const Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
-          )
-              : Column(
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+         backgroundColor: const Color(0xFFF6F4F1),
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            child: isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  )
+                : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               /// TOP BAR
@@ -274,6 +276,7 @@ class _SkillsState extends State<Skills> {
                       /// 🔍 TYPEAHEAD SKILLS
                       TypeAheadField<Skill>(
                         controller: skillController, // ✅ IMPORTANT
+                        hideOnUnfocus: true,
                         suggestionsCallback: (pattern) {
                           return allSkills
                               .where(
@@ -293,6 +296,12 @@ class _SkillsState extends State<Skills> {
                             controller:
                             controller, // this is now skillController
                             focusNode: focusNode,
+                            magnifierConfiguration: TextMagnifierConfiguration.disabled,
+                            onTap: () {
+                              if (focusNode.hasFocus) {
+                                focusNode.unfocus();
+                              }
+                            },
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: Colors.transparent,
@@ -404,8 +413,9 @@ class _SkillsState extends State<Skills> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildSelectedSkills() {
     if (selectedSkills.isEmpty) return const SizedBox.shrink();
@@ -439,7 +449,8 @@ class _SkillsState extends State<Skills> {
               // Skill chips
               for (var skill in skillsToShow)
                 InputChip(
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.primary,
+                  deleteIconColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 0),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),
@@ -448,7 +459,8 @@ class _SkillsState extends State<Skills> {
                   label: Text(skill.name,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 12, // slightly smaller text
+                      fontSize: 12,
+                      color: Colors.white,
                     ),
                   ),
                   onDeleted: () {
@@ -467,7 +479,7 @@ class _SkillsState extends State<Skills> {
                     });
                   },
                   child: Chip(
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 0),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
@@ -480,8 +492,9 @@ class _SkillsState extends State<Skills> {
                         Text(
                           '+$remainingCount',
                           style: const TextStyle(
-                            color: Colors.black87,
-                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
                           ),
                         ),
                       ],

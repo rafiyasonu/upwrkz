@@ -240,6 +240,7 @@ class _ForgotPasswordOtpState extends State<ForgotPasswordOtp> {
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
           maxLength: 1,
+          magnifierConfiguration: TextMagnifierConfiguration.disabled,
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
           decoration: InputDecoration(
             counterText: "",

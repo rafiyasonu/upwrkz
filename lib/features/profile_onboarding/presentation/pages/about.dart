@@ -288,6 +288,7 @@ class _AboutState extends State<About> {
                           child: TextField(
                             controller: aboutController,
                             maxLines: 3,
+                            magnifierConfiguration: TextMagnifierConfiguration.disabled,
                             textCapitalization: TextCapitalization.sentences,
                             onChanged: (_) {
                               // Only clear error state when user types, don't show errors while typing
