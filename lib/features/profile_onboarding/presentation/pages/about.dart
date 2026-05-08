@@ -288,6 +288,8 @@ class _AboutState extends State<About> {
                           child: TextField(
                             controller: aboutController,
                             maxLines: 3,
+                            cursorHeight: 18,
+                            cursorColor: Colors.grey,
                             magnifierConfiguration: TextMagnifierConfiguration.disabled,
                             textCapitalization: TextCapitalization.sentences,
                             onChanged: (_) {

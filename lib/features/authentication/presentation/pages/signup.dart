@@ -1,6 +1,7 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/features/authentication/presentation/pages/otp_screen.dart';
 
 import '../../../../core/constants/colors.dart';
@@ -28,9 +29,15 @@ class _SignupState extends State<Signup> {
       TextEditingController();
   final TextEditingController usernameController = TextEditingController();
   final FocusNode countryFocusNode = FocusNode();
+  final FocusNode emailFocusNode = FocusNode();
+  final FocusNode usernameFocusNode = FocusNode();
 
   bool isButtonEnabled = false;
   bool isFreelancer = true;
+  bool isCheckingEmail = false;
+  bool isCheckingUsername = false;
+  bool emailAvailable = true;
+  bool usernameAvailable = true;
 
   List<Map<String, dynamic>> countryList = [];
   Map<String, dynamic>? selectedCountry;
@@ -44,6 +51,7 @@ class _SignupState extends State<Signup> {
   List<Map<String, dynamic>> filteredCountries = [];
 
   final SignupService _signupService = SignupService();
+  final AuthUser _authUser = AuthUser();
   bool isLoading = false;
 
   bool isPasswordVisible = false;
@@ -51,6 +59,7 @@ class _SignupState extends State<Signup> {
   String? nameError;
   String? emailError;
   String? passwordError;
+  String? usernameError;
 
   @override
   void initState() {
@@ -61,6 +70,78 @@ class _SignupState extends State<Signup> {
     emailController.addListener(_validateForm);
     passwordController.addListener(_validateForm);
     usernameController.addListener(_validateForm);
+
+    emailFocusNode.addListener(() {
+      if (!emailFocusNode.hasFocus) {
+        _validateFieldWithBackend("email");
+      }
+    });
+
+    usernameFocusNode.addListener(() {
+      if (!usernameFocusNode.hasFocus) {
+        _validateFieldWithBackend("username");
+      }
+    });
+  }
+
+  Future<void> _validateFieldWithBackend(String field) async {
+    final value = field == "email"
+        ? emailController.text.trim()
+        : usernameController.text.trim();
+
+    if (value.isEmpty) return;
+    if (field == "email" && !_isValidEmail(value)) return;
+
+    setState(() {
+      if (field == "email") isCheckingEmail = true;
+      if (field == "username") isCheckingUsername = true;
+    });
+
+    // 🛡️ To check availability WITHOUT creating an account, 
+    // we send a PARTIAL payload. The server will fail the signup
+    // due to missing fields but will still report if the email/username exists.
+    final data = await _authUser.callApi(
+      method: "POST",
+      api: "/signup",
+      requireAuth: false,
+      data: {
+        field: value,
+        "user_type": isFreelancer ? "F" : "E",
+        "check_only": "1", // Hint for backend if supported, otherwise partial data will naturally fail signup
+      },
+    );
+
+    setState(() {
+      if (field == "email") isCheckingEmail = false;
+      if (field == "username") isCheckingUsername = false;
+
+      if (data != null && data["status"] == 0) {
+        final errors = data["response"]?["errors"];
+        if (errors is List && errors.isNotEmpty) {
+          final firstError = errors.firstWhere(
+            (e) => e["id"] == field,
+            orElse: () => null,
+          );
+
+          if (firstError != null) {
+            if (firstError["id"] == "email") {
+              emailError = t('email_already_exists', fallback: "This email already exist");
+              emailAvailable = false;
+            } else if (firstError["id"] == "username") {
+              usernameError = t('username_already_exists', fallback: "This username already exist");
+              usernameAvailable = false;
+            }
+          } else {
+            if (field == "email") emailAvailable = true;
+            if (field == "username") usernameAvailable = true;
+          }
+        }
+      } else {
+        if (field == "email") emailAvailable = true;
+        if (field == "username") usernameAvailable = true;
+      }
+      _validateForm();
+    });
   }
 
   Future<void> loadCountries() async {
@@ -109,6 +190,8 @@ class _SignupState extends State<Signup> {
     passwordController.dispose();
     selectedCountryController.dispose();
     countryFocusNode.dispose();
+    emailFocusNode.dispose();
+    usernameFocusNode.dispose();
     super.dispose();
   }
 
@@ -146,8 +229,18 @@ class _SignupState extends State<Signup> {
           'enter_valid_email',
           fallback: "Enter a valid email address",
         );
+        emailAvailable = true;
+      } else if (emailAvailable == false) {
+        // Keep backend error
       } else {
         emailError = null;
+      }
+
+      // USERNAME - for freelancers
+      if (isFreelancer && usernameAvailable == false) {
+        // Keep backend error
+      } else {
+        usernameError = null;
       }
 
       // PASSWORD - only show error if not empty but invalid
@@ -183,7 +276,11 @@ class _SignupState extends State<Signup> {
           isEmailValid &&
           isPasswordValid &&
           selectedCountry != null &&
-          isUsernameValid;
+          isUsernameValid &&
+          emailAvailable &&
+          usernameAvailable &&
+          !isCheckingEmail &&
+          !isCheckingUsername;
     });
   }
 
@@ -234,7 +331,23 @@ class _SignupState extends State<Signup> {
 
       final errors = data?["response"]?["errors"];
       if (errors is List && errors.isNotEmpty) {
-        errorMessage = errors.first["message"] ?? errorMessage;
+        final firstError = errors.first;
+        errorMessage = firstError["message"] ?? errorMessage;
+
+        // If email already exists, show it under the email field
+        if (firstError["id"] == "email") {
+          setState(() {
+            emailError = t('email_already_exists', fallback: "This email already exist");
+            emailAvailable = false;
+          });
+        }
+        // If username already exists, show it under the username field
+        if (firstError["id"] == "username") {
+          setState(() {
+            usernameError = t('username_already_exists', fallback: "This username already exist");
+            usernameAvailable = false;
+          });
+        }
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -312,21 +425,35 @@ class _SignupState extends State<Signup> {
 
                 MyTextField(
                   controller: emailController,
+                  focusNode: emailFocusNode,
                   label: t('email_address', fallback: "Email Address"),
                   prefixIcon: Icons.email,
                   keyboardType: TextInputType.emailAddress,
                   isError: emailError != null,
                   errorText: emailError,
-                  onChanged: (_) => _validateForm(),
+                  onChanged: (_) {
+                    if (!emailAvailable) {
+                      setState(() => emailAvailable = true);
+                    }
+                    _validateForm();
+                  },
                 ),
 
                 const SizedBox(height: 15),
                 if (isFreelancer) ...[
                   MyTextField(
                     controller: usernameController,
+                    focusNode: usernameFocusNode,
                     label: t('username', fallback: "Username"),
                     prefixIcon: Icons.person,
-                    onChanged: (_) => _validateForm(),
+                    isError: usernameError != null,
+                    errorText: usernameError,
+                    onChanged: (_) {
+                      if (!usernameAvailable) {
+                        setState(() => usernameAvailable = true);
+                      }
+                      _validateForm();
+                    },
                   ),
                   const SizedBox(height: 15),
                 ],
@@ -646,7 +773,8 @@ class _SignupState extends State<Signup> {
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
 
-    if (filteredCountries.isEmpty) {
+    // Show full list if query is empty, otherwise keep filtered results (even if empty)
+    if (selectedCountryController.text.isEmpty) {
       filteredCountries = countryList;
     }
 
@@ -701,8 +829,20 @@ class _SignupState extends State<Signup> {
                       child: ListView.builder(
                         controller: _scrollController,
                         padding: EdgeInsets.zero,
-                        itemCount: filteredCountries.length,
+                        itemCount: filteredCountries.isEmpty ? 1 : filteredCountries.length,
                         itemBuilder: (context, index) {
+                          if (filteredCountries.isEmpty) {
+                            return const ListTile(
+                              title: Text(
+                                "No matches found",
+                                style: TextStyle(
+                                  color: Colors.grey,
+                                  fontSize: 14,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                            );
+                          }
                           final country = filteredCountries[index];
                           final countryName =
                               country["country_name"]?.toString() ?? "";

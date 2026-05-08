@@ -71,7 +71,7 @@ class OnboardingHalfDropdown extends StatelessWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 8, 0),
             child: Icon(
               Icons.arrow_drop_down,
-              color: isError ? Colors.red : iconColor, // Change icon color based on error
+              color: iconColor, // Change icon color based on error
               size: 22,
             ),
           ),
