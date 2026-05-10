@@ -1,15 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/bottom_navigation/nav_item.dart';
-import 'package:upwrkz/core/widgets/header/header.dart';
 import 'package:upwrkz/core/widgets/sidebar/sidebar.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class AddFund extends StatefulWidget {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
-import 'package:upwrkz/features/chatboat/presentation/pages/chat_list_screen.dart';
 import 'package:upwrkz/features/chatboat/presentation/pages/chat_screen.dart';
 import 'package:upwrkz/features/freelancer_list/presentation/pages/hire_freelancer.dart';
 import 'package:upwrkz/features/profile/presentation/pages/profile.dart';

@@ -1295,7 +1295,7 @@ class _SendProposalState extends State<SendProposal> {
                                     ],
                                   ),
                                 );
-                              }).toList(),
+                              }),
                             ],
                           ),
                         ),
@@ -1427,7 +1427,7 @@ class _SendProposalState extends State<SendProposal> {
                                   ],
                                 ),
                               );
-                            }).toList(),
+                            }),
                           ],
 
                           if (isUploading) ...[

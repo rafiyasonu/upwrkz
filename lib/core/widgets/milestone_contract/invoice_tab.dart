@@ -9,7 +9,7 @@ class InvoiceTab extends StatefulWidget {
   final String contractId;
   final bool isHourly;
 
-  const InvoiceTab({Key? key, required this.isHourly, required this.contractId,}) : super(key: key);
+  const InvoiceTab({super.key, required this.isHourly, required this.contractId,});
 
   @override
   State<InvoiceTab> createState() => _InvoiceTabState();

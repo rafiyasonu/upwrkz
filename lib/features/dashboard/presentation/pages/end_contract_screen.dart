@@ -10,7 +10,7 @@ import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notifica
 class EndContractScreen extends StatefulWidget {
   final String contractId;
 
-  const EndContractScreen({Key? key, required this.contractId}) : super(key: key);
+  const EndContractScreen({super.key, required this.contractId});
 
   @override
   State<EndContractScreen> createState() => _EndContractScreenState();

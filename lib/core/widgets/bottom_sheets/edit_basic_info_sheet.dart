@@ -15,12 +15,12 @@ class EditBasicInfoSheet extends StatefulWidget {
   final String description; // Add this
 
   const EditBasicInfoSheet({
-    Key? key,
+    super.key,
     required this.name,
     required this.designation,
     required this.countryCode,
     this.description = '', // Add with default empty string
-  }) : super(key: key);
+  });
 
   @override
   State<EditBasicInfoSheet> createState() => _EditBasicInfoSheetState();

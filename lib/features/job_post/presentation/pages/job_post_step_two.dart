@@ -334,8 +334,9 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                   onTap: () {
                                     if (questionInputController.text
                                         .trim()
-                                        .isEmpty)
+                                        .isEmpty) {
                                       return;
+                                    }
 
                                     setState(() {
                                       questionControllers.add(

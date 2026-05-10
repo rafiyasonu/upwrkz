@@ -12,7 +12,7 @@ import '../../../finance screens/data/models/invoice_model.dart';
 import '../../../finance screens/services/invoice_service.dart';
 
 class Invoice extends StatefulWidget {
-  const Invoice({Key? key}) : super(key: key);
+  const Invoice({super.key});
 
   @override
   State<Invoice> createState() => _InvoiceState();
@@ -340,7 +340,7 @@ class _InvoiceState extends State<Invoice> {
               statusColor: _statusColor(invoice.statusText),
             ),
           );
-        }).toList(),
+        }),
 
         // Show loading indicator at bottom
         if (isLoadingMore || tabLoadingMore[tabIndex]!)

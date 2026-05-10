@@ -10,10 +10,10 @@ class AddSkillSheet extends StatefulWidget {
   final List<dynamic>? existingSkills; // Add this parameter
 
   const AddSkillSheet({
-    Key? key,
+    super.key,
     this.profileData,
     this.existingSkills, // Add this
-  }) : super(key: key);
+  });
 
   @override
   State<AddSkillSheet> createState() => _AddSkillSheetState();

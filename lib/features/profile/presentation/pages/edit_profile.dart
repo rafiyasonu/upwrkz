@@ -30,7 +30,7 @@ import '../../../sidebar_menu_screens/presentation/pages/reviews.dart';
 import '../../../dashboard/presentation/pages/freelancer_dashboard.dart';
 
 class EditProfile extends StatefulWidget {
-  const EditProfile({Key? key}) : super(key: key);
+  const EditProfile({super.key});
 
   @override
   State<EditProfile> createState() => _EditProfileState();
@@ -2317,7 +2317,7 @@ class _EditProfileState extends State<EditProfile>
       child: Column(
         children: [
           const SizedBox(height: 4),
-          ...skills.map((skill) => _skillTile(skill)).toList(),
+          ...skills.map((skill) => _skillTile(skill)),
           const SizedBox(height: 10),
           _addButton(t('add_skills', fallback: "+ Add Skills"), _openAddSkill),
         ],
@@ -3357,8 +3357,9 @@ class _EditProfileState extends State<EditProfile>
   }
 
   String _mapAvailability(String? value) {
-    if (value == null || value.isEmpty)
+    if (value == null || value.isEmpty) {
       return t('not_sure', fallback: "Not sure");
+    }
 
     switch (value) {
       case "FullTime":

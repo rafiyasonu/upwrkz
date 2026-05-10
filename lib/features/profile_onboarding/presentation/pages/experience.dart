@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
-import 'package:upwrkz/features/profile_onboarding/presentation/pages/add_education.dart';
 import 'package:upwrkz/features/profile_onboarding/presentation/pages/education.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
-import '../../../../core/widgets/buttons/two_action_button.dart';
 import 'add_experience.dart';
 
 class Experience extends StatefulWidget {

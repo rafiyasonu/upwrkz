@@ -6,11 +6,11 @@ class PillDropdownField extends StatelessWidget {
   final ValueChanged<String?> onChanged;
 
   const PillDropdownField({
-    Key? key,
+    super.key,
     required this.value,
     required this.options,
     required this.onChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -14,11 +14,11 @@ class EditAboutSheet extends StatefulWidget {
   final String description;
 
   const EditAboutSheet({
-    Key? key,
+    super.key,
     required this.hourlyRate,
     required this.availability,
     required this.description,
-  }) : super(key: key);
+  });
 
   @override
   State<EditAboutSheet> createState() => _EditAboutSheetState();

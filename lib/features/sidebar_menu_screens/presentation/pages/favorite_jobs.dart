@@ -125,7 +125,7 @@ class FavoriteJobModel {
 }
 
 class FavoriteJobs extends StatefulWidget {
-  const FavoriteJobs({Key? key}) : super(key: key);
+  const FavoriteJobs({super.key});
 
   @override
   State<FavoriteJobs> createState() => _FavoriteJobsState();

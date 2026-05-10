@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../constants/colors.dart';
-import 'rounded_card.dart';
 
 class MyContractCard extends StatelessWidget {
   final String title;

@@ -30,7 +30,7 @@ class MilestoneContract extends StatefulWidget {
   final String? logo;
 
   const MilestoneContract({
-    Key? key,
+    super.key,
     this.isHourly,
     required this.contractId,
     required this.contractName,
@@ -41,7 +41,7 @@ class MilestoneContract extends StatefulWidget {
     this.memberName,      // ✅ Added
     this.memberHeading,  // ✅ Added
     this.logo,           // ✅ Added
-  }) : super(key: key);
+  });
 
   @override
   State<MilestoneContract> createState() => _MilestoneContractState();
@@ -94,10 +94,6 @@ class _MilestoneContractState extends State<MilestoneContract>
     }
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
 
   @override
   void didUpdateWidget(covariant MilestoneContract oldWidget) {

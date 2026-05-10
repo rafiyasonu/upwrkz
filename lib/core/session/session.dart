@@ -76,10 +76,12 @@ class UserSession {
       if (name != null) await prefs.setString('name', name);
       if (username != null) await prefs.setString('username', username);
       if (email != null) await prefs.setString('email', email);
-      if (countryCode != null)
+      if (countryCode != null) {
         await prefs.setString('country_code', countryCode);
-      if (countryName != null)
+      }
+      if (countryName != null) {
         await prefs.setString('country_name', countryName);
+      }
       if (authToken != null) await prefs.setString('auth_token', authToken);
       if (userType != null) await prefs.setString('user_type', userType);
 

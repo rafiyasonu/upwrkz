@@ -13,10 +13,10 @@ class PublicProfile extends StatefulWidget {
   final String memberId; // Member ID to fetch
 
   const PublicProfile({
-    Key? key,
+    super.key,
     required this.profileId,
     required this.memberId,
-  }) : super(key: key);
+  });
 
   @override
   State<PublicProfile> createState() => _PublicProfileState();

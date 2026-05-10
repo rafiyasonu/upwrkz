@@ -7,7 +7,7 @@ import '../textfields/pill_half_text_field.dart';
 import '../textfields/pill_text_field.dart';
 class EditEducationSheet extends StatefulWidget {
   final Map<String, dynamic> educationData;
-  const EditEducationSheet({Key? key, required this.educationData,}) : super(key: key);
+  const EditEducationSheet({super.key, required this.educationData,});
 
   @override
   State<EditEducationSheet> createState() => _EditEducationSheetState();

@@ -6,10 +6,8 @@ import '../../../../Utils/auth_user.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_one.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_two.dart';
 import '../../../../core/widgets/bottom_sheets/post_project_step_three.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/popups/success.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class EditProject extends StatefulWidget {
   final String projectId;

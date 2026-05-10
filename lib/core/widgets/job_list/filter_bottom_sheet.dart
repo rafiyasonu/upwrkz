@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
 import '../../../features/job_list/data/models/job_filter_model.dart';
 import '../../../features/job_list/services/job_filter_service.dart';
 

@@ -21,7 +21,7 @@ import '../../../contract/presentation/pages/contract_screen.dart';
 class ContractList extends StatefulWidget {
   final bool isHourly;
   final String contractId;
-  const ContractList({Key? key, required this.isHourly, required this.contractId,}) : super(key: key);
+  const ContractList({super.key, required this.isHourly, required this.contractId,});
 
   @override
   State<ContractList> createState() => _ActivityFeedListState();
@@ -35,6 +35,7 @@ class _ActivityFeedListState extends State<ContractList> {
   bool isLoading = true;
   bool get isHourly => widget.isHourly;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  @override
   void initState() {
     super.initState();
     fetchDashboard();
@@ -147,7 +148,7 @@ class _ActivityFeedListState extends State<ContractList> {
                           );
                         },
                       );
-                    }).toList(),
+                    }),
 
 
                   const SizedBox(height: 20),

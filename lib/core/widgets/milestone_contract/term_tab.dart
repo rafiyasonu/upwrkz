@@ -77,9 +77,9 @@ class _TermsTabState extends State<TermsTab> {
                 child: CircleAvatar(
                   radius: 22.5,
                   backgroundColor: Colors.grey[200],
-                  backgroundImage: (details?.contractor.logo != null &&
-                      details!.contractor.logo!.isNotEmpty)
-                      ? NetworkImage(details!.contractor.logo!)
+                  backgroundImage: (details.contractor.logo != null &&
+                      details.contractor.logo!.isNotEmpty)
+                      ? NetworkImage(details.contractor.logo!)
                       : const AssetImage("assets/images/profileimg.png")
                   as ImageProvider,
                 ),

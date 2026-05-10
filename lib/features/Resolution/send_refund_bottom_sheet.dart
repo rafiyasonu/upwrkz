@@ -10,12 +10,12 @@ class SendRefundBottomSheet extends StatefulWidget {
   final String? contractId;
 
   const SendRefundBottomSheet({
-    Key? key,
+    super.key,
     required this.disputeAmount,
     this.onConfirm,
     required this.milestoneId,
     this.contractId,
-  }) : super(key: key);
+  });
 
   @override
   State<SendRefundBottomSheet> createState() => _SendRefundBottomSheetState();

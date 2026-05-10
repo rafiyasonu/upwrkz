@@ -9,7 +9,7 @@ import '../textfields/pill_half_text_field.dart';
 
 class AddEducationSheet extends StatefulWidget {
   final Map<String, dynamic> profileData;
-  const AddEducationSheet({Key? key,  required this.profileData,}) : super(key: key);
+  const AddEducationSheet({super.key,  required this.profileData,});
 
   @override
   State<AddEducationSheet> createState() => _AddEducationSheetState();

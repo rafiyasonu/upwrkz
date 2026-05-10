@@ -6,11 +6,11 @@ class PillDescriptionField extends StatelessWidget {
   final String? hintText;
 
   const PillDescriptionField({
-    Key? key,
+    super.key,
     required this.controller,
     this.maxLines = 4,
     this.hintText,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

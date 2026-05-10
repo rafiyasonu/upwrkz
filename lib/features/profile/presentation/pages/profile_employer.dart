@@ -17,7 +17,7 @@ import '../../../../core/session/session.dart';
 import '../../../bottom_navigation/base_nav_screen.dart';
 
 class ProfileEmployer extends StatefulWidget {
-  const ProfileEmployer({Key? key}) : super(key: key);
+  const ProfileEmployer({super.key});
 
   @override
   State<ProfileEmployer> createState() => _ProfileEmployerState();
@@ -816,12 +816,12 @@ class EditBasicInfoSheet extends StatefulWidget {
   final bool isEmployer;
 
   const EditBasicInfoSheet({
-    Key? key,
+    super.key,
     required this.currentName,
     required this.currentHeading,
     required this.onSave,
     required this.isEmployer,
-  }) : super(key: key);
+  });
 
   @override
   State<EditBasicInfoSheet> createState() => _EditBasicInfoSheetState();

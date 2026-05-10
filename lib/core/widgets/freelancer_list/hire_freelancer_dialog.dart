@@ -5,7 +5,6 @@ import '../../../Utils/auth_user.dart';
 import '../../../features/freelancer_list/presentation/pages/hire_freelancer.dart';
 import '../../../features/project_screens_employer/data/models/all_posting_model.dart';
 import '../../routes/smooth_route.dart';
-import '../buttons/two_action_button.dart';
 
 class HireFreelancerDialog extends StatefulWidget {
   final String memberId;

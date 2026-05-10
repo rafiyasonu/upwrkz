@@ -12,7 +12,7 @@ import '../../session/session.dart';
 import '../../../Utils/auth_user.dart';
 
 class ShowProfileSheet extends StatefulWidget {
-  const ShowProfileSheet({Key? key}) : super(key: key);
+  const ShowProfileSheet({super.key});
 
   // Static cache lives on the public widget class so it can be cleared externally
   static SidebarProfileModel? _cachedProfile;

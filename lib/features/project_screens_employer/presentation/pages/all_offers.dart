@@ -105,7 +105,7 @@ class AllOffersServices {
 
 // Main Widget
 class AllOffers extends StatefulWidget {
-  const AllOffers({Key? key}) : super(key: key);
+  const AllOffers({super.key});
 
   @override
   State<AllOffers> createState() => _AllOffersState();
@@ -338,7 +338,7 @@ class _AllOffersState extends State<AllOffers> {
                                 ),
                               ),
                             );
-                          }).toList(),
+                          }),
 
                           // Loading more indicator
                           if (isLoadMore)

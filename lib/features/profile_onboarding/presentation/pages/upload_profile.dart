@@ -15,7 +15,7 @@ import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../../Utils/auth_user.dart';
 
 class UploadProfile extends StatefulWidget {
-  UploadProfile({super.key});
+  const UploadProfile({super.key});
 
   @override
   State<UploadProfile> createState() => _UploadProfileState();

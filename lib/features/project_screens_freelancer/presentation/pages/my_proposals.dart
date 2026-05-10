@@ -28,7 +28,7 @@ class ProposalsResponse {
 }
 
 class MyProposals extends StatefulWidget {
-  const MyProposals({Key? key}) : super(key: key);
+  const MyProposals({super.key});
 
   @override
   State<MyProposals> createState() => _MyProposalsState();
@@ -346,7 +346,7 @@ class _MyProposalsState extends State<MyProposals>
                                     );
                                   },
                                 );
-                              }).toList(),
+                              }),
 
                               // Loading indicator for pagination
                               if (isLoadingMore)

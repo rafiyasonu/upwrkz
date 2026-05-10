@@ -16,7 +16,7 @@ import '../../services/offer_action_service.dart';
 import 'offer_details.dart';
 
 class MyOffers extends StatefulWidget {
-  const MyOffers({Key? key}) : super(key: key);
+  const MyOffers({super.key});
 
   @override
   State<MyOffers> createState() => _MyOffersState();
@@ -121,7 +121,7 @@ class _MyOffersState extends State<MyOffers> {
     );
 
     final success = await _offerActionService.acceptOffer(
-      offerId: offer.offerId!,
+      offerId: offer.offerId,
     );
 
     if (!mounted) return;
@@ -191,7 +191,7 @@ class _MyOffersState extends State<MyOffers> {
     );
 
     final success = await _offerActionService.rejectOffer(
-      offerId: offer.offerId!,
+      offerId: offer.offerId,
     );
 
     if (!mounted) return;
@@ -428,7 +428,7 @@ class _MyOffersState extends State<MyOffers> {
                                 ),
                               ),
                             );
-                          }).toList(),
+                          }),
 
                           if (isLoadMore)
                             Container(

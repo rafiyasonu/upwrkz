@@ -30,7 +30,7 @@ import '../../../project_screens_freelancer/services/offer_action_service.dart';
 
 class FreelancerDashboard extends StatefulWidget {
   final String? contractId;
-  const FreelancerDashboard({Key? key, this.contractId}) : super(key: key);
+  const FreelancerDashboard({super.key, this.contractId});
 
   @override
   State<FreelancerDashboard> createState() => _FreelancerDashboardState();
@@ -666,7 +666,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                       await _offerActionService
                                           .acceptOffer(
                                         offerId:
-                                        offerModel.offerId!,
+                                        offerModel.offerId,
                                       );
 
                                       if (success) {
@@ -687,7 +687,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                       await _offerActionService
                                           .rejectOffer(
                                         offerId:
-                                        offerModel.offerId!,
+                                        offerModel.offerId,
                                       );
 
                                       if (success) {
@@ -842,7 +842,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                             //   );
                             // },
                           );
-                        }).toList(),
+                        }),
 
                         const SizedBox(height: 10),
                       ],
@@ -891,7 +891,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               );
                             },
                           );
-                        }).toList(),
+                        }),
                         const SizedBox(height: 30),
                       ],
                     ],

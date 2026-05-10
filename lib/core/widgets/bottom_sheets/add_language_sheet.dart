@@ -8,9 +8,9 @@ class AddLanguageSheet extends StatefulWidget {
   final Map<String, dynamic>? profileData;
 
   const AddLanguageSheet({
-    Key? key,
+    super.key,
     this.profileData,
-  }) : super(key: key);
+  });
 
   @override
   State<AddLanguageSheet> createState() => _AddLanguageSheetState();
@@ -96,7 +96,7 @@ class _AddLanguageSheetState extends State<AddLanguageSheet> {
                       _languageOverlayEntry = null;
                     },
                   );
-                }).toList(),
+                }),
               ],
             ),
           ),
@@ -144,7 +144,7 @@ class _AddLanguageSheetState extends State<AddLanguageSheet> {
                       _proficiencyOverlayEntry = null;
                     },
                   );
-                }).toList(),
+                }),
               ],
             ),
           ),

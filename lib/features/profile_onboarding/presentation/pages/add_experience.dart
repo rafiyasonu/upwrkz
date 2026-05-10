@@ -662,20 +662,22 @@ class _AddExperienceState extends State<AddExperience> {
               ),
             ),
           ),
-          onTap: () {
-            _showCountryDropdown(fieldContext);
-          },
-          onChanged: (value) {
-            _filterCountries(value);
-            _showCountryDropdown(fieldContext);
-
-            // Clear error when user types after submission attempt
-            if (_hasSubmitted && countryError != null) {
-              setState(() {
-                countryError = null;
-              });
-            }
-          },
+      onTap: () {
+        if (_countryOverlayEntry == null) {
+          _showCountryDropdown(fieldContext);
+        }
+      },
+      onChanged: (value) {
+        _filterCountries(value);
+        if (_countryOverlayEntry == null) {
+          _showCountryDropdown(fieldContext);
+        }
+        if (_hasSubmitted && countryError != null) {
+          setState(() {
+            countryError = null;
+          });
+        }
+      },
         ),
       ),
     );
@@ -683,9 +685,6 @@ class _AddExperienceState extends State<AddExperience> {
 
   void _showCountryDropdown(BuildContext context) {
     if (_countryOverlayEntry != null) {
-      _countryOverlayEntry?.remove();
-      _countryOverlayEntry = null;
-      countryFocusNode.unfocus();
       return;
     }
 
@@ -705,7 +704,7 @@ class _AddExperienceState extends State<AddExperience> {
             onTap: () {
               _countryOverlayEntry?.remove();
               _countryOverlayEntry = null;
-              countryFocusNode.unfocus();
+              FocusScope.of(context).unfocus();
             },
             child: Container(
               color: Colors.transparent,
@@ -763,7 +762,7 @@ class _AddExperienceState extends State<AddExperience> {
 
                             _countryOverlayEntry?.remove();
                             _countryOverlayEntry = null;
-                            countryFocusNode.unfocus();
+                            FocusScope.of(context).unfocus();
 
                             // Clear error when country is selected after submission attempt
                             if (_hasSubmitted && countryError != null) {
@@ -795,6 +794,7 @@ class _AddExperienceState extends State<AddExperience> {
         return name.toString().toLowerCase().contains(query.toLowerCase());
       }).toList();
     });
+    _countryOverlayEntry?.markNeedsBuild();
   }
 }
 

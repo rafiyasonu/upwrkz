@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AddHourPage extends StatefulWidget {
   final String contractId;
 
-  const AddHourPage({Key? key, required this.contractId}) : super(key: key);
+  const AddHourPage({super.key, required this.contractId});
 
   @override
   _AddHourPageState createState() => _AddHourPageState();
@@ -563,7 +563,7 @@ class _AddHourPageState extends State<AddHourPage> {
                     final index = entry.key;
                     final file = entry.value;
                     return _buildUploadedFileItem(file, index);
-                  }).toList(),
+                  }),
                 ],
 
                 const SizedBox(height: 30),

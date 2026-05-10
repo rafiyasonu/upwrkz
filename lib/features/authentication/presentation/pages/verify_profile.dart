@@ -70,7 +70,7 @@ class _VerifyProfileState extends State<VerifyProfile> {
         debugPrint("   - Name: ${result.files.single.name}");
         debugPrint("   - Path: ${result.files.single.path}");
         debugPrint(
-          "   - Size: ${fileSizeInBytes} bytes (${fileSizeInKB.toStringAsFixed(2)} KB / ${fileSizeInMB.toStringAsFixed(2)} MB)",
+          "   - Size: $fileSizeInBytes bytes (${fileSizeInKB.toStringAsFixed(2)} KB / ${fileSizeInMB.toStringAsFixed(2)} MB)",
         );
         debugPrint(
           "   - Extension: ${result.files.single.extension ?? 'unknown'}",

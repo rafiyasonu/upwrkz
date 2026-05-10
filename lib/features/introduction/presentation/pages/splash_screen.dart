@@ -8,7 +8,7 @@ import 'package:upwrkz/features/introduction/presentation/pages/post_job.dart';
 import '../../../../core/routes/smooth_route.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({Key? key}) : super(key: key);
+  const SplashScreen({super.key});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -92,7 +92,7 @@ class _SplashScreenState extends State<SplashScreen>
 /* ---------------- BACKGROUND ---------------- */
 
 class AnimatedBackground extends StatefulWidget {
-  const AnimatedBackground({Key? key}) : super(key: key);
+  const AnimatedBackground({super.key});
 
   @override
   State<AnimatedBackground> createState() => _AnimatedBackgroundState();

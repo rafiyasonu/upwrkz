@@ -136,7 +136,7 @@ class _SidebarState extends State<Sidebar> {
 
         setState(() {
           // Use the extracted member_type first, fallback to stored member_type
-          this.memberType = extractedMemberType ?? storedMemberType;
+          memberType = extractedMemberType ?? storedMemberType;
           this.memberData = memberDataString;
         });
 

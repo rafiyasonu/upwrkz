@@ -10,11 +10,11 @@ class WorklogsContent extends StatefulWidget {
   final VoidCallback? onRefreshRequested;
 
   const WorklogsContent({
-    Key? key,
+    super.key,
     required this.contractId,
     this.refreshData = false,
     this.onRefreshRequested,
-  }) : super(key: key);
+  });
 
   @override
   State<WorklogsContent> createState() => _WorklogsContentState();
@@ -529,8 +529,8 @@ class _WorklogsContentState extends State<WorklogsContent> {
             child: FloatingActionButton(
               onPressed: refreshWorkLogs,
               backgroundColor: AppColors.primary,
-              child: const Icon(Icons.refresh, color: Colors.white),
               mini: true,
+              child: const Icon(Icons.refresh, color: Colors.white),
             ),
           ),
       ],

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/localization/t.dart';
 import '../../core/session/session.dart';
-import '../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../core/widgets/bottom_navigation/nav_item.dart';
 
 class BaseNavScreen extends StatefulWidget {

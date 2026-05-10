@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../constants/colors.dart';
 import 'rounded_card.dart';
 import 'status_chip.dart';
 

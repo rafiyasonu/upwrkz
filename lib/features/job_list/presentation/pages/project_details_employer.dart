@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
-import 'package:upwrkz/features/job_list/presentation/pages/milestone_submit_proposal.dart';
 import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/routes/smooth_route.dart';
-import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../data/models/job_details_model.dart';
 import '../../services/job_details_service.dart';
 

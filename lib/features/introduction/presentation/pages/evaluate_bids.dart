@@ -6,7 +6,6 @@ import 'package:upwrkz/features/introduction/presentation/pages/choose_talent.da
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/next_button.dart';
 import '../../../authentication/presentation/pages/login.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 class EvaluateBids extends StatelessWidget {
   const EvaluateBids({super.key});

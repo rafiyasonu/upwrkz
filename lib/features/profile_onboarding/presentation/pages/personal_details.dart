@@ -17,7 +17,7 @@ enum AvailabilityStatus { available, notAvailable }
 
 class PersonalDetails extends StatefulWidget {
   final Map<String, dynamic> profileData;
-  PersonalDetails({super.key, required this.profileData});
+  const PersonalDetails({super.key, required this.profileData});
 
   @override
   State<PersonalDetails> createState() => _PersonalDetailsState();

@@ -19,14 +19,14 @@ class ApplicationDetailsScreen extends StatefulWidget {
   final String? logo;
 
   const ApplicationDetailsScreen({
-    Key? key,
+    super.key,
     this.isHourly,
     this.projectId,
     required this.bidId,
     this.memberName,      // ✅ Added
     this.memberHeading,  // ✅ Added
     this.logo,           // ✅ Added
-  }) : super(key: key);
+  });
 
   @override
   State<ApplicationDetailsScreen> createState() =>
@@ -286,7 +286,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                       memberId: memberId,
                     ),
                   );
-                }).toList(),
+                }),
               ],
             ),
           ),

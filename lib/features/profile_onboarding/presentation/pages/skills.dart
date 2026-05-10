@@ -10,8 +10,6 @@ import '../../../../Utils/auth_user.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/buttons/full_width_button.dart';
 import '../../../freelancer_list/data/models/freelancer_filter_model.dart';
-import 'add_experience.dart';
-import 'package:flutter_typeahead/flutter_typeahead.dart';
 
 class Skills extends StatefulWidget {
   final Map<String, dynamic> profileData;

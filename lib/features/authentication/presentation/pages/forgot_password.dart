@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
-import 'package:upwrkz/features/authentication/presentation/pages/signup.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/localization/t.dart';

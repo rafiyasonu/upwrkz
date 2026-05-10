@@ -1,8 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import '../data/models/conversation_model.dart';
 import '../data/models/conversation_page_model.dart';
 
 class ConversationService {

@@ -20,7 +20,7 @@ import 'freelancer_dashboard.dart';
 import '../../../contract/presentation/pages/contract_screen.dart';
 
 class BidList extends StatefulWidget {
-  const BidList({Key? key}) : super(key: key);
+  const BidList({super.key});
 
   @override
   State<BidList> createState() => _ActivityFeedListState();
@@ -34,6 +34,7 @@ class _ActivityFeedListState extends State<BidList> {
   bool isLoading = true;
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  @override
   void initState() {
     super.initState();
     fetchDashboard();
@@ -209,7 +210,7 @@ class _ActivityFeedListState extends State<BidList> {
 
                         hasSubmittedProposal: hasBid, // ✅ ADD THIS
                       );
-                    }).toList(),
+                    }),
 
 
                   const SizedBox(height: 20),

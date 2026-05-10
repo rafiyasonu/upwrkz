@@ -8,13 +8,13 @@ class PillTextField extends StatelessWidget {
   final VoidCallback? onTap;
 
   const PillTextField({
-    Key? key,
+    super.key,
     required this.controller,
     required this.hintText,
     this.readOnly = false,
     this.textCapitalization = TextCapitalization.none,
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

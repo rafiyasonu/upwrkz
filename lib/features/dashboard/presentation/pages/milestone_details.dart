@@ -122,7 +122,7 @@ class Submission {
         final attachmentList = json['submission_attachment'] as List;
         if (attachmentList.isNotEmpty) {
           attachments = attachmentList
-              .where((item) => item is Map<String, dynamic>)
+              .whereType<Map<String, dynamic>>()
               .map((item) => Attachment.fromJson(item))
               .toList();
         }
@@ -175,8 +175,7 @@ class SubmissionLog {
 class MilestoneDetailsScreen extends StatefulWidget {
   final int contract_milestone_id;
 
-  const MilestoneDetailsScreen({Key? key, required this.contract_milestone_id})
-      : super(key: key);
+  const MilestoneDetailsScreen({super.key, required this.contract_milestone_id});
 
   @override
   State<MilestoneDetailsScreen> createState() => _MilestoneDetailsScreenState();
@@ -853,7 +852,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
               ),
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -1111,7 +1110,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             ),
             dense: true,
           );
-        }).toList(),
+        }),
       ],
     );
   }

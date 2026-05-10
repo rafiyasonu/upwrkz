@@ -7,7 +7,7 @@ import 'package:upwrkz/features/Resolution/dispute_details.dart';
 import '../../core/routes/smooth_route.dart';
 
 class DisputeList extends StatefulWidget {
-  const DisputeList({Key? key}) : super(key: key);
+  const DisputeList({super.key});
 
   @override
   State<DisputeList> createState() => _DisputeListState();

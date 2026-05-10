@@ -12,10 +12,10 @@ class AdditionalInfoBottomSheet extends StatefulWidget {
   final String contractId;
 
   const AdditionalInfoBottomSheet({
-    Key? key,
+    super.key,
     required this.milestoneId,
     required this.contractId,
-  }) : super(key: key);
+  });
 
   @override
   State<AdditionalInfoBottomSheet> createState() => _AdditionalInfoBottomSheetState();
@@ -25,7 +25,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
   final TextEditingController _textController = TextEditingController();
   List<Map<String, dynamic>> uploadedFiles = [];
   bool isUploading = false;
-  bool _isLoading = false;
+  final bool _isLoading = false;
   bool _isSubmitting = false;
   String _errorMessage = '';
   int _characterCount = 0;
@@ -521,7 +521,7 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: Text(
-                      t('characters_count', fallback: '${_characterCount}/$_maxCharacters characters'),
+                      t('characters_count', fallback: '$_characterCount/$_maxCharacters characters'),
                       style: TextStyle(
                         fontSize: 12,
                         color: _characterCount > _maxCharacters ? Colors.red : Colors.grey.shade600,

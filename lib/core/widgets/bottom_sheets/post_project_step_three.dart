@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../Utils/auth_user.dart';
-import '../../constants/colors.dart';
 import '../buttons/full_width_button.dart';
 import '../textfields/onboarding_dropdown_field.dart';
 import '../textfields/onboarding_textfield.dart';

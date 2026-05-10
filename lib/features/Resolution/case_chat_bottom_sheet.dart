@@ -15,12 +15,12 @@ class CaseChatBottomSheet extends StatefulWidget {
   final String disputeAmount;
 
   const CaseChatBottomSheet({
-    Key? key,
+    super.key,
     required this.caseId,
     this.submissions = const [],
     this.contractDetails,
     required this.disputeAmount,
-  }) : super(key: key);
+  });
 
   @override
   State<CaseChatBottomSheet> createState() => _CaseChatBottomSheetState();
@@ -540,7 +540,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                       userInfo: userInfo,
                       isDarkMode: isDarkMode,
                     );
-                  }).toList(),
+                  }),
 
                 ],
               ),
@@ -877,7 +877,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (var attachment in (attachments as List))
+                      for (var attachment in attachments)
                         _buildAttachmentWidget(attachment, isFromMe, isDarkMode),
                       const SizedBox(height: 8),
                     ],

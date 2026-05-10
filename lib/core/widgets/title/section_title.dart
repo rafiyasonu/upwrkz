@@ -9,12 +9,12 @@ class SectionTitle extends StatelessWidget {
   final double fontSize;
 
   const SectionTitle({
-    Key? key,
+    super.key,
     required this.normalText,
     required this.boldText,
     this.boldColor = AppColors.primary,
     this.fontSize = 22,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

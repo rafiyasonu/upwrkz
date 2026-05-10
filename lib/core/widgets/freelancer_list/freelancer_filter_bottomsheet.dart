@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
 import '../../../features/freelancer_list/data/models/freelancer_filter_model.dart';
 import '../../../features/freelancer_list/services/freelancer_filter_services.dart';
-import '../textfields/onboarding_dropdown_field.dart';
 
 class FreelancerFilterBottomsheet extends StatefulWidget {
   final List<String>? initialSkills;

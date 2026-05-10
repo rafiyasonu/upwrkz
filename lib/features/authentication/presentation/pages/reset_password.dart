@@ -38,8 +38,8 @@ class _ResetPasswordState extends State<ResetPassword> {
   bool isLoading = false;
 
   Timer? _timer;
-  int _secondsRemaining = 60;
-  bool _showResend = false;
+  final int _secondsRemaining = 60;
+  final bool _showResend = false;
 
   final AuthUser _authUser = AuthUser();
 

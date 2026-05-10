@@ -15,7 +15,7 @@ import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/all_posting_model.dart';
 
 class AllPosting extends StatefulWidget {
-  const AllPosting({Key? key}) : super(key: key);
+  const AllPosting({super.key});
 
   @override
   State<AllPosting> createState() => _AllPostingState();

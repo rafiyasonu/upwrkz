@@ -100,8 +100,8 @@ class OnboardingHalfDropdown extends StatelessWidget {
           ),
           scrollbarTheme: ScrollbarThemeData(
             radius: const Radius.circular(8),
-            thickness: MaterialStateProperty.all(4),
-            thumbColor: MaterialStateProperty.all(Colors.grey.shade400),
+            thickness: WidgetStateProperty.all(4),
+            thumbColor: WidgetStateProperty.all(Colors.grey.shade400),
           ),
         ),
 

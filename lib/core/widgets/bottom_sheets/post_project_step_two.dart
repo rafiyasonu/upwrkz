@@ -5,7 +5,6 @@ import '../../constants/colors.dart';
 import '../../../Utils/auth_user.dart';
 import '../buttons/full_width_button.dart';
 import '../textfields/onboarding_dropdown_field.dart';
-import '../textfields/onboarding_textfield.dart';
 
 class EditRequiredDetailsSheet extends StatefulWidget {
   final String projectType;

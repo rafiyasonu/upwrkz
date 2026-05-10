@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../constants/colors.dart';
 
 class FullWidthButton extends StatelessWidget {
   final String title;

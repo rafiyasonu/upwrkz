@@ -17,7 +17,7 @@ import '../../services/my_contracts_service.dart';
 
 class MyContracts extends StatefulWidget {
   final String? contractId;
-  const MyContracts({Key? key, this.contractId}) : super(key: key);
+  const MyContracts({super.key, this.contractId});
 
   @override
   State<MyContracts> createState() => _MyContractsState();

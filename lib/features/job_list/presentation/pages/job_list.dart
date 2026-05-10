@@ -14,7 +14,7 @@ import '../../data/models/job_model.dart';
 import '../../services/job_service.dart';
 
 class JobList extends StatefulWidget {
-  const JobList({Key? key}) : super(key: key);
+  const JobList({super.key});
 
   @override
   State<JobList> createState() => _JobListState();

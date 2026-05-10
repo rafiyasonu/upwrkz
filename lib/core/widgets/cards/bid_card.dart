@@ -79,7 +79,7 @@ class BidCard extends StatelessWidget {
 
               /// Time + Posted Row (Single Line)
               Text(
-                "$posted",
+                posted,
                 style: const TextStyle(
                   fontSize: 15,
                   color: Colors.black87,

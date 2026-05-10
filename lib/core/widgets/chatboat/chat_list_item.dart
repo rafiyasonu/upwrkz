@@ -15,7 +15,7 @@ class ChatListItem extends StatelessWidget {
 
 
   const ChatListItem({
-    Key? key,
+    super.key,
     required this.name,
     required this.profileUrl,
     required this.lastMessage,
@@ -27,7 +27,7 @@ class ChatListItem extends StatelessWidget {
     required this.isImageAttachment,
     required this.onTap,
 
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

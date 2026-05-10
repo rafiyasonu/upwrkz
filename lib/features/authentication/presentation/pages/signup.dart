@@ -768,7 +768,7 @@ class _SignupState extends State<Signup> {
     _countryOverlayEntry?.remove();
     _countryOverlayEntry = null;
     setState(() => _isDropdownOpen = true);
-    final ScrollController _scrollController = ScrollController();
+    final ScrollController scrollController = ScrollController();
 
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
@@ -824,10 +824,10 @@ class _SignupState extends State<Signup> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Scrollbar(
-                      controller: _scrollController,
+                      controller: scrollController,
                       thumbVisibility: true,
                       child: ListView.builder(
-                        controller: _scrollController,
+                        controller: scrollController,
                         padding: EdgeInsets.zero,
                         itemCount: filteredCountries.isEmpty ? 1 : filteredCountries.length,
                         itemBuilder: (context, index) {

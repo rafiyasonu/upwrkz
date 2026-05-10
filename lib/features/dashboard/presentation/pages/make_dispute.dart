@@ -11,10 +11,10 @@ class MakeDispute extends StatefulWidget {
   final String milestoneId;
 
   const MakeDispute({
-    Key? key,
+    super.key,
     required this.contractId,
     required this.milestoneId,
-  }) : super(key: key);
+  });
 
   @override
   State<MakeDispute> createState() => _MakeDisputeState();
@@ -23,7 +23,7 @@ class _MakeDisputeState extends State<MakeDispute> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _descriptionController = TextEditingController();
 
-  List<PlatformFile> _attachments = [];
+  final List<PlatformFile> _attachments = [];
   List<Map<String, dynamic>> uploadedFiles = [];
   bool isUploading = false;
   bool isSubmitting = false;
@@ -189,7 +189,7 @@ class _MakeDisputeState extends State<MakeDispute> {
           "projectfile": jsonEncode(uploadedFiles),
         },
       );
-      print('ssss m:${response}');
+      print('ssss m:$response');
       if (response is Map<String, dynamic>) {
         if (response["status"] == 1) {
           // Success

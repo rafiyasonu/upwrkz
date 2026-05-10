@@ -69,7 +69,7 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   Future<void> _loadOfferDetails() async {
     final data = await OfferDetailsService()
-        .fetchOfferDetails(contractId: widget.offer.offerId!);
+        .fetchOfferDetails(contractId: widget.offer.offerId);
 
     setState(() {
       offerDetails = data;
@@ -628,7 +628,7 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   Future<void> _handleAcceptOffer() async {
     final success = await _offerActionService.acceptOffer(
-      offerId: widget.offer.offerId!,
+      offerId: widget.offer.offerId,
     );
 
     success
@@ -638,7 +638,7 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   Future<void> _handleRejectOffer() async {
     final success = await _offerActionService.rejectOffer(
-      offerId: widget.offer.offerId!,
+      offerId: widget.offer.offerId,
     );
 
     success

@@ -12,12 +12,11 @@ class DisputeDetailsScreen extends StatefulWidget {
   final bool isApproved;
 
   const DisputeDetailsScreen({
-    Key? key,
+    super.key,
     required this.disputeId,
     required  this.contractId,
     required this.isApproved,
-  })
-      : super(key: key);
+  });
 
   @override
   State<DisputeDetailsScreen> createState() => _DisputeDetailsScreenState();

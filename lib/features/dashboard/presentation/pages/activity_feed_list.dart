@@ -13,7 +13,7 @@ import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import 'activity_feed_screen.dart';
 
 class ActivityFeedList extends StatefulWidget {
-  const ActivityFeedList({Key? key}) : super(key: key);
+  const ActivityFeedList({super.key});
 
   @override
   State<ActivityFeedList> createState() => _ActivityFeedListState();
@@ -27,6 +27,7 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
   bool isLoading = true;
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  @override
   void initState() {
     super.initState();
     fetchDashboard();
@@ -187,7 +188,7 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
                         //   );
                         // },
                       );
-                    }).toList(),
+                    }),
 
                   const SizedBox(height: 20),
                 ],
