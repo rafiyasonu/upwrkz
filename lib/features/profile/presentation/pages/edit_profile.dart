@@ -28,6 +28,7 @@ import '../../../../core/widgets/bottom_sheets/edit_experience_sheet.dart';
 import '../../../bottom_navigation/base_nav_screen.dart';
 import '../../../sidebar_menu_screens/presentation/pages/reviews.dart';
 import '../../../dashboard/presentation/pages/freelancer_dashboard.dart';
+import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
 class EditProfile extends StatefulWidget {
   const EditProfile({super.key});
@@ -40,7 +41,8 @@ class _EditProfileState extends State<EditProfile>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final String imagePath = 'assets/images/profileimg.png';
-  int selectedIndex = 0;
+  int selectedIndex = 4; // Profile tab is index 4
+  Future<List<BottomNavItem>>? _navItemsFuture;
 
   List<dynamic> portfolios = [];
 
@@ -101,6 +103,8 @@ class _EditProfileState extends State<EditProfile>
         setState(() {});
       }
     });
+
+    _navItemsFuture = buildNavItems();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initializeProfile();
@@ -990,6 +994,27 @@ class _EditProfileState extends State<EditProfile>
       },
       child: Scaffold(
         backgroundColor: const Color(0xFFF6F4F1),
+        bottomNavigationBar: FutureBuilder<List<BottomNavItem>>(
+          future: _navItemsFuture,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) return const SizedBox.shrink();
+            return AppBottomNavigationBar(
+              selectedIndex: selectedIndex,
+              items: snapshot.data!,
+              onItemSelected: (index) {
+                final item = snapshot.data![index];
+                if (item.onTap != null) {
+                  item.onTap!(context);
+                } else if (item.screen != null) {
+                  Navigator.of(context).pushAndRemoveUntil(
+                    smoothRoute(BaseNavScreen(initialIndex: index)),
+                    (route) => false,
+                  );
+                }
+              },
+            );
+          },
+        ),
         body: SafeArea(
           child: RefreshIndicator(
             onRefresh: () async {
