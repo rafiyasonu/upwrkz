@@ -10,7 +10,7 @@ import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/routes/smooth_route.dart';
-import '../../../../core/widgets/bottom_navigation/nav_item.dart';
+
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../finance_screens/presentation/pages/add_fund.dart';
 import '../../../job_post/presentation/pages/job_post_step_one.dart';
@@ -29,7 +29,6 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     with SingleTickerProviderStateMixin {
 
   int selectedIndex = 0;
-  List<BottomNavItem> navItems = [];
   bool get isHourly => widget.isHourly ?? false;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -37,29 +36,13 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
   List notifications = [];
   List contracts = [];
-  List proposals = []; // Add this for proposals/applications
+  List proposals = [];
 
   Map<String, dynamic>? stats;
   Map<String, dynamic>? wallet;
 
   String memberName = "";
   String walletBalance = "0.00";
-
-  @override
-  void initState() {
-    super.initState();
-    _initNavItems();
-    fetchDashboard();
-  }
-
-  Future<void> _initNavItems() async {
-    final items = await buildNavItems();
-    if (mounted) {
-      setState(() {
-        navItems = items;
-      });
-    }
-  }
 
   Future<void> fetchDashboard() async {
     try {
@@ -105,23 +88,17 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
 
   @override
+  void initState() {
+    super.initState();
+    fetchDashboard();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.backgroundColor,
       drawer: const Sidebar(),
-      bottomNavigationBar: navItems.isEmpty
-          ? null
-          : AppBottomNavigationBar(
-        selectedIndex: selectedIndex,
-        items: navItems,
-        onItemSelected: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
-      ),
-
       body: Column(
         children: [
           // Header Section - Green background

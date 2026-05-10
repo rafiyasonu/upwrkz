@@ -60,86 +60,121 @@ class _ShowProfileSheetState extends State<ShowProfileSheet> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
+
+      // ✅ AUTHORITATIVE: member_type pref is always set correctly on login/register
+      final storedMemberType = prefs.getString('member_type'); // 'F' = freelancer, 'E' or 'C' = employer
+      final isFreelancerFromPrefs = storedMemberType == 'F';
+      final isEmployerStr = isFreelancerFromPrefs ? '0' : '1';
+
+      // ── STEP 1: Build best-effort profile from local storage immediately ──
+      String name = '';
+      String image = '';
+      String designation = isFreelancerFromPrefs ? 'Freelancer' : 'Client';
+
       final memberDataString = prefs.getString('member_data');
-
-      print('🔵 Raw member_data string: $memberDataString');
-
       if (memberDataString != null && memberDataString.isNotEmpty) {
-        final memberData = jsonDecode(memberDataString);
+        try {
+          final memberData = jsonDecode(memberDataString);
+          if (memberData["status"] == 1 && memberData["response"] != null) {
+            final responseData = memberData["response"];
+            final userData = responseData.containsKey("data")
+                ? responseData["data"]
+                : responseData;
 
-        print('🟡 Decoded memberData: $memberData');
+            name = userData['member_name']?.toString() ?? '';
+            image = userData['logo']?.toString() ?? '';
 
-        if (memberData["status"] == 1 && memberData["response"] != null) {
-
-          // 🔥 FIX: Handle both response structures
-          final responseData = memberData["response"];
-          final userData = responseData.containsKey("data") ? responseData["data"] : responseData;
-
-          print('🟢 Extracted userData: $userData');
-
-          // 🔥 Simplified and correct
-          final prefs2 = await SharedPreferences.getInstance();
-
-          final String userName =
-              userData['member_name'] ??
-                  prefs2.getString('member_name') ??
-                  'No Name';
-          final String userImage = userData['logo'] ?? '';
-
-          final String memberTypeValue;
-
-          if (responseData.containsKey("data")) {
-            memberTypeValue = userData['member_type'] ?? 'C';
-          } else {
-            memberTypeValue =
-            userData['member_heading']?.isNotEmpty == true ? 'F' : 'C';
+            if (isFreelancerFromPrefs) {
+              designation = userData['member_heading']?.toString().isNotEmpty == true
+                  ? userData['member_heading'].toString()
+                  : 'Freelancer';
+            } else {
+              designation = userData['profile_name']?.toString().isNotEmpty == true
+                  ? userData['profile_name'].toString()
+                  : (prefs.getString('organization_name') ?? 'Client');
+            }
           }
+        } catch (_) {}
+      }
 
-          final newProfile = SidebarProfileModel(
-            name: userName,
-            designation: memberTypeValue == 'C'
-                ? (userData['profile_name'] ??
-                prefs2.getString('organization_name') ??
-                'Client')
-                : (userData['member_heading'] ?? 'Freelancer'),
-            image: userImage,
+      // Fallback to individual pref keys if member_data had no name
+      if (name.isEmpty) {
+        name = prefs.getString('member_name') ?? '';
+      }
+      if (image.isEmpty) {
+        image = prefs.getString('logo') ?? '';
+      }
+
+      // ── STEP 2: Show what we have right away ──
+      final immediateProfile = SidebarProfileModel(
+        name: name,
+        designation: designation,
+        image: image,
+      );
+
+      userSession.isFreelancer.value = isFreelancerFromPrefs;
+      memberType = isEmployerStr;
+
+      if (mounted) {
+        setState(() {
+          profile = immediateProfile;
+          isLoading = false;
+        });
+      }
+
+      // ── STEP 3: Silently refresh from API if name is still empty ──
+      if (name.isEmpty) {
+        print('📡 Name missing — fetching profile from API...');
+        final apiResponse = await _authUser.callApi(
+          method: "GET",
+          api: "/user/get_profile",
+        );
+
+        if (apiResponse != null && apiResponse["status"] == 1) {
+          final responseData = apiResponse["response"];
+          final userData = responseData.containsKey("data")
+              ? responseData["data"]
+              : responseData;
+
+          final apiName = userData['member_name']?.toString() ?? '';
+          final apiImage = userData['logo']?.toString() ?? '';
+          final apiDesignation = isFreelancerFromPrefs
+              ? (userData['member_heading']?.toString().isNotEmpty == true
+                  ? userData['member_heading'].toString()
+                  : 'Freelancer')
+              : (userData['profile_name']?.toString().isNotEmpty == true
+                  ? userData['profile_name'].toString()
+                  : (prefs.getString('organization_name') ?? 'Client'));
+
+          final refreshedProfile = SidebarProfileModel(
+            name: apiName,
+            designation: apiDesignation,
+            image: apiImage,
           );
 
-          // Get is_employer from the appropriate location
-          final isEmployer = userData['is_employer']?.toString() ??
-              (memberTypeValue == 'C' ? '1' : '0');
+          // Cache and update prefs for future opens
+          await prefs.setString('member_data', jsonEncode(apiResponse));
 
-          print('🟢 is_employer from API: $isEmployer');
-
-          memberType = isEmployer;
-          userSession.isFreelancer.value = isEmployer == '0';
-
-          print('✅ isFreelancer (session): ${userSession.isFreelancer.value}');
-
-          // Cache the data
-          ShowProfileSheet._cachedProfile = newProfile;
-          ShowProfileSheet._cachedMemberType = isEmployer;
+          ShowProfileSheet._cachedProfile = refreshedProfile;
+          ShowProfileSheet._cachedMemberType = isEmployerStr;
 
           if (mounted) {
             setState(() {
-              profile = newProfile;
-              isLoading = false;
+              profile = refreshedProfile;
             });
           }
-        } else {
-          print('❌ Status not 1 or response null');
-          if (mounted) setState(() => isLoading = false);
+          return;
         }
-      } else {
-        print('❌ member_data is empty or null');
-        if (mounted) setState(() => isLoading = false);
       }
+
+      // Cache the immediate profile
+      ShowProfileSheet._cachedProfile = immediateProfile;
+      ShowProfileSheet._cachedMemberType = isEmployerStr;
+
     } catch (e) {
       print('❌ Error loading profile: $e');
       if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
+        setState(() => isLoading = false);
       }
     } finally {
       ShowProfileSheet._isFetching = false;

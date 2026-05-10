@@ -266,7 +266,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            t('hi', fallback: "Hi, $memberName 👋"),
+                            "${t('hi', fallback: 'Hi')}, $memberName 👋",
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 13,
