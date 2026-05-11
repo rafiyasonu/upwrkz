@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
@@ -56,7 +57,18 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
     titleController.text = widget.title;
     descriptionController.text = widget.description;
     attachmentOriginalName = widget.attachmentOriginalName;
-    attachmentDisplayName = widget.attachmentOriginalName; // Initially same, updated after upload
+    
+    // Parse JSON to get display name (file_name as requested)
+    if (widget.attachmentOriginalName != null && widget.attachmentOriginalName!.startsWith('{')) {
+      try {
+        final Map<String, dynamic> data = jsonDecode(widget.attachmentOriginalName!);
+        attachmentDisplayName = data["file_name"];
+      } catch (e) {
+        attachmentDisplayName = widget.attachmentOriginalName;
+      }
+    } else {
+      attachmentDisplayName = widget.attachmentOriginalName;
+    }
 
     _loadProjectOptions();
   }
@@ -120,7 +132,7 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
         final String originalName = uploadData["original_name"] ?? "";
         
         attachmentOriginalName = '{"file_name":"$fileName","original_name":"$originalName"}';
-        attachmentDisplayName = originalName;
+        attachmentDisplayName = fileName; // Show file_name as requested
       });
     }
   }
@@ -128,7 +140,7 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.only(bottom: 20,),
+      padding: const EdgeInsets.only(bottom: 10),
       decoration: const BoxDecoration(
         color: Color(0xFFF6F4F1),
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -247,24 +259,17 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
                           ),
                           const SizedBox(height: 1),
                           Text(
-                            attachmentDisplayName ?? "Upload File",
+                            attachmentDisplayName ?? "Upload File (Max size: 2MB)",
                             style: const TextStyle(
                               fontSize: 12,
                               color: Color(0xFF9E9E9E),
                             ),
                           ),
-                          if (attachmentDisplayName == null)
-                            const Text(
-                              "Max size: 2MB",
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Color(0xFFBDBDBD),
-                              ),
-                            ),
+                    
                         ],
                       ),
                     ),
-
+     const SizedBox(width: 10),
                     if (isUploading)
                       const SizedBox(
                         height: 18,
@@ -310,9 +315,9 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
           const SizedBox(height: 20),
         ],
       ),
-    )
-    ],
-      ),
+    ),
+  ],
+),
     );
   }
 }

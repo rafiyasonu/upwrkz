@@ -137,7 +137,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
         
         // Store as JSON string for backend
         attachmentOriginalName = '{"file_name":"$fileName","original_name":"$originalName"}';
-        attachmentDisplayName = originalName;
+        attachmentDisplayName = fileName;
       });
       print("upload name: $attachmentOriginalName");
     }

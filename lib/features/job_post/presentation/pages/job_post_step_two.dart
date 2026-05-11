@@ -319,6 +319,8 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                   child: TextField(
                                     controller: questionInputController,
                                     onChanged: (value) => setState(() {}),
+                                    cursorHeight: 18,
+                                    cursorColor: Colors.grey,
                                     decoration: InputDecoration(
                                       hintText: t('add_screen_question_optional', fallback: "Add Screen Question (Optional)"),
                                       hintStyle: const TextStyle(
@@ -562,7 +564,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                           vertical: 8,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
+                                          color: AppColors.primary,
                                           borderRadius: BorderRadius.circular(
                                             30,
                                           ),
@@ -575,6 +577,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w600,
+                                                color: Colors.white,
                                               ),
                                             ),
                                             const SizedBox(width: 6),
@@ -587,7 +590,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                               child: const Icon(
                                                 Icons.close,
                                                 size: 16,
-                                                color: Colors.black54,
+                                                color: Colors.white,
                                               ),
                                             ),
                                           ],
@@ -609,7 +612,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                             vertical: 8,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.white,
+                                            color: AppColors.primary,
                                             borderRadius: BorderRadius.circular(
                                               30,
                                             ),
@@ -619,6 +622,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                             style: const TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
+                                              color: Colors.white,
                                             ),
                                           ),
                                         ),
