@@ -96,7 +96,7 @@ class _EditProjectState extends State<EditProject> {
 
         /// STEP 2
         coverLetterRequired =
-            additional["project_is_cover_required"] == 1;
+            additional["project_is_cover_required"]?.toString() == "1";
 
         screeningQuestions = questions != null
             ? List<String>.from(
@@ -951,7 +951,7 @@ class _EditProjectState extends State<EditProject> {
             children: [
               Expanded(
                 child: _infoBox(
-                  t('visibility', fallback: "Visibility"),
+                  t('visibilityy', fallback: "Visibility"),
                   visibility,
                 ),
               ),
@@ -960,8 +960,8 @@ class _EditProjectState extends State<EditProject> {
 
               Expanded(
                 child: _infoBox(
-                  t('price', fallback: "Price"),
-                  paymentType == "hourly" ? t('per_hour', fallback: "Per hour") : t('fixed', fallback: "Fixed"),
+                  t('pricee', fallback: "Price"),
+                  paymentType == "hourly" ? t('hourly', fallback: "Hourly") : t('fixed', fallback: "Fixed"),
                 ),
               ),
 
@@ -969,7 +969,7 @@ class _EditProjectState extends State<EditProject> {
 
               Expanded(
                 child: _infoBox(
-                  t('level', fallback: "Level"),
+                  t('levell', fallback: "Level"),
                   experienceLevelKey,
                 ),
               ),
