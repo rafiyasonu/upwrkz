@@ -140,7 +140,9 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.only(bottom: 10,),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom + 10,
+      ),
       decoration: const BoxDecoration(
         color: Color(0xFFF6F4F1),
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -162,12 +164,7 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
           const SizedBox(height: 10),
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-                left: 16,
-                right: 16,
-                top: 16,
-              ),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
                   OnboardingTextField(
@@ -288,38 +285,38 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
                       ),
                     ),
                   ),
-        
-                  const SizedBox(height: 30),
-        
-                  FullWidthButton(
-                    title: "Save Changes",
-                    onTap: () {
-                      if (titleController.text.isEmpty ||
-                          selectedCategory == null ||
-                          selectedSubCategory == null ||
-                          descriptionController.text.isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text("Please fill all required fields")),
-                        );
-                        return;
-                      }
-        
-                      Navigator.pop(context, {
-                        "title": titleController.text,
-                        "description": descriptionController.text,
-                        "categoryName": selectedCategory!.name,
-                        "subCategoryName": selectedSubCategory!.name,
-                        "attachmentOriginalName": attachmentOriginalName,
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 20),
                 ],
               ),
             ),
           ),
-  ],
-),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: FullWidthButton(
+              title: "Save Changes",
+              onTap: () {
+                if (titleController.text.isEmpty ||
+                    selectedCategory == null ||
+                    selectedSubCategory == null ||
+                    descriptionController.text.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Please fill all required fields")),
+                  );
+                  return;
+                }
+
+                Navigator.pop(context, {
+                  "title": titleController.text,
+                  "description": descriptionController.text,
+                  "categoryName": selectedCategory!.name,
+                  "subCategoryName": selectedSubCategory!.name,
+                  "attachmentOriginalName": attachmentOriginalName,
+                });
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ),
     );
   }
 }

@@ -129,7 +129,9 @@ class _EditVisibilityBudgetSheetState
         .toList();
 
     return Container(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom + 10,
+      ),
       decoration: const BoxDecoration(
         color: Color(0xFFF6F4F1),
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -155,12 +157,7 @@ class _EditVisibilityBudgetSheetState
           /// BODY
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-                left: 16,
-                right: 16,
-                top: 16,
-              ),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
                   /// VISIBILITY
@@ -283,29 +280,29 @@ class _EditVisibilityBudgetSheetState
                     ),
                   ],
         
-                  const SizedBox(height: 30),
-        
-                  /// SAVE BUTTON
-                  FullWidthButton(
-                    title: "Save Changes",
-                    onTap: () {
-                      Navigator.pop(context, {
-                        "visibility": selectedVisibility,
-                        "freelancerType": selectedFreelancer,
-                        "freelancerCount": freelancerController.text,
-                        "paymentType": selectedPaymentType,
-                        "experienceLevelKey": selectedExperienceKey,
-                        "durationKey": selectedDurationKey,
-                        "timeRequiredKey": selectedTimeRequiredKey,
-                        "budget": budgetController.text,
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 20),
                 ],
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: FullWidthButton(
+              title: "Save Changes",
+              onTap: () {
+                Navigator.pop(context, {
+                  "visibility": selectedVisibility,
+                  "freelancerType": selectedFreelancer,
+                  "freelancerCount": freelancerController.text,
+                  "paymentType": selectedPaymentType,
+                  "experienceLevelKey": selectedExperienceKey,
+                  "durationKey": selectedDurationKey,
+                  "timeRequiredKey": selectedTimeRequiredKey,
+                  "budget": budgetController.text,
+                });
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
         ],
       ),
     );

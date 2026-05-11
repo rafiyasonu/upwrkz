@@ -679,16 +679,17 @@ class _EditProjectState extends State<EditProject> {
                   horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(30),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.insert_drive_file, size: 16),
                   const SizedBox(width: 6),
-                  Text(
-                    attachmentOriginalName!,
-                    style: const TextStyle(fontSize: 13),
+                  Expanded(
+                    child: Text(
+                      attachmentOriginalName!,
+                      style: const TextStyle(fontSize: 13),
+                    ),
                   ),
                 ],
               ),

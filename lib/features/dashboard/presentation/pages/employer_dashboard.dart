@@ -225,7 +225,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                         const Icon(Icons.search, color: Colors.white70),
                         const SizedBox(width: 10),
                         Text(
-                          t('search_freelancers_ellipsis', fallback: "Search Freelancers..."),
+                          t('search_freelancers', fallback: "Search Freelancers..."),
                           style: const TextStyle(color: Colors.white70, fontSize: 15),
                         ),
                       ],

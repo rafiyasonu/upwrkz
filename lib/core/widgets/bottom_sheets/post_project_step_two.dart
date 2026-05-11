@@ -106,13 +106,16 @@ class _EditRequiredDetailsSheetState
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.only(bottom: 20,),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom + 10,
+      ),
       decoration: const BoxDecoration(
         color: Color(0xFFF6F4F1),
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
 
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
@@ -130,45 +133,43 @@ class _EditRequiredDetailsSheetState
           const SizedBox(height: 20),
 
           /// PROJECT TYPE
-          Expanded(
+          Flexible(
             child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    OnboardingDropdownField(
-                      value: selectedProjectTypeKey != null
-                          ? projectTypeMap[selectedProjectTypeKey]["name"]
-                          : null,
-                      hintText: "Project type",
-                      items: projectTypeMap.values
-                          .map<String>((e) => e["name"].toString())
-                          .toList(),
-                      onChanged: (value) {
-                        final key = projectTypeMap.keys
-                            .firstWhere((k) => projectTypeMap[k]["name"] == value);
-                        setState(() => selectedProjectTypeKey = key);
-                      },
-                    ),
-                    const SizedBox(height: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  OnboardingDropdownField(
+                    value: selectedProjectTypeKey != null
+                        ? projectTypeMap[selectedProjectTypeKey]["name"]
+                        : null,
+                    hintText: "Project type",
+                    items: projectTypeMap.values
+                        .map<String>((e) => e["name"].toString())
+                        .toList(),
+                    onChanged: (value) {
+                      final key = projectTypeMap.keys
+                          .firstWhere((k) => projectTypeMap[k]["name"] == value);
+                      setState(() => selectedProjectTypeKey = key);
+                    },
+                  ),
+                  const SizedBox(height: 16),
 
-                    /// SCREEN QUESTIONS (UNCHANGED UX)
-                    _screenQuestionBox(),
+                  /// SCREEN QUESTIONS (UNCHANGED UX)
+                  _screenQuestionBox(),
 
-                    const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-                    /// SKILLS (FULL STEP TWO CLONE)
-                    _skillBox(),
-                    const SizedBox(height: 15),
-                  ],
-                ),
+                  /// SKILLS (FULL STEP TWO CLONE)
+                  _skillBox(),
+                  const SizedBox(height: 15),
+                ],
               ),
             ),
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 10),
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 0),
+            padding: const EdgeInsets.symmetric(horizontal: 15),
             child: FullWidthButton(
               title: "Save Changes",
               onTap: () {
@@ -184,7 +185,7 @@ class _EditRequiredDetailsSheetState
               },
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 10),
         ],
       ),
     );
