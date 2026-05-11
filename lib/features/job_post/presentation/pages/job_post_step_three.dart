@@ -107,7 +107,10 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
       });
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('failed_to_load_options', fallback: "Failed to load options"))),
+        SnackBar(
+          content: Text(t('failed_to_load_options', fallback: "Failed to load options")),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -317,10 +320,10 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                              selectedPaymenttype = value!;
 
                              if (selectedPaymenttype == "hourly") {
-                               budgetController.clear();
+                                budgetController.clear();
                              } else if (selectedPaymenttype == "fixed") {
-                               selectedDurationKey = null;
-                               selectedTimeRequiredKey = null;
+                                selectedDurationKey = null;
+                                selectedTimeRequiredKey = null;
                              }
                            });
                          },
@@ -523,7 +526,10 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
   }
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+      ),
     );
   }
 

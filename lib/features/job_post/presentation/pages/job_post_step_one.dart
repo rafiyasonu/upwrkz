@@ -83,7 +83,10 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
       });
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('failed_to_load_categories', fallback: "Failed to load categories"))),
+        SnackBar(
+          content: Text(t('failed_to_load_categories', fallback: "Failed to load categories")),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -148,6 +151,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
             // response?["response"]?["error"] ?? "File upload failed",
             t('file_upload_failed', fallback: "File upload failed"),
           ),
+          backgroundColor: Colors.red,
         ),
       );
     }
@@ -158,7 +162,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Color(0xFFF6F4F1), // Light green background
-      extendBody: true,
+      resizeToAvoidBottomInset: true,
       drawer: const Sidebar(),
       body: SafeArea(
         child: Column(
@@ -366,87 +370,90 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                 ),
               ),
             ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
-        child: FullWidthButton(
-          title: t('continue', fallback: "Continue"),
-          isLoading: isLoading,
-          onTap: () async {
-            // Dismiss keyboard
-            FocusScope.of(context).unfocus();
+            Padding(
+              padding: const EdgeInsetsGeometry.fromSTEB(15, 10, 15, 0),
+              child: FullWidthButton(
+                title: t('continue', fallback: "Continue"),
+                isLoading: isLoading,
+                onTap: () async {
+                  // Dismiss keyboard
+                  FocusScope.of(context).unfocus();
 
-            if (titleController.text.isEmpty ||
-                selectedCategory == null ||
-                selectedSubCategory == null ||
-                descriptionController.text.isEmpty) {
+                  if (titleController.text.isEmpty ||
+                      selectedCategory == null ||
+                      selectedSubCategory == null ||
+                      descriptionController.text.isEmpty) {
 
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(t('fill_all_required_fields', fallback: "Please fill all required fields"))),
-              );
-              return;
-            }
-
-            /// PRINT DATA IN CONSOLE
-            debugPrint("========= JOB POST STEP 1 DATA =========");
-
-            debugPrint("Title: ${titleController.text}");
-            debugPrint("Description: ${descriptionController.text}");
-
-            debugPrint("Category ID: $selectedCategoryId");
-            debugPrint("Category Name: ${selectedCategory?.name}");
-
-            debugPrint("SubCategory ID: $selectedSubCategoryId");
-            debugPrint("SubCategory Name: ${selectedSubCategory?.name}");
-
-            debugPrint("Attachment Name: $attachmentOriginalName");
-
-            debugPrint("=======================================");
-
-            await Navigator.push(
-              context,
-              PageRouteBuilder(
-                transitionDuration: const Duration(milliseconds: 250),
-                reverseTransitionDuration: const Duration(milliseconds: 120),
-                pageBuilder: (_, __, ___) => JobPostStepTwo(
-                  title: titleController.text,
-                  description: descriptionController.text,
-                  categoryId: selectedCategoryId!,
-                  subCategoryId: selectedSubCategoryId!,
-                  categoryName: selectedCategory!.name,
-                  subCategoryName: selectedSubCategory!.name,
-                  attachmentOriginalName: attachmentOriginalName,
-                ),
-                transitionsBuilder: (_, animation, secondaryAnimation, child) {
-                  final isReverse = animation.status == AnimationStatus.reverse;
-
-                  if (isReverse) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: child,
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(t('fill_all_required_fields', fallback: "Please fill all required fields")),
+                        backgroundColor: Colors.red,
+                      ),
                     );
+                    return;
                   }
 
-                  const begin = Offset(1.0, 0.0);
-                  const end = Offset.zero;
+                  /// PRINT DATA IN CONSOLE
+                  debugPrint("========= JOB POST STEP 1 DATA =========");
 
-                  final slideTween = Tween(begin: begin, end: end)
-                      .chain(CurveTween(curve: Curves.easeOut));
+                  debugPrint("Title: ${titleController.text}");
+                  debugPrint("Description: ${descriptionController.text}");
 
-                  return SlideTransition(
-                    position: animation.drive(slideTween),
-                    child: FadeTransition(
-                      opacity: animation,
-                      child: child,
+                  debugPrint("Category ID: $selectedCategoryId");
+                  debugPrint("Category Name: ${selectedCategory?.name}");
+
+                  debugPrint("SubCategory ID: $selectedSubCategoryId");
+                  debugPrint("SubCategory Name: ${selectedSubCategory?.name}");
+
+                  debugPrint("Attachment Name: $attachmentOriginalName");
+
+                  debugPrint("=======================================");
+
+                  await Navigator.push(
+                    context,
+                    PageRouteBuilder(
+                      transitionDuration: const Duration(milliseconds: 250),
+                      reverseTransitionDuration: const Duration(milliseconds: 120),
+                      pageBuilder: (_, __, ___) => JobPostStepTwo(
+                        title: titleController.text,
+                        description: descriptionController.text,
+                        categoryId: selectedCategoryId!,
+                        subCategoryId: selectedSubCategoryId!,
+                        categoryName: selectedCategory!.name,
+                        subCategoryName: selectedSubCategory!.name,
+                        attachmentOriginalName: attachmentOriginalName,
+                      ),
+                      transitionsBuilder: (_, animation, secondaryAnimation, child) {
+                        final isReverse = animation.status == AnimationStatus.reverse;
+
+                        if (isReverse) {
+                          return FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          );
+                        }
+
+                        const begin = Offset(1.0, 0.0);
+                        const end = Offset.zero;
+
+                        final slideTween = Tween(begin: begin, end: end)
+                            .chain(CurveTween(curve: Curves.easeOut));
+
+                        return SlideTransition(
+                          position: animation.drive(slideTween),
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          ),
+                        );
+                      },
                     ),
                   );
+
                 },
               ),
-            );
-
-          },
+            ),
+          ],
         ),
       ),
     );

@@ -66,7 +66,7 @@ class AppBottomNavigationBar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final barWidth = constraints.maxWidth;
-        const fabSize = 50.0;
+        const fabSize = 48.0;
 
         return Stack(
           clipBehavior: Clip.none,
@@ -129,7 +129,7 @@ class AppBottomNavigationBar extends StatelessWidget {
 
             /// 🔵 CENTER FLOATING BUTTON (TRUE CENTER)
             Positioned(
-              top: -24,
+              top: -18,
               left: (barWidth - fabSize) / 2,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -156,7 +156,7 @@ class AppBottomNavigationBar extends StatelessWidget {
                         size: 26,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 7),
                     Text(
                       items[2].label,
                       style: TextStyle(

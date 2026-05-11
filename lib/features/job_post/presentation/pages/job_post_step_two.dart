@@ -132,9 +132,12 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Color(0xFFF6F4F1), // Light green background
-      body: SafeArea(
-        child: Column(
-          children: [
+      resizeToAvoidBottomInset: true,
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: SafeArea(
+          child: Column(
+            children: [
             /// TOP BAR
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
@@ -456,6 +459,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                         children: [
                           /// ADD SKILLS FIELD
                           TypeAheadField<Map<String, dynamic>>(
+                            controller: skillsController,
                             suggestionsCallback: (pattern) {
                               return skillList
                                   .where((skill) {
@@ -484,6 +488,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                   "skill_id": skill["skill_id"].toString(),
                                   "skill_name": skill["skill_name"].toString(),
                                 });
+                                skillsController.clear();
                               });
                             },
                             decorationBuilder: (context, child) {
@@ -499,6 +504,11 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                               return TextField(
                                 controller: controller,
                                 focusNode: focusNode,
+                                onTap: () {
+                                  if (focusNode.hasFocus) {
+                                    focusNode.unfocus();
+                                  }
+                                },
                                 cursorHeight: 20,
                                 cursorColor: Colors.grey,
                                 decoration: InputDecoration(
@@ -728,76 +738,78 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                 ),
               ),
             ),
+            Padding(
+              padding: const EdgeInsetsGeometry.fromSTEB(15, 10, 15, 0),
+              child: FullWidthButton(
+                title: t('continue', fallback: "Continue"),
+                isLoading: isLoading,
+                onTap: () {
+                  if (selectedProjectTypeKey == null || selectedSkills.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(t('select_project_type_and_skills', fallback: "Please select project type and skills")),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
+
+                  /// PRINT SUCCESS
+                  debugPrint("====== STEP 2 DATA SUCCESS ======");
+
+                  debugPrint("Title: ${widget.title}");
+                  debugPrint("Description: ${widget.description}");
+                  debugPrint("Category ID: ${widget.categoryId}");
+                  debugPrint("Sub Category ID: ${widget.subCategoryId}");
+                  debugPrint("Category Name: ${widget.categoryName}");
+                  debugPrint("Sub Category Name: ${widget.subCategoryName}");
+
+                  debugPrint("Project Type Key: $selectedProjectTypeKey");
+
+                  debugPrint("Selected Skills:");
+                  for (var skill in selectedSkills) {
+                    debugPrint(
+                      "Skill ID: ${skill["skill_id"]}, Skill Name: ${skill["skill_name"]}",
+                    );
+                  }
+
+                  debugPrint("Screening Questions: ${screeningQuestions.join(", ")}");
+
+                  debugPrint("Cover Letter Required: $isCoverLetterRequired");
+
+                  debugPrint("Attachment Name: ${widget.attachmentOriginalName}");
+
+                  // Dismiss keyboard
+                  FocusScope.of(context).unfocus();
+
+                  debugPrint("====== NAVIGATING TO STEP 3 ======");
+
+                  Navigator.push(
+                    context,
+                    smoothRoute(JobPostStepThree(
+                      title: widget.title,
+                      description: widget.description,
+
+                      categoryId: widget.categoryId,
+                      subCategoryId: widget.subCategoryId,
+
+                      categoryName: widget.categoryName,
+                      subCategoryName: widget.subCategoryName,
+
+                      projectType: selectedProjectTypeKey!,
+                      skills: selectedSkills,
+                      screeningQuestions: screeningQuestions,
+                      coverLetterRequired: isCoverLetterRequired,
+                      attachmentOriginalName: widget.attachmentOriginalName,
+                    ),),
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
-        child: FullWidthButton(
-          title: t('continue', fallback: "Continue"),
-          isLoading: isLoading,
-          onTap: () {
-            if (selectedProjectTypeKey == null || selectedSkills.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(t('select_project_type_and_skills', fallback: "Please select project type and skills")),
-                ),
-              );
-              return;
-            }
-
-            /// PRINT SUCCESS
-            debugPrint("====== STEP 2 DATA SUCCESS ======");
-
-            debugPrint("Title: ${widget.title}");
-            debugPrint("Description: ${widget.description}");
-            debugPrint("Category ID: ${widget.categoryId}");
-            debugPrint("Sub Category ID: ${widget.subCategoryId}");
-            debugPrint("Category Name: ${widget.categoryName}");
-            debugPrint("Sub Category Name: ${widget.subCategoryName}");
-
-            debugPrint("Project Type Key: $selectedProjectTypeKey");
-
-            debugPrint("Selected Skills:");
-            for (var skill in selectedSkills) {
-              debugPrint(
-                "Skill ID: ${skill["skill_id"]}, Skill Name: ${skill["skill_name"]}",
-              );
-            }
-
-            debugPrint("Screening Questions: ${screeningQuestions.join(", ")}");
-
-            debugPrint("Cover Letter Required: $isCoverLetterRequired");
-
-            debugPrint("Attachment Name: ${widget.attachmentOriginalName}");
-
-            // Dismiss keyboard
-            FocusScope.of(context).unfocus();
-
-            debugPrint("====== NAVIGATING TO STEP 3 ======");
-
-            Navigator.push(
-              context,
-              smoothRoute(JobPostStepThree(
-                title: widget.title,
-                description: widget.description,
-
-                categoryId: widget.categoryId,
-                subCategoryId: widget.subCategoryId,
-
-                categoryName: widget.categoryName,
-                subCategoryName: widget.subCategoryName,
-
-                projectType: selectedProjectTypeKey!,
-                skills: selectedSkills,
-                screeningQuestions: screeningQuestions,
-                coverLetterRequired: isCoverLetterRequired,
-                attachmentOriginalName: widget.attachmentOriginalName,
-              ),),
-            );
-          },
-        ),
-      ),
-    );
-  }
+    ),
+  );
+}
 }
