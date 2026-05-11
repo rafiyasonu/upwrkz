@@ -140,7 +140,7 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 10,),
       decoration: const BoxDecoration(
         color: Color(0xFFF6F4F1),
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
