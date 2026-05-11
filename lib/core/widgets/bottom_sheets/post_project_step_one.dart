@@ -160,162 +160,164 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
             ),
           ),
           const SizedBox(height: 10),
-    SingleChildScrollView(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 16,
-        right: 16,
-        top: 16,
-      ),
-      child: Column(
-        children: [
-          OnboardingTextField(
-            controller: titleController,
-            label: "Job Title",
-          ),
-
-          const SizedBox(height: 12),
-
-          OnboardingDropdownField(
-            value: selectedCategory?.name,
-            hintText: "Category",
-            items: categories.map((e) => e.name).toList(),
-            onChanged: (value) {
-              final cat = categories.firstWhere((e) => e.name == value);
-              setState(() {
-                selectedCategory = cat;
-                subCategories = cat.subCategories;
-                selectedSubCategory = null;
-              });
-            },
-          ),
-
-          const SizedBox(height: 12),
-
-          if (selectedCategory != null)
-            OnboardingDropdownField(
-              value: selectedSubCategory?.name,
-              hintText: "Speciality",
-              items: subCategories.map((e) => e.name).toList(),
-              onChanged: (value) {
-                setState(() {
-                  selectedSubCategory =
-                      subCategories.firstWhere((e) => e.name == value);
-                });
-              },
-            ),
-
-          const SizedBox(height: 12),
-
-          PillDescriptionField(
-            controller: descriptionController,
-            hintText: "Project description",
-          ),
-
-          const SizedBox(height: 12),
-
-          InkWell(
-            onTap: _pickFile,
-            borderRadius: BorderRadius.circular(16),
-            child: DottedBorder(
-              borderType: BorderType.RRect,
-              radius: const Radius.circular(16),
-              dashPattern: const [4, 4],
-              color: const Color(0xFFE0E0E0),
-              strokeWidth: 1,
-              child: Container(
-                height: 60,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-
-                    /// ICON
-                    Image.asset(
-                      "assets/images/dwnld.png",
-                      height: 35,
-                      width: 35,
-                      fit: BoxFit.contain,
+          Flexible(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+                left: 16,
+                right: 16,
+                top: 16,
+              ),
+              child: Column(
+                children: [
+                  OnboardingTextField(
+                    controller: titleController,
+                    label: "Job Title",
+                  ),
+        
+                  const SizedBox(height: 12),
+        
+                  OnboardingDropdownField(
+                    value: selectedCategory?.name,
+                    hintText: "Category",
+                    items: categories.map((e) => e.name).toList(),
+                    onChanged: (value) {
+                      final cat = categories.firstWhere((e) => e.name == value);
+                      setState(() {
+                        selectedCategory = cat;
+                        subCategories = cat.subCategories;
+                        selectedSubCategory = null;
+                      });
+                    },
+                  ),
+        
+                  const SizedBox(height: 12),
+        
+                  if (selectedCategory != null)
+                    OnboardingDropdownField(
+                      value: selectedSubCategory?.name,
+                      hintText: "Speciality",
+                      items: subCategories.map((e) => e.name).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          selectedSubCategory =
+                              subCategories.firstWhere((e) => e.name == value);
+                        });
+                      },
                     ),
-
-                    const SizedBox(width: 12),
-
-                    /// TEXT
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            "Project Attachment",
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF4A4A4A),
+        
+                  const SizedBox(height: 12),
+        
+                  PillDescriptionField(
+                    controller: descriptionController,
+                    hintText: "Project description",
+                  ),
+        
+                  const SizedBox(height: 12),
+        
+                  InkWell(
+                    onTap: _pickFile,
+                    borderRadius: BorderRadius.circular(16),
+                    child: DottedBorder(
+                      borderType: BorderType.RRect,
+                      radius: const Radius.circular(16),
+                      dashPattern: const [4, 4],
+                      color: const Color(0xFFE0E0E0),
+                      strokeWidth: 1,
+                      child: Container(
+                        height: 60,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+        
+                            /// ICON
+                            Image.asset(
+                              "assets/images/dwnld.png",
+                              height: 35,
+                              width: 35,
+                              fit: BoxFit.contain,
                             ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            attachmentDisplayName ?? "Upload File (Max size: 2MB)",
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF9E9E9E),
+        
+                            const SizedBox(width: 12),
+        
+                            /// TEXT
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    "Project Attachment",
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w900,
+                                      color: Color(0xFF4A4A4A),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 1),
+                                  Text(
+                                    attachmentDisplayName ?? "Upload File (Max size: 2MB)",
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF9E9E9E),
+                                    ),
+                                  ),
+                            
+                                ],
+                              ),
                             ),
-                          ),
-                    
-                        ],
+             const SizedBox(width: 10),
+                            if (isUploading)
+                              const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            else if (attachmentDisplayName != null)
+                              const Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                                size: 20,
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-     const SizedBox(width: 10),
-                    if (isUploading)
-                      const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    else if (attachmentDisplayName != null)
-                      const Icon(
-                        Icons.check_circle,
-                        color: Colors.green,
-                        size: 20,
-                      ),
-                  ],
-                ),
+                  ),
+        
+                  const SizedBox(height: 30),
+        
+                  FullWidthButton(
+                    title: "Save Changes",
+                    onTap: () {
+                      if (titleController.text.isEmpty ||
+                          selectedCategory == null ||
+                          selectedSubCategory == null ||
+                          descriptionController.text.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text("Please fill all required fields")),
+                        );
+                        return;
+                      }
+        
+                      Navigator.pop(context, {
+                        "title": titleController.text,
+                        "description": descriptionController.text,
+                        "categoryName": selectedCategory!.name,
+                        "subCategoryName": selectedSubCategory!.name,
+                        "attachmentOriginalName": attachmentOriginalName,
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                ],
               ),
             ),
           ),
-
-          const SizedBox(height: 30),
-
-          FullWidthButton(
-            title: "Save Changes",
-            onTap: () {
-              if (titleController.text.isEmpty ||
-                  selectedCategory == null ||
-                  selectedSubCategory == null ||
-                  descriptionController.text.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Please fill all required fields")),
-                );
-                return;
-              }
-
-              Navigator.pop(context, {
-                "title": titleController.text,
-                "description": descriptionController.text,
-                "categoryName": selectedCategory!.name,
-                "subCategoryName": selectedSubCategory!.name,
-                "attachmentOriginalName": attachmentOriginalName,
-              });
-            },
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
-    ),
   ],
 ),
     );

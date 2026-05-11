@@ -153,155 +153,157 @@ class _EditVisibilityBudgetSheetState
           const SizedBox(height: 10),
 
           /// BODY
-          SingleChildScrollView(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
-              left: 16,
-              right: 16,
-              top: 16,
-            ),
-            child: Column(
-              children: [
-                /// VISIBILITY
-                OnboardingDropdownField(
-                  value: safeValue(
-                    selectedVisibility,
-                    const ["public", "private", "invite"],
-                  ),
-                  hintText: "Who can see your project",
-                  items: const ["public", "private", "invite"],
-                  onChanged: (v) => setState(() => selectedVisibility = v),
-                ),
-
-                const SizedBox(height: 15),
-
-                /// FREELANCER TYPE
-                OnboardingDropdownField(
-                  value: selectedFreelancer != null
-                      ? freelancerMap.entries
-                      .firstWhere((e) => e.value == selectedFreelancer)
-                      .key
-                      : null,
-                  hintText: "No. of freelancer required",
-                  items: freelancerMap.keys.toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedFreelancer = freelancerMap[value];
-
-                      /// clear count when switching back to single freelancer
-                      if (selectedFreelancer != "M") {
-                        freelancerController.clear();
-                      }
-                    });
-                  },
-                ),
-
-                if (selectedFreelancer == "M") ...[
-                  const SizedBox(height: 15),
-                  OnboardingTextField(
-                    controller: freelancerController,
-                    label: "Enter no. of freelancer",
-                  ),
-                ],
-
-                const SizedBox(height: 15),
-
-                /// PAYMENT TYPE
-                OnboardingDropdownField(
-                  value: safeValue(
-                    selectedPaymentType,
-                    const ["hourly", "fixed"],
-                  ),
-                  hintText: "Payment type",
-                  items: const ["hourly", "fixed"],
-                  onChanged: (v) => setState(() => selectedPaymentType = v),
-                ),
-
-                /// EXPERIENCE
-                if (!isLoading && experienceLevels.isNotEmpty) ...[
-                  const SizedBox(height: 15),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+                left: 16,
+                right: 16,
+                top: 16,
+              ),
+              child: Column(
+                children: [
+                  /// VISIBILITY
                   OnboardingDropdownField(
                     value: safeValue(
-                      selectedExperienceName,
-                      experienceNames,
+                      selectedVisibility,
+                      const ["public", "private", "invite"],
                     ),
-                    hintText: "Experience",
-                    items: experienceNames,
-                    onChanged: (v) {
-                      final item = experienceLevels.firstWhere(
-                              (e) =>
-                          e["experience_level_name"].toString() == v);
+                    hintText: "Who can see your project",
+                    items: const ["public", "private", "invite"],
+                    onChanged: (v) => setState(() => selectedVisibility = v),
+                  ),
+        
+                  const SizedBox(height: 15),
+        
+                  /// FREELANCER TYPE
+                  OnboardingDropdownField(
+                    value: selectedFreelancer != null
+                        ? freelancerMap.entries
+                        .firstWhere((e) => e.value == selectedFreelancer)
+                        .key
+                        : null,
+                    hintText: "No. of freelancer required",
+                    items: freelancerMap.keys.toList(),
+                    onChanged: (value) {
                       setState(() {
-                        selectedExperienceKey =
-                        item["experience_level_key"];
+                        selectedFreelancer = freelancerMap[value];
+        
+                        /// clear count when switching back to single freelancer
+                        if (selectedFreelancer != "M") {
+                          freelancerController.clear();
+                        }
                       });
                     },
                   ),
-                ],
-
-                /// HOURLY FLOW
-                if (selectedPaymentType == "hourly") ...[
+        
+                  if (selectedFreelancer == "M") ...[
+                    const SizedBox(height: 15),
+                    OnboardingTextField(
+                      controller: freelancerController,
+                      label: "Enter no. of freelancer",
+                    ),
+                  ],
+        
                   const SizedBox(height: 15),
+        
+                  /// PAYMENT TYPE
                   OnboardingDropdownField(
                     value: safeValue(
-                      durationMap[selectedDurationKey]?["name"],
-                      durationNames,
+                      selectedPaymentType,
+                      const ["hourly", "fixed"],
                     ),
-                    hintText: "Duration",
-                    items: durationNames,
-                    onChanged: (v) {
-                      final key = durationMap.keys.firstWhere(
-                              (k) => durationMap[k]["name"] == v);
-                      setState(() => selectedDurationKey = key);
+                    hintText: "Payment type",
+                    items: const ["hourly", "fixed"],
+                    onChanged: (v) => setState(() => selectedPaymentType = v),
+                  ),
+        
+                  /// EXPERIENCE
+                  if (!isLoading && experienceLevels.isNotEmpty) ...[
+                    const SizedBox(height: 15),
+                    OnboardingDropdownField(
+                      value: safeValue(
+                        selectedExperienceName,
+                        experienceNames,
+                      ),
+                      hintText: "Experience",
+                      items: experienceNames,
+                      onChanged: (v) {
+                        final item = experienceLevels.firstWhere(
+                                (e) =>
+                            e["experience_level_name"].toString() == v);
+                        setState(() {
+                          selectedExperienceKey =
+                          item["experience_level_key"];
+                        });
+                      },
+                    ),
+                  ],
+        
+                  /// HOURLY FLOW
+                  if (selectedPaymentType == "hourly") ...[
+                    const SizedBox(height: 15),
+                    OnboardingDropdownField(
+                      value: safeValue(
+                        durationMap[selectedDurationKey]?["name"],
+                        durationNames,
+                      ),
+                      hintText: "Duration",
+                      items: durationNames,
+                      onChanged: (v) {
+                        final key = durationMap.keys.firstWhere(
+                                (k) => durationMap[k]["name"] == v);
+                        setState(() => selectedDurationKey = key);
+                      },
+                    ),
+        
+                    const SizedBox(height: 15),
+        
+                    OnboardingDropdownField(
+                      value: safeValue(
+                        timeRequiredMap[selectedTimeRequiredKey]?["name"],
+                        timeNames,
+                      ),
+                      hintText: "Time required",
+                      items: timeNames,
+                      onChanged: (v) {
+                        final key = timeRequiredMap.keys.firstWhere(
+                                (k) => timeRequiredMap[k]["name"] == v);
+                        setState(() => selectedTimeRequiredKey = key);
+                      },
+                    ),
+                  ],
+        
+                  /// FIXED FLOW
+                  if (selectedPaymentType == "fixed") ...[
+                    const SizedBox(height: 15),
+                    OnboardingTextField(
+                      controller: budgetController,
+                      label: "Enter your fixed budget",
+                    ),
+                  ],
+        
+                  const SizedBox(height: 30),
+        
+                  /// SAVE BUTTON
+                  FullWidthButton(
+                    title: "Save Changes",
+                    onTap: () {
+                      Navigator.pop(context, {
+                        "visibility": selectedVisibility,
+                        "freelancerType": selectedFreelancer,
+                        "freelancerCount": freelancerController.text,
+                        "paymentType": selectedPaymentType,
+                        "experienceLevelKey": selectedExperienceKey,
+                        "durationKey": selectedDurationKey,
+                        "timeRequiredKey": selectedTimeRequiredKey,
+                        "budget": budgetController.text,
+                      });
                     },
                   ),
-
-                  const SizedBox(height: 15),
-
-                  OnboardingDropdownField(
-                    value: safeValue(
-                      timeRequiredMap[selectedTimeRequiredKey]?["name"],
-                      timeNames,
-                    ),
-                    hintText: "Time required",
-                    items: timeNames,
-                    onChanged: (v) {
-                      final key = timeRequiredMap.keys.firstWhere(
-                              (k) => timeRequiredMap[k]["name"] == v);
-                      setState(() => selectedTimeRequiredKey = key);
-                    },
-                  ),
+                  const SizedBox(height: 20),
                 ],
-
-                /// FIXED FLOW
-                if (selectedPaymentType == "fixed") ...[
-                  const SizedBox(height: 15),
-                  OnboardingTextField(
-                    controller: budgetController,
-                    label: "Enter your fixed budget",
-                  ),
-                ],
-
-                const SizedBox(height: 30),
-
-                /// SAVE BUTTON
-                FullWidthButton(
-                  title: "Save Changes",
-                  onTap: () {
-                    Navigator.pop(context, {
-                      "visibility": selectedVisibility,
-                      "freelancerType": selectedFreelancer,
-                      "freelancerCount": freelancerController.text,
-                      "paymentType": selectedPaymentType,
-                      "experienceLevelKey": selectedExperienceKey,
-                      "durationKey": selectedDurationKey,
-                      "timeRequiredKey": selectedTimeRequiredKey,
-                      "budget": budgetController.text,
-                    });
-                  },
-                ),
-                const SizedBox(height: 20),
-              ],
+              ),
             ),
           ),
         ],

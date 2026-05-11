@@ -162,12 +162,17 @@ class _ReviewPostState extends State<ReviewPost> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => EditProjectDetailsSheet(
-        title: title,
-        description: description,
-        categoryName: categoryName,
-        subCategoryName: subCategoryName,
-        attachmentOriginalName: attachmentOriginalName,
+      builder: (_) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.96,
+        ),
+        child: EditProjectDetailsSheet(
+          title: title,
+          description: description,
+          categoryName: categoryName,
+          subCategoryName: subCategoryName,
+          attachmentOriginalName: attachmentOriginalName,
+        ),
       ),
     );
 
@@ -188,8 +193,10 @@ class _ReviewPostState extends State<ReviewPost> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return FractionallySizedBox(
-          heightFactor: 0.9, // 👈 leaves space at the top
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.96,
+          ),
           child: EditRequiredDetailsSheet(
             projectType: projectType,
             skills: skills,
@@ -215,15 +222,20 @@ class _ReviewPostState extends State<ReviewPost> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => EditVisibilityBudgetSheet(
-        visibility: visibility,
-        freelancerType: freelancerType,
-        freelancerCount: freelancerCount,
-        paymentType: paymentType,
-        experienceLevelKey: experienceLevelKey,
-        durationKey: durationKey,
-        timeRequiredKey: timeRequiredKey,
-        budget: budget,
+      builder: (_) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.96,
+        ),
+        child: EditVisibilityBudgetSheet(
+          visibility: visibility,
+          freelancerType: freelancerType,
+          freelancerCount: freelancerCount,
+          paymentType: paymentType,
+          experienceLevelKey: experienceLevelKey,
+          durationKey: durationKey,
+          timeRequiredKey: timeRequiredKey,
+          budget: budget,
+        ),
       ),
     );
 
