@@ -983,7 +983,7 @@ class _ReviewPostState extends State<ReviewPost> {
 
               Expanded(
                 child: _infoBox(
-                  t('visibility', fallback: "Visibility"),
+                  t('visibilityy', fallback: "Visibility"),
                   visibility,
                 ),
               ),
@@ -992,8 +992,8 @@ class _ReviewPostState extends State<ReviewPost> {
 
               Expanded(
                 child: _infoBox(
-                  t('price', fallback: "Price"),
-                  paymentType == "hourly" ? t('per_hour', fallback: "Per hour") : t('fixed', fallback: "Fixed"),
+                  t('pricee', fallback: "Price"),
+                  paymentType == "hourly" ? t('hourly', fallback: "Hourly") : t('fixed', fallback: "Fixed"),
                 ),
               ),
 
@@ -1001,7 +1001,7 @@ class _ReviewPostState extends State<ReviewPost> {
 
               Expanded(
                 child: _infoBox(
-                  t('level', fallback: "Level"),
+                  t('levell', fallback: "Level"),
                   experienceLevelKey,
                 ),
               ),

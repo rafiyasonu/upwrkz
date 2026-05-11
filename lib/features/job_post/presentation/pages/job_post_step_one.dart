@@ -105,7 +105,11 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
   Future<void> _uploadFile() async {
     if (selectedFile == null) return;
 
-    setState(() => isUploading = true);
+    setState(() {
+      isUploading = true;
+      attachmentOriginalName = null;
+      attachmentDisplayName = null;
+    });
 
     final response = await _authUser.callApi(
       method: "CUSTOM_POST",
@@ -136,11 +140,6 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
         attachmentDisplayName = originalName;
       });
       print("upload name: $attachmentOriginalName");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            backgroundColor: Colors.green,
-            content: Text(t('file_uploaded_successfully', fallback: "File uploaded successfully"))),
-      );
     }
     else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -499,20 +498,13 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                     ),
                     const SizedBox(height: 1),
                     Text(
-                      attachmentDisplayName ?? t('upload_file', fallback: "Upload File"),
+                      attachmentDisplayName ?? t('upload_file', fallback: "Upload File (Max size: 2MB)"),
                       style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFF9E9E9E),
                       ),
                     ),
-                    if (attachmentDisplayName == null)
-                      const Text(
-                        "Max size: 2MB",
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Color(0xFFBDBDBD),
-                        ),
-                      ),
+            
                   ],
                 ),
               ),
@@ -521,7 +513,13 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                 const SizedBox(
                   height: 18,
                   width: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.green),
+                )
+              else if (attachmentOriginalName != null)
+                const Icon(
+                  Icons.check_circle,
+                  color: Colors.green,
+                  size: 22,
                 ),
             ],
           ),

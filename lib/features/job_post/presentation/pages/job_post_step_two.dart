@@ -318,6 +318,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                 Expanded(
                                   child: TextField(
                                     controller: questionInputController,
+                                    onChanged: (value) => setState(() {}),
                                     decoration: InputDecoration(
                                       hintText: t('add_screen_question_optional', fallback: "Add Screen Question (Optional)"),
                                       hintStyle: const TextStyle(
@@ -350,17 +351,22 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                       FocusScope.of(context).unfocus();
                                     });
                                   },
-                                  child: Container(
-                                    margin: const EdgeInsets.only(right: 8),
-                                    padding: const EdgeInsets.all(6),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(6),
-                                      color: AppColors.primary,
-                                    ),
-                                    child: const Icon(
-                                      Icons.check,
-                                      size: 18,
-                                      color: Colors.white,
+                                  child: Opacity(
+                                    opacity: questionInputController.text.trim().isEmpty ? 0.5 : 1.0,
+                                    child: Container(
+                                      margin: const EdgeInsets.only(right: 8),
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(6),
+                                        color: questionInputController.text.trim().isEmpty
+                                            ? Colors.grey
+                                            : AppColors.primary,
+                                      ),
+                                      child: const Icon(
+                                        Icons.check,
+                                        size: 18,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                   ),
                                 ),

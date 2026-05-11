@@ -312,18 +312,18 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                         value: selectedPaymenttype,
                         hintText: t('payment_type', fallback: "Payment type *"), // Added asterisk
                         items: paymenttype,
-                        onChanged: (value) {
-                          setState(() {
-                            selectedPaymenttype = value!;
+                         onChanged: (value) {
+                           setState(() {
+                             selectedPaymenttype = value!;
 
-                            if (selectedPaymenttype == "Hourly") {
-                              budgetController.clear();
-                            } else if (selectedPaymenttype == "Fixed") {
-                              selectedDuration = null;
-                              selectedTimerequired = null;
-                            }
-                          });
-                        },
+                             if (selectedPaymenttype == "hourly") {
+                               budgetController.clear();
+                             } else if (selectedPaymenttype == "fixed") {
+                               selectedDurationKey = null;
+                               selectedTimeRequiredKey = null;
+                             }
+                           });
+                         },
                       ),
 
                       // EXPERIENCE (common for both)
@@ -447,6 +447,34 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                           // Dismiss keyboard
                           FocusScope.of(context).unfocus();
 
+                          /// PRINT DATA IN CONSOLE
+                          debugPrint("========= JOB POST STEP 3 DATA =========");
+
+                          // Data from Step 1 & 2
+                          debugPrint("Title: ${widget.title}");
+                          debugPrint("Description: ${widget.description}");
+                          debugPrint("Category ID: ${widget.categoryId}");
+                          debugPrint("Sub Category ID: ${widget.subCategoryId}");
+                          debugPrint("Category Name: ${widget.categoryName}");
+                          debugPrint("Sub Category Name: ${widget.subCategoryName}");
+                          debugPrint("Project Type: ${widget.projectType}");
+                          debugPrint("Selected Skills: ${widget.skills}");
+                          debugPrint("Screening Questions: ${widget.screeningQuestions}");
+                          debugPrint("Cover Letter Required: ${widget.coverLetterRequired}");
+                          debugPrint("Attachment Name: ${widget.attachmentOriginalName}");
+
+                          // Data from Step 3
+                          debugPrint("Visibility: $selectedVisibility");
+                          debugPrint("Freelancer Type: $selectedFreelancer");
+                          debugPrint("Freelancer Count: ${freelancerController.text}");
+                          debugPrint("Payment Type: $selectedPaymenttype");
+                          debugPrint("Experience Level Key: $selectedExperienceKey");
+                          debugPrint("Duration Key: ${selectedPaymenttype == "hourly" ? selectedDurationKey : null}");
+                          debugPrint("Time Required Key: ${selectedPaymenttype == "hourly" ? selectedTimeRequiredKey : null}");
+                          debugPrint("Budget: ${selectedPaymenttype == "fixed" ? budgetController.text : ""}");
+
+                          debugPrint("=======================================");
+
                           // ✅ NAVIGATE
                           Navigator.push(
                             context,
@@ -474,9 +502,9 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                               freelancerCount: freelancerController.text,
                               paymentType: selectedPaymenttype!,
                               experienceLevelKey: selectedExperienceKey!,
-                              durationKey: selectedDurationKey,
-                              timeRequiredKey: selectedTimeRequiredKey,
-                              budget: budgetController.text,
+                              durationKey: selectedPaymenttype == "hourly" ? selectedDurationKey : null,
+                              timeRequiredKey: selectedPaymenttype == "hourly" ? selectedTimeRequiredKey : null,
+                              budget: selectedPaymenttype == "fixed" ? budgetController.text : "",
                             )),
                           );
                         },
