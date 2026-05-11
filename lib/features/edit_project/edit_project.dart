@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
@@ -12,10 +13,7 @@ import '../../../../core/widgets/sidebar/sidebar.dart';
 class EditProject extends StatefulWidget {
   final String projectId;
 
-  const EditProject({
-    super.key,
-    required this.projectId,
-  });
+  const EditProject({super.key, required this.projectId});
 
   @override
   State<EditProject> createState() => _EditProjectState();
@@ -50,6 +48,7 @@ class _EditProjectState extends State<EditProject> {
   String freelancerCount = "1";
   String paymentType = "";
   String experienceLevelKey = "";
+  String? experienceLevelName;
   String? durationKey;
   String? timeRequiredKey;
   String budget = "";
@@ -100,17 +99,19 @@ class _EditProjectState extends State<EditProject> {
 
         screeningQuestions = questions != null
             ? List<String>.from(
-          questions.map((q) => q["question_title"].toString()),
-        )
+                questions.map((q) => q["question_title"].toString()),
+              )
             : [];
 
         skills = projectSkills != null
             ? List<Map<String, String>>.from(
-          projectSkills.map((s) => {
-            "skill_id": s["skill_id"]?.toString() ?? "",
-            "skill_name": s["skill_name"]?.toString() ?? "",
-          }),
-        )
+                projectSkills.map(
+                  (s) => {
+                    "skill_id": s["skill_id"]?.toString() ?? "",
+                    "skill_name": s["skill_name"]?.toString() ?? "",
+                  },
+                ),
+              )
             : [];
 
         projectType = settings["project_type_code_name"] ?? "";
@@ -118,15 +119,15 @@ class _EditProjectState extends State<EditProject> {
         /// STEP 3
         final isPublic =
             settings["is_visible_anyone"] == 1 ||
-                settings["is_visible_anyone"] == "1";
+            settings["is_visible_anyone"] == "1";
 
         final isPrivate =
             settings["is_visible_private"] == 1 ||
-                settings["is_visible_private"] == "1";
+            settings["is_visible_private"] == "1";
 
         final isInvite =
             settings["is_visible_invite"] == 1 ||
-                settings["is_visible_invite"] == "1";
+            settings["is_visible_invite"] == "1";
 
         if (isPublic) {
           visibility = "public";
@@ -138,11 +139,12 @@ class _EditProjectState extends State<EditProject> {
           visibility = "invite";
         }
 
-        paymentType =
-        settings["is_fixed"] == 1 ? "fixed" : "hourly";
+        paymentType = (settings["is_fixed"]?.toString() == "1")
+            ? "fixed"
+            : "hourly";
 
-        experienceLevelKey =
-            settings["experience_level_key"] ?? "";
+        experienceLevelKey = settings["experience_level_key"] ?? "";
+        experienceLevelName = settings["experience_level_name"]?.toString();
 
         budget = settings["budget"]?.toString() ?? "";
 
@@ -150,34 +152,39 @@ class _EditProjectState extends State<EditProject> {
         timeRequiredKey = settings["hourly_time_required"];
 
         final memberRequired =
-            int.tryParse(project["project_member_required"]?.toString() ?? "1") ?? 1;
+            int.tryParse(
+              project["project_member_required"]?.toString() ?? "1",
+            ) ??
+            1;
 
         freelancerCount = memberRequired.toString();
 
-        freelancerTypeLabel =
-        memberRequired == 1
+        freelancerTypeLabel = memberRequired == 1
             ? t('one_freelancer', fallback: "One freelancer")
-            : t('more_than_one_freelancer', fallback: "More than one freelancer");
+            : t(
+                'more_than_one_freelancer',
+                fallback: "More than one freelancer",
+              );
 
         if (files != null && files.isNotEmpty) {
           final firstFile = files.first;
           final String original = firstFile["original_name"] ?? "";
-          
+
           if (original.startsWith('{')) {
             try {
               final decoded = Map<String, dynamic>.from(
-                  Uri.decodeFull(original).startsWith('{') 
-                  ? {} // fallback
-                  : {}); // actual decoding logic below
+                Uri.decodeFull(original).startsWith('{')
+                    ? {} // fallback
+                    : {},
+              ); // actual decoding logic below
               // Actually, the original string might be JSON already
             } catch (e) {}
           }
-          
+
           // Simple heuristic: if it looks like JSON, we'll handle it in the UI or just store it
           attachmentOriginalName = original;
         }
-        freelancerType =
-        (freelancerCount == "1") ? "S" : "M";
+        freelancerType = (freelancerCount == "1") ? "S" : "M";
         isLoading = false;
       });
     }
@@ -193,10 +200,9 @@ class _EditProjectState extends State<EditProject> {
 
     if (response != null && response["status"] == 1) {
       setState(() {
-        durationMap =
-        response["response"]["data"]["all_projectDuration"];
+        durationMap = response["response"]["data"]["all_projectDuration"];
         timeRequiredMap =
-        response["response"]["data"]["all_projectDurationTime"];
+            response["response"]["data"]["all_projectDurationTime"];
 
         _validateKeys(); // ✅ ADD THIS LINE HERE
       });
@@ -263,8 +269,7 @@ class _EditProjectState extends State<EditProject> {
       setState(() {
         projectType = result["projectType"];
         skills = List<Map<String, String>>.from(result["skills"]);
-        screeningQuestions =
-        List<String>.from(result["screeningQuestions"]);
+        screeningQuestions = List<String>.from(result["screeningQuestions"]);
         coverLetterRequired = result["coverLetterRequired"];
       });
     }
@@ -281,6 +286,7 @@ class _EditProjectState extends State<EditProject> {
         freelancerCount: freelancerCount,
         paymentType: paymentType,
         experienceLevelKey: experienceLevelKey,
+        experienceLevelName: experienceLevelName,
         durationKey: durationKey,
         timeRequiredKey: timeRequiredKey,
         budget: budget,
@@ -294,6 +300,7 @@ class _EditProjectState extends State<EditProject> {
         freelancerCount = result["freelancerCount"];
         paymentType = result["paymentType"];
         experienceLevelKey = result["experienceLevelKey"];
+        experienceLevelName = result["experienceLevelName"];
         durationKey = result["durationKey"];
         timeRequiredKey = result["timeRequiredKey"];
         budget = result["budget"];
@@ -305,14 +312,16 @@ class _EditProjectState extends State<EditProject> {
   Future<void> _updateProject() async {
     setState(() => isPosting = true);
 
-    final payload = {
-      "project_id": widget.projectId,
+    final Map<String, dynamic> payload = {
+      "dataid": widget.projectId, // REQUIRED FOR EDIT
       "title": title,
       "description": description,
       "category": categoryId,
       "sub_category": subCategoryId,
+      "projectType": projectType,
       "projectVisibility": visibility,
       "projectPaymentType": paymentType,
+      "member_required": freelancerType,
       "experience_level": experienceLevelKey,
       "cover_letter_required": coverLetterRequired ? "1" : "0",
       if (paymentType == "fixed") "fixed_budget": budget,
@@ -322,6 +331,18 @@ class _EditProjectState extends State<EditProject> {
       },
       "projectfile[]": attachmentOriginalName, // Send the JSON string
     };
+
+    if (skills.isNotEmpty) {
+      payload["skills"] = skills.map((e) => e["skill_id"]).join(",");
+    }
+
+    if (freelancerType == "M") {
+      payload["no_of_freelancer"] = freelancerCount;
+    }
+
+    for (int i = 0; i < screeningQuestions.length; i++) {
+      payload["questions[$i]"] = screeningQuestions[i];
+    }
 
     final response = await _authUser.callApi(
       method: "POST",
@@ -333,7 +354,10 @@ class _EditProjectState extends State<EditProject> {
     setState(() => isPosting = false);
 
     if (response != null && response["status"] == 1) {
-      SuccessDialog.show(context, title: t('project_updated', fallback: "Project Updated"));
+      SuccessDialog.show(
+        context,
+        title: t('project_updated', fallback: "Project Updated"),
+      );
       Navigator.pop(context);
     }
   }
@@ -342,9 +366,7 @@ class _EditProjectState extends State<EditProject> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -487,7 +509,6 @@ class _EditProjectState extends State<EditProject> {
             // ),
             //
             // const SizedBox(height: 35),
-
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
@@ -511,42 +532,17 @@ class _EditProjectState extends State<EditProject> {
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.fromLTRB(15, 10, 15, 20),
-        child: Row(
-          children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  height: 50,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.primary, width: 1.5),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Center(
-                    child: Text(
-                      t('back', fallback: "Back"),
-                      style: const TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
-              ),
+        child: GestureDetector(
+          onTap: isPosting ? null : _updateProject,
+          child: Container(
+            height: 50,
+            decoration: BoxDecoration(
+              color: const Color(0xFF64BE43),
+              borderRadius: BorderRadius.circular(30),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: GestureDetector(
-                onTap: isPosting ? null : _updateProject,
-                child: Container(
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: Color(0xFF64BE43),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  alignment: Alignment.center,
-                  child: isPosting
-                      ? const SizedBox(
+            alignment: Alignment.center,
+            child: isPosting
+                ? const SizedBox(
                     height: 20,
                     width: 20,
                     child: CircularProgressIndicator(
@@ -554,17 +550,15 @@ class _EditProjectState extends State<EditProject> {
                       strokeWidth: 2,
                     ),
                   )
-                      : Text(
+                : Text(
                     t('update', fallback: "Update"),
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600),
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -587,7 +581,10 @@ class _EditProjectState extends State<EditProject> {
             children: [
               Text(
                 t('project_details', fallback: "Project Details"),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
               GestureDetector(
                 onTap: _openEditProjectDetailsSheet,
@@ -603,7 +600,7 @@ class _EditProjectState extends State<EditProject> {
                     color: AppColors.primary,
                   ),
                 ),
-              )
+              ),
             ],
           ),
 
@@ -614,10 +611,7 @@ class _EditProjectState extends State<EditProject> {
           /// TITLE
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
 
           const SizedBox(height: 2),
@@ -625,10 +619,7 @@ class _EditProjectState extends State<EditProject> {
           /// DESCRIPTION
           Text(
             description,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.black54,
-            ),
+            style: const TextStyle(fontSize: 14, color: Colors.black54),
           ),
 
           const SizedBox(height: 12),
@@ -643,8 +634,9 @@ class _EditProjectState extends State<EditProject> {
                     Text(
                       t('category', fallback: "Category:"),
                       style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(categoryName),
@@ -659,8 +651,9 @@ class _EditProjectState extends State<EditProject> {
                     Text(
                       t('speciality', fallback: "Speciality:"),
                       style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(subCategoryName),
@@ -675,8 +668,7 @@ class _EditProjectState extends State<EditProject> {
           /// FILE CHIP
           if (attachmentOriginalName != null)
             Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(10),
@@ -686,10 +678,20 @@ class _EditProjectState extends State<EditProject> {
                   const Icon(Icons.insert_drive_file, size: 16),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(
-                      attachmentOriginalName!,
-                      style: const TextStyle(fontSize: 13),
-                    ),
+                    child: Text(() {
+                      if (attachmentOriginalName == null) return "";
+                      if (attachmentOriginalName!.startsWith('{')) {
+                        try {
+                          final data = jsonDecode(attachmentOriginalName!);
+                          return data["original_name"] ??
+                              data["file_name"] ??
+                              attachmentOriginalName!;
+                        } catch (e) {
+                          return attachmentOriginalName!;
+                        }
+                      }
+                      return attachmentOriginalName!;
+                    }(), style: const TextStyle(fontSize: 13)),
                   ),
                 ],
               ),
@@ -774,7 +776,7 @@ class _EditProjectState extends State<EditProject> {
                     color: AppColors.primary,
                   ),
                 ),
-              )
+              ),
             ],
           ),
 
@@ -813,59 +815,51 @@ class _EditProjectState extends State<EditProject> {
           /// SCREEN QUESTIONS
           Text(
             t('screen_questions', fallback: "Screen Questions:"),
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
           ),
 
           const SizedBox(height: 6),
 
           if (screeningQuestions.isEmpty)
-            Text(t('no_screening_questions', fallback: "No screening questions"))
+            Text(
+              t('no_screening_questions', fallback: "No screening questions"),
+            )
           else
             Column(
-              children: List.generate(
-                screeningQuestions.length,
-                    (index) {
-                  final q = screeningQuestions[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "${index + 1}. ",
+              children: List.generate(screeningQuestions.length, (index) {
+                final q = screeningQuestions[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "${index + 1}. ",
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          q,
                           style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 14,
+                            fontStyle: FontStyle.italic,
+                            color: Colors.black87,
                           ),
                         ),
-                        Expanded(
-                          child: Text(
-                            q,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontStyle: FontStyle.italic,
-                              color: Colors.black87,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             ),
 
           const SizedBox(height: 12),
 
           /// SKILLS
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: skillWidgets,
-          ),
+          Wrap(spacing: 8, runSpacing: 8, children: skillWidgets),
 
           const SizedBox(height: 14),
 
@@ -881,7 +875,9 @@ class _EditProjectState extends State<EditProject> {
               ),
               const SizedBox(width: 6),
               Text(
-                coverLetterRequired ? t('yes', fallback: "Yes") : t('no', fallback: "No"),
+                coverLetterRequired
+                    ? t('yes', fallback: "Yes")
+                    : t('no', fallback: "No"),
                 style: const TextStyle(fontSize: 14),
               ),
             ],
@@ -899,7 +895,8 @@ class _EditProjectState extends State<EditProject> {
       durationText = durationMap[durationKey]["name"] ?? durationKey!;
     }
 
-    if (timeRequiredKey != null && timeRequiredMap.containsKey(timeRequiredKey)) {
+    if (timeRequiredKey != null &&
+        timeRequiredMap.containsKey(timeRequiredKey)) {
       timeText = timeRequiredMap[timeRequiredKey]["name"] ?? timeRequiredKey!;
     }
 
@@ -938,7 +935,7 @@ class _EditProjectState extends State<EditProject> {
                     color: AppColors.primary,
                   ),
                 ),
-              )
+              ),
             ],
           ),
 
@@ -961,18 +958,20 @@ class _EditProjectState extends State<EditProject> {
               Expanded(
                 child: _infoBox(
                   t('pricee', fallback: "Price"),
-                  paymentType == "hourly" ? t('hourly', fallback: "Hourly") : t('fixed', fallback: "Fixed"),
+                  paymentType == "hourly"
+                      ? t('hourly', fallback: "Hourly")
+                      : t('fixed', fallback: "Fixed"),
                 ),
               ),
 
               const SizedBox(width: 8),
 
-              Expanded(
-                child: _infoBox(
-                  t('levell', fallback: "Level"),
-                  experienceLevelKey,
-                ),
-              ),
+         Expanded(
+  child: _infoBox(
+    t('levell', fallback: "Level"),
+    experienceLevelName ?? "",
+  ),
+),
             ],
           ),
 
@@ -986,11 +985,12 @@ class _EditProjectState extends State<EditProject> {
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
-              t('freelancers_need', fallback: "Freelancers Need: ${freelancerType == "M" ? freelancerCount : "1"}"),
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+              t(
+                'freelancers_need',
+                fallback:
+                    "Freelancers Need: ${freelancerType == "M" ? freelancerCount : "1"}",
               ),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
             ),
           ),
 
@@ -1066,18 +1066,12 @@ class _EditProjectState extends State<EditProject> {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.black54,
-            ),
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ],
       ),

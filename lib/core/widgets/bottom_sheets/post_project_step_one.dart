@@ -57,7 +57,21 @@ class _EditProjectDetailsSheetState extends State<EditProjectDetailsSheet> {
     titleController.text = widget.title;
     descriptionController.text = widget.description;
     attachmentOriginalName = widget.attachmentOriginalName;
-    
+
+    // Initialize with dummy data so it shows instantly while loading API options
+    selectedCategory = ProjectCategory(
+      id: "",
+      name: widget.categoryName,
+      subCategories: [],
+    );
+    categories = [selectedCategory!];
+
+    selectedSubCategory = ProjectSubCategory(
+      id: "",
+      name: widget.subCategoryName,
+    );
+    subCategories = [selectedSubCategory!];
+
     // Parse JSON to get display name (file_name as requested)
     if (widget.attachmentOriginalName != null && widget.attachmentOriginalName!.startsWith('{')) {
       try {

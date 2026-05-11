@@ -11,6 +11,7 @@ class EditVisibilityBudgetSheet extends StatefulWidget {
   final String freelancerCount;
   final String paymentType;
   final String experienceLevelKey;
+  final String? experienceLevelName;
   final String? durationKey;
   final String? timeRequiredKey;
   final String budget;
@@ -22,6 +23,7 @@ class EditVisibilityBudgetSheet extends StatefulWidget {
     required this.freelancerCount,
     required this.paymentType,
     required this.experienceLevelKey,
+    this.experienceLevelName,
     this.durationKey,
     this.timeRequiredKey,
     required this.budget,
@@ -46,6 +48,7 @@ class _EditVisibilityBudgetSheetState
   String? selectedExperienceKey;
   String? selectedDurationKey;
   String? selectedTimeRequiredKey;
+  String? selectedExperienceName;
 
   List<dynamic> experienceLevels = [];
   Map<String, dynamic> durationMap = {};
@@ -70,11 +73,22 @@ class _EditVisibilityBudgetSheetState
     selectedFreelancer = widget.freelancerType;
     selectedPaymentType = widget.paymentType;
     selectedExperienceKey = widget.experienceLevelKey;
+    selectedExperienceName = widget.experienceLevelName;
     selectedDurationKey = widget.durationKey;
     selectedTimeRequiredKey = widget.timeRequiredKey;
 
     freelancerController.text = widget.freelancerCount;
     budgetController.text = widget.budget;
+
+    // Initialize with dummy data so it shows instantly while loading API options
+    if (widget.experienceLevelKey.isNotEmpty && widget.experienceLevelName != null) {
+      experienceLevels = [
+        {
+          "experience_level_key": widget.experienceLevelKey,
+          "experience_level_name": widget.experienceLevelName,
+        }
+      ];
+    }
 
     _loadOptions();
   }
@@ -106,7 +120,6 @@ class _EditVisibilityBudgetSheetState
         .map<String>((e) => e["experience_level_name"].toString())
         .toList();
 
-    String? selectedExperienceName;
 
     if (selectedExperienceKey != null) {
       try {
@@ -295,6 +308,7 @@ class _EditVisibilityBudgetSheetState
                   "freelancerCount": freelancerController.text,
                   "paymentType": selectedPaymentType,
                   "experienceLevelKey": selectedExperienceKey,
+                  "experienceLevelName": selectedExperienceName,
                   "durationKey": selectedDurationKey,
                   "timeRequiredKey": selectedTimeRequiredKey,
                   "budget": budgetController.text,
