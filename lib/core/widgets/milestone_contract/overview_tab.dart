@@ -400,7 +400,7 @@ class _OverviewTabState extends State<OverviewTab> {
           ),
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 20),
 
 
         /// END CONTRACT SECTION

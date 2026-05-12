@@ -348,7 +348,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                         Icon(Icons.search, color: Colors.white70),
                         SizedBox(width: 10),
                         Text(
-                          t('search_jobs_ellipsis', fallback: "Search Jobs..."),
+                          t('search_jobs', fallback: "Search Jobs..."),
                           style: const TextStyle(color: Colors.white70, fontSize: 15),
                         ),
                       ],
