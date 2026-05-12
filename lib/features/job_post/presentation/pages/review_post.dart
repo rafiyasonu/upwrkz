@@ -884,7 +884,9 @@ class _ReviewPostState extends State<ReviewPost> {
                         ),
                         Expanded(
                           child: Text(
-                            q,
+                            q.isNotEmpty
+                                ? q[0].toUpperCase() + q.substring(1)
+                                : q,
                             style: const TextStyle(
                               fontSize: 14,
                               fontStyle: FontStyle.italic,
@@ -996,7 +998,9 @@ class _ReviewPostState extends State<ReviewPost> {
               Expanded(
                 child: _infoBox(
                   t('visibilityy', fallback: "Visibility"),
-                  visibility,
+                  visibility.isNotEmpty
+                      ? visibility[0].toUpperCase() + visibility.substring(1)
+                      : visibility,
                 ),
               ),
 
@@ -1014,7 +1018,10 @@ class _ReviewPostState extends State<ReviewPost> {
               Expanded(
                 child: _infoBox(
                   t('levell', fallback: "Level"),
-                  experienceLevelKey,
+                  experienceLevelKey.isNotEmpty
+                      ? experienceLevelKey[0].toUpperCase() +
+                          experienceLevelKey.substring(1)
+                      : experienceLevelKey,
                 ),
               ),
             ],
