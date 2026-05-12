@@ -110,6 +110,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
     Navigator.pop(context);
 
     // Handle Hire action
+    if (actionKey == "hire") {
       final result = await Navigator.push(
         context,
         smoothRoute(
@@ -129,6 +130,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
         _loadDetails(); // ✅ Refresh list instantly
       }
       return;
+    }
 
     // Handle Messages action
     if (actionKey == "messages") {
