@@ -842,7 +842,7 @@ class _EditProjectState extends State<EditProject> {
                       ),
                       Expanded(
                         child: Text(
-                          q,
+                          q.isNotEmpty ? q[0].toUpperCase() + q.substring(1) : q,
                           style: const TextStyle(
                             fontSize: 14,
                             fontStyle: FontStyle.italic,
@@ -949,7 +949,9 @@ class _EditProjectState extends State<EditProject> {
               Expanded(
                 child: _infoBox(
                   t('visibilityy', fallback: "Visibility"),
-                  visibility,
+                  visibility.isNotEmpty
+                      ? visibility[0].toUpperCase() + visibility.substring(1)
+                      : visibility,
                 ),
               ),
 
@@ -969,7 +971,10 @@ class _EditProjectState extends State<EditProject> {
          Expanded(
   child: _infoBox(
     t('levell', fallback: "Level"),
-    experienceLevelName ?? "",
+    (experienceLevelName != null && experienceLevelName!.isNotEmpty)
+        ? experienceLevelName![0].toUpperCase() +
+            experienceLevelName!.substring(1)
+        : "",
   ),
 ),
             ],
