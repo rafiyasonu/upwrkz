@@ -168,12 +168,25 @@ class _OtpScreenState extends State<OtpScreen> {
       );
     } else {
       setState(() => isVerifying = false);
+
       // 🔴 Show error message from backend
       if (mounted) {
+        String errorMessage = response?["message"] ?? t('invalid_otp', fallback: "Invalid OTP");
+
+        // ✅ EXTRACT FROM ERRORS ARRAY IF PRESENT
+        if (response != null &&
+            response["response"] != null &&
+            response["response"]["errors"] != null) {
+          final errors = response["response"]["errors"] as List;
+          if (errors.isNotEmpty) {
+            errorMessage = errors[0]["message"] ?? errorMessage;
+          }
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              response?["message"] ?? t('invalid_otp', fallback: "Invalid OTP"),
+              errorMessage,
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: Colors.red,
@@ -245,14 +258,30 @@ class _OtpScreenState extends State<OtpScreen> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response?["message"] ??
-                t('failed_resend_otp', fallback: "Failed to resend OTP"),
+      if (mounted) {
+        String errorMessage = response?["message"] ?? t('failed_resend_otp', fallback: "Failed to resend OTP");
+
+        // ✅ EXTRACT FROM ERRORS ARRAY IF PRESENT
+        if (response != null &&
+            response["response"] != null &&
+            response["response"]["errors"] != null) {
+          final errors = response["response"]["errors"] as List;
+          if (errors.isNotEmpty) {
+            errorMessage = errors[0]["message"] ?? errorMessage;
+          }
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              errorMessage,
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
           ),
-        ),
-      );
+        );
+      }
     }
   }
 

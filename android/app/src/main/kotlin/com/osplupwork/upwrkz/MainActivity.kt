@@ -1,4 +1,4 @@
-package com.example.upwrkz
+package com.osplupwork.upwrkz
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

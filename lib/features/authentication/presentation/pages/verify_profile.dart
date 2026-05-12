@@ -385,7 +385,7 @@ class _VerifyProfileState extends State<VerifyProfile> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
-          title: t('submit', fallback: "Submit"),
+          title: t('submitt', fallback: "Submit"),
           onTap: () async {
             debugPrint("🚀 ========== SUBMIT BUTTON TAPPED ==========");
             debugPrint("🚀 Current state before submission:");

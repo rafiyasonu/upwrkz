@@ -105,7 +105,7 @@ class EvaluateBids extends StatelessWidget {
                   ),
                   children: [
                     TextSpan(
-                      text: t('bids', fallback: "Bids"),
+                      text: t('bidss', fallback: "Bids"),
                       style: const TextStyle(
                         color: Color(0xFF5DBB63),
                         fontWeight: FontWeight.bold,
@@ -134,9 +134,9 @@ class EvaluateBids extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      _dot(active: true),
-                      const SizedBox(width: 6),
                       _dot(active: false),
+                      const SizedBox(width: 6),
+                      _dot(active: true),
                       const SizedBox(width: 6),
                       _dot(active: false),
                     ],
