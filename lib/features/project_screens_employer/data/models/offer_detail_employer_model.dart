@@ -14,6 +14,7 @@ class OfferDetailEmployerModel {
   final String contractorHeading;
   final double contractorAvgRating;
   final String? contractorAvatar; // Added avatar field
+  final String? logo; // Added logo field
 
   OfferDetailEmployerModel({
     required this.contractId,
@@ -31,6 +32,7 @@ class OfferDetailEmployerModel {
     required this.contractorHeading,
     required this.contractorAvgRating,
     this.contractorAvatar, // Optional field
+    this.logo, // Optional field
   });
 
   factory OfferDetailEmployerModel.fromJson(Map<String, dynamic> json) {
@@ -57,6 +59,7 @@ class OfferDetailEmployerModel {
       contractorAvgRating:
       double.tryParse(contractor['avg_rating']?.toString() ?? '0') ?? 0,
       contractorAvatar: contractor['member_avatar']?.toString(), // Get avatar URL
+      logo: json['logo']?.toString(), // Get logo URL
 
       milestones: (data['milestone'] as List? ?? [])
           .map((e) => Milestone.fromJson(e))

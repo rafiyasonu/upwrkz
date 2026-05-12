@@ -12,6 +12,7 @@ class OfferDetailsModel {
   final List<Attachment> attachments;
   final User? owner;
   final User? contractor;
+  final String? logo; // Added logo field
 
   OfferDetailsModel({
     required this.projectTitle,
@@ -27,6 +28,7 @@ class OfferDetailsModel {
     required this.attachments,
     this.owner,
     this.contractor,
+    this.logo, // Added logo field
   });
 
   factory OfferDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -55,6 +57,7 @@ class OfferDetailsModel {
           .toList(),
       owner: data['owner'] != null ? User.fromJson(data['owner']) : null,
       contractor: data['contractor'] != null ? User.fromJson(data['contractor']) : null,
+      logo: json['logo']?.toString(), // Get logo URL
     );
   }
 }

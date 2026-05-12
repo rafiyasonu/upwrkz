@@ -554,6 +554,7 @@ class _SendProposalState extends State<SendProposal> {
                       controller: _milestoneDescCtrl,
                       maxLines: 5,
                       textAlignVertical: TextAlignVertical.top,
+                      textCapitalization: TextCapitalization.sentences,
                       decoration: InputDecoration(
                         hintText: t('write_about_yourself', fallback: "Write about yourself"),
                         hintStyle: const TextStyle(
@@ -1218,6 +1219,7 @@ class _SendProposalState extends State<SendProposal> {
                           maxLines: null,
                           expands: true,
                           enabled: !isHired,
+                          textCapitalization: TextCapitalization.sentences,
                           decoration: InputDecoration(
                             hintText: t('describe_proposal', fallback: "Describe your proposal..."),
                             hintStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
@@ -1284,6 +1286,7 @@ class _SendProposalState extends State<SendProposal> {
                                           controller: questionControllers[questionId] ?? TextEditingController(),
                                           maxLines: 3,
                                           enabled: !isHired,
+                                          textCapitalization: TextCapitalization.sentences,
                                           decoration: InputDecoration(
                                             hintText: t('type_answer_here', fallback: "Type your answer here..."),
                                             hintStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),

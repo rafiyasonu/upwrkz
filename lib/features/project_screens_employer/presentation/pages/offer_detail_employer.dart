@@ -91,12 +91,13 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
 
               const SizedBox(width: 12),
 
-              /// Title
-              Text(
-                offerDetails!.projectTitle,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  offerDetails!.projectTitle,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -149,7 +150,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
 
-                const SizedBox(height: 8),
+                const SizedBox(height: 0),
                 Text(
                   offerDetails!.contractDetails,
                   style: const TextStyle(
@@ -158,7 +159,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                     color: Colors.black54,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
               ],
             ),
 
@@ -373,12 +374,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
                         maxLines: 1,
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    Image.asset(
-                      "assets/images/flag.png",
-                      width: 20,
-                      height: 20,
-                    ),
+            
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -428,8 +424,8 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
 
   // Helper method to build profile avatar with fallback
   Widget _buildProfileAvatar() {
-    // Check if contractorAvatar exists and is not empty
-    final avatarUrl = offerDetails?.contractorAvatar;
+    // Check if logo exists and is not empty
+    final avatarUrl = offerDetails?.logo;
 
     if (avatarUrl != null && avatarUrl.isNotEmpty) {
       // Try to load network image

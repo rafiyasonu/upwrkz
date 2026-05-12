@@ -133,7 +133,7 @@ class _OfferDetailsState extends State<OfferDetails> {
                 child: Text(
                   offerDetails!.projectTitle,
                   style: const TextStyle(
-                    fontSize: 20,
+                    fontSize: 19,
                     fontWeight: FontWeight.w600,
                   ),
                   softWrap: true,
@@ -188,12 +188,12 @@ class _OfferDetailsState extends State<OfferDetails> {
             t('offer_details', fallback: "Offer Details"),
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             offerDetails!.contractDetails,
             softWrap: true,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -256,7 +256,7 @@ class _OfferDetailsState extends State<OfferDetails> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(50),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     onPressed: _handleRejectOffer,
                     child: Text(
@@ -276,7 +276,7 @@ class _OfferDetailsState extends State<OfferDetails> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(50),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     onPressed: _handleAcceptOffer,
                     child: Text(
@@ -311,7 +311,7 @@ class _OfferDetailsState extends State<OfferDetails> {
             "\$${offerDetails!.contractAmount} /hr",
           ),
           _termRow(
-            t('max_limit', fallback: "Max Limit"),
+            t('max_limitt', fallback: "Max Limit"),
             "${offerDetails!.maxHourLimit} ${t('hr_per_week', fallback: "hr/week")}",
           ),
           _termRow(
@@ -416,7 +416,7 @@ class _OfferDetailsState extends State<OfferDetails> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "${t('about', fallback: "About")} ${currentUserId == offerDetails!.owner?.id ? t('freelancer', fallback: "Freelancer") : t('client', fallback: "Client")}",
+            "${t('aboutt', fallback: "About")} ${currentUserId == offerDetails!.owner?.id ? t('freelancerr', fallback: "Freelancer") : t('clientt', fallback: "Client")}",
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -471,8 +471,8 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   // Helper method to build profile avatar with fallback
   Widget _buildProfileAvatar(User? user) {
-    // Check if user has avatar URL
-    final avatarUrl = user?.avatar;
+    // Check if logo exists and is not empty
+    final avatarUrl = offerDetails?.logo ?? user?.avatar;
 
     if (avatarUrl != null && avatarUrl.isNotEmpty) {
       // Try to load network image
