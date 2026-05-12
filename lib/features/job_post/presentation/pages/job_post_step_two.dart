@@ -322,6 +322,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                   child: TextField(
                                     controller: questionInputController,
                                     onChanged: (value) => setState(() {}),
+                                    scrollPadding: const EdgeInsets.only(bottom: 200),
                                     cursorHeight: 18,
                                     cursorColor: Colors.grey,
                                     decoration: InputDecoration(
@@ -491,10 +492,11 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                                 skillsController.clear();
                               });
                             },
+                            autoFlipDirection: false,
+                            constraints: const BoxConstraints(maxHeight: 250),
                             decorationBuilder: (context, child) {
                               return Material(
-                                color:
-                                Colors.white, // ✅ dropdown background color
+                                color: Colors.white,
                                 elevation: 4,
                                 borderRadius: BorderRadius.circular(12),
                                 child: child,
@@ -504,10 +506,11 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                               return TextField(
                                 controller: controller,
                                 focusNode: focusNode,
+                                scrollPadding: const EdgeInsets.only(bottom: 200),
                                 onTap: () {
-                                  if (focusNode.hasFocus) {
-                                    focusNode.unfocus();
-                                  }
+                                  // if (focusNode.hasFocus) {
+                                  //   focusNode.unfocus();
+                                  // }
                                 },
                                 cursorHeight: 20,
                                 cursorColor: Colors.grey,
