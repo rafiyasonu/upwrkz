@@ -60,6 +60,12 @@ class _EditVisibilityBudgetSheetState
     "One freelancer": "S",
     "More than one freelancer": "M",
   };
+
+  Map<String, String> visibilityMap = {
+    "Public": "public",
+    "Private": "private",
+    "Invite": "invite",
+  };
   /// 🔐 SAFETY FUNCTION (prevents dropdown crash)
   String? safeValue(String? value, List<String> items) {
     return items.contains(value) ? value : null;
@@ -175,13 +181,13 @@ class _EditVisibilityBudgetSheetState
                 children: [
                   /// VISIBILITY
                   OnboardingDropdownField(
-                    value: safeValue(
-                      selectedVisibility,
-                      const ["public", "private", "invite"],
-                    ),
+                    value: visibilityMap.entries
+                        .firstWhere((e) => e.value == selectedVisibility,
+                            orElse: () => visibilityMap.entries.first)
+                        .key,
                     hintText: "Who can see your project",
-                    items: const ["public", "private", "invite"],
-                    onChanged: (v) => setState(() => selectedVisibility = v),
+                    items: visibilityMap.keys.toList(),
+                    onChanged: (v) => setState(() => selectedVisibility = visibilityMap[v]),
                   ),
         
                   const SizedBox(height: 15),
@@ -219,13 +225,14 @@ class _EditVisibilityBudgetSheetState
         
                   /// PAYMENT TYPE
                   OnboardingDropdownField(
-                    value: safeValue(
-                      selectedPaymentType,
-                      const ["hourly", "fixed"],
-                    ),
+                    value: selectedPaymentType != null
+                        ? selectedPaymentType![0].toUpperCase() +
+                            selectedPaymentType!.substring(1)
+                        : null,
                     hintText: "Payment type",
-                    items: const ["hourly", "fixed"],
-                    onChanged: (v) => setState(() => selectedPaymentType = v),
+                    items: const ["Hourly", "Fixed"],
+                    onChanged: (v) =>
+                        setState(() => selectedPaymentType = v?.toLowerCase()),
                   ),
         
                   /// EXPERIENCE
