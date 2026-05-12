@@ -49,12 +49,14 @@ class _EditProjectState extends State<EditProject> {
   String paymentType = "";
   String experienceLevelKey = "";
   String? experienceLevelName;
+  String? experienceLevelId; // numeric ID for backend (e.g. "1", "2", "3")
   String? durationKey;
   String? timeRequiredKey;
   String budget = "";
 
   Map<String, dynamic> durationMap = {};
   Map<String, dynamic> timeRequiredMap = {};
+  List<dynamic> experienceLevels = [];
 
   @override
   void initState() {
@@ -144,6 +146,7 @@ class _EditProjectState extends State<EditProject> {
             : "hourly";
 
         experienceLevelKey = settings["experience_level_key"] ?? "";
+        experienceLevelId = settings["experience_level_id"]?.toString();
         experienceLevelName = settings["experience_level_name"]?.toString();
 
         budget = settings["budget"]?.toString() ?? "";
@@ -203,6 +206,18 @@ class _EditProjectState extends State<EditProject> {
         durationMap = response["response"]["data"]["all_projectDuration"];
         timeRequiredMap =
             response["response"]["data"]["all_projectDurationTime"];
+        experienceLevels =
+            response["response"]["data"]["all_projectExperienceLevel"] ?? [];
+
+        // If experienceLevelId wasn't in project settings, look it up by key
+        if (experienceLevelId == null && experienceLevelKey.isNotEmpty) {
+          try {
+            final match = experienceLevels.firstWhere(
+              (e) => e["experience_level_key"] == experienceLevelKey,
+            );
+            experienceLevelId = match["experience_level_id"].toString();
+          } catch (_) {}
+        }
 
         _validateKeys(); // ✅ ADD THIS LINE HERE
       });
@@ -322,8 +337,8 @@ class _EditProjectState extends State<EditProject> {
       "projectVisibility": visibility,
       "projectPaymentType": paymentType,
       "member_required": freelancerType,
-      "experience_level": experienceLevelKey,
-      "cover_letter_required": coverLetterRequired ? "1" : "0",
+      "experience_level": experienceLevelId ?? experienceLevelKey,
+      "is_cover_required": coverLetterRequired ? "1" : "0",
       if (paymentType == "fixed") "fixed_budget": budget,
       if (paymentType == "hourly") ...{
         "hourly_duration": durationKey,
@@ -341,7 +356,7 @@ class _EditProjectState extends State<EditProject> {
     }
 
     for (int i = 0; i < screeningQuestions.length; i++) {
-      payload["questions[$i]"] = screeningQuestions[i];
+      payload["question[$i]"] = screeningQuestions[i];
     }
 
     final response = await _authUser.callApi(

@@ -747,6 +747,18 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
                 title: t('continue', fallback: "Continue"),
                 isLoading: isLoading,
                 onTap: () {
+                  // Auto-add any unsubmitted question text
+                  if (questionInputController.text.trim().isNotEmpty) {
+                    setState(() {
+                      questionControllers.add(
+                        TextEditingController(
+                          text: questionInputController.text.trim(),
+                        ),
+                      );
+                      questionInputController.clear();
+                    });
+                  }
+
                   if (selectedProjectTypeKey == null || selectedSkills.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(

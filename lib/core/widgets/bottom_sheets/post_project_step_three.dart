@@ -49,6 +49,7 @@ class _EditVisibilityBudgetSheetState
   String? selectedDurationKey;
   String? selectedTimeRequiredKey;
   String? selectedExperienceName;
+  String? selectedExperienceId; // numeric ID for backend
 
   List<dynamic> experienceLevels = [];
   Map<String, dynamic> durationMap = {};
@@ -251,7 +252,11 @@ class _EditVisibilityBudgetSheetState
                             e["experience_level_name"].toString() == v);
                         setState(() {
                           selectedExperienceKey =
-                          item["experience_level_key"];
+                              item["experience_level_key"];
+                          selectedExperienceName =
+                              item["experience_level_name"];
+                          selectedExperienceId =
+                              item["experience_level_id"].toString();
                         });
                       },
                     ),
@@ -314,7 +319,7 @@ class _EditVisibilityBudgetSheetState
                   "freelancerType": selectedFreelancer,
                   "freelancerCount": freelancerController.text,
                   "paymentType": selectedPaymentType,
-                  "experienceLevelKey": selectedExperienceKey,
+                  "experienceLevelKey": selectedExperienceId ?? selectedExperienceKey,
                   "experienceLevelName": selectedExperienceName,
                   "durationKey": selectedDurationKey,
                   "timeRequiredKey": selectedTimeRequiredKey,

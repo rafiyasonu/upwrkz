@@ -72,7 +72,6 @@ class ReviewPost extends StatefulWidget {
   State<ReviewPost> createState() => _ReviewPostState();
 }
 
-
 class _ReviewPostState extends State<ReviewPost> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final AuthUser _authUser = AuthUser();
@@ -106,6 +105,7 @@ class _ReviewPostState extends State<ReviewPost> {
 
   Map<String, dynamic> durationMap = {};
   Map<String, dynamic> timeRequiredMap = {};
+  List<dynamic> experienceLevels = [];
 
   @override
   void initState() {
@@ -149,10 +149,11 @@ class _ReviewPostState extends State<ReviewPost> {
 
     if (response != null && response["status"] == 1) {
       setState(() {
-        durationMap =
-        response["response"]["data"]["all_projectDuration"];
+        durationMap = response["response"]["data"]["all_projectDuration"];
         timeRequiredMap =
-        response["response"]["data"]["all_projectDurationTime"];
+            response["response"]["data"]["all_projectDurationTime"];
+        experienceLevels =
+            response["response"]["data"]["all_projectExperienceLevel"] ?? [];
       });
     }
   }
@@ -269,7 +270,7 @@ class _ReviewPostState extends State<ReviewPost> {
       "projectPaymentType": paymentType,
       "member_required": freelancerType,
       "experience_level": experienceLevelKey,
-      "cover_letter_required": coverLetterRequired ? "1" : "0",
+      "is_cover_required": coverLetterRequired ? "1" : "0",
     };
 
     if (skills.isNotEmpty) {
@@ -295,7 +296,7 @@ class _ReviewPostState extends State<ReviewPost> {
     }
 
     for (int i = 0; i < screeningQuestions.length; i++) {
-      payload["questions[$i]"] = screeningQuestions[i];
+      payload["question[$i]"] = screeningQuestions[i];
     }
 
     if (attachmentOriginalName != null) {
@@ -323,14 +324,17 @@ class _ReviewPostState extends State<ReviewPost> {
     if (response != null && response["status"] == 1) {
       debugPrint("✅ JOB POST SUCCESS");
 
-      SuccessDialog.show(context, title: t('job_posted_successfully', fallback: "Job Posted Successfully"));
+      SuccessDialog.show(
+        context,
+        title: t(
+          'job_posted_successfully',
+          fallback: "Job Posted Successfully",
+        ),
+      );
 
       await Future.delayed(const Duration(seconds: 1));
 
-      Navigator.pushReplacement(
-        context,
-        smoothRoute(const AllPosting()),
-      );
+      Navigator.pushReplacement(context, smoothRoute(const AllPosting()));
     } else {
       debugPrint("❌ JOB POST FAILED");
       debugPrint("Error: ${response?["message"]}");
@@ -342,186 +346,177 @@ class _ReviewPostState extends State<ReviewPost> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        key: _scaffoldKey,
-        backgroundColor: Color(0xFFF6F4F1),
-        drawer: const Sidebar(),// Light green background
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// TOP BAR
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => Navigator.pop(context),
+      key: _scaffoldKey,
+      backgroundColor: Color(0xFFF6F4F1),
+      drawer: const Sidebar(), // Light green background
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// TOP BAR
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 0),
+                  Text(
+                    t('review_job', fallback: "Review Job"),
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
                     ),
-                    const SizedBox(width: 0),
-                    Text(
-                      t('review_job', fallback: "Review Job"),
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 25),
+            ),
+            const SizedBox(height: 25),
 
-              /// STEP INDICATOR
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [
+            /// STEP INDICATOR
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      /// 01 CIRCLE
+                      Container(
+                        height: 28,
+                        width: 28,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF4C9C2F),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Text(
+                              "04",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
+                      const SizedBox(width: 8),
 
-                        /// 01 CIRCLE
-                        Container(
-                          height: 28,
-                          width: 28,
-                          decoration: const BoxDecoration(
+                      const Text(
+                        "/",
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF4C9C2F),
+                        ),
+                      ),
+
+                      const SizedBox(width: 8),
+
+                      /// 04 CIRCLE
+                      Container(
+                        height: 28,
+                        width: 28,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
                             color: Color(0xFF4C9C2F),
-                            shape: BoxShape.circle,
+                            width: 1.5,
                           ),
-                          child: const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(2),
-                              child: Text(
-                                "04",
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12
-                                ),
+                        ),
+                        child: const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Text(
+                              "04",
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF4C9C2F),
+                                fontSize: 12,
                               ),
                             ),
                           ),
-                        ),
-
-                        const SizedBox(width: 8),
-
-                        const Text(
-                          "/",
-                          style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF4C9C2F)
-                          ),
-                        ),
-
-                        const SizedBox(width: 8),
-
-                        /// 04 CIRCLE
-                        Container(
-                          height: 28,
-                          width: 28,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Color(0xFF4C9C2F),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(2),
-                              child: Text(
-                                "04",
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF4C9C2F),
-                                    fontSize: 12
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    /// PROGRESS BAR
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(30),
-                      child: SizedBox(
-                        height: 5,
-                        child: Stack(
-                          children: [
-
-                            /// Background
-                            Container(
-                              width: double.infinity,
-                              color: Colors.grey.shade300,
-                            ),
-
-                            /// Gradient Progress
-                            FractionallySizedBox(
-                              widthFactor: 1, // progress value
-                              child: Container(
-                                decoration: const BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Color(0xFF255812),
-                                      Color(0xFF4FBE27),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
                       ),
-                    )
-                  ],
-                ),
-              ),
+                    ],
+                  ),
 
-              const SizedBox(height: 35),
+                  const SizedBox(height: 8),
 
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                  /// PROGRESS BAR
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: SizedBox(
+                      height: 5,
+                      child: Stack(
+                        children: [
+                          /// Background
+                          Container(
+                            width: double.infinity,
+                            color: Colors.grey.shade300,
+                          ),
 
-
-                        buildProjectDetailsCard(),
-                        SizedBox(height:16),
-
-                        buildRequiredDetailsCard(),
-                        SizedBox(height:16),
-
-                        buildVisibilityBudgetCard(),
-                        SizedBox(height:30),
-
-                      ],
+                          /// Gradient Progress
+                          FractionallySizedBox(
+                            widthFactor: 1, // progress value
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF255812),
+                                    Color(0xFF4FBE27),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 35),
+
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      buildProjectDetailsCard(),
+                      SizedBox(height: 16),
+
+                      buildRequiredDetailsCard(),
+                      SizedBox(height: 16),
+
+                      buildVisibilityBudgetCard(),
+                      SizedBox(height: 30),
+                    ],
                   ),
                 ),
               ),
-
-            ],
-          ),
+            ),
+          ],
         ),
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
-          child: FullWidthButton(
-            title: t('post_this_job', fallback: "Post this Job"),
-            isLoading: isPosting,
-            onTap: isPosting ? null : _createProject,
-          ),
-        )
-
-
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
+        child: FullWidthButton(
+          title: t('post_this_job', fallback: "Post this Job"),
+          isLoading: isPosting,
+          onTap: isPosting ? null : _createProject,
+        ),
+      ),
     );
   }
 
@@ -565,7 +560,7 @@ class _ReviewPostState extends State<ReviewPost> {
             ],
           ),
           const SizedBox(height: 8),
-          Divider(color: Colors.grey.shade200,),
+          Divider(color: Colors.grey.shade200),
           const SizedBox(height: 8),
           ...items,
         ],
@@ -582,14 +577,12 @@ class _ReviewPostState extends State<ReviewPost> {
         children: [
           Text(
             label,
-            style:
-            const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style:
-            const TextStyle(fontSize: 15, color: Colors.black87),
+            style: const TextStyle(fontSize: 15, color: Colors.black87),
           ),
         ],
       ),
@@ -619,14 +612,16 @@ class _ReviewPostState extends State<ReviewPost> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// HEADER
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 t('project_details', fallback: "Project Details"),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
               GestureDetector(
                 onTap: _openEditProjectDetailsSheet,
@@ -642,7 +637,7 @@ class _ReviewPostState extends State<ReviewPost> {
                     color: AppColors.primary,
                   ),
                 ),
-              )
+              ),
             ],
           ),
 
@@ -653,10 +648,7 @@ class _ReviewPostState extends State<ReviewPost> {
           /// TITLE
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
 
           const SizedBox(height: 2),
@@ -664,10 +656,7 @@ class _ReviewPostState extends State<ReviewPost> {
           /// DESCRIPTION
           Text(
             description,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.black54,
-            ),
+            style: const TextStyle(fontSize: 14, color: Colors.black54),
           ),
 
           const SizedBox(height: 12),
@@ -675,7 +664,6 @@ class _ReviewPostState extends State<ReviewPost> {
           /// CATEGORY + SPECIALITY
           Row(
             children: [
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -683,8 +671,9 @@ class _ReviewPostState extends State<ReviewPost> {
                     Text(
                       t('category', fallback: "Category:"),
                       style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(categoryName),
@@ -699,8 +688,9 @@ class _ReviewPostState extends State<ReviewPost> {
                     Text(
                       t('speciality', fallback: "Speciality:"),
                       style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(subCategoryName),
@@ -715,8 +705,7 @@ class _ReviewPostState extends State<ReviewPost> {
           /// FILE CHIP
           if (attachmentOriginalName != null)
             Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(30),
@@ -739,7 +728,6 @@ class _ReviewPostState extends State<ReviewPost> {
   }
 
   Widget buildRequiredDetailsCard() {
-
     /// SKILL CHIPS
     List<Widget> skillWidgets = [];
 
@@ -789,7 +777,6 @@ class _ReviewPostState extends State<ReviewPost> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// HEADER
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -815,7 +802,7 @@ class _ReviewPostState extends State<ReviewPost> {
                     color: AppColors.primary,
                   ),
                 ),
-              )
+              ),
             ],
           ),
 
@@ -854,61 +841,53 @@ class _ReviewPostState extends State<ReviewPost> {
           /// SCREEN QUESTIONS
           Text(
             t('screen_questions', fallback: "Screen Questions:"),
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
           ),
 
           const SizedBox(height: 6),
 
           if (screeningQuestions.isEmpty)
-            Text(t('no_screening_questions', fallback: "No screening questions"))
+            Text(
+              t('no_screening_questions', fallback: "No screening questions"),
+            )
           else
             Column(
-              children: List.generate(
-                screeningQuestions.length,
-                    (index) {
-                  final q = screeningQuestions[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "${index + 1}. ",
+              children: List.generate(screeningQuestions.length, (index) {
+                final q = screeningQuestions[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "${index + 1}. ",
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          q.isNotEmpty
+                              ? q[0].toUpperCase() + q.substring(1)
+                              : q,
                           style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 14,
+                            fontStyle: FontStyle.italic,
+                            color: Colors.black87,
                           ),
                         ),
-                        Expanded(
-                          child: Text(
-                            q.isNotEmpty
-                                ? q[0].toUpperCase() + q.substring(1)
-                                : q,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontStyle: FontStyle.italic,
-                              color: Colors.black87,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             ),
 
           const SizedBox(height: 12),
 
           /// SKILLS
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: skillWidgets,
-          ),
+          Wrap(spacing: 8, runSpacing: 8, children: skillWidgets),
 
           const SizedBox(height: 14),
 
@@ -924,7 +903,9 @@ class _ReviewPostState extends State<ReviewPost> {
               ),
               const SizedBox(width: 6),
               Text(
-                coverLetterRequired ? t('yes', fallback: "Yes") : t('no', fallback: "No"),
+                coverLetterRequired
+                    ? t('yes', fallback: "Yes")
+                    : t('no', fallback: "No"),
                 style: const TextStyle(fontSize: 14),
               ),
             ],
@@ -935,7 +916,6 @@ class _ReviewPostState extends State<ReviewPost> {
   }
 
   Widget buildVisibilityBudgetCard() {
-
     String durationText = "";
     String timeText = "";
 
@@ -943,7 +923,8 @@ class _ReviewPostState extends State<ReviewPost> {
       durationText = durationMap[durationKey]["name"];
     }
 
-    if (timeRequiredKey != null && timeRequiredMap.containsKey(timeRequiredKey)) {
+    if (timeRequiredKey != null &&
+        timeRequiredMap.containsKey(timeRequiredKey)) {
       timeText = timeRequiredMap[timeRequiredKey]["name"];
     }
 
@@ -957,7 +938,6 @@ class _ReviewPostState extends State<ReviewPost> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// HEADER
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -983,7 +963,7 @@ class _ReviewPostState extends State<ReviewPost> {
                     color: AppColors.primary,
                   ),
                 ),
-              )
+              ),
             ],
           ),
 
@@ -994,7 +974,6 @@ class _ReviewPostState extends State<ReviewPost> {
           /// TOP INFO
           Row(
             children: [
-
               Expanded(
                 child: _infoBox(
                   t('visibilityy', fallback: "Visibility"),
@@ -1009,20 +988,37 @@ class _ReviewPostState extends State<ReviewPost> {
               Expanded(
                 child: _infoBox(
                   t('pricee', fallback: "Price"),
-                  paymentType == "hourly" ? t('hourly', fallback: "Hourly") : t('fixed', fallback: "Fixed"),
+                  paymentType == "hourly"
+                      ? t('hourly', fallback: "Hourly")
+                      : t('fixed', fallback: "Fixed"),
                 ),
               ),
 
               const SizedBox(width: 8),
 
               Expanded(
-                child: _infoBox(
-                  t('levell', fallback: "Level"),
-                  experienceLevelKey.isNotEmpty
-                      ? experienceLevelKey[0].toUpperCase() +
-                          experienceLevelKey.substring(1)
-                      : experienceLevelKey,
-                ),
+                child: _infoBox(t('levell', fallback: "Level"), () {
+                  // Look up display name from loaded experience levels by ID
+                  try {
+                    final match = experienceLevels.firstWhere(
+                      (e) =>
+                          e["experience_level_id"].toString() ==
+                          experienceLevelKey,
+                      orElse: () => null,
+                    );
+                    final name =
+                        match?["experience_level_name"]?.toString() ??
+                        experienceLevelKey;
+                    return name.isNotEmpty
+                        ? name[0].toUpperCase() + name.substring(1)
+                        : name;
+                  } catch (_) {
+                    return experienceLevelKey.isNotEmpty
+                        ? experienceLevelKey[0].toUpperCase() +
+                              experienceLevelKey.substring(1)
+                        : experienceLevelKey;
+                  }
+                }()),
               ),
             ],
           ),
@@ -1037,11 +1033,12 @@ class _ReviewPostState extends State<ReviewPost> {
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
-              t('freelancers_need', fallback: "Freelancers Need: ${freelancerType == "M" ? freelancerCount : "1"}"),
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+              t(
+                'freelancers_need',
+                fallback:
+                    "Freelancers Need: ${freelancerType == "M" ? freelancerCount : "1"}",
               ),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
             ),
           ),
 
@@ -1053,7 +1050,6 @@ class _ReviewPostState extends State<ReviewPost> {
 
             Row(
               children: [
-
                 if (timeText.isNotEmpty)
                   Expanded(
                     child: Column(
@@ -1122,22 +1118,15 @@ class _ReviewPostState extends State<ReviewPost> {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.black54,
-            ),
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ],
       ),
     );
   }
-
 }

@@ -78,6 +78,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
   String? selectedExperienceKey;
   String? selectedDurationKey;
   String? selectedTimeRequiredKey;
+  String? selectedExperienceId; // numeric ID for backend (e.g. "1", "2", "3")
 
   @override
   void initState() {
@@ -266,7 +267,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                       OnboardingDropdownField(
                         value: selectedVisibility != null
                             ? selectedVisibility![0].toUpperCase() +
-                                selectedVisibility!.substring(1)
+                                  selectedVisibility!.substring(1)
                             : null,
                         hintText: t(
                           'who_can_see_project',
@@ -324,12 +325,9 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                       OnboardingDropdownField(
                         value: selectedPaymenttype != null
                             ? selectedPaymenttype![0].toUpperCase() +
-                                selectedPaymenttype!.substring(1)
+                                  selectedPaymenttype!.substring(1)
                             : null,
-                        hintText: t(
-                          'payment_type',
-                          fallback: "Payment type *",
-                        ),
+                        hintText: t('payment_type', fallback: "Payment type *"),
                         items: const ["Hourly", "Fixed"],
                         onChanged: (value) {
                           setState(() {
@@ -357,7 +355,7 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                                 )["experience_level_name"]
                               : null,
                           hintText: t(
-                            'experience',
+                            'experiencee',
                             fallback: "Experience *",
                           ), // Added asterisk
                           items: experienceLevels
@@ -373,6 +371,8 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                             setState(() {
                               selectedExperienceKey =
                                   item["experience_level_key"];
+                              selectedExperienceId = item["experience_level_id"]
+                                  .toString();
                             });
                           },
                         ),
@@ -583,7 +583,9 @@ class _JobPostStepThreeState extends State<JobPostStepThree> {
                                 freelancerType: selectedFreelancer!,
                                 freelancerCount: freelancerController.text,
                                 paymentType: selectedPaymenttype!,
-                                experienceLevelKey: selectedExperienceKey!,
+                                experienceLevelKey:
+                                    selectedExperienceId ??
+                                    selectedExperienceKey!,
                                 durationKey: selectedPaymenttype == "hourly"
                                     ? selectedDurationKey
                                     : null,
