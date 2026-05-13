@@ -433,8 +433,63 @@ class _OverviewTabState extends State<OverviewTab> {
         ),
 
         const SizedBox(height: 20),
-
-
+ if (contract!.isContractEnded == "1")
+Container(
+            margin: const EdgeInsets.only(bottom: 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 6,
+                  offset: Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+              
+                  /// MAIN CONTENT
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(0, 15, 10, 0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "Contract ended on ${contract!.contractEndDate}",
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (memberType == 'C')
+                            Text(
+                            "Freelancer not send feedback yet",
+                            style: const TextStyle(
+                              color: Colors.orange,
+                              fontSize: 14,
+                            ),
+                          ),
+                            ],
+                          ),
+                        ),
+                   
+                        const SizedBox(height: 15),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         /// END CONTRACT SECTION
 
         if (contract!.isContractEnded == "1" && memberType == 'F')
