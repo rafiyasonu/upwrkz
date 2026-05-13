@@ -73,13 +73,18 @@ class _ProjectEditRequiredSheetState
     if (response != null && response["status"] == 1) {
       final data = response["response"]["data"];
 
-      projectTypeMap = data["all_projectType"];
-      skillList = data["all_skills"];
+      projectTypeMap = data["all_projectType"] ?? {};
+      skillList = data["all_skills"] ?? [];
 
-      selectedProjectTypeKey = projectTypeMap.keys.firstWhere(
-            (k) => projectTypeMap[k]["name"] == widget.projectType,
-        orElse: () => widget.projectType,
+      selectedProjectTypeKey = projectTypeMap.keys.cast<String?>().firstWhere(
+            (k) => projectTypeMap[k]?["name"] == widget.projectType,
+        orElse: () => null,
       );
+
+      // If not found by name, it might already be a key (ID)
+      if (selectedProjectTypeKey == null && projectTypeMap.containsKey(widget.projectType)) {
+        selectedProjectTypeKey = widget.projectType;
+      }
 
       setState(() {});
     }
@@ -106,6 +111,27 @@ class _ProjectEditRequiredSheetState
 
   @override
   Widget build(BuildContext context) {
+    String? displayProjectType;
+    if (selectedProjectTypeKey != null && projectTypeMap.containsKey(selectedProjectTypeKey)) {
+      displayProjectType = projectTypeMap[selectedProjectTypeKey]?["name"]?.toString();
+    }
+    
+    // Fallback to widget.projectType if ID not found in map or name is null
+    displayProjectType ??= widget.projectType;
+    
+    // Final fallback to avoid null value in dropdown if both are empty/null
+    if (displayProjectType.isEmpty) displayProjectType = null;
+
+    final projectTypeItems = projectTypeMap.values
+        .map<String>((e) => e["name"]?.toString() ?? "")
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    // Ensure displayProjectType is in items to prevent dropdown crash
+    if (displayProjectType != null && !projectTypeItems.contains(displayProjectType)) {
+      projectTypeItems.insert(0, displayProjectType!);
+    }
+
     return Container(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom + 10,
@@ -141,16 +167,12 @@ class _ProjectEditRequiredSheetState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   OnboardingDropdownField(
-                    value: selectedProjectTypeKey != null
-                        ? projectTypeMap[selectedProjectTypeKey]["name"]
-                        : null,
+                    value: displayProjectType,
                     hintText: "Project type",
-                    items: projectTypeMap.values
-                        .map<String>((e) => e["name"].toString())
-                        .toList(),
+                    items: projectTypeItems,
                     onChanged: (value) {
                       final key = projectTypeMap.keys
-                          .firstWhere((k) => projectTypeMap[k]["name"] == value);
+                          .firstWhere((k) => projectTypeMap[k]["name"] == value, orElse: () => "");
                       setState(() => selectedProjectTypeKey = key);
                     },
                   ),

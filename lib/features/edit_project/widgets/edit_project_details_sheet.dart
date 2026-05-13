@@ -88,13 +88,38 @@ class _ProjectEditDetailsSheetState extends State<ProjectEditDetailsSheet> {
   }
 
   void _setInitialSelection() {
-    selectedCategory =
-        categories.firstWhere((c) => c.name == widget.categoryName);
+    // 1. Try to find the category in the loaded list
+    final existingCategory = categories.cast<ProjectCategory?>().firstWhere(
+          (c) => c?.name == widget.categoryName,
+      orElse: () => null,
+    );
 
-    subCategories = selectedCategory!.subCategories;
+    if (existingCategory != null) {
+      selectedCategory = existingCategory;
+    } else {
+      // If not found in API, re-add the dummy one to the list to prevent dropdown crash
+      if (selectedCategory != null && !categories.any((c) => c.name == widget.categoryName)) {
+        categories.insert(0, selectedCategory!);
+      }
+    }
 
-    selectedSubCategory = subCategories
-        .firstWhere((s) => s.name == widget.subCategoryName);
+    // 2. Set subcategories based on selected category
+    subCategories = selectedCategory?.subCategories ?? [];
+
+    // 3. Try to find the subcategory
+    final existingSub = subCategories.cast<ProjectSubCategory?>().firstWhere(
+          (s) => s?.name == widget.subCategoryName,
+      orElse: () => null,
+    );
+
+    if (existingSub != null) {
+      selectedSubCategory = existingSub;
+    } else {
+      // If subcategory not found, ensure it exists in the list for dropdown safety
+      if (selectedSubCategory != null && !subCategories.any((s) => s.name == widget.subCategoryName)) {
+        subCategories.insert(0, selectedSubCategory!);
+      }
+    }
   }
 
   Future<void> _loadProjectOptions() async {
