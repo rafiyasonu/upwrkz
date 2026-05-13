@@ -142,7 +142,7 @@ class AuthUser {
               "Content-Type": "application/x-www-form-urlencoded",
               "Accept": "application/json",
             },
-            body: data,
+            body: data.map((k, v) => MapEntry(k, v?.toString() ?? "")),
           );
           break;
 

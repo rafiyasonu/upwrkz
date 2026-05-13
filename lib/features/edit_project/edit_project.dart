@@ -337,14 +337,14 @@ class _EditProjectState extends State<EditProject> {
       "projectVisibility": visibility,
       "projectPaymentType": paymentType,
       "member_required": freelancerType,
-      "experience_level": experienceLevelId ?? experienceLevelKey,
+      "experience_level": (experienceLevelId ?? experienceLevelKey).toString(),
       "is_cover_required": coverLetterRequired ? "1" : "0",
-      if (paymentType == "fixed") "fixed_budget": budget,
+      if (paymentType == "fixed") "fixed_budget": budget.toString(),
       if (paymentType == "hourly") ...{
-        "hourly_duration": durationKey,
-        "hourly_duration_time": timeRequiredKey,
+        "hourly_duration": (durationKey ?? "").toString(),
+        "hourly_duration_time": (timeRequiredKey ?? "").toString(),
       },
-      "projectfile[]": attachmentOriginalName, // Send the JSON string
+      "projectfile[]": (attachmentOriginalName ?? "").toString(),
     };
 
     if (skills.isNotEmpty) {
@@ -374,6 +374,12 @@ class _EditProjectState extends State<EditProject> {
         title: t('project_updated', fallback: "Project Updated"),
       );
       Navigator.pop(context);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text(response?["message"] ?? "Failed to update project")),
+      );
     }
   }
 
