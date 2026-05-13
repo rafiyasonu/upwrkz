@@ -70,6 +70,20 @@ class _OverviewTabState extends State<OverviewTab> {
     }
   }
 
+  String _formatMinutes(String? minutesStr) {
+    if (minutesStr == null || minutesStr.isEmpty) return "0hr 0min";
+    final totalMinutes = int.tryParse(minutesStr) ?? 0;
+    final hours = totalMinutes ~/ 60;
+    final minutes = totalMinutes % 60;
+    return "${hours}hr ${minutes}min";
+  }
+
+  String _formatCurrency(dynamic value) {
+    if (value == null) return "0.00";
+    final amount = double.tryParse(value.toString()) ?? 0.0;
+    return amount.toStringAsFixed(2);
+  }
+
   Future<void> _pauseContract() async {
     if (isProcessing) return;
 
@@ -388,14 +402,14 @@ class _OverviewTabState extends State<OverviewTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _activityRow(t('total_bill', fallback: 'Total Bill'), "\$${contract!.totalBill}"),
-              _activityRow(t('in_escrow', fallback: 'In Escrow'), "\$${contract!.inEscrow ?? 0}"),
-              _activityRow(t('amount_paid', fallback: 'Amount Paid'), "\$${contract!.milestonePaid ?? 0}"),
-              _activityRow(t('remaining', fallback: 'Remaining'), "\$${contract!.balanceRemain ?? 0}"),
-              _activityRow(t('total_hour', fallback: 'Total Hour'), contract!.totalHour),
-              _activityRow(t('accepted', fallback: 'Accepted'), contract!.totalApproved),
-              _activityRow(t('pending', fallback: 'Pending'), contract!.totalPending),
-              _activityRow(t('yet_to_bill', fallback: 'Yet to Bill'), "\$${contract!.yetToBill ?? 0}"),
+              _activityRow(t('total_bill', fallback: 'Total Bill'), "\$${_formatCurrency(contract!.totalBill)}"),
+              _activityRow(t('in_escrow', fallback: 'In Escrow'), "\$${_formatCurrency(contract!.inEscrow)}"),
+              _activityRow(t('amount_paid', fallback: 'Amount Paid'), "\$${_formatCurrency(contract!.milestonePaid)}"),
+              _activityRow(t('remaining', fallback: 'Remaining'), "\$${_formatCurrency(contract!.balanceRemain)}"),
+              _activityRow(t('total_hour', fallback: 'Total Hour'), _formatMinutes(contract!.totalHour)),
+              _activityRow(t('accepted', fallback: 'Accepted'), _formatMinutes(contract!.totalApproved)),
+              _activityRow(t('pending', fallback: 'Pending'), _formatMinutes(contract!.totalPending)),
+              _activityRow(t('yet_to_bill', fallback: 'Yet to Bill'), "\$${_formatCurrency(contract!.yetToBill)}"),
             ],
           ),
         ),
