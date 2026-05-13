@@ -310,80 +310,98 @@ class _OverviewTabState extends State<OverviewTab> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         /// PROFILE CARD
-        Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 6,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(15, 15, 0, 0),
-                child: CircleAvatar(
-                  radius: 22.5,
-                  backgroundColor: Colors.grey[200],
-                  backgroundImage: (contract?.contractor.logo != null &&
-                      contract!.contractor.logo!.isNotEmpty)
-                      ? NetworkImage(contract!.contractor.logo!)
-                      : const AssetImage("assets/images/profileimg.png")
-                  as ImageProvider,
-                ),
-              ),
-              const SizedBox(width: 12),
+        (() {
+          final String profileName;
+          final String profileHeading;
+          final String? profileLogo;
 
-              /// MAIN CONTENT
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 15, 10, 0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            contract!.contractor.memberName,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+          if (memberType == 'F') {
+            // I am a freelancer, show employer (owner)
+            profileName = contract!.owner.organizationName;
+            profileHeading = contract!.owner.memberName;
+            profileLogo = contract!.owner.logo; 
+          } else {
+            // I am an employer, show freelancer (contractor)
+            profileName = contract!.contractor.memberName;
+            profileHeading = contract!.contractor.memberHeading;
+            profileLogo = contract!.contractor.logo;
+          }
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 6,
+                  offset: Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(15, 15, 0, 0),
+                  child: CircleAvatar(
+                    radius: 22.5,
+                    backgroundColor: Colors.grey[200],
+                    backgroundImage: (profileLogo != null &&
+                        profileLogo.isNotEmpty)
+                        ? NetworkImage(profileLogo)
+                        : const AssetImage("assets/images/profileimg.png")
+                    as ImageProvider,
+                  ),
+                ),
+                const SizedBox(width: 12),
+
+                /// MAIN CONTENT
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 15, 10, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              profileName,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                          if (memberType == 'C')
-                            GestureDetector(
-                              onTapDown: (details) {
-                                _showInvoiceMenu(context, details.globalPosition);
-                              },
-                              child: const Icon(Icons.more_vert),
-                            ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
-                      child: Text(
-                        contract!.contractor.memberHeading,
-                        style: const TextStyle(
-                          color: Colors.black54,
-                          fontSize: 14,
+                            if (memberType == 'C')
+                              GestureDetector(
+                                onTapDown: (details) {
+                                  _showInvoiceMenu(context, details.globalPosition);
+                                },
+                                child: const Icon(Icons.more_vert),
+                              ),
+                          ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 15),
-                  ],
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
+                        child: Text(
+                          profileHeading,
+                          style: const TextStyle(
+                            color: Colors.black54,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 15),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+          );
+        })(),
 
         /// STATS CARD
         Container(
