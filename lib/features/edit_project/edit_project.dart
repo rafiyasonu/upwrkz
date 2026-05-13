@@ -4,9 +4,9 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../Utils/auth_user.dart';
-import '../../../../core/widgets/bottom_sheets/post_project_step_one.dart';
-import '../../../../core/widgets/bottom_sheets/post_project_step_two.dart';
-import '../../../../core/widgets/bottom_sheets/post_project_step_three.dart';
+import 'widgets/edit_project_details_sheet.dart';
+import 'widgets/edit_project_required_sheet.dart';
+import 'widgets/edit_project_visibility_sheet.dart';
 import '../../../../core/widgets/popups/success.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 
@@ -242,7 +242,7 @@ class _EditProjectState extends State<EditProject> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => EditProjectDetailsSheet(
+      builder: (_) => ProjectEditDetailsSheet(
         title: title,
         description: description,
         categoryName: categoryName,
@@ -270,7 +270,7 @@ class _EditProjectState extends State<EditProject> {
       builder: (context) {
         return FractionallySizedBox(
           heightFactor: 0.9,
-          child: EditRequiredDetailsSheet(
+          child: ProjectEditRequiredSheet(
             projectType: projectType,
             skills: skills,
             screeningQuestions: screeningQuestions,
@@ -295,7 +295,7 @@ class _EditProjectState extends State<EditProject> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => EditVisibilityBudgetSheet(
+      builder: (_) => ProjectEditVisibilitySheet(
         visibility: visibility,
         freelancerType: freelancerType,
         freelancerCount: freelancerCount,
