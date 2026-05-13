@@ -437,7 +437,7 @@ class _OverviewTabState extends State<OverviewTab> {
 
         /// END CONTRACT SECTION
 
-        if (contract!.isContractEnded == "1" && memberType != 'C')
+        if (contract!.isContractEnded == "1" && memberType == 'F')
           Container(
             child: FullWidthButton(
               title: t('send_feedback', fallback: 'Send Feedback'),
@@ -455,7 +455,7 @@ class _OverviewTabState extends State<OverviewTab> {
                 }
             ),
           )
-        else if (contract!.isContractEnded == "0")
+        else if (contract!.isContractEnded == "0" && memberType == 'C')
           Container(
             child: FullWidthButton(
               title: t('end_contract', fallback: 'End Contract'),
