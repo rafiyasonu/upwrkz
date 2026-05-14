@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../Utils/auth_user.dart';
 import '../../../core/localization/t.dart';
 import '../../../features/contract/data/models/term_model.dart';
+import '../../../features/project_screens_employer/presentation/pages/offer_detail_employer.dart';
 
 class TermsTab extends StatefulWidget {
   final String contractId;
@@ -197,7 +198,6 @@ class _TermsTabState extends State<TermsTab> {
       ],
     );
   }
-}
 
   void _showInvoiceMenu(BuildContext context, Offset position) async {
     final selected = await showMenu(
@@ -237,7 +237,7 @@ class _TermsTabState extends State<TermsTab> {
               Text(
                 t('view_original_proposal', fallback: 'View Original Proposal'),
                 style: const TextStyle(
-                     color: Colors.black54,
+                  color: Colors.black54,
                   fontWeight: FontWeight.w600,
                   fontSize: 15,
                 ),
@@ -254,7 +254,7 @@ class _TermsTabState extends State<TermsTab> {
               Text(
                 t('view_original_job_posting', fallback: 'View original job posting'),
                 style: const TextStyle(
-    color: Colors.black54,
+                  color: Colors.black54,
                   fontWeight: FontWeight.w600,
                   fontSize: 15,
                 ),
@@ -268,11 +268,18 @@ class _TermsTabState extends State<TermsTab> {
     if (selected == null) return;
 
     if (selected == "view") {
-      print("View Invoice");
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => OfferDetailEmployer(
+            contractId: widget.contractId,
+          ),
+        ),
+      );
     } else if (selected == "accept") {
-      print("Accept Invoice");
+      print("View Original Proposal");
     } else if (selected == "reject") {
-      print("Reject Invoice");
+      print("View Original Job Posting");
     }
   }
-
+}
