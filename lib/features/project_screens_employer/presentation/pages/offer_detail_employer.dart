@@ -524,7 +524,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
     }
 
     return _card(
-      title: t('terms_conditions', fallback: "Terms & Conditions"),
+      title: t('terms_conditionss', fallback: "Terms & Conditions"),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
