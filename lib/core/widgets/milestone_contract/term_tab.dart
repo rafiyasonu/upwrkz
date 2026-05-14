@@ -215,14 +215,14 @@ class _TermsTabState extends State<TermsTab> {
           value: "view",
           child: Row(
             children: [
-              const Icon(Icons.close, size: 20, color: Colors.black54),
+              const Icon(Icons.visibility, size: 20, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
                 t('view_offer', fallback: 'View Offer'),
                 style: const TextStyle(
                   color: Colors.black54,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
                 ),
               ),
             ],
@@ -232,13 +232,14 @@ class _TermsTabState extends State<TermsTab> {
           value: "accept",
           child: Row(
             children: [
-              const Icon(Icons.add, size: 20, color: Colors.black54),
+              const Icon(Icons.file_copy, size: 20, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
                 t('view_original_proposal', fallback: 'View Original Proposal'),
                 style: const TextStyle(
-                  color: Colors.black54,
+                     color: Colors.black54,
                   fontWeight: FontWeight.w600,
+                  fontSize: 15,
                 ),
               ),
             ],
@@ -248,13 +249,14 @@ class _TermsTabState extends State<TermsTab> {
           value: "reject",
           child: Row(
             children: [
-              const Icon(Icons.error_outline, size: 20, color: Colors.black54),
+              const Icon(Icons.work, size: 20, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
                 t('view_original_job_posting', fallback: 'View original job posting'),
                 style: const TextStyle(
-                  color: Colors.black54,
+    color: Colors.black54,
                   fontWeight: FontWeight.w600,
+                  fontSize: 15,
                 ),
               ),
             ],
