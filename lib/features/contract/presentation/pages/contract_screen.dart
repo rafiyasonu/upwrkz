@@ -58,6 +58,9 @@ class _MilestoneContractState extends State<MilestoneContract>
   bool get isHourly => widget.isHourly ?? false;
   String memberType = '';
   int _worklogsRefreshCounter = 0;
+  bool allowManualHour = false;
+  bool isLoadingOverview = true;
+  bool isOwner = false;
 
   // Define tabs based on contract type
   List<String> get tabs {
@@ -72,6 +75,32 @@ class _MilestoneContractState extends State<MilestoneContract>
   void initState() {
     super.initState();
     _loadMemberType();
+    _fetchOverview();
+  }
+
+  Future<void> _fetchOverview() async {
+    final auth = AuthUser();
+    final response = await auth.callApi(
+      method: "GET",
+      api: "/workroom/overview",
+      extraQuery: {"contract_id": widget.contractId},
+    );
+
+    if (response != null && response['status'] == 1) {
+      if (mounted) {
+        setState(() {
+          final data = response['response']?['data'];
+          final allowManual = data?['contractDetails']?['allow_manual_hour'];
+          allowManualHour = allowManual == "1" || allowManual == 1;
+          isOwner = data?['is_owner'] == 1 || data?['is_owner'] == "1";
+          isLoadingOverview = false;
+        });
+      }
+    } else {
+      if (mounted) {
+        setState(() => isLoadingOverview = false);
+      }
+    }
   }
 
   // Load member type from shared preferences
@@ -193,12 +222,11 @@ class _MilestoneContractState extends State<MilestoneContract>
                   ),
 
                   // BOTTOM BUTTONS - Only show on Work Logs tab
-                  if (isHourly &&
-                      widget.contractStatus == "1" &&
-                      tabIndex == 1)
-                    memberType == 'F'
-                        ? _buildFreelancerBottomButton()
-                        : _buildBottomButtons(),
+                  if (isHourly && tabIndex == 1)
+                    if (memberType == 'F' && allowManualHour && widget.contractStatus == "1")
+                      _buildFreelancerBottomButton()
+                    else if (isOwner)
+                      _buildBottomButtons(),
                 ],
               ),
             ),
