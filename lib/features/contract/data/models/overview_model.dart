@@ -17,10 +17,55 @@ class WorkroomOverviewResponse {
   }
 }
 
+class ReviewsData {
+  final ReviewItem? reviewByMe;
+  final ReviewItem? reviewToMe;
+
+  ReviewsData({
+    this.reviewByMe,
+    this.reviewToMe,
+  });
+
+  factory ReviewsData.fromJson(dynamic json) {
+    if (json == null || json is! Map) {
+      return ReviewsData();
+    }
+
+    return ReviewsData(
+      reviewByMe: json['review_by_me'] != null
+          ? ReviewItem.fromJson(json['review_by_me'])
+          : null,
+      reviewToMe: json['review_to_me'] != null
+          ? ReviewItem.fromJson(json['review_to_me'])
+          : null,
+    );
+  }
+}
+
+class ReviewItem {
+  final String reviewId;
+  final String rating;
+  final String review;
+
+  ReviewItem({
+    required this.reviewId,
+    required this.rating,
+    required this.review,
+  });
+
+  factory ReviewItem.fromJson(Map<String, dynamic> json) {
+    return ReviewItem(
+      reviewId: json['review_id']?.toString() ?? '',
+      rating: json['rating']?.toString() ?? '0',
+      review: json['review'] ?? '',
+    );
+  }
+}
+
 class ContractOverviewData {
   final ContractDetails? contractDetails;
   final int isOwner;
-  final List<dynamic> reviews;
+  final ReviewsData? reviews;
   final int pendingContract;
 
   ContractOverviewData({
@@ -36,7 +81,9 @@ class ContractOverviewData {
           ? ContractDetails.fromJson(json['contractDetails'])
           : null,
       isOwner: json['is_owner'] ?? 0,
-      reviews: json['reviews'] is List ? json['reviews'] : [],
+      reviews: json['reviews'] != null
+          ? ReviewsData.fromJson(json['reviews'])
+          : null,
       pendingContract: json['pending_contract'] ?? 0,
     );
   }

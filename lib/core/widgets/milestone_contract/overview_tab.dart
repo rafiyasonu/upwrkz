@@ -31,6 +31,9 @@ class OverviewTab extends StatefulWidget {
 class _OverviewTabState extends State<OverviewTab> {
   final AuthUser _auth = AuthUser();
   ContractDetails? contract;
+  bool isOwner = false;
+  ReviewItem? reviewByMe;
+  ReviewItem? reviewToMe;
   bool isLoading = true;
   bool isProcessing = false;
   String memberType = '';
@@ -63,6 +66,9 @@ class _OverviewTabState extends State<OverviewTab> {
 
       setState(() {
         contract = parsed.data?.contractDetails;
+        isOwner = parsed.data?.isOwner == 1;
+        reviewByMe = parsed.data?.reviews?.reviewByMe;
+        reviewToMe = parsed.data?.reviews?.reviewToMe;
         isLoading = false;
       });
     } else {
@@ -460,14 +466,14 @@ Container(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  if (memberType == 'C')
-                                      Text(
-                                      "Freelancer not send feedback yet",
-                                      style: const TextStyle(
-                  color: Colors.orange,
-                  fontSize: 14,
-                                      ),
-                                    ),
+                  if (memberType == 'C' && isOwner && reviewToMe == null)
+                    Text(
+                      "Freelancer not send feedback yet",
+                      style: const TextStyle(
+                        color: Colors.orange,
+                        fontSize: 14,
+                      ),
+                    ),
                              
           
                 ],
@@ -476,7 +482,7 @@ Container(
           ),
         /// END CONTRACT SECTION
 
-        if (contract!.isContractEnded == "1" && memberType == 'F')
+        if (contract!.isContractEnded == "1" && memberType == 'F' && reviewByMe == null)
           Container(
             child: FullWidthButton(
               title: t('send_feedback', fallback: 'Send Feedback'),
