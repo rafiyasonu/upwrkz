@@ -302,6 +302,55 @@ class _OverviewTabState extends State<OverviewTab> {
     return contract!.isPause == "1";
   }
 
+  Widget _reviewCard({required String title, required String rating, required String comment}) {
+    double starRating = double.tryParse(rating) ?? 0.0;
+    
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              ),
+              Row(
+                children: [
+                  const Icon(Icons.star, color: Colors.orange, size: 18),
+                  const SizedBox(width: 4),
+                  Text(
+                    starRating.toStringAsFixed(1),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            comment,
+            style: const TextStyle(color: Colors.black87, fontSize: 14),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
@@ -480,6 +529,32 @@ Container(
               ),
             ),
           ),
+        if (reviewByMe != null && reviewToMe != null) ...[
+          const SizedBox(height: 0),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            child: Text(
+              t('reviews', fallback: 'Reviews'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _reviewCard(
+            title: t('your_review', fallback: 'Your Review'),
+            rating: reviewByMe!.rating,
+            comment: reviewByMe!.review,
+          ),
+          const SizedBox(height: 12),
+          _reviewCard(
+            title: memberType == 'F' 
+              ? t('employer_review', fallback: "Employer's Review")
+              : t('freelancer_review', fallback: "Freelancer's Review"),
+            rating: reviewToMe!.rating,
+            comment: reviewToMe!.review,
+          ),
+          const SizedBox(height: 20),
+        ],
+
         /// END CONTRACT SECTION
 
         if (contract!.isContractEnded == "1" && memberType == 'F' && reviewByMe == null)

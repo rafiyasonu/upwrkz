@@ -56,8 +56,8 @@ class ReviewItem {
   factory ReviewItem.fromJson(Map<String, dynamic> json) {
     return ReviewItem(
       reviewId: json['review_id']?.toString() ?? '',
-      rating: json['rating']?.toString() ?? '0',
-      review: json['review'] ?? '',
+      rating: json['average_review']?.toString() ?? '0',
+      review: json['review_comments'] ?? '',
     );
   }
 }
