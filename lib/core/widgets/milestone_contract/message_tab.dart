@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../Utils/auth_user.dart';
 import '../../../core/localization/t.dart';
 import '../../../features/chatboat/data/models/chat_message_model.dart';
+import '../../../features/chatboat/services/chat_attachment_service.dart';
 import '../../../features/contract/data/models/chat_model.dart';
 import '../../session/session.dart';
 import '../chatboat/chat_bubble.dart';
@@ -21,14 +22,14 @@ class MessagesTab extends StatefulWidget {
   @override
   State<MessagesTab> createState() => _MessagesTabState();
 }
+
 class _MessagesTabState extends State<MessagesTab> {
   bool _loading = true;
   final AuthUser _auth = AuthUser();
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
-  final PusherChannelsFlutter _pusher =
-  PusherChannelsFlutter.getInstance();
+  final PusherChannelsFlutter _pusher = PusherChannelsFlutter.getInstance();
 
   PusherChannel? _channel;
   bool _pusherInitialized = false;
@@ -36,8 +37,7 @@ class _MessagesTabState extends State<MessagesTab> {
   ChatApiResponse? chatResponse;
   List<ChatMessage> messages = [];
 
-  String get chatroomId =>
-      chatResponse!.data.activeChat.conversationsId;
+  String get chatroomId => chatResponse!.data.activeChat.conversationsId;
 
   String? get myUserId => userSession.memberId;
 
@@ -46,29 +46,24 @@ class _MessagesTabState extends State<MessagesTab> {
 
     try {
       // First try normal launch
-      final launched = await launchUrl(
-        uri,
-        mode: LaunchMode.platformDefault,
-      );
+      final launched = await launchUrl(uri, mode: LaunchMode.platformDefault);
 
       if (!launched) {
         // Fallback to external browser
-        await launchUrl(
-          uri,
-          mode: LaunchMode.externalApplication,
-        );
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
       }
     } catch (e) {
       debugPrint("❌ URL open failed: $e");
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t('unable_to_open_file', fallback: 'Unable to open file')),
+          content: Text(
+            t('unable_to_open_file', fallback: 'Unable to open file'),
+          ),
         ),
       );
     }
   }
-
 
   @override
   void initState() {
@@ -98,19 +93,16 @@ class _MessagesTabState extends State<MessagesTab> {
     super.dispose();
   }
 
-
-
   Future<void> _loadChatMeta() async {
     final res = await _auth.callApi(
       method: "GET",
       api: "/workroom/message",
-      data: {
-        "contract_id": widget.contractId,
-      },
+      data: {"contract_id": widget.contractId},
     );
 
     chatResponse = ChatApiResponse.fromJson(res);
   }
+
   Future<void> _loadMessages() async {
     if (chatResponse == null) return;
 
@@ -125,8 +117,7 @@ class _MessagesTabState extends State<MessagesTab> {
 
     if (res == null || res["status"] != 1) return;
 
-    final List list =
-        res["response"]?["data"]?["all_mesages"] ?? [];
+    final List list = res["response"]?["data"]?["all_mesages"] ?? [];
 
     messages = list
         .map((e) => ChatMessage.fromApi(e, myUserId ?? ""))
@@ -141,10 +132,7 @@ class _MessagesTabState extends State<MessagesTab> {
   Future<void> _initPusher() async {
     if (_pusherInitialized) return;
 
-    await _pusher.init(
-      apiKey: "12e85646f71c57acb78a",
-      cluster: "ap2",
-    );
+    await _pusher.init(apiKey: "12e85646f71c57acb78a", cluster: "ap2");
 
     await _pusher.connect();
     _pusherInitialized = true;
@@ -154,27 +142,21 @@ class _MessagesTabState extends State<MessagesTab> {
       onEvent: (event) {
         if (event.data == null) return;
 
-        final data = jsonDecode(event.data!);
+        final Map<String, dynamic> pusherData = jsonDecode(event.data!);
 
-        if (data["roomid"].toString() != chatroomId) return;
+        if (pusherData["roomid"].toString() != chatroomId) return;
 
-        final messageId = data["message_id"].toString();
+        final messageId = pusherData["message_id"].toString();
         if (messages.any((m) => m.id == messageId)) return;
 
-        final msg = ChatMessage(
-          id: messageId,
-          senderId: data["senderid"].toString(),
-          message: data["message"] ?? "",
-          timestamp: DateTime.parse(
-            data["created_datetime"].replaceFirst(" ", "T"),
-          ),
-          isMe: myUserId != null &&
-              data["senderid"].toString() == myUserId,
+        // Map Pusher keys to API keys for fromApi factory
+        final Map<String, dynamic> mappedData = {
+          ...pusherData,
+          "sender_id": pusherData["senderid"],
+          "sending_date": pusherData["created_datetime"],
+        };
 
-          attachmentUrl: data["attachment"],
-          isImage: data["type"] == "IMAGE",
-          isFile: data["type"] == "ATTACHMENT",
-        );
+        final msg = ChatMessage.fromApi(mappedData, myUserId ?? "");
 
         setState(() => messages.add(msg));
         _scrollToBottom();
@@ -197,9 +179,7 @@ class _MessagesTabState extends State<MessagesTab> {
         "attachment": "",
       },
     );
-
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -212,10 +192,7 @@ class _MessagesTabState extends State<MessagesTab> {
       decoration: BoxDecoration(
         color: const Color(0xffF4F6FA),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.grey.shade300,
-          width: 1.5,
-        ),
+        border: Border.all(color: Colors.grey.shade300, width: 1.5),
       ),
       child: _messagesView(),
     );
@@ -230,9 +207,7 @@ class _MessagesTabState extends State<MessagesTab> {
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.white,
-            border: const Border(
-              bottom: BorderSide(color: Color(0xffE5E7EB)),
-            ),
+            border: const Border(bottom: BorderSide(color: Color(0xffE5E7EB))),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
@@ -242,7 +217,7 @@ class _MessagesTabState extends State<MessagesTab> {
                 backgroundImage: activeChat.avatar.isNotEmpty
                     ? NetworkImage(activeChat.avatar)
                     : const AssetImage("assets/images/profileimg.png")
-                as ImageProvider,
+                          as ImageProvider,
               ),
               const SizedBox(width: 12),
               Column(
@@ -257,7 +232,9 @@ class _MessagesTabState extends State<MessagesTab> {
                     ),
                   ),
                   Text(
-                    activeChat.onlineStatus ? t('online', fallback: 'Online') : t('offline', fallback: 'Offline'),
+                    activeChat.onlineStatus
+                        ? t('online', fallback: 'Online')
+                        : t('offline', fallback: 'Offline'),
                     style: TextStyle(
                       fontSize: 12,
                       color: activeChat.onlineStatus
@@ -275,16 +252,10 @@ class _MessagesTabState extends State<MessagesTab> {
         Expanded(
           child: ListView.builder(
             controller: _scrollController,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 16,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
             itemCount: messages.length,
             itemBuilder: (_, i) {
-              return      ChatBubble(
-                message: messages[i],
-                onDownload: _openFile,
-              );
+              return ChatBubble(message: messages[i], onDownload: _openFile);
             },
           ),
         ),
@@ -305,14 +276,50 @@ class _MessagesTabState extends State<MessagesTab> {
       ],
     );
   }
+
   Future<void> pickAndUploadAttachment() async {
-    final result = await FilePicker.platform.pickFiles();
+    final result = await FilePicker.platform.pickFiles(allowMultiple: false);
     if (result == null) return;
 
     final file = File(result.files.single.path!);
 
-    // TODO: upload via your attachment API
-    // then call sendMessage with attachment json
+    // 1. Upload the file
+    final service = ChatAttachmentService();
+    final attachmentData = await service.uploadAttachment(file);
+
+    if (attachmentData != null) {
+      // 2. Send the message with attachment data
+      await _sendAttachmentMessage(attachmentData);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              t(
+                'failed_to_upload_attachment',
+                fallback: 'Failed to upload attachment',
+              ),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _sendAttachmentMessage(
+    Map<String, dynamic> attachmentData,
+  ) async {
+    await _auth.callApi(
+      method: "POST",
+      api: "/user/sendmessage",
+      data: {
+        "parent_id": "0",
+        "channel_id": chatroomId,
+        "message": "",
+        "attachment": jsonEncode(attachmentData),
+      },
+    );
+    // The UI will be updated via Pusher event
   }
 
   void _scrollToBottom() {
@@ -326,5 +333,4 @@ class _MessagesTabState extends State<MessagesTab> {
       );
     });
   }
-
 }
