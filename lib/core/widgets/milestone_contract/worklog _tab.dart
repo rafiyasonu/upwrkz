@@ -499,8 +499,8 @@ class _WorklogsContentState extends State<WorklogsContent> {
 
                 _worklogsInnerTabs(),
                 
-                // Batch action buttons (only for completed tab when items are selected)
-                if (selectedLogIds.isNotEmpty && _currentTabIndex == 2)
+                // Batch action buttons (only for completed tab when items are selected AND is freelancer)
+                if (selectedLogIds.isNotEmpty && _currentTabIndex == 2 && memberType == 'F')
                   _buildBatchActionBar(),
                 
                 const SizedBox(height: 10),
@@ -646,8 +646,8 @@ class _WorklogsContentState extends State<WorklogsContent> {
 
     return Column(
       children: [
-        // Select All checkbox header
-        if (completedLogs.isNotEmpty)
+        // Select All checkbox header (only for freelancer)
+        if (completedLogs.isNotEmpty && memberType == 'F')
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: Colors.grey[50],
@@ -758,14 +758,16 @@ class _WorklogsContentState extends State<WorklogsContent> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Checkbox(
-                value: isSelected,
-                onChanged: (value) {
-                  onSelectionChanged();
-                },
-                activeColor: AppColors.primary,
-              ),
-              const SizedBox(width: 8),
+              if (memberType == 'F') ...[
+                Checkbox(
+                  value: isSelected,
+                  onChanged: (value) {
+                    onSelectionChanged();
+                  },
+                  activeColor: AppColors.primary,
+                ),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
