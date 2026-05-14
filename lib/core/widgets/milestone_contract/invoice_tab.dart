@@ -276,7 +276,7 @@ class _InvoiceTabState extends State<InvoiceTab>
           )),
           Tab(child: Padding(
             padding: EdgeInsetsGeometry.fromSTEB(18, 0, 15, 0),
-            child: Text("Invoice"),
+            child: Text("Paid"),
           )),
           Tab(child: Padding(
             padding: EdgeInsetsGeometry.fromSTEB(18, 0, 15, 0),
