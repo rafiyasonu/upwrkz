@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import '../../localization/t.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/features/dashboard/presentation/pages/end_contract_screen.dart';
@@ -513,6 +514,7 @@ Container(
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
+                      color: Colors.green
                     ),
                   ),
                   if (memberType == 'C' && isOwner && reviewToMe == null)

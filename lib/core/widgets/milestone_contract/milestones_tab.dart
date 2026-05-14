@@ -31,6 +31,8 @@ class _MilestonesTabState extends State<MilestonesTab> {
   String? memberType;
 
   bool isOwner = false;
+  ReviewItem? reviewByMe;
+  ReviewItem? reviewToMe;
   String? projectStatus;
 
   @override
@@ -64,7 +66,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
       if (mounted) {
         setState(() {
           contract = parsed.data?.contractDetails;
-          isOwner = response['response']['data']['is_owner'] == 1;
+          isOwner = parsed.data?.isOwner == 1;
+          reviewByMe = parsed.data?.reviews?.reviewByMe;
+          reviewToMe = parsed.data?.reviews?.reviewToMe;
           projectStatus = parsed.data?.contractDetails?.projectStatus;
           isLoading = false;
         });
@@ -255,6 +259,55 @@ class _MilestonesTabState extends State<MilestonesTab> {
     ),
   );
 
+  Widget _reviewCard({required String title, required String rating, required String comment}) {
+    double starRating = double.tryParse(rating) ?? 0.0;
+    
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              ),
+              Row(
+                children: [
+                  const Icon(Icons.star, color: Colors.orange, size: 18),
+                  const SizedBox(width: 4),
+                  Text(
+                    starRating.toStringAsFixed(1),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            comment,
+            style: const TextStyle(color: Colors.black87, fontSize: 14),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
@@ -268,94 +321,108 @@ class _MilestonesTabState extends State<MilestonesTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 6,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// PROFILE IMAGE
-              Padding(
-                padding: const EdgeInsets.fromLTRB(15, 15, 0, 0),
-                child: CircleAvatar(
-                  radius: 22.5,
-                  backgroundColor: Colors.grey[200],
-                  backgroundImage: (contract?.contractor.logo != null &&
-                      contract!.contractor.logo!.isNotEmpty)
-                      ? NetworkImage(contract!.contractor.logo!)
-                      : const AssetImage("assets/images/profileimg.png")
-                  as ImageProvider,
+        (() {
+          final String profileName;
+          final String profileHeading;
+          final String? profileLogo;
+
+          if (memberType == 'F') {
+            // I am a freelancer, show employer (owner)
+            profileName = contract!.owner.organizationName;
+            profileHeading = contract!.owner.memberName;
+            profileLogo = contract!.owner.logo;
+          } else {
+            // I am an employer, show freelancer (contractor)
+            profileName = contract!.contractor.memberName;
+            profileHeading = contract!.contractor.memberHeading;
+            profileLogo = contract!.contractor.logo;
+          }
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 6,
+                  offset: const Offset(0, 3),
                 ),
-              ),
+              ],
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                /// PROFILE IMAGE
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(15, 15, 0, 0),
+                  child: CircleAvatar(
+                    radius: 22.5,
+                    backgroundColor: Colors.grey[200],
+                    backgroundImage: (profileLogo != null &&
+                        profileLogo.isNotEmpty)
+                        ? NetworkImage(profileLogo)
+                        : const AssetImage("assets/images/profileimg.png")
+                    as ImageProvider,
+                  ),
+                ),
 
-              const SizedBox(width: 12),
+                const SizedBox(width: 12),
 
-              /// MAIN CONTENT
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    /// NAME + FLAG + STATUS BADGE
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 15, 10, 0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                contract!.contractor.memberName,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          /// MENU BUTTON
-                          if (memberType != 'F')
-                            GestureDetector(
-                              onTapDown: (TapDownDetails details) {
-                                _showInvoiceMenu(context, details.globalPosition);
-                              },
-                              child: const Icon(
-                                Icons.more_vert,
-                                color: Colors.black54,
+                /// MAIN CONTENT
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      /// NAME + FLAG + STATUS BADGE
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 15, 10, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              profileName,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                        ],
-                      ),
-                    ),
 
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
-                      child: Text(
-                        contract!.contractor.memberHeading,
-                        style: const TextStyle(
-                          color: Colors.black54,
-                          fontSize: 14,
+                            /// MENU BUTTON
+                            if (memberType == 'C')
+                              GestureDetector(
+                                onTapDown: (TapDownDetails details) {
+                                  _showInvoiceMenu(context, details.globalPosition);
+                                },
+                                child: const Icon(
+                                  Icons.more_vert,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                    ),
 
-                    const SizedBox(height: 15),
-                  ],
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
+                        child: Text(
+                          profileHeading,
+                          style: const TextStyle(
+                            color: Colors.black54,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 15),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+          );
+        })(),
         Container(
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
@@ -384,12 +451,79 @@ class _MilestonesTabState extends State<MilestonesTab> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 20),
+        if (contract!.isContractEnded == "1")
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 6,
+                  offset: Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsetsGeometry.fromSTEB(15, 15, 15, 15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Contract ended on ${contract!.contractEndDate}",
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.green
+                    ),
+                  ),
+                  if (memberType == 'C' && isOwner && reviewToMe == null)
+                    Text(
+                      "Freelancer not send feedback yet",
+                      style: const TextStyle(
+                        color: Colors.orange,
+                        fontSize: 14,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        if (reviewByMe != null && reviewToMe != null) ...[
+          const SizedBox(height: 0),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            child: Text(
+              t('reviews', fallback: 'Reviews'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _reviewCard(
+            title: t('your_review', fallback: 'Your Review'),
+            rating: reviewByMe!.rating,
+            comment: reviewByMe!.review,
+          ),
+          const SizedBox(height: 12),
+          _reviewCard(
+            title: memberType == 'F' 
+              ? t('employer_review', fallback: "Employer's Review")
+              : t('freelancer_review', fallback: "Freelancer's Review"),
+            rating: reviewToMe!.rating,
+            comment: reviewToMe!.review,
+          ),
+          const SizedBox(height: 10),
+        ],
 
-        if (contract!.isContractEnded == "1" && memberType != 'C')
+        /// END CONTRACT SECTION
+
+        if (contract!.isContractEnded == "1" && memberType == 'F' && reviewByMe == null)
           Container(
             child: FullWidthButton(
-                title: "Send Feedback",
+              title: t('send_feedback', fallback: 'Send Feedback'),
                 onTap: () async {
                   final result = await Navigator.push(
                     context,
@@ -404,10 +538,10 @@ class _MilestonesTabState extends State<MilestonesTab> {
                 }
             ),
           )
-        else if (contract!.isContractEnded == "0")
+        else if (contract!.isContractEnded == "0" && memberType == 'C')
           Container(
             child: FullWidthButton(
-                title: "End Contract",
+              title: t('end_contract', fallback: 'End Contract'),
                 onTap: () async {
                   final result = await Navigator.push(
                     context,
@@ -422,14 +556,16 @@ class _MilestonesTabState extends State<MilestonesTab> {
                 }
             ),
           ),
-        const SizedBox(height: 12),
+      
         buildMilestonesSection(context),
       ],
     );
   }
 
   Widget buildMilestonesSection(BuildContext context) {
+    
     if (contract == null || contract!.milestones.isEmpty) {
+      
       return const Padding(
         padding: EdgeInsets.all(16),
         child: Text(
@@ -441,7 +577,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
 
     return Container(
       padding: const EdgeInsetsGeometry.fromSTEB(12, 12, 12, 18),
-      margin: const EdgeInsets.only(bottom: 15),
+      margin: const EdgeInsets.only(top: 20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
