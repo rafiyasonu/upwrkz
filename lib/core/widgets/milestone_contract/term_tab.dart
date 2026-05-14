@@ -215,7 +215,7 @@ class _TermsTabState extends State<TermsTab> {
           value: "view",
           child: Row(
             children: [
-              const Icon(Icons.visibility, size: 20, color: Colors.black54),
+              const Icon(Icons.visibility_outlined, size: 18, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
                 t('view_offer', fallback: 'View Offer'),
@@ -232,7 +232,7 @@ class _TermsTabState extends State<TermsTab> {
           value: "accept",
           child: Row(
             children: [
-              const Icon(Icons.file_copy, size: 20, color: Colors.black54),
+              const Icon(Icons.file_copy_outlined, size: 18, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
                 t('view_original_proposal', fallback: 'View Original Proposal'),
@@ -249,7 +249,7 @@ class _TermsTabState extends State<TermsTab> {
           value: "reject",
           child: Row(
             children: [
-              const Icon(Icons.work, size: 20, color: Colors.black54),
+              const Icon(Icons.work_outline, size: 18, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
                 t('view_original_job_posting', fallback: 'View original job posting'),
