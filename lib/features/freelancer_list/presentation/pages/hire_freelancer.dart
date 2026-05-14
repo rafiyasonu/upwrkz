@@ -222,6 +222,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
       "i_agree": "1",
       "bid_by_project": depositFull ? "1" : "0",
       "pushtarget": "1", // ✅ Enable OneSignal Push Notification
+      "allow_manual_hour": "1",
     };
 
     if (isHourly) {
