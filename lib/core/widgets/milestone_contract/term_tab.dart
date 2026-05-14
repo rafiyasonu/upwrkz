@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Utils/auth_user.dart';
 import '../../../core/localization/t.dart';
 import '../../../features/contract/data/models/term_model.dart';
+import '../../../features/dashboard/presentation/pages/application_details.dart';
+import '../../../features/job_list/data/models/job_model.dart';
+import '../../../features/job_list/presentation/pages/project_details.dart';
 import '../../../features/project_screens_employer/presentation/pages/offer_detail_employer.dart';
+import '../../../features/project_screens_freelancer/data/models/offer_model.dart';
+import '../../../features/project_screens_freelancer/presentation/pages/offer_details.dart';
 
 class TermsTab extends StatefulWidget {
   final String contractId;
@@ -52,11 +57,27 @@ class _TermsTabState extends State<TermsTab> {
     }
 
     final details = termResponse!.data!.contractDetails;
+    final isOwner = termResponse!.data!.isOwner == 1;
+
+    final String profileName;
+    final String profileHeading;
+    final String? profileLogo;
+
+    if (isOwner) {
+      // I am an employer, show freelancer (contractor)
+      profileName = details.contractor.memberName;
+      profileHeading = details.contractor.heading;
+      profileLogo = details.contractor.logo;
+    } else {
+      // I am a freelancer, show employer (owner)
+      profileName = details.owner.organizationName;
+      profileHeading = details.owner.memberName;
+      profileLogo = details.owner.logo;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Container(
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
@@ -78,9 +99,9 @@ class _TermsTabState extends State<TermsTab> {
                 child: CircleAvatar(
                   radius: 22.5,
                   backgroundColor: Colors.grey[200],
-                  backgroundImage: (details.contractor.logo != null &&
-                      details.contractor.logo!.isNotEmpty)
-                      ? NetworkImage(details.contractor.logo!)
+                  backgroundImage: (profileLogo != null &&
+                      profileLogo.isNotEmpty)
+                      ? NetworkImage(profileLogo)
                       : const AssetImage("assets/images/profileimg.png")
                   as ImageProvider,
                 ),
@@ -93,23 +114,20 @@ class _TermsTabState extends State<TermsTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding:
-                      const EdgeInsets.fromLTRB(0, 15, 10, 0),
+                      padding: const EdgeInsets.fromLTRB(0, 15, 10, 0),
                       child: Row(
-                        mainAxisAlignment:
-                        MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            details.contractor.memberName,
+                            profileName,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           GestureDetector(
-                            onTapDown: (details) {
-                              _showInvoiceMenu(
-                                  context, details.globalPosition);
+                            onTapDown: (tapDetails) {
+                              _showInvoiceMenu(context, tapDetails.globalPosition);
                             },
                             child: const Icon(Icons.more_vert),
                           ),
@@ -117,10 +135,9 @@ class _TermsTabState extends State<TermsTab> {
                       ),
                     ),
                     Padding(
-                      padding:
-                      const EdgeInsets.fromLTRB(0, 0, 10, 0),
+                      padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
                       child: Text(
-                        details.contractor.heading,
+                        profileHeading,
                         style: const TextStyle(
                           color: Colors.black54,
                           fontSize: 14,
@@ -152,7 +169,6 @@ class _TermsTabState extends State<TermsTab> {
                 t('manual_hours', fallback: 'Manual Hours'),
                 details.allowManualHour ? t('allowed', fallback: 'Allowed') : t('not_allowed', fallback: 'Not Allowed'),
               ),
-
               const SizedBox(height: 12),
               Text(
                 t('description', fallback: 'Description'),
@@ -166,6 +182,7 @@ class _TermsTabState extends State<TermsTab> {
       ],
     );
   }
+
   Widget _row(String title, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -268,18 +285,82 @@ class _TermsTabState extends State<TermsTab> {
     if (selected == null) return;
 
     if (selected == "view") {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => OfferDetailEmployer(
-            contractId: widget.contractId,
+      final details = termResponse?.data?.contractDetails;
+      final isOwner = termResponse?.data?.isOwner == 1;
+
+      if (isOwner) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => OfferDetailEmployer(
+              contractId: widget.contractId,
+            ),
           ),
-        ),
-      );
+        );
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => OfferDetails(
+              offer: OfferModel(
+                projectId: details?.projectId ?? '',
+                projectTitle: details?.projectTitle ?? '',
+                offerId: widget.contractId,
+                contractAmount: double.tryParse(details?.contractAmount ?? '0') ?? 0,
+                isHourly: details?.isHourly ?? false,
+                status: OfferStatus.approved,
+                contractDate: details?.contractDate ?? '',
+                isContractEnded: false,
+              ),
+            ),
+          ),
+        );
+      }
     } else if (selected == "accept") {
-      print("View Original Proposal");
+      final details = termResponse?.data?.contractDetails;
+      if (details != null) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ApplicationDetailsScreen(
+              bidId: details.bidId,
+              projectId: details.projectId,
+              isHourly: details.isHourly,
+              memberName: details.contractor.memberName,
+              memberHeading: details.contractor.heading,
+              logo: details.contractor.logo,
+            ),
+          ),
+        );
+      }
     } else if (selected == "reject") {
-      print("View Original Job Posting");
+      final details = termResponse?.data?.contractDetails;
+      if (details != null) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => JobDetails(
+              job: JobModel(
+                id: details.projectId,
+                title: details.projectTitle,
+                description: "",
+                type: details.isHourly ? "Hourly" : "Fixed",
+                level: "",
+                budget: details.contractAmount,
+                projectType: "",
+                location: "",
+                countryCode: "",
+                proposals: 0,
+                postedAgo: "",
+                isPaymentVerified: true,
+                price: "",
+                skills: const [],
+                isFav: false,
+              ),
+            ),
+          ),
+        );
+      }
     }
   }
 }

@@ -43,6 +43,8 @@ class ContractDetails {
   final String description;
   final String maxHourLimit;
   final bool allowManualHour;
+  final String projectId;
+  final String bidId;
   final Owner owner;
   final Contractor contractor;
 
@@ -55,6 +57,8 @@ class ContractDetails {
     required this.description,
     required this.maxHourLimit,
     required this.allowManualHour,
+    required this.projectId,
+    required this.bidId,
     required this.owner,
     required this.contractor,
   });
@@ -69,6 +73,8 @@ class ContractDetails {
       description: json['contract_details'] ?? '',
       maxHourLimit: json['max_hour_limit'] ?? '',
       allowManualHour: json['allow_manual_hour'] == "1",
+      projectId: json['project_id'] ?? '',
+      bidId: json['bid_id'] ?? '',
       owner: Owner.fromJson(json['owner']),
       contractor: Contractor.fromJson(json['contractor']),
     );
@@ -78,13 +84,19 @@ class ContractDetails {
 class Owner {
   final String memberName;
   final String organizationName;
+  final String? logo;
 
-  Owner({required this.memberName, required this.organizationName});
+  Owner({
+    required this.memberName,
+    required this.organizationName,
+    this.logo,
+  });
 
   factory Owner.fromJson(Map<String, dynamic> json) {
     return Owner(
       memberName: json['member_name'] ?? '',
       organizationName: json['organization_name'] ?? '',
+      logo: json['logo'],
     );
   }
 }
