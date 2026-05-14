@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../Utils/auth_user.dart';
@@ -89,8 +90,28 @@ class _InvoiceTabState extends State<InvoiceTab>
       }
     } else {
       // ❌ LOG API ERROR
-      debugPrint("❌ API ERROR: Invalid response or status != 1");
-      _showError("Something went wrong");
+      final errorMsg = res?['message'] ?? 
+                      res?['response']?['message'] ?? 
+                      "Something went wrong";
+      
+      debugPrint("❌ API ERROR: $errorMsg");
+      _showError(errorMsg);
+    }
+  }
+
+  Future<void> _launchURL(String urlString) async {
+    if (urlString.isEmpty) {
+      _showError("Invoice URL is empty");
+      return;
+    }
+    
+    final Uri url = Uri.parse(urlString);
+    try {
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+        _showError("Could not launch invoice URL");
+      }
+    } catch (e) {
+      _showError("Error launching URL: $e");
     }
   }
 
@@ -299,7 +320,12 @@ class _InvoiceTabState extends State<InvoiceTab>
     VoidCallback? onAccept,
     VoidCallback? onReject,
   }) {
-    return Container(
+    return InkWell(
+      onTap: onView,
+      borderRadius: BorderRadius.circular(12),
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      child: Container(
       padding: const EdgeInsets.all(16),
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -400,8 +426,10 @@ class _InvoiceTabState extends State<InvoiceTab>
           ),
         ],
       ),
-    );
+    ),
+  );
   }
+
   Widget _actionButton({
     required IconData icon,
     required Color color,
@@ -450,7 +478,7 @@ class _InvoiceTabState extends State<InvoiceTab>
           date: invoice.invoiceDate,
           statusColor: _getStatusColor(invoice.invoiceStatus),
           memberType: memberType ?? 'F',
-          onView: () {},
+          onView: () => _launchURL(invoice.invoiceUrl),
           onAccept: () {
             _actionInvoice(
               invoiceId: invoice.invoiceId,
