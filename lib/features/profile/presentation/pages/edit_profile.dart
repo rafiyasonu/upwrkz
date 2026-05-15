@@ -244,8 +244,9 @@ class _EditProfileState extends State<EditProfile>
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
+              backgroundColor: Colors.green,
               content: Text(
-                t('profile_photo_updated', fallback: "Profile photo updated"),
+                t('profile_photo_updated', fallback: "Profile photo updated successfully"),
               ),
             ),
           );
@@ -913,6 +914,7 @@ class _EditProfileState extends State<EditProfile>
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
+              backgroundColor: Colors.green,
               content: Text(
                 t(
                   'profile_updated_successfully',
