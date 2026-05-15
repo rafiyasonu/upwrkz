@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/cards/my_contract_card.dart';
 
@@ -231,7 +232,7 @@ class _AllContractState extends State<AllContract> {
       return const Padding(
         padding: EdgeInsets.only(top: 40),
         child: Center(
-          child: CircularProgressIndicator(),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
     }
@@ -293,7 +294,7 @@ class _AllContractState extends State<AllContract> {
         if (isFetchingMore)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
-            child: CircularProgressIndicator(),
+            child: Center(child: CircularProgressIndicator(color: AppColors.primary,)),
           ),
       ],
     );

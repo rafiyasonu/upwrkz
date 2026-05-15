@@ -248,7 +248,7 @@ class _MyContractsState extends State<MyContracts> {
     if (isLoading) {
       return const Padding(
         padding: EdgeInsets.only(top: 40),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
     }
 
@@ -314,7 +314,7 @@ class _MyContractsState extends State<MyContracts> {
         if (isFetchingMore)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
-            child: CircularProgressIndicator(),
+            child: CircularProgressIndicator(color: AppColors.primary),
           ),
       ],
     );
