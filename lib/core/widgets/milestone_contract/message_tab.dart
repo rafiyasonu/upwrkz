@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../Utils/auth_user.dart';
@@ -177,6 +178,7 @@ class _MessagesTabState extends State<MessagesTab> {
         "channel_id": chatroomId,
         "message": text,
         "attachment": "",
+        "pushtarget": "1",
       },
     );
   }
@@ -184,7 +186,10 @@ class _MessagesTabState extends State<MessagesTab> {
   @override
   Widget build(BuildContext context) {
     if (_loading || chatResponse == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: Padding(
+        padding: EdgeInsetsGeometry.fromSTEB(0, 20, 0, 0),
+        child: CircularProgressIndicator(color: AppColors.primary),
+      ));
     }
 
     return Container(

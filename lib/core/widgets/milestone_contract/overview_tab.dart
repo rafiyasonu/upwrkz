@@ -355,7 +355,10 @@ class _OverviewTabState extends State<OverviewTab> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: Padding(
+        padding: EdgeInsetsGeometry.fromSTEB(0, 20, 0, 0),
+        child: CircularProgressIndicator(color: AppColors.primary,),
+      ));
     }
 
     if (contract == null) {

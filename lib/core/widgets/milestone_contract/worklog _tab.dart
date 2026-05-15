@@ -506,7 +506,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                 const SizedBox(height: 10),
                 Expanded(
                   child: isLoading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const Center(child: CircularProgressIndicator(color: AppColors.primary,))
                       : TabBarView(
                           children: [
                             _workLogList(context, allLogs, "All"),
@@ -560,7 +560,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   child: SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
                   ),
                 ),
               ElevatedButton.icon(

@@ -311,7 +311,10 @@ class _MilestonesTabState extends State<MilestonesTab> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: Padding(
+        padding: const EdgeInsetsGeometry.fromSTEB(0, 20, 0, 0),
+        child: CircularProgressIndicator(color: AppColors.primary,),
+      ));
     }
 
     if (contract == null) {

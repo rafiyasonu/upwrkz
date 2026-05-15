@@ -457,7 +457,7 @@ class _InvoiceTabState extends State<InvoiceTab>
 
   Widget _buildInvoiceList(List<InvoiceModel> list) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
 
     if (list.isEmpty) {
