@@ -81,7 +81,7 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: SingleChildScrollView(
         child: Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(15),
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.only(
@@ -114,7 +114,7 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                 ],
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
 
               // Error message
               if (_errorMessage.isNotEmpty)
@@ -184,22 +184,39 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
 
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildInfoItem(userSession.isFreelancer.value
-                      ? t('refund_amount_info', fallback: 'Refund amount: ${widget.disputeAmount} (full amount)')
-                      : t('approve_amount_info', fallback: 'Approve amount: ${widget.disputeAmount} (full amount)')),
-                  const SizedBox(height: 8),
-                  _buildInfoItem(t('refund_processing_time', fallback: 'Refunds will be processed within 5-7 business days')),
-                  const SizedBox(height: 8),
-                  _buildInfoItem(t('refund_deduction_info', fallback: 'The amount will be deducted from your account balance')),
-                  const SizedBox(height: 8),
-                  _buildInfoItem(t('refund_cancellation_info', fallback: 'Once initiated, refunds cannot be cancelled')),
-                  const SizedBox(height: 8),
-                  _buildInfoItem(t('refund_notification_info', fallback: 'Both parties will be notified about the refund')),
-                ],
+                children: userSession.isFreelancer.value
+                    ? [
+                        _buildInfoItem(t('refund_amount_info',
+                            fallback: 'Refund amount: ${widget.disputeAmount} (full amount)')),
+                        const SizedBox(height: 8),
+                        _buildInfoItem(t('refund_processing_time',
+                            fallback: 'Refunds will be processed within 5-7 business days')),
+                        const SizedBox(height: 8),
+                        _buildInfoItem(t('refund_deduction_info',
+                            fallback: 'The amount will be refund from escrow')),
+                        const SizedBox(height: 8),
+                        _buildInfoItem(t('refund_cancellation_info',
+                            fallback: 'Once initiated, refunds cannot be cancelled')),
+                        const SizedBox(height: 8),
+                      ]
+                    : [
+                        _buildInfoItem(t('approve_amount_info',
+                            fallback: 'Payment amount: ${widget.disputeAmount} (full amount)')),
+                        const SizedBox(height: 8),
+                        _buildInfoItem(t('payment_processing_time',
+                            fallback: 'Payments will be processed and released to freelancer')),
+                        const SizedBox(height: 8),
+                        _buildInfoItem(t('escrow_release_info',
+                            fallback: 'The amount will be released from the escrow balance')),
+                        const SizedBox(height: 8),
+                        _buildInfoItem(t('payment_final_info',
+                            fallback: 'Once approved, the payment cannot be reversed')),
+                        const SizedBox(height: 8),
+
+                      ],
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
               // Dispute Amount Summary
               Container(
