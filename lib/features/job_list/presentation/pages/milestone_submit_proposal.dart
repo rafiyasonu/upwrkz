@@ -338,7 +338,7 @@ class _SendProposalState extends State<SendProposal> {
     });
 
     if (successCount > 0) {
-      _showSuccess(t('files_uploaded_success', fallback: "$successCount file(s) uploaded successfully!"));
+      _showSuccess(t('files_uploaded_success', fallback: "File uploaded successfully!"));
     }
   }
 
@@ -895,7 +895,7 @@ class _SendProposalState extends State<SendProposal> {
                           children: [
                             Expanded(
                               child: _buildRadioTile(
-                                title: t('milestone', fallback: "Milestone"),
+                                title: t('milestonee', fallback: "Milestone"),
                                 value: t('milestone', fallback: "Milestone"),
                                 groupValue: jobTypeValue,
                                 onChanged: (v) {
@@ -1451,7 +1451,7 @@ class _SendProposalState extends State<SendProposal> {
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      t('uploading_files_count', fallback: "Uploading ${attachments.length} file(s)..."),
+                                      t('uploading_files_count', fallback: "Uploading file.."),
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: Colors.blue[800],
