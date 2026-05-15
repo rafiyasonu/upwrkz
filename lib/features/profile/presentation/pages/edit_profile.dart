@@ -1196,8 +1196,7 @@ class _EditProfileState extends State<EditProfile>
                                           Row(
                                             children: [
                                               Text(
-                                                memberInfo?["avg_rating"] ??
-                                                    "0",
+                                                (double.tryParse(memberInfo?["avg_rating"]?.toString() ?? "0") ?? 0.0).toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), ''),
                                                 style: const TextStyle(
                                                   fontSize: 22,
                                                   fontWeight: FontWeight.bold,
@@ -1346,7 +1345,8 @@ class _EditProfileState extends State<EditProfile>
   }
 
   Widget _buildBasicInfo() {
-    final avgRating = memberInfo?["avg_rating"]?.toString() ?? "0";
+    final rawRating = double.tryParse(memberInfo?["avg_rating"]?.toString() ?? "0") ?? 0.0;
+    final avgRating = rawRating.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
     final noOfReviews = memberInfo?["no_of_reviews"]?.toString() ?? "0";
     final memberName = memberInfo?["member_name"] ?? "";
     final memberHeading = memberInfo?["member_heading"] ?? "";
