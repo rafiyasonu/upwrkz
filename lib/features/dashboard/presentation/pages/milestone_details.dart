@@ -593,20 +593,23 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          t('back_to_contract', fallback: "Back to Contract"),
-          style: const TextStyle(color: Colors.black87, fontSize: 19, fontWeight: FontWeight.w600),
-        ),
+  milestoneDetails!.milestoneTitle.isNotEmpty
+      ? milestoneDetails!.milestoneTitle[0].toUpperCase() +
+          milestoneDetails!.milestoneTitle.substring(1)
+      : '',
+  style: const TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.w600,
+  ),
+),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              milestoneDetails!.milestoneTitle,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 20),
+         
+            const SizedBox(height: 5),
             _detailsCard(),
             const SizedBox(height: 20),
             _submissionCard(),
