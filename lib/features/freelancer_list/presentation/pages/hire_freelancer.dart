@@ -448,14 +448,14 @@ class _HireFreelancerState extends State<HireFreelancer> {
         return false;
       }
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(t('uploading_file', fallback: "Uploading ${file.path.split('/').last}...")),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      }
+      // if (mounted) {
+      //   ScaffoldMessenger.of(context).showSnackBar(
+      //     SnackBar(
+      //       content: Text(t('uploading_file', fallback: "Uploading ${file.path.split('/').last}...")),
+      //       duration: const Duration(seconds: 2),
+      //     ),
+      //   );
+      // }
 
       final response = await AuthUser().callApi(
         method: "CUSTOM_POST",
@@ -509,7 +509,8 @@ class _HireFreelancerState extends State<HireFreelancer> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t('uploading_files_count', fallback: "Uploading $totalCount file(s)...")),
+          backgroundColor: Colors.green,
+          content: Text(t('uploading_files_count', fallback: "Uploading file..")),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -539,9 +540,9 @@ class _HireFreelancerState extends State<HireFreelancer> {
 
     if (successCount > 0) {
       if (successCount == totalCount) {
-        _showSuccess(t('all_files_uploaded', fallback: "All $successCount file(s) uploaded successfully!"));
+        _showSuccess(t('all_files_uploaded', fallback: "File uploaded successfully!"));
       } else {
-        _showSuccess(t('some_files_uploaded', fallback: "$successCount of $totalCount file(s) uploaded successfully!"));
+        _showSuccess(t('some_files_uploaded', fallback: "File uploaded successfully!"));
       }
     } else if (totalCount > 0) {
       _showError(t('upload_files_failed', fallback: "Failed to upload files. Please try again."));
@@ -759,7 +760,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
                 ),
                 const SizedBox(height: 15),
 
-                if (isUploading) const LinearProgressIndicator(),
+                if (isUploading) const LinearProgressIndicator(color: AppColors.primary),
 
                 GestureDetector(
                   onTap: isUploading ? null : _pickFiles,
@@ -1066,7 +1067,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
     return Container(
       height: 50,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.primary, width: 1.2),
       ),
       child: Center(
