@@ -1894,7 +1894,7 @@ class _EditProfileState extends State<EditProfile>
                   horizontal: 15,
                   vertical: 5,
                 ),
-                child: Text(t('language', fallback: 'Language')),
+                child: Text(t('languages', fallback: 'Language')),
               ),
             ),
           ],
