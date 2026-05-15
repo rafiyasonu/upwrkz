@@ -182,6 +182,11 @@ class _HireFreelancerState extends State<HireFreelancer> {
       return;
     }
 
+    if (!isHourly && depositFull && selectedDueDate == null) {
+      _showError(t('please_select_due_date', fallback: "Please select a due date"));
+      return;
+    }
+
     if (!isHourly && !depositFull) {
       for (int i = 0; i < milestones.length; i++) {
         final milestone = milestones[i];
@@ -215,7 +220,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
 
     final Map<String, dynamic> hireData = {
       "pid": widget.projectId,
-      "bid": widget.bidId,
+      "bid": widget.memberId,
       "title": contractTitleController.text,
       "is_hourly": isHourly ? "1" : "0",
       "bid_details": descriptionController.text,
