@@ -623,7 +623,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       ),
       bottomNavigationBar: canSubmitWork
           ? Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF64BE43),
@@ -1013,23 +1013,16 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(t('cancel', fallback: "Cancel")),
+              Center(
+                child: Text(
+                  t('submit_work', fallback: "Submit Work"),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
                   ),
-                  ElevatedButton(
-                    onPressed: submitWork,
-                    child: Text(
-                      t('submit', fallback: "Submit"),
-                      style: TextStyle(color: AppColors.primary),
-                    ),
-                  ),
-                ],
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Text(
                 t('description', fallback: "Description"),
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -1053,7 +1046,12 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                 const SizedBox(height: 16),
                 _buildUploadedFilesList(),
               ],
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
+              FullWidthButton(
+                title: t('submitw', fallback: "Submit"),
+                onTap: submitWork,
+              ),
+              const SizedBox(height: 10),
             ],
           ),
         ),
