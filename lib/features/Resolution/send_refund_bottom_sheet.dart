@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
+import 'package:upwrkz/core/session/session.dart';
 
 class SendRefundBottomSheet extends StatefulWidget {
   final String disputeAmount;
@@ -97,7 +98,9 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    t('send_refund', fallback: 'Send Refund'),
+                    userSession.isFreelancer.value
+                        ? t('send_refund', fallback: 'Send Refund')
+                        : t('approve_payment', fallback: 'Approve Payment'),
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -152,7 +155,9 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        t('refund_warning', fallback: 'You are about to send a refund of ${widget.disputeAmount}'),
+                        userSession.isFreelancer.value
+                            ? t('refund_warning', fallback: 'You are about to send a refund of ${widget.disputeAmount}')
+                            : t('approve_payment_warning', fallback: 'You are about to approve a payment of ${widget.disputeAmount}'),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
@@ -180,7 +185,9 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildInfoItem(t('refund_amount_info', fallback: 'Refund amount: ${widget.disputeAmount} (full amount)')),
+                  _buildInfoItem(userSession.isFreelancer.value
+                      ? t('refund_amount_info', fallback: 'Refund amount: ${widget.disputeAmount} (full amount)')
+                      : t('approve_amount_info', fallback: 'Approve amount: ${widget.disputeAmount} (full amount)')),
                   const SizedBox(height: 8),
                   _buildInfoItem(t('refund_processing_time', fallback: 'Refunds will be processed within 5-7 business days')),
                   const SizedBox(height: 8),
@@ -205,7 +212,9 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      t('total_refund_amount', fallback: 'Total Refund Amount:'),
+                      userSession.isFreelancer.value
+                          ? t('total_refund_amount', fallback: 'Total Refund Amount:')
+                          : t('total_approval_amount', fallback: 'Total Approval Amount:'),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -270,7 +279,9 @@ class _SendRefundBottomSheetState extends State<SendRefundBottomSheet> {
                         ),
                       )
                           : Text(
-                        t('confirm_refund', fallback: 'Confirm Refund'),
+                        userSession.isFreelancer.value
+                            ? t('confirm_refund', fallback: 'Confirm Refund')
+                            : t('approve_payment', fallback: 'Approve Payment'),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,

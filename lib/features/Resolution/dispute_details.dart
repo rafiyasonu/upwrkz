@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
+import 'package:upwrkz/core/session/session.dart';
 import 'case_chat_bottom_sheet.dart';
 import 'additional_info_bottom_sheet.dart';
 import 'send_refund_bottom_sheet.dart';
@@ -134,7 +135,7 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
         iconTheme: IconThemeData(color: Colors.black),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator(color: AppColors.primary,))
           : _errorMessage.isNotEmpty
           ? Center(
         child: Column(
@@ -321,7 +322,8 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
               '₹${_contractDetails?['milestone_amount'] ?? '0.00'}',
             ),
             const SizedBox(height: 12),
-            _detailRow(t('role', fallback: 'Role'), t('freelancer', fallback: 'Freelancer')),
+            _detailRow(t('role', fallback: 'Role'),
+                userSession.isFreelancer.value ? t('freelancer', fallback: 'Freelancer') : t('employer', fallback: 'Employer')),
             const SizedBox(height: 12),
             _detailRow(
               t('created_on', fallback: 'Created On'),
@@ -355,8 +357,12 @@ class _DisputeDetailsScreenState extends State<DisputeDetailsScreen> {
             icon: Icons.reply,
             iconBg: Colors.green.withOpacity(0.1),
             iconColor: Colors.green,
-            title: t('send_refund', fallback: 'Send Refund'),
-            subtitle: t('initiate_refund', fallback: 'Initiate refund to buyer'),
+            title: userSession.isFreelancer.value
+                ? t('send_refund', fallback: 'Send Refund')
+                : t('approve_payment', fallback: 'Approve Payment'),
+            subtitle: userSession.isFreelancer.value
+                ? t('initiate_refund', fallback: 'Initiate refund to buyer')
+                : t('approve_and_release', fallback: 'Approve and release payment'),
             onTap: () => _showSendRefundBottomSheet(context),
           ),
           Divider(height: 1, color: Colors.grey.shade200),
