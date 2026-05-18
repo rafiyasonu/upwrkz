@@ -27,7 +27,6 @@ import '../../../../core/widgets/bottom_sheets/edit_education_sheet.dart';
 import '../../../../core/widgets/bottom_sheets/edit_experience_sheet.dart';
 import '../../../bottom_navigation/base_nav_screen.dart';
 import '../../../sidebar_menu_screens/presentation/pages/reviews.dart';
-import '../../../dashboard/presentation/pages/freelancer_dashboard.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 
 class EditProfile extends StatefulWidget {
@@ -635,7 +634,18 @@ class _EditProfileState extends State<EditProfile>
 
         final perWeek = memberInfo?["available_per_week"]?.toString();
         final until = memberInfo?["not_available_until"];
-        final isAvailable = memberInfo?["is_available"]?.toString() == "1";
+        final isAvailableStr = memberInfo?["is_available"]?.toString();
+        
+        bool isAvailable = false;
+        if (isAvailableStr == "1") {
+          isAvailable = true;
+        } else if (isAvailableStr == "0") {
+          isAvailable = false;
+        } else if (perWeek != null && perWeek.isNotEmpty && perWeek != "null") {
+          isAvailable = true;
+        } else if (until != null && until.toString().isNotEmpty && until.toString() != "null") {
+          isAvailable = false;
+        }
 
         debugPrint('📅 Availability debug:');
         debugPrint('  - is_available: ${memberInfo?["is_available"]}');
@@ -1564,6 +1574,7 @@ class _EditProfileState extends State<EditProfile>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
+              backgroundColor: Colors.green,
               content: Text(
                 t(
                   'profile_updated_successfully',
@@ -1646,8 +1657,20 @@ class _EditProfileState extends State<EditProfile>
               GestureDetector(
                 onTap: () async {
                   String currentAvailability;
-                  final isAvailable =
-                      memberInfo?["is_available"]?.toString() == "1";
+                  final isAvailableStr = memberInfo?["is_available"]?.toString();
+                  final perWeekStr = memberInfo?["available_per_week"]?.toString();
+                  final untilStr = memberInfo?["not_available_until"]?.toString();
+                  
+                  bool isAvailable = false;
+                  if (isAvailableStr == "1") {
+                    isAvailable = true;
+                  } else if (isAvailableStr == "0") {
+                    isAvailable = false;
+                  } else if (perWeekStr != null && perWeekStr.isNotEmpty && perWeekStr != "null") {
+                    isAvailable = true;
+                  } else if (untilStr != null && untilStr.isNotEmpty && untilStr != "null") {
+                    isAvailable = false;
+                  }
 
                   debugPrint(
                     '📅 Current availability state: is_available=${memberInfo?["is_available"]}, isAvailable=$isAvailable',
@@ -1669,9 +1692,7 @@ class _EditProfileState extends State<EditProfile>
                     }
                   } else {
                     currentAvailability =
-                        _mapAvailablePerWeekToKey(
-                          memberInfo?["available_per_week"],
-                        ) ??
+                        memberInfo?["available_per_week"]?.toString() ??
                         "";
                     debugPrint(
                       '📅 Setting currentAvailability (available): $currentAvailability',
@@ -1703,6 +1724,23 @@ class _EditProfileState extends State<EditProfile>
                       hourlyRate = result["hourlyRate"] ?? hourlyRate;
                       availabilityText =
                           result["availabilityDisplay"] ?? availabilityText;
+                      
+                      // Update memberInfo locally to preserve state without reload
+                      if (memberInfo != null) {
+                        memberInfo!["member_hourly_rate"] = result["hourlyRate"];
+                        memberInfo!["member_overview"] = result["description"];
+                        
+                        final String availabilityValue = result["availabilityValue"]?.toString() ?? "";
+                        if (availabilityValue.startsWith("offline_until:")) {
+                           memberInfo!["is_available"] = "0";
+                           memberInfo!["not_available_until"] = availabilityValue.replaceAll("offline_until:", "");
+                           memberInfo!["available_per_week"] = "";
+                        } else {
+                           memberInfo!["is_available"] = "1";
+                           memberInfo!["not_available_until"] = "";
+                           memberInfo!["available_per_week"] = availabilityValue;
+                        }
+                      }
                     });
                   }
                 },
