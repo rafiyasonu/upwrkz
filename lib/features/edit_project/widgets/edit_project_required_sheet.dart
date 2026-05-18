@@ -129,7 +129,7 @@ class _ProjectEditRequiredSheetState
 
     // Ensure displayProjectType is in items to prevent dropdown crash
     if (displayProjectType != null && !projectTypeItems.contains(displayProjectType)) {
-      projectTypeItems.insert(0, displayProjectType!);
+      projectTypeItems.insert(0, displayProjectType);
     }
 
     return Container(
