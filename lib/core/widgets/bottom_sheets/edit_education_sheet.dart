@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../Utils/auth_user.dart';
-import '../../constants/colors.dart';
 import '../buttons/full_width_button.dart';
 import '../textfields/pill_description_field.dart';
 import '../textfields/pill_half_text_field.dart';

@@ -11,7 +11,6 @@ import '../../../../core/widgets/milestone_contract/milestones_tab.dart';
 import '../../../../core/widgets/milestone_contract/overview_tab.dart';
 import '../../../../core/widgets/milestone_contract/term_tab.dart';
 import '../../../../core/widgets/milestone_contract/worklog _tab.dart';
-import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../freelancer_list/presentation/pages/hire_freelancer.dart';
 import 'add_hour_page.dart';
 

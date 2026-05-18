@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/session/session.dart';
-import '../../constants/colors.dart';
 import '../buttons/full_width_button.dart';
 
 class AddSkillSheet extends StatefulWidget {

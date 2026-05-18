@@ -1,13 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/routes/smooth_route.dart';
 import '../../../../core/widgets/cards/my_offer_card.dart';
-import '../../../../core/widgets/cards/offer_card.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/offer_model.dart';

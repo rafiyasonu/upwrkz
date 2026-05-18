@@ -7,7 +7,6 @@ import 'package:upwrkz/features/authentication/presentation/pages/otp_screen.dar
 import '../../../../core/constants/colors.dart';
 import '../../../../core/localization/t.dart';
 import '../../../../core/routes/smooth_route.dart';
-import '../../../../core/session/session.dart';
 import '../../../../core/widgets/buttons/dynamic_button.dart';
 import '../../../../core/widgets/textfields/my_text_field.dart';
 import '../../services/country_service.dart';

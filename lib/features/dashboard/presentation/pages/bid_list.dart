@@ -4,20 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
-import '../../../../core/constants/colors.dart';
 import '../../../../core/localization/t.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
-import '../../../../core/widgets/cards/activity_card.dart';
 import '../../../../core/widgets/cards/bid_card.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
-import 'activity_feed_screen.dart';
-import 'employer_dashboard.dart';
 import 'freelancer_dashboard.dart';
-import '../../../contract/presentation/pages/contract_screen.dart';
 
 class BidList extends StatefulWidget {
   const BidList({super.key});

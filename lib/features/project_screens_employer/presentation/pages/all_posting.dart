@@ -5,13 +5,9 @@ import 'package:upwrkz/features/dashboard/presentation/pages/activity_feed_scree
 
 import '../../../../core/constants/colors.dart';
 import '../../../../core/routes/smooth_route.dart';
-import '../../../../core/widgets/header/header.dart';
-import '../../../../core/widgets/sidebar/sidebar.dart';
 import '../../../bottom_navigation/base_nav_screen.dart';
-import '../../../dashboard/presentation/pages/employer_dashboard.dart';
 import '../../../edit_project/edit_project.dart';
 import '../../../job_list/presentation/pages/project_details_employer.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/all_posting_model.dart';
 
 class AllPosting extends StatefulWidget {

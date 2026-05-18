@@ -1,16 +1,11 @@
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
 import '../../../../Utils/auth_user.dart';
-import '../../../../core/constants/colors.dart';
 import '../../../../core/localization/t.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/activity_card.dart';
-import '../../../../core/widgets/header/header.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';
-import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
-import 'activity_feed_screen.dart';
 
 class ActivityFeedList extends StatefulWidget {
   const ActivityFeedList({super.key});

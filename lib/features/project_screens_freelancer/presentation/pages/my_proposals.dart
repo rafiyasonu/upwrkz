@@ -4,7 +4,6 @@ import 'package:upwrkz/core/localization/t.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/routes/smooth_route.dart';
-import '../../../../core/widgets/bottom_navigation/bottom_navigation bar.dart';
 import '../../../../core/widgets/bottom_navigation/nav_item.dart';
 import '../../../../core/widgets/cards/proposal_card.dart';
 import '../../../../core/widgets/sidebar/sidebar.dart';

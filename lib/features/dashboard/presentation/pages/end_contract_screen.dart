@@ -1,11 +1,7 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
-import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
-import 'package:upwrkz/core/widgets/header/header.dart';
 import 'package:upwrkz/core/widgets/sidebar/sidebar.dart';
-import 'package:upwrkz/features/sidebar_menu_screens/presentation/pages/notification.dart';
 
 class EndContractScreen extends StatefulWidget {
   final String contractId;
