@@ -7,7 +7,7 @@
 ####################################
 # App classes (IMPORTANT)
 ####################################
--keep class com.example.upwrkz.** { *; }
+-keep class com.osplupwork.upwrkz.** { *; }
 
 ####################################
 # OkHttp (REQUIRED for uCrop)
@@ -38,3 +38,9 @@
 ####################################
 -keep class com.google.gson.** { *; }
 -dontwarn com.google.gson.**
+
+####################################
+# SLF4J
+####################################
+-keep class org.slf4j.** { *; }
+-dontwarn org.slf4j.**

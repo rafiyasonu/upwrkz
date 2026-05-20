@@ -58,7 +58,6 @@ class _TransactionState extends State<Transaction> {
     super.initState();
     _initMediaStore();
     fetchTransactions();
-    _requestPermissions();
   }
 
   Future<void> _initMediaStore() async {
@@ -68,34 +67,23 @@ class _TransactionState extends State<Transaction> {
     MediaStore.appFolder = "Upwrkz";
   }
 
-  // Request permissions on app start
-  Future<void> _requestPermissions() async {
-    if (Platform.isAndroid) {
-      final androidVersion = await _getAndroidVersion();
-      if (androidVersion >= 33) {
-        // Android 13+ - request media permissions
-        await [
-          Permission.photos,
-          Permission.videos,
-          Permission.audio,
-        ].request();
-      } else {
-        // Android 12 and below - request storage permission
-        await Permission.storage.request();
-      }
-    }
-  }
-
-  // Get Android version
+  // Get Android API level dynamically
   Future<int> _getAndroidVersion() async {
     if (Platform.isAndroid) {
       try {
-        // You can use device_info_plus package for accurate version
-        // For now, return a safe default
-        return 33; // Assuming Android 13+
+        final versionString = Platform.operatingSystemVersion;
+        // e.g. "Android 13 (API 33)" or "SDK 33"
+        if (versionString.contains("API ")) {
+          final apiPart = versionString.split("API ")[1];
+          final apiLevel = int.tryParse(RegExp(r'\d+').stringMatch(apiPart) ?? "");
+          if (apiLevel != null) {
+            return apiLevel;
+          }
+        }
       } catch (e) {
-        return 30;
+        debugPrint("Error parsing Android version: $e");
       }
+      return 33; // Safe default (Android 13)
     }
     return 0;
   }
@@ -167,29 +155,11 @@ class _TransactionState extends State<Transaction> {
         final androidVersion = await _getAndroidVersion();
         bool hasPermission = false;
 
-        if (androidVersion >= 33) {
-          // Android 13+ - check media permissions
-          final photosStatus = await Permission.photos.status;
-          final videosStatus = await Permission.videos.status;
-          final audioStatus = await Permission.audio.status;
-
-          if (!photosStatus.isGranted &&
-              !videosStatus.isGranted &&
-              !audioStatus.isGranted) {
-            final result = await [
-              Permission.photos,
-              Permission.videos,
-              Permission.audio,
-            ].request();
-            hasPermission =
-                result[Permission.photos]?.isGranted == true ||
-                result[Permission.videos]?.isGranted == true ||
-                result[Permission.audio]?.isGranted == true;
-          } else {
-            hasPermission = true;
-          }
+        if (androidVersion >= 29) {
+          // Android 10+ (API 29+) uses MediaStore Scoped Storage, no permissions required to write to Downloads
+          hasPermission = true;
         } else {
-          // Android 12 and below
+          // Android 9 and below (API < 29) requires traditional storage permission
           final status = await Permission.storage.request();
           hasPermission = status.isGranted;
         }
