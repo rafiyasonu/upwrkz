@@ -245,7 +245,10 @@ class _EditProfileState extends State<EditProfile>
             SnackBar(
               backgroundColor: Colors.green,
               content: Text(
-                t('profile_photo_updated', fallback: "Profile photo updated successfully"),
+                t(
+                  'profile_photo_updated',
+                  fallback: "Profile photo updated successfully",
+                ),
               ),
             ),
           );
@@ -632,14 +635,18 @@ class _EditProfileState extends State<EditProfile>
 
         hourlyRate = memberInfo?["member_hourly_rate"]?.toString() ?? "0";
 
-        final perWeek = memberInfo?["available_per_week"]?.toString() ?? memberInfo?["available per week"]?.toString();
+        final perWeek =
+            memberInfo?["available_per_week"]?.toString() ??
+            memberInfo?["available per week"]?.toString();
         final until = memberInfo?["not_available_until"];
 
         debugPrint('📅 Availability debug:');
         debugPrint('  - not_available_until: $until');
         debugPrint('  - available_per_week: $perWeek');
 
-        if (until != null && until.toString().isNotEmpty && until.toString() != "null") {
+        if (until != null &&
+            until.toString().isNotEmpty &&
+            until.toString() != "null") {
           try {
             String untilStr = until.toString();
             DateTime parsedDate;
@@ -885,14 +892,14 @@ class _EditProfileState extends State<EditProfile>
                 }
 
                 await prefs.setString('member_data', jsonEncode(memberData));
-                
+
                 // 🔥 Sync separate keys
                 await prefs.setString('member_name', name);
                 await prefs.setString('name', name);
                 if (responseData.containsKey("data")) {
-                   await prefs.setString('profile_name', name);
+                  await prefs.setString('profile_name', name);
                 } else {
-                   await prefs.setString('profile_name', name);
+                  await prefs.setString('profile_name', name);
                 }
 
                 debugPrint('✅ Updated member_data in SharedPreferences');
@@ -1191,7 +1198,17 @@ class _EditProfileState extends State<EditProfile>
                                           Row(
                                             children: [
                                               Text(
-                                                (double.tryParse(memberInfo?["avg_rating"]?.toString() ?? "0") ?? 0.0).toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), ''),
+                                                (double.tryParse(
+                                                          memberInfo?["avg_rating"]
+                                                                  ?.toString() ??
+                                                              "0",
+                                                        ) ??
+                                                        0.0)
+                                                    .toStringAsFixed(1)
+                                                    .replaceAll(
+                                                      RegExp(r'\.0$'),
+                                                      '',
+                                                    ),
                                                 style: const TextStyle(
                                                   fontSize: 22,
                                                   fontWeight: FontWeight.bold,
@@ -1340,8 +1357,11 @@ class _EditProfileState extends State<EditProfile>
   }
 
   Widget _buildBasicInfo() {
-    final rawRating = double.tryParse(memberInfo?["avg_rating"]?.toString() ?? "0") ?? 0.0;
-    final avgRating = rawRating.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
+    final rawRating =
+        double.tryParse(memberInfo?["avg_rating"]?.toString() ?? "0") ?? 0.0;
+    final avgRating = rawRating
+        .toStringAsFixed(1)
+        .replaceAll(RegExp(r'\.0$'), '');
     final noOfReviews = memberInfo?["no_of_reviews"]?.toString() ?? "0";
     final memberName = memberInfo?["member_name"] ?? "";
     final memberHeading = memberInfo?["member_heading"] ?? "";
@@ -1640,17 +1660,23 @@ class _EditProfileState extends State<EditProfile>
               GestureDetector(
                 onTap: () async {
                   String currentAvailability;
-                  final perWeekStr = memberInfo?["available_per_week"]?.toString() ?? memberInfo?["available per week"]?.toString();
-                  final untilStr = memberInfo?["not_available_until"]?.toString();
-                  
-                  bool isAvailable = (untilStr == null || untilStr.isEmpty || untilStr == "null");
+                  final perWeekStr =
+                      memberInfo?["available_per_week"]?.toString() ??
+                      memberInfo?["available per week"]?.toString();
+                  final untilStr = memberInfo?["not_available_until"]
+                      ?.toString();
+
+                  bool isAvailable =
+                      (untilStr == null ||
+                      untilStr.isEmpty ||
+                      untilStr == "null");
 
                   debugPrint(
                     '📅 Current availability state: is_available=${memberInfo?["is_available"]}, isAvailable=$isAvailable',
                   );
 
                   if (!isAvailable) {
-                    if (untilStr != null && untilStr.isNotEmpty && untilStr != "null") {
+                    if (untilStr.isNotEmpty && untilStr != "null") {
                       currentAvailability = "offline_until:$untilStr";
                       debugPrint(
                         '📅 Setting currentAvailability (offline): $currentAvailability',
@@ -1693,21 +1719,24 @@ class _EditProfileState extends State<EditProfile>
                       hourlyRate = result["hourlyRate"] ?? hourlyRate;
                       availabilityText =
                           result["availabilityDisplay"] ?? availabilityText;
-                      
+
                       // Update memberInfo locally to preserve state without reload
                       if (memberInfo != null) {
-                        memberInfo!["member_hourly_rate"] = result["hourlyRate"];
+                        memberInfo!["member_hourly_rate"] =
+                            result["hourlyRate"];
                         memberInfo!["member_overview"] = result["description"];
-                        
-                        final String availabilityValue = result["availabilityValue"]?.toString() ?? "";
+
+                        final String availabilityValue =
+                            result["availabilityValue"]?.toString() ?? "";
                         if (availabilityValue.startsWith("offline_until:")) {
-                           memberInfo!["is_available"] = "0";
-                           memberInfo!["not_available_until"] = availabilityValue.replaceAll("offline_until:", "");
-                           memberInfo!["available_per_week"] = "";
+                          memberInfo!["is_available"] = "0";
+                          memberInfo!["not_available_until"] = availabilityValue
+                              .replaceAll("offline_until:", "");
+                          memberInfo!["available_per_week"] = "";
                         } else {
-                           memberInfo!["is_available"] = "1";
-                           memberInfo!["not_available_until"] = "";
-                           memberInfo!["available_per_week"] = availabilityValue;
+                          memberInfo!["is_available"] = "1";
+                          memberInfo!["not_available_until"] = "";
+                          memberInfo!["available_per_week"] = availabilityValue;
                         }
                       }
                     });
@@ -1959,17 +1988,27 @@ class _EditProfileState extends State<EditProfile>
                         Text(
                           edu["education_school"] ?? "",
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        Text(
-                          edu["education_degree"] ?? "",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black54,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.book,
+                              size: 13,
+                              color: Colors.black87,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              edu["education_degree"] ?? "",
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black54,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -1985,6 +2024,7 @@ class _EditProfileState extends State<EditProfile>
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: Colors.black54,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -1994,7 +2034,7 @@ class _EditProfileState extends State<EditProfile>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "${t('area_of_study', fallback: "Area of study:")} ",
+                                "${t('area_of_study:', fallback: "Area of study:")} ",
                                 style: const TextStyle(
                                   fontSize: 13,
                                   color: Colors.black54,
@@ -2410,36 +2450,85 @@ class _EditProfileState extends State<EditProfile>
                         Text(
                           exp["employment_title"] ?? "",
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 1),
-                        Text(
-                          exp["employment_company"] ?? "",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black54,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        if (_getExperienceRole(exp).isNotEmpty)
-                          Text(
-                            _getExperienceRole(exp),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.black54,
-                              fontWeight: FontWeight.w500,
+                        const SizedBox(height: 2),
+                        if (exp["employment_company"] != null &&
+                            exp["employment_company"]
+                                .toString()
+                                .trim()
+                                .isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.business,
+                                  size: 13,
+                                  color: Colors.black54,
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    exp["employment_company"].toString(),
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _formatExperienceDuration(exp),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black54,
+                        if (_getExperienceRole(exp).isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.badge_outlined,
+                                  size: 13,
+                                  color: Colors.black54,
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    _getExperienceRole(exp),
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.black54,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                        if (_formatExperienceDuration(exp).isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.calendar_today_outlined,
+                                  size: 13,
+                                  color: Colors.black54,
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    _formatExperienceDuration(exp),
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         const SizedBox(height: 2),
                         if (_getExperienceLocation(exp).isNotEmpty)
                           Padding(
@@ -2448,7 +2537,7 @@ class _EditProfileState extends State<EditProfile>
                               children: [
                                 const Icon(
                                   Icons.location_on_outlined,
-                                  size: 12,
+                                  size: 13,
                                   color: Colors.black54,
                                 ),
                                 const SizedBox(width: 4),
@@ -2456,7 +2545,7 @@ class _EditProfileState extends State<EditProfile>
                                   child: Text(
                                     _getExperienceLocation(exp),
                                     style: const TextStyle(
-                                      fontSize: 12,
+                                      fontSize: 13,
                                       color: Colors.black54,
                                     ),
                                     overflow: TextOverflow.ellipsis,
@@ -2475,7 +2564,7 @@ class _EditProfileState extends State<EditProfile>
                                 100,
                               ),
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 13,
                                 color: Colors.black87,
                               ),
                             ),
