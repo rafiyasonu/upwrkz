@@ -632,31 +632,14 @@ class _EditProfileState extends State<EditProfile>
 
         hourlyRate = memberInfo?["member_hourly_rate"]?.toString() ?? "0";
 
-        final perWeek = memberInfo?["available_per_week"]?.toString();
+        final perWeek = memberInfo?["available_per_week"]?.toString() ?? memberInfo?["available per week"]?.toString();
         final until = memberInfo?["not_available_until"];
-        final isAvailableStr = memberInfo?["is_available"]?.toString();
-        
-        bool isAvailable = false;
-        if (isAvailableStr == "1") {
-          isAvailable = true;
-        } else if (isAvailableStr == "0") {
-          isAvailable = false;
-        } else if (perWeek != null && perWeek.isNotEmpty && perWeek != "null") {
-          isAvailable = true;
-        } else if (until != null && until.toString().isNotEmpty && until.toString() != "null") {
-          isAvailable = false;
-        }
 
         debugPrint('📅 Availability debug:');
-        debugPrint('  - is_available: ${memberInfo?["is_available"]}');
         debugPrint('  - not_available_until: $until');
         debugPrint('  - available_per_week: $perWeek');
-        debugPrint('  - isAvailable parsed: $isAvailable');
 
-        if (!isAvailable &&
-            until != null &&
-            until.toString().isNotEmpty &&
-            until.toString() != "null") {
+        if (until != null && until.toString().isNotEmpty && until.toString() != "null") {
           try {
             String untilStr = until.toString();
             DateTime parsedDate;
@@ -1657,30 +1640,18 @@ class _EditProfileState extends State<EditProfile>
               GestureDetector(
                 onTap: () async {
                   String currentAvailability;
-                  final isAvailableStr = memberInfo?["is_available"]?.toString();
-                  final perWeekStr = memberInfo?["available_per_week"]?.toString();
+                  final perWeekStr = memberInfo?["available_per_week"]?.toString() ?? memberInfo?["available per week"]?.toString();
                   final untilStr = memberInfo?["not_available_until"]?.toString();
                   
-                  bool isAvailable = false;
-                  if (isAvailableStr == "1") {
-                    isAvailable = true;
-                  } else if (isAvailableStr == "0") {
-                    isAvailable = false;
-                  } else if (perWeekStr != null && perWeekStr.isNotEmpty && perWeekStr != "null") {
-                    isAvailable = true;
-                  } else if (untilStr != null && untilStr.isNotEmpty && untilStr != "null") {
-                    isAvailable = false;
-                  }
+                  bool isAvailable = (untilStr == null || untilStr.isEmpty || untilStr == "null");
 
                   debugPrint(
                     '📅 Current availability state: is_available=${memberInfo?["is_available"]}, isAvailable=$isAvailable',
                   );
 
                   if (!isAvailable) {
-                    final until = memberInfo?["not_available_until"]
-                        ?.toString();
-                    if (until != null && until.isNotEmpty && until != "null") {
-                      currentAvailability = "offline_until:$until";
+                    if (untilStr != null && untilStr.isNotEmpty && untilStr != "null") {
+                      currentAvailability = "offline_until:$untilStr";
                       debugPrint(
                         '📅 Setting currentAvailability (offline): $currentAvailability',
                       );
@@ -1691,9 +1662,7 @@ class _EditProfileState extends State<EditProfile>
                       );
                     }
                   } else {
-                    currentAvailability =
-                        memberInfo?["available_per_week"]?.toString() ??
-                        "";
+                    currentAvailability = perWeekStr ?? "";
                     debugPrint(
                       '📅 Setting currentAvailability (available): $currentAvailability',
                     );
@@ -3426,15 +3395,16 @@ class _EditProfileState extends State<EditProfile>
       return t('not_sure', fallback: "Not sure");
     }
 
-    switch (value) {
-      case "FullTime":
+    final normalized = value.toLowerCase();
+    switch (normalized) {
+      case "fulltime":
         return t('more_than_30_hrs', fallback: "More than 30 hrs/week");
-      case "PartTime":
+      case "parttime":
         return t('less_than_30_hrs', fallback: "Less than 30 hrs/week");
-      case "NotSure":
+      case "notsure":
         return t('not_sure', fallback: "Not sure");
       default:
-        return t('not_sure', fallback: "Not sure");
+        return value;
     }
   }
 
