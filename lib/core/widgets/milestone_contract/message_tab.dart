@@ -81,6 +81,10 @@ class _MessagesTabState extends State<MessagesTab> {
     setState(() {
       _loading = false;
     });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToBottom();
+    });
   }
 
   @override
@@ -121,11 +125,7 @@ class _MessagesTabState extends State<MessagesTab> {
 
     final List list = res["response"]?["data"]?["all_mesages"] ?? [];
 
-    messages = list
-        .map((e) => ChatMessage.fromApi(e, myUserId ?? ""))
-        .toList()
-        .reversed
-        .toList();
+    messages = list.map((e) => ChatMessage.fromApi(e, myUserId ?? "")).toList();
 
     setState(() {});
     _scrollToBottom();
@@ -160,7 +160,7 @@ class _MessagesTabState extends State<MessagesTab> {
 
         final msg = ChatMessage.fromApi(mappedData, myUserId ?? "");
 
-        setState(() => messages.add(msg));
+        setState(() => messages.insert(0, msg));
         _scrollToBottom();
       },
     );
@@ -260,11 +260,18 @@ class _MessagesTabState extends State<MessagesTab> {
         Expanded(
           child: ListView.builder(
             controller: _scrollController,
+            reverse: true,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
             itemCount: messages.length + (_isUploading ? 1 : 0),
             itemBuilder: (_, i) {
-              if (i == messages.length) {
-                return _uploadingIndicator();
+              if (_isUploading) {
+                if (i == 0) {
+                  return _uploadingIndicator();
+                }
+                return ChatBubble(
+                  message: messages[i - 1],
+                  onDownload: _openFile,
+                );
               }
               return ChatBubble(message: messages[i], onDownload: _openFile);
             },
@@ -353,7 +360,7 @@ class _MessagesTabState extends State<MessagesTab> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
+        0.0,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
