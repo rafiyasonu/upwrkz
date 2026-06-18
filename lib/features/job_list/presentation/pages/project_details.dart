@@ -266,8 +266,10 @@ class _JobDetailsState extends State<JobDetails> {
                               scrollDirection: Axis.horizontal,
                               child: Row(
                                 children: [
-                                  _statChip(details!.projectType),
-                                  const SizedBox(width: 6),
+                                  if (details!.projectType.isNotEmpty) ...[
+                                    _statChip(details!.projectType),
+                                    const SizedBox(width: 6),
+                                  ],
                                   _statChip(
                                     "${details!.freelancers} ${t('freelancer', fallback: "Freelancer")}",
                                   ),
