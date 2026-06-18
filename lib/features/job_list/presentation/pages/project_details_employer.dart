@@ -203,14 +203,17 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          _statChip(details!.projectType),
-                          const SizedBox(width: 6),
-                          _statChip("${details!.freelancers} ${t('freelancer', fallback: "Freelancer")}"),
-                          const SizedBox(width: 6),
-                          _statChip("${details!.totalProposal.toString()} ${t('proposal', fallback: "Proposal")}"),
-                        ],
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _statChip(details!.projectType),
+                            const SizedBox(width: 6),
+                            _statChip("${details!.freelancers} ${t('freelancer', fallback: "Freelancer")}"),
+                            const SizedBox(width: 6),
+                            _statChip("${details!.totalProposal.toString()} ${t('proposal', fallback: "Proposal")}"),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 15),
                       _InfoRow(
@@ -438,15 +441,16 @@ Widget _statChip(String title) {
         BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8),
       ],
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 12, color: Colors.black87, fontWeight: FontWeight.w600),
-          textAlign: TextAlign.center,
-        ),
-      ],
+    child: Text(
+      title,
+      maxLines: 1,
+      softWrap: false,
+      style: const TextStyle(
+        fontSize: 12,
+        color: Colors.black87,
+        fontWeight: FontWeight.w600,
+      ),
+      textAlign: TextAlign.center,
     ),
   );
 }

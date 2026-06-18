@@ -611,19 +611,16 @@ Widget _statChip(String title) {
         BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8),
       ],
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Colors.black87,
-            fontWeight: FontWeight.w600,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
+    child: Text(
+      title,
+      maxLines: 1,
+      softWrap: false,
+      style: const TextStyle(
+        fontSize: 12,
+        color: Colors.black87,
+        fontWeight: FontWeight.w600,
+      ),
+      textAlign: TextAlign.center,
     ),
   );
 }
@@ -718,16 +715,21 @@ Widget clientInfoCard(JobDetailsModel details) {
               t('client_information', fallback: "Client Information"),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
-            Text(
-              t(
-                'joined',
-                fallback:
-                    "Joined ${DateFormatter.formatDateTime(details.memberSince)}",
-              ),
-              style: const TextStyle(
-                fontSize: 13,
-                color: Colors.black54,
-                fontWeight: FontWeight.w600,
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                t(
+                  'joined',
+                  fallback:
+                      "Joined ${DateFormatter.formatDateTime(details.memberSince)}",
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.black54,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -753,17 +755,23 @@ Widget clientInfoCard(JobDetailsModel details) {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.star, color: Colors.orange, size: 18),
-                const SizedBox(width: 6),
-                Text(
-                  "${details.clientRating} (${details.clientReviews} ${t('reviews', fallback: "Reviews")})",
-                  style: const TextStyle(fontSize: 14),
-                ),
-              ],
+            Expanded(
+              child: Row(
+                children: [
+                  const Icon(Icons.star, color: Colors.orange, size: 18),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      "${details.clientRating} (${details.clientReviews} ${t('reviews', fallback: "Reviews")})",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                  ),
+                ],
+              ),
             ),
-
+            const SizedBox(width: 8),
             Row(
               children: [
                 const Text("🇮🇳", style: TextStyle(fontSize: 16)),
