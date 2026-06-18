@@ -99,7 +99,9 @@ class _JobDetailsState extends State<JobDetails> {
 
       body: SafeArea(
         child: isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(
+                child: CircularProgressIndicator(color: Colors.green),
+              )
             : details == null
             ? Center(
                 child: Text(
