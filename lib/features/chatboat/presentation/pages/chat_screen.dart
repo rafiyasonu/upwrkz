@@ -37,7 +37,6 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-
   int _currentPage = 1;
   bool _hasMore = true;
   bool _isLoadingMore = false;
@@ -79,9 +78,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final response = await _auth.callApi(
         method: "GET",
         api: "/user/read_message",
-        extraQuery: {
-          "chatroom": widget.chatroomId,
-        },
+        extraQuery: {"chatroom": widget.chatroomId},
         requireAuth: true,
       );
     } catch (e) {
@@ -165,12 +162,23 @@ class _ChatScreenState extends State<ChatScreen> {
     );
 
     if (response != null && response['status'] == 1) {
-      final List list =
-          response["response"]?["data"]?["all_mesages"] ?? [];
+      final List list = response["response"]?["data"]?["all_mesages"] ?? [];
 
       final loadedMessages = list
           .map((e) => ChatMessage.fromApi(e, widget.myUserId))
           .toList();
+
+      // Extract other user's ID to enable online status and push targets
+      if (_otherUserId == null || _receiverId == null) {
+        for (final msg in loadedMessages) {
+          if (!msg.isMe && msg.senderId.isNotEmpty) {
+            _otherUserId = msg.senderId;
+            _receiverId = msg.senderId;
+            _updateOnlineStatus();
+            break;
+          }
+        }
+      }
 
       if (loadMore) {
         setState(() {
@@ -199,7 +207,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     debugPrint("📡 Initializing Pusher...");
-    await _pusherService.init();   // 🔥 THIS WAS MISSING
+    await _pusherService.init(); // 🔥 THIS WAS MISSING
 
     debugPrint("📡 Subscribing to ${widget.chatroomId} via PusherService");
 
@@ -231,7 +239,6 @@ class _ChatScreenState extends State<ChatScreen> {
 
   // 🔥 DIRECT MESSAGE ADDING - NO API CALL NEEDED
   void _addMessageToUI(Map<String, dynamic> data) {
-
     if (data["roomid"]?.toString() != widget.chatroomId) {
       debugPrint("⏭️ Event for different room, skipping");
       return;
@@ -276,6 +283,14 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     // Update online status if available
+    // Initialize other user ID if not already set
+    if (_otherUserId == null || _receiverId == null) {
+      _otherUserId = senderId;
+      _receiverId = senderId;
+      _updateOnlineStatus();
+    }
+
+    // Update online status if available
     if (data["sender_profile"] != null && data["sender_profile"] is Map) {
       final onlineStatus = data["sender_profile"]["online_status"] == true;
       if (senderId == _otherUserId) {
@@ -313,10 +328,7 @@ class _ChatScreenState extends State<ChatScreen> {
       debugPrint("📖 Marking entire chat as read");
 
       // Mark individual message
-      justReadMessage(
-        receiverId: senderId,
-        messageId: newMessage.id,
-      );
+      justReadMessage(receiverId: senderId, messageId: newMessage.id);
 
       // 🔥 IMPORTANT: Reset backend unread counter
       readMessages();
@@ -339,16 +351,12 @@ class _ChatScreenState extends State<ChatScreen> {
       final response = await _auth.callApi(
         method: "GET",
         api: "/user/message_list",
-        extraQuery: {
-          "chatroom": widget.chatroomId,
-          "page": "1",
-        },
+        extraQuery: {"chatroom": widget.chatroomId, "page": "1"},
         requireAuth: true,
       );
 
       if (response != null && response['status'] == 1) {
-        final List list =
-            response["response"]?["data"]?["all_mesages"] ?? [];
+        final List list = response["response"]?["data"]?["all_mesages"] ?? [];
 
         if (list.isNotEmpty) {
           final latestMessage = list.last;
@@ -361,9 +369,14 @@ class _ChatScreenState extends State<ChatScreen> {
           // Skip if already exists
           if (messages.any((m) => m.id == messageId)) return;
 
-          final newMessage = ChatMessage.fromApi(latestMessage, widget.myUserId);
+          final newMessage = ChatMessage.fromApi(
+            latestMessage,
+            widget.myUserId,
+          );
 
-          debugPrint("✅ Adding message from API refresh: ${newMessage.message}");
+          debugPrint(
+            "✅ Adding message from API refresh: ${newMessage.message}",
+          );
 
           setState(() {
             messages.insert(0, newMessage);
@@ -384,7 +397,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final tempId = DateTime.now().millisecondsSinceEpoch.toString();
 
     setState(() {
-      messages.insert(0,
+      messages.insert(
+        0,
         ChatMessage(
           id: tempId,
           senderId: widget.myUserId,
@@ -429,9 +443,9 @@ class _ChatScreenState extends State<ChatScreen> {
             id: data?['message_id']?.toString() ?? tempId,
             senderId: widget.myUserId,
             message: text,
-            timestamp: DateTime.tryParse(
-              data?['created_datetime'] ?? '',
-            ) ?? DateTime.now(),
+            timestamp:
+                DateTime.tryParse(data?['created_datetime'] ?? '') ??
+                DateTime.now(),
             isMe: true,
             parentMessage: _replyingTo,
             isSending: false,
@@ -443,7 +457,9 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         messages.removeWhere((m) => m.id == tempId);
       });
-      _showErrorSnackbar(t('failed_to_send_message', fallback: 'Failed to send message'));
+      _showErrorSnackbar(
+        t('failed_to_send_message', fallback: 'Failed to send message'),
+      );
     }
   }
 
@@ -462,14 +478,17 @@ class _ChatScreenState extends State<ChatScreen> {
     final fileSize = result.files.single.size;
 
     if (fileSize > 10 * 1024 * 1024) {
-      _showErrorSnackbar(t('file_too_large', fallback: 'File is too large (max 10MB)'));
+      _showErrorSnackbar(
+        t('file_too_large', fallback: 'File is too large (max 10MB)'),
+      );
       return;
     }
 
     final tempId = DateTime.now().millisecondsSinceEpoch.toString();
 
     setState(() {
-      messages.insert(0,
+      messages.insert(
+        0,
         ChatMessage(
           id: tempId,
           senderId: widget.myUserId,
@@ -493,14 +512,19 @@ class _ChatScreenState extends State<ChatScreen> {
           messages[index] = ChatMessage(
             id: tempId,
             senderId: widget.myUserId,
-            message: t('failed_to_upload', fallback: "Failed to upload $fileName"),
+            message: t(
+              'failed_to_upload',
+              fallback: "Failed to upload $fileName",
+            ),
             timestamp: DateTime.now(),
             isMe: true,
             isUploading: false,
           );
         }
       });
-      _showErrorSnackbar(t('failed_to_upload_file', fallback: 'Failed to upload file'));
+      _showErrorSnackbar(
+        t('failed_to_upload_file', fallback: 'Failed to upload file'),
+      );
       return;
     }
 
@@ -508,9 +532,9 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> sendAttachmentMessage(
-      Map<String, dynamic> attachment,
-      String tempId,
-      ) async {
+    Map<String, dynamic> attachment,
+    String tempId,
+  ) async {
     final pushtarget = _decidePushTarget();
 
     final response = await _auth.callApi(
@@ -531,7 +555,8 @@ class _ChatScreenState extends State<ChatScreen> {
         final index = messages.indexWhere((m) => m.id == tempId);
         if (index != -1) {
           messages[index] = ChatMessage(
-            id: response['response']?['data']?['message_id']?.toString() ??
+            id:
+                response['response']?['data']?['message_id']?.toString() ??
                 tempId,
             senderId: widget.myUserId,
             message: "",
@@ -551,14 +576,19 @@ class _ChatScreenState extends State<ChatScreen> {
           messages[index] = ChatMessage(
             id: tempId,
             senderId: widget.myUserId,
-            message: t('failed_to_send_attachment', fallback: "Failed to send attachment"),
+            message: t(
+              'failed_to_send_attachment',
+              fallback: "Failed to send attachment",
+            ),
             timestamp: DateTime.now(),
             isMe: true,
             isUploading: false,
           );
         }
       });
-      _showErrorSnackbar(t('failed_to_send_attachment', fallback: 'Failed to send attachment'));
+      _showErrorSnackbar(
+        t('failed_to_send_attachment', fallback: 'Failed to send attachment'),
+      );
     }
   }
 
@@ -588,24 +618,20 @@ class _ChatScreenState extends State<ChatScreen> {
       final response = await _auth.callApi(
         method: "POST",
         api: "/user/delete_msg",
-        data: {
-          "chatroom": widget.chatroomId,
-          "message_id": message.id,
-        },
+        data: {"chatroom": widget.chatroomId, "message_id": message.id},
         requireAuth: true,
       );
 
       if (response != null &&
           response['status'] == 1 &&
           response['response']?['status'] == 1) {
-
         setState(() {
           final index = messages.indexWhere((m) => m.id == message.id);
           if (index != -1) {
             final deletedText =
                 response['response']?['msg_txt'] ??
-                    response['response']?['message'] ??
-                    '';
+                response['response']?['message'] ??
+                '';
 
             messages[index] = messages[index].copyWith(
               message: deletedText,
@@ -616,9 +642,10 @@ class _ChatScreenState extends State<ChatScreen> {
             );
           }
         });
-
       } else {
-        _showErrorSnackbar(t('failed_to_delete_message', fallback: 'Failed to delete message'));
+        _showErrorSnackbar(
+          t('failed_to_delete_message', fallback: 'Failed to delete message'),
+        );
       }
     } catch (e) {
       _showErrorSnackbar(t('delete_error', fallback: 'Delete error: $e'));
@@ -634,7 +661,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
-          _scrollController.position.maxScrollExtent - 1000 &&
+              _scrollController.position.maxScrollExtent - 1000 &&
           !_isLoadingMore &&
           _hasMore) {
         loadMessages(loadMore: true);
@@ -643,10 +670,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _initChat() async {
-    await Future.wait([
-      readMessages(),
-      loadMessages(),
-    ]);
+    await Future.wait([readMessages(), loadMessages()]);
 
     await subscribeToPusher();
   }
@@ -696,9 +720,11 @@ class _ChatScreenState extends State<ChatScreen> {
                   backgroundColor: Colors.white,
                   child: widget.profileUrl.isEmpty
                       ? Text(
-                    widget.name.isNotEmpty ? widget.name[0].toUpperCase() : '?',
-                    style: const TextStyle(color: AppColors.primary),
-                  )
+                          widget.name.isNotEmpty
+                              ? widget.name[0].toUpperCase()
+                              : '?',
+                          style: const TextStyle(color: AppColors.primary),
+                        )
                       : null,
                 ),
                 if (_otherUserId != null)
@@ -737,7 +763,9 @@ class _ChatScreenState extends State<ChatScreen> {
                           : t('offline', fallback: 'Offline'),
                       style: TextStyle(
                         fontSize: 11,
-                        color: _isOtherUserOnline ? Colors.greenAccent : Colors.white70,
+                        color: _isOtherUserOnline
+                            ? Colors.greenAccent
+                            : Colors.white70,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -758,32 +786,35 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
       ),
       body: SafeArea(
-          child: messages.isEmpty && _isLoadingMessages
-              ? const Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
-          )
-              :    RepaintBoundary(
-            child: ListView.builder(
-              controller: _scrollController,
-              reverse: true,
-              addAutomaticKeepAlives: false,
-              addRepaintBoundaries: true,
-              cacheExtent: 1000,
-              physics: const ClampingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              itemCount: messages.length,
-              itemBuilder: (_, index) {
-                final message = messages[index];
-                return ChatBubble(
-                  message: message,
-                  key: ValueKey(message.id),
-                  onDownload: _openFile,
-                  onDelete: deleteMessage,
-                  onReply: _startReply,
-                );
-              },
-            ),
-          )
+        child: messages.isEmpty && _isLoadingMessages
+            ? const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              )
+            : RepaintBoundary(
+                child: ListView.builder(
+                  controller: _scrollController,
+                  reverse: true,
+                  addAutomaticKeepAlives: false,
+                  addRepaintBoundaries: true,
+                  cacheExtent: 1000,
+                  physics: const ClampingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  itemCount: messages.length,
+                  itemBuilder: (_, index) {
+                    final message = messages[index];
+                    return ChatBubble(
+                      message: message,
+                      key: ValueKey(message.id),
+                      onDownload: _openFile,
+                      onDelete: deleteMessage,
+                      onReply: _startReply,
+                    );
+                  },
+                ),
+              ),
       ),
       bottomNavigationBar: AnimatedPadding(
         duration: const Duration(milliseconds: 200),
@@ -856,10 +887,14 @@ class _ChatScreenState extends State<ChatScreen> {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        _showErrorSnackbar(t('cannot_open_file', fallback: 'Cannot open this file'));
+        _showErrorSnackbar(
+          t('cannot_open_file', fallback: 'Cannot open this file'),
+        );
       }
     } catch (e) {
-      _showErrorSnackbar(t('error_opening_file', fallback: 'Error opening file: $e'));
+      _showErrorSnackbar(
+        t('error_opening_file', fallback: 'Error opening file: $e'),
+      );
     }
   }
 }

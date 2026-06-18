@@ -159,7 +159,20 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
 
         if (response != null && response["status"] == 1) {
           final roomData = response["response"]["data"];
-          final chatroomId = roomData["chatroom_id"].toString();
+          debugPrint("💬 getroom API Response Data: $roomData");
+          
+          final chatroomId = (roomData["chatroom_id"] ??
+                              roomData["room_id"] ??
+                              roomData["channel_id"] ??
+                              roomData["conversations_id"] ??
+                              roomData["id"] ??
+                              "").toString();
+
+          if (chatroomId.isEmpty || chatroomId == "null") {
+            debugPrint("❌ Failed to parse chatroom_id from response: $roomData");
+            _showErrorSnackbar(t('failed_to_initialize_chat', fallback: "Failed to initialize chat"));
+            return;
+          }
 
           if (context.mounted) {
             Navigator.push(
