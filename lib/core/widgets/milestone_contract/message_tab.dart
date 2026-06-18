@@ -26,6 +26,7 @@ class MessagesTab extends StatefulWidget {
 
 class _MessagesTabState extends State<MessagesTab> {
   bool _loading = true;
+  bool _isUploading = false;
   final AuthUser _auth = AuthUser();
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -186,10 +187,12 @@ class _MessagesTabState extends State<MessagesTab> {
   @override
   Widget build(BuildContext context) {
     if (_loading || chatResponse == null) {
-      return const Center(child: Padding(
-        padding: EdgeInsetsGeometry.fromSTEB(0, 20, 0, 0),
-        child: CircularProgressIndicator(color: AppColors.primary),
-      ));
+      return const Center(
+        child: Padding(
+          padding: EdgeInsetsGeometry.fromSTEB(0, 20, 0, 0),
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
     }
 
     return Container(
@@ -258,8 +261,11 @@ class _MessagesTabState extends State<MessagesTab> {
           child: ListView.builder(
             controller: _scrollController,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
-            itemCount: messages.length,
+            itemCount: messages.length + (_isUploading ? 1 : 0),
             itemBuilder: (_, i) {
+              if (i == messages.length) {
+                return _uploadingIndicator();
+              }
               return ChatBubble(message: messages[i], onDownload: _openFile);
             },
           ),
@@ -288,25 +294,40 @@ class _MessagesTabState extends State<MessagesTab> {
 
     final file = File(result.files.single.path!);
 
-    // 1. Upload the file
-    final service = ChatAttachmentService();
-    final attachmentData = await service.uploadAttachment(file);
+    setState(() {
+      _isUploading = true;
+    });
+    _scrollToBottom();
 
-    if (attachmentData != null) {
-      // 2. Send the message with attachment data
-      await _sendAttachmentMessage(attachmentData);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              t(
-                'failed_to_upload_attachment',
-                fallback: 'Failed to upload attachment',
+    try {
+      // 1. Upload the file
+      final service = ChatAttachmentService();
+      final attachmentData = await service.uploadAttachment(file);
+
+      if (attachmentData != null) {
+        // 2. Send the message with attachment data
+        await _sendAttachmentMessage(attachmentData);
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                t(
+                  'failed_to_upload_attachment',
+                  fallback: 'Failed to upload attachment',
+                ),
               ),
             ),
-          ),
-        );
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint("❌ Failed to upload attachment: $e");
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isUploading = false;
+        });
       }
     }
   }
@@ -337,5 +358,54 @@ class _MessagesTabState extends State<MessagesTab> {
         curve: Curves.easeOut,
       );
     });
+  }
+
+  Widget _uploadingIndicator() {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+            decoration: BoxDecoration(
+              color: const Color(0xffd9fdd3),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(12),
+                topRight: Radius.circular(12),
+                bottomLeft: Radius.circular(12),
+                bottomRight: Radius.zero,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 4,
+                  offset: const Offset(1, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  t('sending_attachment', fallback: 'Sending attachment...'),
+                  style: const TextStyle(fontSize: 14, color: Colors.black87),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
