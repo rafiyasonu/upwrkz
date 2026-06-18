@@ -222,6 +222,19 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
       key: _scaffoldKey,
       backgroundColor: AppColors.backgroundColor, // Match header color
       drawer: const Sidebar(),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          setState(() {
+            isLoading = true;
+            isVerificationLoading = true;
+          });
+          fetchDashboard();
+          fetchVerificationStatus();
+        },
+        backgroundColor: AppColors.primary,
+        mini: true,
+        child: const Icon(Icons.refresh, color: Colors.white),
+      ),
       body: Column(
         children: [
           // Header Section - Green background

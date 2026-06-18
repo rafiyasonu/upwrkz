@@ -16,10 +16,9 @@ import '../../../finance_screens/presentation/pages/add_fund.dart';
 import '../../../job_post/presentation/pages/job_post_step_one.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
-
 class EmployerDashboard extends StatefulWidget {
   final String? contractId;
-  const EmployerDashboard({super.key, this.isHourly, this.contractId,});
+  const EmployerDashboard({super.key, this.isHourly, this.contractId});
   final bool? isHourly;
   @override
   State<EmployerDashboard> createState() => _EmployerDashboardState();
@@ -27,7 +26,6 @@ class EmployerDashboard extends StatefulWidget {
 
 class _EmployerDashboardState extends State<EmployerDashboard>
     with SingleTickerProviderStateMixin {
-
   int selectedIndex = 0;
   bool get isHourly => widget.isHourly ?? false;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -46,10 +44,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
   Future<void> fetchDashboard() async {
     try {
-      final res = await AuthUser().callApi(
-        method: "GET",
-        api: "/dashboard",
-      );
+      final res = await AuthUser().callApi(method: "GET", api: "/dashboard");
 
       if (!mounted) return;
       if (res["status"] == 1) {
@@ -61,13 +56,16 @@ class _EmployerDashboardState extends State<EmployerDashboard>
         prefs.setString('organization_name', data["organisation_name"] ?? "");
         setState(() {
           notifications = List<Map<String, dynamic>>.from(
-              data["notification_list"] ?? []);
+            data["notification_list"] ?? [],
+          );
 
           contracts = List<Map<String, dynamic>>.from(
-              data["contract_list"] ?? []);
+            data["contract_list"] ?? [],
+          );
 
           proposals = List<Map<String, dynamic>>.from(
-              data["all_proposal"] ?? []);
+            data["all_proposal"] ?? [],
+          );
 
           stats = data["stat"];
           wallet = data["member_wallet"];
@@ -77,7 +75,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
           isLoading = false;
         });
-      }else {
+      } else {
         setState(() => isLoading = false);
       }
     } catch (e) {
@@ -85,7 +83,6 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       if (mounted) setState(() => isLoading = false);
     }
   }
-
 
   @override
   void initState() {
@@ -99,6 +96,17 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       key: _scaffoldKey,
       backgroundColor: AppColors.backgroundColor,
       drawer: const Sidebar(),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          setState(() {
+            isLoading = true;
+          });
+          fetchDashboard();
+        },
+        backgroundColor: AppColors.primary,
+        mini: true,
+        child: const Icon(Icons.refresh, color: Colors.white),
+      ),
       body: Column(
         children: [
           // Header Section - Green background
@@ -225,8 +233,14 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                         const Icon(Icons.search, color: Colors.white70),
                         const SizedBox(width: 10),
                         Text(
-                          t('search_freelancers', fallback: "Search Freelancers..."),
-                          style: const TextStyle(color: Colors.white70, fontSize: 15),
+                          t(
+                            'search_freelancers',
+                            fallback: "Search Freelancers...",
+                          ),
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 15,
+                          ),
                         ),
                       ],
                     ),
@@ -237,7 +251,10 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
                 // Profile Card
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF2F2F2),
                     borderRadius: BorderRadius.circular(14),
@@ -273,13 +290,13 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       // Add Money Button
                       GestureDetector(
                         onTap: () {
-                          Navigator.push(
-                            context,
-                            smoothRoute(const AddFund()),
-                          );
+                          Navigator.push(context, smoothRoute(const AddFund()));
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF64BE43), // Green button
                             borderRadius: BorderRadius.circular(30),
@@ -296,7 +313,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -316,136 +333,153 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                   topRight: Radius.circular(25),
                 ),
                 child: isLoading
-                    ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
-                    : SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-
-                      /// STATS
-                      _statsGrid(),
-
-                      const SizedBox(height: 18),
-
-                      /// POST JOB BUTTON
-                      _postJobButton(),
-
-                      const SizedBox(height: 25),
-
-                      /// RECENT APPLICATIONS
-                      if (proposals.isNotEmpty) _recentApplications(),
-
-                      const SizedBox(height: 25),
-
-                      /// RECENT CONTRACTS
-                      if (contracts.isNotEmpty) ...[
-                        _sectionTitle(
-                          t('recent_contracts', fallback: "Recent Contracts"),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              smoothRoute(AllContract()),
-                            );
-                          },
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
                         ),
+                      )
+                    : SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            /// STATS
+                            _statsGrid(),
 
-                        const SizedBox(height: 12),
+                            const SizedBox(height: 18),
 
-                        ...contracts.take(3).map((c) {
-                          /// APPROVAL STATUS
-                          // final bool approved =
-                          //     c["contract_status"] == "1";
+                            /// POST JOB BUTTON
+                            _postJobButton(),
 
-                          /// PROGRESS STATUS
-                          final bool completed =
-                              c["is_contract_ended"] == "1";
+                            const SizedBox(height: 25),
 
-                          return EmployerContractCard(
-                            title: c["contract_title"] ?? "",
-                            budget: "\$${c["contract_amount"]}",
-                            date: DateFormatter.formatDateTime(
-                                c["contract_date"]),
+                            /// RECENT APPLICATIONS
+                            if (proposals.isNotEmpty) _recentApplications(),
 
-                            progressStatus:
-                            completed ? t('completed', fallback: "Completed") : t('in_process', fallback: "In Process"),
-                            progressBg: completed
-                                ? const Color(0xFFBDE9F8)
-                                : const Color(0xFFD7EECE),
-                            progressText: completed
-                                ? const Color(0xFF02A9E5)
-                                : const Color(0xFF64BE43),
+                            const SizedBox(height: 25),
 
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                smoothRoute(MilestoneContract(
-                                  isHourly: c["is_hourly"] == "1",
-                                  contractId: c["contract_id"]?.toString() ?? "",
-                                  contractName: c["contract_title"] ?? t('contract_details', fallback: "Contract Details"), // ✅ ADD THIS
-                                ),),
-                              );
-                            },
-                          );
-                        }),
-                        const SizedBox(height: 30),
-                        // Column(
-                        //   mainAxisSize: MainAxisSize.min,
-                        //   crossAxisAlignment: CrossAxisAlignment.start, // 👈 Align column children to left
-                        //   children: [
-                        //     const SizedBox(height: 25),
-                        //
-                        //     // Big Heading
-                        //     RichText(
-                        //       textAlign: TextAlign.left, // 👈 Align text inside RichText
-                        //       text: TextSpan(
-                        //         children: [
-                        //           TextSpan(
-                        //             text: 'Made With ',
-                        //             style: TextStyle(
-                        //               fontSize: 36,
-                        //               fontWeight: FontWeight.w800,
-                        //               color: Colors.grey.shade400,
-                        //               height: 1.2,
-                        //             ),
-                        //           ),
-                        //           const TextSpan(
-                        //             text: '❤️',
-                        //             style: TextStyle(fontSize: 30),
-                        //           ),
-                        //           TextSpan(
-                        //             text: '\nfrom Upwrkz.',
-                        //             style: TextStyle(
-                        //               fontSize: 36,
-                        //               fontWeight: FontWeight.w800,
-                        //               color: Colors.grey.shade400,
-                        //               height: 1.2,
-                        //             ),
-                        //           ),
-                        //         ],
-                        //       ),
-                        //     ),
-                        //
-                        //     const SizedBox(height: 8),
-                        //
-                        //     // App Version
-                        //     Text(
-                        //       'App Version v1.01',
-                        //       textAlign: TextAlign.left,
-                        //       style: TextStyle(
-                        //         fontSize: 14,
-                        //         color: Colors.grey.shade400,
-                        //         fontWeight: FontWeight.w600,
-                        //       ),
-                        //     ),
-                        //
-                        //     const SizedBox(height: 60),
-                        //   ],
-                        // )
-                      ],
-                    ],
-                  ),
-                ),
+                            /// RECENT CONTRACTS
+                            if (contracts.isNotEmpty) ...[
+                              _sectionTitle(
+                                t(
+                                  'recent_contracts',
+                                  fallback: "Recent Contracts",
+                                ),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    smoothRoute(AllContract()),
+                                  );
+                                },
+                              ),
+
+                              const SizedBox(height: 12),
+
+                              ...contracts.take(3).map((c) {
+                                /// APPROVAL STATUS
+                                // final bool approved =
+                                //     c["contract_status"] == "1";
+
+                                /// PROGRESS STATUS
+                                final bool completed =
+                                    c["is_contract_ended"] == "1";
+
+                                return EmployerContractCard(
+                                  title: c["contract_title"] ?? "",
+                                  budget: "\$${c["contract_amount"]}",
+                                  date: DateFormatter.formatDateTime(
+                                    c["contract_date"],
+                                  ),
+
+                                  progressStatus: completed
+                                      ? t('completed', fallback: "Completed")
+                                      : t('in_process', fallback: "In Process"),
+                                  progressBg: completed
+                                      ? const Color(0xFFBDE9F8)
+                                      : const Color(0xFFD7EECE),
+                                  progressText: completed
+                                      ? const Color(0xFF02A9E5)
+                                      : const Color(0xFF64BE43),
+
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      smoothRoute(
+                                        MilestoneContract(
+                                          isHourly: c["is_hourly"] == "1",
+                                          contractId:
+                                              c["contract_id"]?.toString() ??
+                                              "",
+                                          contractName:
+                                              c["contract_title"] ??
+                                              t(
+                                                'contract_details',
+                                                fallback: "Contract Details",
+                                              ), // ✅ ADD THIS
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              }),
+                              const SizedBox(height: 30),
+                              // Column(
+                              //   mainAxisSize: MainAxisSize.min,
+                              //   crossAxisAlignment: CrossAxisAlignment.start, // 👈 Align column children to left
+                              //   children: [
+                              //     const SizedBox(height: 25),
+                              //
+                              //     // Big Heading
+                              //     RichText(
+                              //       textAlign: TextAlign.left, // 👈 Align text inside RichText
+                              //       text: TextSpan(
+                              //         children: [
+                              //           TextSpan(
+                              //             text: 'Made With ',
+                              //             style: TextStyle(
+                              //               fontSize: 36,
+                              //               fontWeight: FontWeight.w800,
+                              //               color: Colors.grey.shade400,
+                              //               height: 1.2,
+                              //             ),
+                              //           ),
+                              //           const TextSpan(
+                              //             text: '❤️',
+                              //             style: TextStyle(fontSize: 30),
+                              //           ),
+                              //           TextSpan(
+                              //             text: '\nfrom Upwrkz.',
+                              //             style: TextStyle(
+                              //               fontSize: 36,
+                              //               fontWeight: FontWeight.w800,
+                              //               color: Colors.grey.shade400,
+                              //               height: 1.2,
+                              //             ),
+                              //           ),
+                              //         ],
+                              //       ),
+                              //     ),
+                              //
+                              //     const SizedBox(height: 8),
+                              //
+                              //     // App Version
+                              //     Text(
+                              //       'App Version v1.01',
+                              //       textAlign: TextAlign.left,
+                              //       style: TextStyle(
+                              //         fontSize: 14,
+                              //         color: Colors.grey.shade400,
+                              //         fontWeight: FontWeight.w600,
+                              //       ),
+                              //     ),
+                              //
+                              //     const SizedBox(height: 60),
+                              //   ],
+                              // )
+                            ],
+                          ],
+                        ),
+                      ),
               ),
             ),
           ),
@@ -453,7 +487,6 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       ),
     );
   }
-
 
   Widget _statItem(String title, String value, IconData icon, Color bgColor) {
     return Container(
@@ -514,12 +547,11 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     );
   }
 
-
   Widget _sectionTitle(
-      String title, {
-        bool showNew = false,
-        VoidCallback? onTap,
-      }) {
+    String title, {
+    bool showNew = false,
+    VoidCallback? onTap,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -643,15 +675,12 @@ class _EmployerDashboardState extends State<EmployerDashboard>
           ),
         ),
         onPressed: () {
-          Navigator.push(
-              context,
-              smoothRoute(const JobPostStepOne())
-          );
+          Navigator.push(context, smoothRoute(const JobPostStepOne()));
         },
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add, color: Colors.white, size: 20,),
+            Icon(Icons.add, color: Colors.white, size: 20),
             SizedBox(width: 8),
             Text(
               "Post a Job",
@@ -672,7 +701,10 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionTitle(
-          t('recent_applications', fallback: "Recent Applications (${proposals.length})"),
+          t(
+            'recent_applications',
+            fallback: "Recent Applications (${proposals.length})",
+          ),
         ),
         const SizedBox(height: 12),
 
@@ -706,17 +738,23 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     }
 
     // Get profile image URL
-    String profileImage = proposal["logo"] ?? "https://upwrkz.com/assets/default/images/default/thumb/default-member-logo.svg";
+    String profileImage =
+        proposal["logo"] ??
+        "https://upwrkz.com/assets/default/images/default/thumb/default-member-logo.svg";
 
     // Get member name
-    String memberName = proposal["member_name"] ?? t('unknown', fallback: "Unknown");
+    String memberName =
+        proposal["member_name"] ?? t('unknown', fallback: "Unknown");
 
     // Get member heading/role
-    String memberRole = proposal["member_heading"] ?? t('freelancer', fallback: "Freelancer");
-    if (memberRole.isEmpty) memberRole = t('freelancer', fallback: "Freelancer");
+    String memberRole =
+        proposal["member_heading"] ?? t('freelancer', fallback: "Freelancer");
+    if (memberRole.isEmpty)
+      memberRole = t('freelancer', fallback: "Freelancer");
 
     // Get project title
-    String projectTitle = proposal["project_title"] ?? t('project', fallback: "Project");
+    String projectTitle =
+        proposal["project_title"] ?? t('project', fallback: "Project");
 
     // Get bid amount/rate
     String bidAmount = "";
@@ -766,23 +804,19 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                 child: ClipOval(
                   child: (profileImage.isNotEmpty)
                       ? Image.network(
-                    profileImage,
-                    width: 44,
-                    height: 44,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Icon(
-                        Icons.person,
-                        size: 26,
-                        color: Colors.grey,
-                      );
-                    },
-                  )
-                      : const Icon(
-                    Icons.person,
-                    size: 26,
-                    color: Colors.grey,
-                  ),
+                          profileImage,
+                          width: 44,
+                          height: 44,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Icon(
+                              Icons.person,
+                              size: 26,
+                              color: Colors.grey,
+                            );
+                          },
+                        )
+                      : const Icon(Icons.person, size: 26, color: Colors.grey),
                 ),
               ),
 
@@ -793,19 +827,17 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                 children: [
                   /// ⭐ RATING (WITH LIGHT BG)
                   Container(
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF5F5F6), // light orange bg
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
-                          Icons.star,
-                          size: 14,
-                          color: Colors.orange,
-                        ),
+                        const Icon(Icons.star, size: 14, color: Colors.orange),
                         const SizedBox(width: 4),
                         Text(
                           "$rating ($reviewCount)",
@@ -833,7 +865,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                     ),
                   ),
                 ],
-              )
+              ),
             ],
           ),
 
@@ -858,10 +890,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
             memberRole,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.black54,
-            ),
+            style: const TextStyle(fontSize: 14, color: Colors.black54),
           ),
 
           /// PROJECT TITLE
@@ -895,10 +924,8 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
                 debugPrint("🟢 Bid ID: $bidId");
                 Navigator.push(
-                    context,
-                    smoothRoute(ApplicationDetailsScreen(
-                      bidId: bidId,
-                    ),)
+                  context,
+                  smoothRoute(ApplicationDetailsScreen(bidId: bidId)),
                 );
               },
               child: const Row(
@@ -926,10 +953,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       ),
     );
   }
-
-
 }
-
 
 class EmployerContractCard extends StatelessWidget {
   final String title;
@@ -980,7 +1004,6 @@ class EmployerContractCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             /// TITLE
             Row(
               children: [
@@ -1012,10 +1035,7 @@ class EmployerContractCard extends StatelessWidget {
                   date,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: Colors.black54,
-                  ),
+                  style: const TextStyle(fontSize: 15, color: Colors.black54),
                 ),
                 Text(
                   budget,
@@ -1028,7 +1048,6 @@ class EmployerContractCard extends StatelessWidget {
                 ),
               ],
             ),
-
           ],
         ),
       ),

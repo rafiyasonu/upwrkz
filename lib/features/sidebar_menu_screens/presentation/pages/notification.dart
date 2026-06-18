@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/core/localization/t.dart';
 
@@ -39,7 +40,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       loadMoreNotifications();
     }
   }
@@ -74,10 +76,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
       if (res != null && res["status"] == 1) {
         final list = res["response"]?["data"]?["list"] ?? [];
-        final totalPages = res["response"]?["data"]?["total_pages"] ??
-            res["response"]?["total_pages"] ?? 0;
-        final currentPageFromResponse = res["response"]?["data"]?["current_page"] ??
-            res["response"]?["current_page"] ?? pageToLoad;
+        final totalPages =
+            res["response"]?["data"]?["total_pages"] ??
+            res["response"]?["total_pages"] ??
+            0;
+        final currentPageFromResponse =
+            res["response"]?["data"]?["current_page"] ??
+            res["response"]?["current_page"] ??
+            pageToLoad;
 
         setState(() {
           if (page == null || page == 1) {
@@ -104,7 +110,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
         });
 
         // 🔔 update sidebar badge (only for unread count, not total)
-        final unreadCount = notifications.where((n) => n["read_status"] != "1").length;
+        final unreadCount = notifications
+            .where((n) => n["read_status"] != "1")
+            .length;
         notificationCount.value = unreadCount;
       } else {
         isLoading = false;
@@ -159,47 +167,118 @@ class _NotificationScreenState extends State<NotificationScreen> {
       body: RefreshIndicator(
         onRefresh: _refreshNotifications,
         child: isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(
+                child: CircularProgressIndicator(color: Colors.green),
+              )
             : notifications.isEmpty
-            ? Center(child: Text(t('no_notifications_available', fallback: "No notifications available")))
-            : ListView.separated(
-          controller: _scrollController,
-          itemCount: notifications.length + (hasMorePages ? 1 : 0),
-          separatorBuilder: (_, __) => _divider(),
-          itemBuilder: (context, index) {
-            // Show loading indicator at the bottom
-            if (index == notifications.length) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Center(
-                  child: isLoadingMore
-                      ? const SizedBox(
-                    height: 24,
-                    width: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                      : const SizedBox.shrink(),
+            ? Center(
+                child: Text(
+                  t(
+                    'no_notifications_available',
+                    fallback: "No notifications available",
+                  ),
                 ),
-              );
-            }
+              )
+            : ListView.separated(
+                controller: _scrollController,
+                itemCount: notifications.length + (hasMorePages ? 1 : 0),
+                separatorBuilder: (_, __) => _divider(),
+                itemBuilder: (context, index) {
+                  // Show loading indicator at the bottom
+                  if (index == notifications.length) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      child: Center(
+                        child: isLoadingMore
+                            ? const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  color: Colors.green,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    );
+                  }
 
-            final item = notifications[index];
+                  final item = notifications[index];
 
-            return _item(
-              initial: item["notification"] != null
-                  ? item["notification"][0].toUpperCase()
-                  : "?",
-              color: _avatarColor(index),
-              text: item["notification"] ?? "",
-              bold: "",
-              time: item["time_ago"] ?? "",
-              isRead: item["read_status"] == "1",
-              logo: item["logo"],
-            );
-          },
-        ),
+                  return _item(
+                    initial: _getInitials(item),
+                    color: _avatarColor(index),
+                    text: item["notification"] ?? "",
+                    senderName: _getSenderName(item),
+                    time: item["time_ago"] ?? "",
+                    isRead: item["read_status"] == "1",
+                    logo: item["logo"],
+                  );
+                },
+              ),
       ),
     );
+  }
+
+  String _getSenderName(dynamic item) {
+    if (item is! Map) return "";
+
+    var templateData = item["template_data"];
+    if (templateData is String && templateData.isNotEmpty) {
+      try {
+        templateData = jsonDecode(templateData);
+      } catch (e) {
+        debugPrint("Error parsing templateData JSON: $e");
+      }
+    }
+
+    if (templateData is Map) {
+      return templateData["SENDER_NAME"]?.toString() ?? "";
+    }
+    return "";
+  }
+
+  String _getInitials(dynamic item) {
+    if (item is! Map) return "?";
+
+    var templateData = item["template_data"];
+    if (templateData is String && templateData.isNotEmpty) {
+      try {
+        templateData = jsonDecode(templateData);
+      } catch (e) {
+        debugPrint("Error parsing templateData JSON: $e");
+      }
+    }
+
+    // 1. Try SENDER_NAME
+    if (templateData is Map) {
+      final senderName = templateData["SENDER_NAME"]?.toString() ?? "";
+      if (senderName.trim().isNotEmpty) {
+        final clean = senderName.trim().replaceAll(RegExp(r'\s+'), ' ');
+        final parts = clean.split(' ');
+        if (parts.length >= 2) {
+          final first = parts[0].isNotEmpty ? parts[0][0] : '';
+          final second = parts[1].isNotEmpty ? parts[1][0] : '';
+          return (first + second).toUpperCase();
+        } else if (clean.length >= 2) {
+          return clean.substring(0, 2).toUpperCase();
+        } else {
+          return clean.toUpperCase();
+        }
+      }
+    }
+
+    // 2. Fallback to notification text first 2 letters
+    final text = item["notification"]?.toString() ?? "";
+    if (text.trim().isNotEmpty) {
+      final clean = text.trim();
+      if (clean.length >= 2) {
+        return clean.substring(0, 2).toUpperCase();
+      }
+      return clean.toUpperCase();
+    }
+
+    return "?";
   }
 
   // ---------------------------------------------------
@@ -209,11 +288,24 @@ class _NotificationScreenState extends State<NotificationScreen> {
     required String initial,
     required Color color,
     required String text,
-    required String bold,
+    required String senderName,
     required String time,
     required bool isRead,
     String? logo,
   }) {
+    final bool hasLogo =
+        logo != null &&
+        logo.isNotEmpty &&
+        logo != "null" &&
+        logo.trim().toLowerCase() != "null" &&
+        logo.startsWith("http") &&
+        !logo.endsWith("/") &&
+        !logo.toLowerCase().contains("default") &&
+        !logo.toLowerCase().contains("no-image") &&
+        !logo.toLowerCase().contains("no_image") &&
+        !logo.toLowerCase().contains("placeholder") &&
+        !logo.toLowerCase().contains("noimage");
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       child: Row(
@@ -223,17 +315,16 @@ class _NotificationScreenState extends State<NotificationScreen> {
           CircleAvatar(
             radius: 20,
             backgroundColor: color,
-            backgroundImage: logo != null && logo.isNotEmpty
-                ? NetworkImage(logo)
-                : null,
-            child: logo == null
+            backgroundImage: hasLogo ? NetworkImage(logo) : null,
+            child: !hasLogo
                 ? Text(
-              initial,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            )
+                    initial,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black.withOpacity(0.75),
+                    ),
+                  )
                 : null,
           ),
 
@@ -241,15 +332,32 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
           // MESSAGE
           Expanded(
-            child: Text(
-              text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.4,
-                fontWeight: isRead ? FontWeight.w400 : FontWeight.w600,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (senderName.isNotEmpty) ...[
+                  Text(
+                    senderName,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                Text(
+                  text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: Colors.black87,
+                    fontWeight: isRead ? FontWeight.w400 : FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
 
