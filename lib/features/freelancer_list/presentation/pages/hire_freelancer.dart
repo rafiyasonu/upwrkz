@@ -322,13 +322,29 @@ class _HireFreelancerState extends State<HireFreelancer> {
           ),
         );
       } else {
-        _showError(
-          response?["message"]?.toString() ??
-              t(
-                'failed_to_submit_proposal',
-                fallback: "Failed to submit proposal",
-              ),
-        );
+        String errorMessage =
+            response?["message"]?.toString() ??
+            t(
+              'failed_to_submit_proposal',
+              fallback: "Failed to submit proposal",
+            );
+
+        if (response != null &&
+            response["response"] != null &&
+            response["response"]["errors"] != null &&
+            response["response"]["errors"] is List &&
+            (response["response"]["errors"] as List).isNotEmpty) {
+          final firstError = (response["response"]["errors"] as List).first;
+          if (firstError is Map && firstError["message"] != null) {
+            errorMessage = firstError["message"].toString();
+          }
+        }
+
+        if (errorMessage.toLowerCase().contains("insufficient")) {
+          errorMessage = t('insufficient_fund', fallback: "Insufficient fund");
+        }
+
+        _showError(errorMessage);
       }
     } catch (e) {
       setState(() {

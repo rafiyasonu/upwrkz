@@ -64,20 +64,21 @@ class _AllPostingState extends State<AllPosting> {
       final response = await _auth.callApi(
         method: "GET",
         api: "/project/myproject",
-        data: {
-          "page": page.toString(),
-        },
+        data: {"page": page.toString()},
         requireAuth: true,
       );
 
       if (response != null && response["status"] == 1) {
         final data = response["response"]["data"];
         final list = data["list"] as List;
-        final fetchedProjects = list.map((e) => AllPostingModel.fromJson(e)).toList();
+        final fetchedProjects = list
+            .map((e) => AllPostingModel.fromJson(e))
+            .toList();
 
         // Get pagination info from API response
         final totalPage = data["total_page"] ?? 1;
-        final apiCurrentPage = int.tryParse(data["current_page"].toString()) ?? 1;
+        final apiCurrentPage =
+            int.tryParse(data["current_page"].toString()) ?? 1;
 
         totalPages = totalPage;
         currentPage = apiCurrentPage;
@@ -120,20 +121,21 @@ class _AllPostingState extends State<AllPosting> {
       final response = await _auth.callApi(
         method: "GET",
         api: "/project/myproject",
-        data: {
-          "page": nextPage.toString(),
-        },
+        data: {"page": nextPage.toString()},
         requireAuth: true,
       );
 
       if (response != null && response["status"] == 1) {
         final data = response["response"]["data"];
         final list = data["list"] as List;
-        final newProjects = list.map((e) => AllPostingModel.fromJson(e)).toList(); // Changed: added .toList()
+        final newProjects = list
+            .map((e) => AllPostingModel.fromJson(e))
+            .toList(); // Changed: added .toList()
 
         // Get updated pagination info
         final totalPage = data["total_page"] ?? 1;
-        final apiCurrentPage = int.tryParse(data["current_page"].toString()) ?? nextPage;
+        final apiCurrentPage =
+            int.tryParse(data["current_page"].toString()) ?? nextPage;
 
         setState(() {
           projects.addAll(newProjects);
@@ -220,16 +222,34 @@ class _AllPostingState extends State<AllPosting> {
 
       if (difference.inDays > 365) {
         final years = (difference.inDays / 365).floor();
-        return t('posted_years_ago', fallback: "Posted about $years year${years > 1 ? 's' : ''} ago");
+        return t(
+          'posted_years_ago',
+          fallback: "Posted about $years year${years > 1 ? 's' : ''} ago",
+        );
       } else if (difference.inDays > 30) {
         final months = (difference.inDays / 30).floor();
-        return t('posted_months_ago', fallback: "Posted about $months month${months > 1 ? 's' : ''} ago");
+        return t(
+          'posted_months_ago',
+          fallback: "Posted about $months month${months > 1 ? 's' : ''} ago",
+        );
       } else if (difference.inDays > 0) {
-        return t('posted_days_ago', fallback: "Posted about ${difference.inDays} day${difference.inDays > 1 ? 's' : ''} ago");
+        return t(
+          'posted_days_ago',
+          fallback:
+              "Posted about ${difference.inDays} day${difference.inDays > 1 ? 's' : ''} ago",
+        );
       } else if (difference.inHours > 0) {
-        return t('posted_hours_ago', fallback: "Posted about ${difference.inHours} hour${difference.inHours > 1 ? 's' : ''} ago");
+        return t(
+          'posted_hours_ago',
+          fallback:
+              "Posted about ${difference.inHours} hour${difference.inHours > 1 ? 's' : ''} ago",
+        );
       } else if (difference.inMinutes > 0) {
-        return t('posted_minutes_ago', fallback: "Posted about ${difference.inMinutes} minute${difference.inMinutes > 1 ? 's' : ''} ago");
+        return t(
+          'posted_minutes_ago',
+          fallback:
+              "Posted about ${difference.inMinutes} minute${difference.inMinutes > 1 ? 's' : ''} ago",
+        );
       } else {
         return t('posted_just_now', fallback: "Posted just now");
       }
@@ -246,7 +266,7 @@ class _AllPostingState extends State<AllPosting> {
         Navigator.pushAndRemoveUntil(
           context,
           smoothRoute(const BaseNavScreen(initialIndex: 0)),
-              (route) => false,
+          (route) => false,
         );
         return false; // ❗ prevent default back
       },
@@ -265,7 +285,7 @@ class _AllPostingState extends State<AllPosting> {
                         Navigator.pushAndRemoveUntil(
                           context,
                           smoothRoute(const BaseNavScreen(initialIndex: 0)),
-                              (route) => false,
+                          (route) => false,
                         );
                       },
                       child: const Icon(
@@ -285,7 +305,6 @@ class _AllPostingState extends State<AllPosting> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-
                   ],
                 ),
               ),
@@ -294,33 +313,45 @@ class _AllPostingState extends State<AllPosting> {
                 child: RefreshIndicator(
                   onRefresh: _refreshProjects,
                   child: isLoading && projects.isEmpty
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const Center(
+                          child: CircularProgressIndicator(color: Colors.green),
+                        )
                       : projects.isEmpty
                       ? Center(
-                    child: Text(
-                      t('no_projects_found', fallback: "No projects found"),
-                      style: const TextStyle(fontSize: 16, color: Colors.grey),
-                    ),
-                  )
-                      : ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
-                    itemCount: projects.length + (hasMore ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index >= projects.length) {
-                        // Loading more indicator
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          child: Center(
-                            child: isLoadingMore
-                                ? const CircularProgressIndicator()
-                                : const SizedBox(),
+                          child: Text(
+                            t(
+                              'no_projects_found',
+                              fallback: "No projects found",
+                            ),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey,
+                            ),
                           ),
-                        );
-                      }
-                      return _projectCard(context, projects[index]);
-                    },
-                  ),
+                        )
+                      : ListView.builder(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
+                          itemCount: projects.length + (hasMore ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index >= projects.length) {
+                              // Loading more indicator
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 20,
+                                ),
+                                child: Center(
+                                  child: isLoadingMore
+                                      ? const CircularProgressIndicator(
+                                          color: Colors.green,
+                                        )
+                                      : const SizedBox(),
+                                ),
+                              );
+                            }
+                            return _projectCard(context, projects[index]);
+                          },
+                        ),
                 ),
               ),
             ],
@@ -364,9 +395,7 @@ class _AllPostingState extends State<AllPosting> {
         margin: const EdgeInsets.only(bottom: 12),
         elevation: 0.25,
         color: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: const EdgeInsets.all(15),
           child: Column(
@@ -393,13 +422,11 @@ class _AllPostingState extends State<AllPosting> {
               /// Posted Date with Time Ago Format
               Row(
                 children: [
-                  const Icon(Icons.schedule,
-                      size: 14, color: Colors.black54),
+                  const Icon(Icons.schedule, size: 14, color: Colors.black54),
                   const SizedBox(width: 4),
                   Text(
                     _getTimeAgo(project.postedDate),
-                    style: const TextStyle(
-                        fontSize: 12, color: Colors.black45),
+                    style: const TextStyle(fontSize: 12, color: Colors.black45),
                   ),
                 ],
               ),
@@ -414,7 +441,10 @@ class _AllPostingState extends State<AllPosting> {
                     children: [
                       _statItem(t('bids', fallback: "Bids"), project.bids),
                       const SizedBox(width: 30),
-                      _statItem(t('messages', fallback: "Messages"), project.messages),
+                      _statItem(
+                        t('messages', fallback: "Messages"),
+                        project.messages,
+                      ),
                       const SizedBox(width: 30),
                       _statItem(t('hired', fallback: "Hired"), project.hired),
                     ],
@@ -459,9 +489,7 @@ class _AllPostingState extends State<AllPosting> {
                   Navigator.pop(context);
                   Navigator.push(
                     context,
-                    smoothRoute(ProjectDetailsEmployer(
-                        projectId: project.id
-                    ),),
+                    smoothRoute(ProjectDetailsEmployer(projectId: project.id)),
                   );
                 },
               ),
@@ -473,15 +501,16 @@ class _AllPostingState extends State<AllPosting> {
                   Navigator.pop(context);
                   Navigator.push(
                     context,
-                    smoothRoute(ActivityFeedScreen(
-                      projectId: project.id,
-                      projectTitle: project.title,
-                    ),),
+                    smoothRoute(
+                      ActivityFeedScreen(
+                        projectId: project.id,
+                        projectTitle: project.title,
+                      ),
+                    ),
                   );
                 },
               ),
               if (project.hired == 0)
-
                 _sheetItem(
                   icon: Icons.edit,
                   title: t('edit_project', fallback: "Edit Project"),
@@ -489,9 +518,7 @@ class _AllPostingState extends State<AllPosting> {
                     Navigator.pop(context);
                     Navigator.push(
                       context,
-                      smoothRoute(EditProject(
-                        projectId: project.id,
-                      ),),
+                      smoothRoute(EditProject(projectId: project.id)),
                     );
                   },
                 ),
@@ -512,10 +539,7 @@ class _AllPostingState extends State<AllPosting> {
       leading: Icon(icon, color: AppColors.primary),
       title: Text(
         title,
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
       onTap: onTap,
     );
@@ -547,10 +571,7 @@ class _AllPostingState extends State<AllPosting> {
       children: [
         Text(
           value.toString(),
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         Text(
           label,

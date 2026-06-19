@@ -65,7 +65,7 @@ class ContractMilestoneDetails {
         (details['submission'] as List?)
             ?.map((item) => Submission.fromJson(item))
             .toList() ??
-            [];
+        [];
 
     return ContractMilestoneDetails(
       projectId: details['project_id']?.toString() ?? '',
@@ -175,7 +175,10 @@ class SubmissionLog {
 class MilestoneDetailsScreen extends StatefulWidget {
   final int contract_milestone_id;
 
-  const MilestoneDetailsScreen({super.key, required this.contract_milestone_id});
+  const MilestoneDetailsScreen({
+    super.key,
+    required this.contract_milestone_id,
+  });
 
   @override
   State<MilestoneDetailsScreen> createState() => _MilestoneDetailsScreenState();
@@ -240,7 +243,13 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           milestoneDetails!.submissions,
         );
       } else {
-        _showError(t('failed_to_load_details', fallback: "Failed to load milestone details: ${response['message']}"));
+        _showError(
+          t(
+            'failed_to_load_details',
+            fallback:
+                "Failed to load milestone details: ${response['message']}",
+          ),
+        );
       }
     } catch (e) {
       _showError(t('error_loading_data', fallback: "Error loading data: $e"));
@@ -264,9 +273,9 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
 
       final showActions =
           memberType == 'C' &&
-              isNewest &&
-              submission.canShowButtons &&
-              milestoneDetails!.canShowButtons;
+          isNewest &&
+          submission.canShowButtons &&
+          milestoneDetails!.canShowButtons;
 
       logs.add(
         SubmissionLog(
@@ -298,13 +307,25 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       );
 
       if (response["status"] == 1) {
-        _showSuccess(t('submission_accepted', fallback: "Submission accepted successfully!"));
+        _showSuccess(
+          t(
+            'submission_accepted',
+            fallback: "Submission accepted successfully!",
+          ),
+        );
         _loadMilestoneDetails();
       } else {
-        _showError(t('failed_to_accept', fallback: "Failed to accept submission: ${response['message']}"));
+        _showError(
+          t(
+            'failed_to_accept',
+            fallback: "Failed to accept submission: ${response['message']}",
+          ),
+        );
       }
     } catch (e) {
-      _showError(t('error_accepting', fallback: "Error accepting submission: $e"));
+      _showError(
+        t('error_accepting', fallback: "Error accepting submission: $e"),
+      );
     }
   }
 
@@ -322,19 +343,33 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         requireAuth: true,
       );
       if (response["status"] == 1) {
-        _showSuccess(t('submission_rejected', fallback: "Submission rejected successfully!"));
+        _showSuccess(
+          t(
+            'submission_rejected',
+            fallback: "Submission rejected successfully!",
+          ),
+        );
         _loadMilestoneDetails();
       } else {
-        _showError(t('failed_to_reject', fallback: "Failed to reject submission: ${response['message']}"));
+        _showError(
+          t(
+            'failed_to_reject',
+            fallback: "Failed to reject submission: ${response['message']}",
+          ),
+        );
       }
     } catch (e) {
-      _showError(t('error_rejecting', fallback: "Error rejecting submission: $e"));
+      _showError(
+        t('error_rejecting', fallback: "Error rejecting submission: $e"),
+      );
     }
   }
 
   Future<void> submitWork() async {
     if (_descController.text.isEmpty) {
-      _showError(t('enter_work_description', fallback: "Please enter work description"));
+      _showError(
+        t('enter_work_description', fallback: "Please enter work description"),
+      );
       return;
     }
 
@@ -350,7 +385,9 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         requireAuth: true,
       );
       if (response["status"] == 1) {
-        _showSuccess(t('work_submitted_success', fallback: "Work submitted successfully!"));
+        _showSuccess(
+          t('work_submitted_success', fallback: "Work submitted successfully!"),
+        );
         _descController.clear();
         setState(() {
           uploadedFiles.clear();
@@ -358,10 +395,17 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         _loadMilestoneDetails();
         Navigator.pop(context);
       } else {
-        _showError(t('failed_to_submit_work', fallback: "Failed to submit work: ${response['message']}"));
+        _showError(
+          t(
+            'failed_to_submit_work',
+            fallback: "Failed to submit work: ${response['message']}",
+          ),
+        );
       }
     } catch (e) {
-      _showError(t('error_submitting_work', fallback: "Error submitting work: $e"));
+      _showError(
+        t('error_submitting_work', fallback: "Error submitting work: $e"),
+      );
     }
   }
 
@@ -380,7 +424,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           final uploadedFileData = {
             "file_name": uploadResponse["file_name"]?.toString() ?? "",
             "original_name":
-            uploadResponse["original_name"]?.toString() ??
+                uploadResponse["original_name"]?.toString() ??
                 file.path.split('/').last,
             "is_new": "1",
           };
@@ -390,15 +434,30 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           });
 
           _showSuccess(
-            t('file_uploaded', fallback: "File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}"),
+            t(
+              'file_uploaded',
+              fallback:
+                  "File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}",
+            ),
           );
           return true;
         } else {
-          _showError(t('invalid_upload_response', fallback: "Invalid upload response format"));
+          _showError(
+            t(
+              'invalid_upload_response',
+              fallback: "Invalid upload response format",
+            ),
+          );
           return false;
         }
       } else {
-        _showError(t('upload_failed', fallback: "Upload failed: ${response?["message"] ?? "Unknown error"}"));
+        _showError(
+          t(
+            'upload_failed',
+            fallback:
+                "Upload failed: ${response?["message"] ?? "Unknown error"}",
+          ),
+        );
         return false;
       }
     } catch (e) {
@@ -442,7 +501,12 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       });
 
       if (successCount > 0) {
-        _showSuccess(t('files_uploaded_success', fallback: "$successCount file(s) uploaded successfully!"));
+        _showSuccess(
+          t(
+            'files_uploaded_success',
+            fallback: "$successCount file(s) uploaded successfully!",
+          ),
+        );
       }
     }
   }
@@ -458,7 +522,11 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           builder: (context) => AlertDialog(
             title: Text(t('remove_file', fallback: "Remove File?")),
             content: Text(
-              t('confirm_remove_file', fallback: "Are you sure you want to remove ${file["original_name"]} from this proposal?"),
+              t(
+                'confirm_remove_file',
+                fallback:
+                    "Are you sure you want to remove ${file["original_name"]} from this proposal?",
+              ),
             ),
             actions: [
               TextButton(
@@ -471,7 +539,12 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                     uploadedFiles.removeAt(index);
                   });
                   Navigator.pop(context);
-                  _showSuccess(t('file_removed_from_proposal', fallback: "File removed from proposal"));
+                  _showSuccess(
+                    t(
+                      'file_removed_from_proposal',
+                      fallback: "File removed from proposal",
+                    ),
+                  );
                 },
                 child: Text(
                   t('remove', fallback: "Remove"),
@@ -500,10 +573,17 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           webOnlyWindowName: '_blank',
         );
       } catch (e) {
-        _showError(t('cannot_open_file', fallback: 'Could not open the file. Please try again.'));
+        _showError(
+          t(
+            'cannot_open_file',
+            fallback: 'Could not open the file. Please try again.',
+          ),
+        );
       }
     } else {
-      _showError(t('invalid_url', fallback: 'Could not open the file. Invalid URL.'));
+      _showError(
+        t('invalid_url', fallback: 'Could not open the file. Invalid URL.'),
+      );
     }
   }
 
@@ -575,11 +655,21 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             style: const TextStyle(color: Colors.black87, fontSize: 16),
           ),
         ),
-        body: Center(child: Text(t('failed_to_load_milestone_details', fallback: 'Failed to load milestone details'))),
+        body: Center(
+          child: Text(
+            t(
+              'failed_to_load_milestone_details',
+              fallback: 'Failed to load milestone details',
+            ),
+          ),
+        ),
       );
     }
 
-    final canSubmitWork = memberType == 'F' && milestoneDetails!.canShowButtons && milestoneDetails!.isEscrowBool;
+    final canSubmitWork =
+        memberType == 'F' &&
+        milestoneDetails!.canShowButtons &&
+        milestoneDetails!.isEscrowBool;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F4F1),
@@ -593,22 +683,18 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-  milestoneDetails!.milestoneTitle.isNotEmpty
-      ? milestoneDetails!.milestoneTitle[0].toUpperCase() +
-          milestoneDetails!.milestoneTitle.substring(1)
-      : '',
-  style: const TextStyle(
-    fontSize: 22,
-    fontWeight: FontWeight.w600,
-  ),
-),
+          milestoneDetails!.milestoneTitle.isNotEmpty
+              ? milestoneDetails!.milestoneTitle[0].toUpperCase() +
+                    milestoneDetails!.milestoneTitle.substring(1)
+              : '',
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-         
             const SizedBox(height: 5),
             _detailsCard(),
             const SizedBox(height: 20),
@@ -623,22 +709,26 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       ),
       bottomNavigationBar: canSubmitWork
           ? Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF64BE43),
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
-            ),
-          ),
-          onPressed: _openSubmitSheet,
-          child: Text(
-            t('submit_work', fallback: "Submit Work"),
-            style: const TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.w600),
-          ),
-        ),
-      )
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF64BE43),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                onPressed: _openSubmitSheet,
+                child: Text(
+                  t('submit_work', fallback: "Submit Work"),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            )
           : null,
     );
   }
@@ -654,11 +744,17 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const Divider(height: 25),
-          Text("${t('contract', fallback: "Contract")}: ${milestoneDetails!.contractTitle}"),
+          Text(
+            "${t('contract', fallback: "Contract")}: ${milestoneDetails!.contractTitle}",
+          ),
           const SizedBox(height: 6),
-          Text("${t('milestone', fallback: "Milestone")}: ${milestoneDetails!.milestoneTitle}"),
+          Text(
+            "${t('milestone', fallback: "Milestone")}: ${milestoneDetails!.milestoneTitle}",
+          ),
           const SizedBox(height: 6),
-          Text("${t('due_date', fallback: "Due Date")}: ${_formatDate(milestoneDetails!.milestoneDueDate)}"),
+          Text(
+            "${t('due_date', fallback: "Due Date")}: ${_formatDate(milestoneDetails!.milestoneDueDate)}",
+          ),
           if (milestoneDetails!.approvedDate != null &&
               milestoneDetails!.approvedDate!.isNotEmpty) ...[
             const SizedBox(height: 6),
@@ -703,7 +799,11 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             if (memberType == 'F' && milestoneDetails!.canShowButtons) ...[
               const SizedBox(height: 16),
               Text(
-                t('submit_work_hint', fallback: "You can submit your work using the 'Submit Work' button below"),
+                t(
+                  'submit_work_hint',
+                  fallback:
+                      "You can submit your work using the 'Submit Work' button below",
+                ),
                 style: const TextStyle(color: Colors.grey, fontSize: 14),
               ),
             ],
@@ -748,7 +848,10 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      t('submission_rejected_label', fallback: "Submission got rejected"),
+                      t(
+                        'submission_rejected_label',
+                        fallback: "Submission got rejected",
+                      ),
                       style: const TextStyle(
                         color: Colors.red,
                         fontWeight: FontWeight.w600,
@@ -757,7 +860,9 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                     if (log.rejectReason != null &&
                         log.rejectReason!.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Text("${t('reason', fallback: "Reason")}: ${log.rejectReason}"),
+                      Text(
+                        "${t('reason', fallback: "Reason")}: ${log.rejectReason}",
+                      ),
                     ],
                     const SizedBox(height: 4),
                     Text(
@@ -793,7 +898,9 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             ),
             const SizedBox(width: 6),
             Text(
-              log.showActions ? t('pending_review', fallback: "Pending Review") : t('work_submitted', fallback: "Work Submitted"),
+              log.showActions
+                  ? t('pending_review', fallback: "Pending Review")
+                  : t('work_submitted', fallback: "Work Submitted"),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ],
@@ -884,7 +991,10 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         Expanded(
           child: OutlinedButton.icon(
             icon: const Icon(Icons.close, color: Colors.red),
-            label: Text(t('reject', fallback: "Reject"), style: const TextStyle(color: Colors.red)),
+            label: Text(
+              t('reject', fallback: "Reject"),
+              style: const TextStyle(color: Colors.red),
+            ),
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: Colors.red),
               shape: RoundedRectangleBorder(
@@ -921,22 +1031,108 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
   void _confirmAccept(String submissionId) {
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        title: Text(t('confirm_accept', fallback: "Confirm Accept")),
-        content: Text(t('accept_confirmation_message', fallback: "Are you sure you want to accept this submission?")),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(t('cancel', fallback: "Cancel")),
+      builder: (_) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.0),
+        ),
+        elevation: 8,
+        backgroundColor: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Icon Container
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFDCFCE7)),
+                ),
+                child: const Icon(
+                  Icons.check_circle_outline,
+                  color: AppColors.primary,
+                  size: 32,
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              // Title
+              Text(
+                t('confirm_accept', fallback: "Confirm Accept"),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              // Subtitle/Message
+              Text(
+                t(
+                  'accept_confirmation_message',
+                  fallback: "Are you sure you want to accept this submission?",
+                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textColor,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // Actions
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        side: BorderSide(color: Colors.grey.shade300),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        t('cancel', fallback: "Cancel"),
+                        style: const TextStyle(
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        acceptSubmission(submissionId);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        t('yes_accept', fallback: "Yes, Accept"),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              acceptSubmission(submissionId);
-            },
-            child: Text(t('yes_accept', fallback: "Yes, Accept")),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -969,7 +1165,10 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                 controller: _rejectReasonController,
                 maxLines: 3,
                 decoration: InputDecoration(
-                  hintText: t('reason_for_rejection', fallback: "Reason for rejection"),
+                  hintText: t(
+                    'reason_for_rejection',
+                    fallback: "Reason for rejection",
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -980,7 +1179,12 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                 title: t('submit_reason', fallback: "Submit Reason"),
                 onTap: () {
                   if (_rejectReasonController.text.isEmpty) {
-                    _showError(t('please_enter_reject_reason', fallback: "Please enter reject reason"));
+                    _showError(
+                      t(
+                        'please_enter_reject_reason',
+                        fallback: "Please enter reject reason",
+                      ),
+                    );
                     return;
                   }
                   rejectSubmission(submissionId, _rejectReasonController.text);
@@ -1032,7 +1236,10 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                 controller: _descController,
                 maxLines: 3,
                 decoration: InputDecoration(
-                  hintText: t('describe_your_work', fallback: "Describe your work"),
+                  hintText: t(
+                    'describe_your_work',
+                    fallback: "Describe your work",
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -1073,19 +1280,26 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         child: isUploading
             ? const Center(child: CircularProgressIndicator())
             : Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.cloud_upload, color: Colors.green, size: 32),
-              const SizedBox(height: 8),
-              Text(
-                t('drag_drop_or_click', fallback: "Drag & Drop file here\nor click to select"),
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.grey),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.cloud_upload,
+                      color: Colors.green,
+                      size: 32,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      t(
+                        'drag_drop_or_click',
+                        fallback: "Drag & Drop file here\nor click to select",
+                      ),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1134,7 +1348,10 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                   "${t('contractor_id', fallback: "Contractor ID")}: ${milestoneDetails!.contractorId}",
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                Text(t('contractor', fallback: "Contractor"), style: const TextStyle(color: Colors.grey)),
+                Text(
+                  t('contractor', fallback: "Contractor"),
+                  style: const TextStyle(color: Colors.grey),
+                ),
               ],
             ),
           ),
