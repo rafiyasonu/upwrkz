@@ -269,7 +269,11 @@ class _WithdrawState extends State<Withdraw> {
                     ),
                     const SizedBox(height: 15),
                     if (isCheckingAuth)
-                      const Center(child: CircularProgressIndicator())
+                      const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      )
                     else if (!isCheckingAuth &&
                         !isLoading &&
                         withdrawAccounts.isEmpty)
@@ -302,7 +306,11 @@ class _WithdrawState extends State<Withdraw> {
                         ],
                       )
                     else if (isLoading)
-                      const Center(child: CircularProgressIndicator())
+                      const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      )
                     else
                       Column(
                         children: withdrawAccounts.map((account) {

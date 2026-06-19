@@ -556,7 +556,11 @@ class _TransactionState extends State<Transaction> {
                     if (isLoading)
                       const Padding(
                         padding: EdgeInsets.only(top: 20),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        ),
                       )
                     else if (transactions.isEmpty)
                       Padding(

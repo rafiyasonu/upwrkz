@@ -45,6 +45,7 @@ class _UploadProfileState extends State<UploadProfile> {
     if (file == null) return null;
     return File(file.path);
   }
+
   Future<File?> cropImage(File image) async {
     final cropped = await ImageCropper().cropImage(
       sourcePath: image.path,
@@ -67,10 +68,12 @@ class _UploadProfileState extends State<UploadProfile> {
     if (cropped == null) return null;
     return File(cropped.path);
   }
+
   Future<String> fileToBase64(File file) async {
     final bytes = await file.readAsBytes();
     return base64Encode(bytes);
   }
+
   Future<void> uploadProfilePhoto() async {
     if (pickedImage == null) return;
 
@@ -84,10 +87,7 @@ class _UploadProfileState extends State<UploadProfile> {
       final response = await auth.callApi(
         method: "POST",
         api: "/user/save_profile",
-        extraQuery: {
-          "originatesoft_lang": "en",
-          "for": "logo",
-        },
+        extraQuery: {"originatesoft_lang": "en", "for": "logo"},
         data: {
           "logo_data": croppedBase64, // ✅ FIXED
         },
@@ -96,12 +96,14 @@ class _UploadProfileState extends State<UploadProfile> {
       print("SAVE PROFILE RESPONSE => $response");
 
       if (response != null && response["status"] == 1) {
-        uploadedLogoUrl =
-        response["response"]["data"]["attachment"]["logo"];
+        uploadedLogoUrl = response["response"]["data"]["attachment"]["logo"];
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(t('profile_photo_uploaded', fallback: "Profile photo uploaded"),
-              style: const TextStyle(color: Colors.white)),
+          SnackBar(
+            content: Text(
+              t('profile_photo_uploaded', fallback: "Profile photo uploaded"),
+              style: const TextStyle(color: Colors.white),
+            ),
             backgroundColor: AppColors.primary,
           ),
         );
@@ -110,8 +112,11 @@ class _UploadProfileState extends State<UploadProfile> {
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('error_uploading_photo', fallback: "Error uploading photo"),
-            style: const TextStyle(color: Colors.white)),
+        SnackBar(
+          content: Text(
+            t('error_uploading_photo', fallback: "Error uploading photo"),
+            style: const TextStyle(color: Colors.white),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -119,6 +124,7 @@ class _UploadProfileState extends State<UploadProfile> {
 
     setState(() => isUploading = false);
   }
+
   Future<void> chooseAndUpload(ImageSource source) async {
     final file = await pickImage(source);
     if (file == null) return;
@@ -170,12 +176,14 @@ class _UploadProfileState extends State<UploadProfile> {
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
           child: Column(
             children: [
-
               /// TOP BAR
               Row(
                 children: [
                   Text(
-                    t('upload_profile_picture', fallback: "Upload Profile Picture"),
+                    t(
+                      'upload_profile_picture',
+                      fallback: "Upload Profile Picture",
+                    ),
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
@@ -190,11 +198,9 @@ class _UploadProfileState extends State<UploadProfile> {
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 child: Column(
                   children: [
-
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-
                         /// 01 CIRCLE
                         Container(
                           height: 28,
@@ -209,9 +215,9 @@ class _UploadProfileState extends State<UploadProfile> {
                               child: Text(
                                 "01",
                                 style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
                                 ),
                               ),
                             ),
@@ -223,9 +229,9 @@ class _UploadProfileState extends State<UploadProfile> {
                         const Text(
                           "/",
                           style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF4C9C2F)
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF4C9C2F),
                           ),
                         ),
 
@@ -248,9 +254,9 @@ class _UploadProfileState extends State<UploadProfile> {
                               child: Text(
                                 "06",
                                 style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF4C9C2F),
-                                    fontSize: 12
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF4C9C2F),
+                                  fontSize: 12,
                                 ),
                               ),
                             ),
@@ -268,7 +274,6 @@ class _UploadProfileState extends State<UploadProfile> {
                         height: 5,
                         child: Stack(
                           children: [
-
                             /// Background
                             Container(
                               width: double.infinity,
@@ -292,7 +297,7 @@ class _UploadProfileState extends State<UploadProfile> {
                           ],
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
@@ -308,49 +313,52 @@ class _UploadProfileState extends State<UploadProfile> {
                       Stack(
                         children: [
                           Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Color(0xFF64BE43), width: 2),
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Color(0xFF64BE43),
+                                width: 2,
                               ),
-                              child: CircleAvatar(
-                                radius: 50,
-                                backgroundColor: Colors.grey.shade300,
-                                child: ClipOval(
-                                  child: pickedImage != null
-                                  // 1️⃣ Show local image FIRST
-                                      ? Image.file(
-                                    pickedImage!,
-                                    width: 100,
-                                    height: 100,
-                                    fit: BoxFit.cover,
-                                  )
-
-                                  // 2️⃣ Show network image ONLY if not default svg
-                                      : (uploadedLogoUrl != null &&
-                                      !uploadedLogoUrl!.endsWith('default-organization-logo.svg'))
-                                      ? (uploadedLogoUrl!.endsWith('.svg')
-                                      ? SvgPicture.network(
-                                    uploadedLogoUrl!,
-                                    width: 100,
-                                    height: 100,
-                                    fit: BoxFit.cover,
-                                  )
-                                      : Image.network(
-                                    uploadedLogoUrl!,
-                                    width: 100,
-                                    height: 100,
-                                    fit: BoxFit.cover,
-                                  ))
-
-                                  // 3️⃣ Fallback icon
-                                      : const Icon(
-                                    Icons.person,
-                                    size: 55,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              )
+                            ),
+                            child: CircleAvatar(
+                              radius: 50,
+                              backgroundColor: Colors.grey.shade300,
+                              child: ClipOval(
+                                child: pickedImage != null
+                                    // 1️⃣ Show local image FIRST
+                                    ? Image.file(
+                                        pickedImage!,
+                                        width: 100,
+                                        height: 100,
+                                        fit: BoxFit.cover,
+                                      )
+                                    // 2️⃣ Show network image ONLY if not default svg
+                                    : (uploadedLogoUrl != null &&
+                                          !uploadedLogoUrl!.endsWith(
+                                            'default-organization-logo.svg',
+                                          ))
+                                    ? (uploadedLogoUrl!.endsWith('.svg')
+                                          ? SvgPicture.network(
+                                              uploadedLogoUrl!,
+                                              width: 100,
+                                              height: 100,
+                                              fit: BoxFit.cover,
+                                            )
+                                          : Image.network(
+                                              uploadedLogoUrl!,
+                                              width: 100,
+                                              height: 100,
+                                              fit: BoxFit.cover,
+                                            ))
+                                    // 3️⃣ Fallback icon
+                                    : const Icon(
+                                        Icons.person,
+                                        size: 55,
+                                        color: Colors.grey,
+                                      ),
+                              ),
+                            ),
                           ),
 
                           Positioned(
@@ -361,7 +369,11 @@ class _UploadProfileState extends State<UploadProfile> {
                               child: CircleAvatar(
                                 radius: 18,
                                 backgroundColor: Colors.white,
-                                child: const Icon(Icons.camera_alt, color: Color(0xFF64BE43), size: 20),
+                                child: const Icon(
+                                  Icons.camera_alt,
+                                  color: Color(0xFF64BE43),
+                                  size: 20,
+                                ),
                               ),
                             ),
                           ),
@@ -371,7 +383,10 @@ class _UploadProfileState extends State<UploadProfile> {
                       const SizedBox(height: 10),
 
                       Text(
-                        t('add_your_photo_optional', fallback: "Add your Photo (Optional)"),
+                        t(
+                          'add_your_photo_optional',
+                          fallback: "Add your Photo (Optional)",
+                        ),
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
@@ -381,12 +396,11 @@ class _UploadProfileState extends State<UploadProfile> {
                   ),
                 ),
               ),
-
             ],
           ),
         ),
       ),
-      bottomNavigationBar:  Padding(
+      bottomNavigationBar: Padding(
         padding: const EdgeInsetsGeometry.fromSTEB(15, 0, 15, 20),
         child: FullWidthButton(
           title: t('continue', fallback: "Continue"),
@@ -394,12 +408,14 @@ class _UploadProfileState extends State<UploadProfile> {
             // Always allow continuing, even without photo
             Navigator.push(
               context,
-              smoothRoute(About(
-                profileData: {
-                  "logo_url": uploadedLogoUrl,
-                  "logo_base64": croppedBase64,
-                },
-              ),),
+              smoothRoute(
+                About(
+                  profileData: {
+                    "logo_url": uploadedLogoUrl,
+                    "logo_base64": croppedBase64,
+                  },
+                ),
+              ),
             );
           },
         ),

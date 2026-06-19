@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/textfields/pill_dropdown_field.dart';
 
@@ -1446,7 +1447,7 @@ class _SendProposalState extends State<SendProposal> {
                                   const SizedBox(
                                     width: 16,
                                     height: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(

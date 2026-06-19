@@ -1322,7 +1322,10 @@ class _EditProfileState extends State<EditProfile>
                   ? const SizedBox(
                       width: 0,
                       height: 0,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primary,
+                      ),
                     )
                   : const Icon(Icons.camera_alt, size: 15, color: Colors.white),
             ),
@@ -1340,8 +1343,12 @@ class _EditProfileState extends State<EditProfile>
         return SvgPicture.network(
           profileImageUrl!,
           fit: BoxFit.cover,
-          placeholderBuilder: (_) =>
-              const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          placeholderBuilder: (_) => const Center(
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.primary,
+            ),
+          ),
         );
       }
 

@@ -36,7 +36,7 @@ class _FreelancerListState extends State<FreelancerList> {
   String? selectedSortBy; // ✅ null means relevance
 
   final Map<String, String?> sortMap = {
-    t('relevance', fallback: "Relevance"): null,      // ✅ default behavior
+    t('relevance', fallback: "Relevance"): null, // ✅ default behavior
     t('rating', fallback: "Rating"): "rating",
     t('newest', fallback: "Newest"): "latest",
     t('oldest', fallback: "Oldest"): "old",
@@ -71,7 +71,6 @@ class _FreelancerListState extends State<FreelancerList> {
         sortBy: selectedSortBy,
         term: searchTerm,
       );
-
     });
   }
 
@@ -113,6 +112,7 @@ class _FreelancerListState extends State<FreelancerList> {
       setState(() => isLoading = false);
     }
   }
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -206,7 +206,7 @@ class _FreelancerListState extends State<FreelancerList> {
                           ),
                         ],
                       ),
-                    )
+                    ),
                   ],
                 ),
 
@@ -218,25 +218,21 @@ class _FreelancerListState extends State<FreelancerList> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(25),
-                      border: Border.all(
-                        color: Colors.grey.shade300,
-                        width: 1,
-                      ),
+                      border: Border.all(color: Colors.grey.shade300, width: 1),
                     ),
                     child: Row(
                       children: [
                         const SizedBox(width: 15),
-                        const Icon(
-                          Icons.search,
-                          color: Colors.grey,
-                          size: 20,
-                        ),
+                        const Icon(Icons.search, color: Colors.grey, size: 20),
                         const SizedBox(width: 8),
                         Expanded(
                           child: TextField(
                             controller: searchController,
                             decoration: InputDecoration(
-                              hintText: t('find_talent', fallback: "Find talent..."),
+                              hintText: t(
+                                'find_talent',
+                                fallback: "Find talent...",
+                              ),
                               hintStyle: const TextStyle(
                                 color: Colors.grey,
                                 fontSize: 15,
@@ -245,22 +241,26 @@ class _FreelancerListState extends State<FreelancerList> {
                               contentPadding: EdgeInsets.zero,
                             ),
                             onChanged: (value) {
-                              if (_debounce?.isActive ?? false) _debounce!.cancel();
+                              if (_debounce?.isActive ?? false)
+                                _debounce!.cancel();
 
-                              _debounce = Timer(const Duration(milliseconds: 500), () {
-                                setState(() {
-                                  searchTerm = value.trim();
-                                  isLoading = true;
-                                });
+                              _debounce = Timer(
+                                const Duration(milliseconds: 500),
+                                () {
+                                  setState(() {
+                                    searchTerm = value.trim();
+                                    isLoading = true;
+                                  });
 
-                                loadFreelancers(
-                                  skills: selectedSkills,
-                                  country: selectedCountry,
-                                  maxRate: selectedMaxRate,
-                                  sortBy: selectedSortBy,
-                                  term: searchTerm,
-                                );
-                              });
+                                  loadFreelancers(
+                                    skills: selectedSkills,
+                                    country: selectedCountry,
+                                    maxRate: selectedMaxRate,
+                                    sortBy: selectedSortBy,
+                                    term: searchTerm,
+                                  );
+                                },
+                              );
                             },
                           ),
                         ),
@@ -272,18 +272,31 @@ class _FreelancerListState extends State<FreelancerList> {
                 // ---------------- Freelancer LIST ----------------
                 Expanded(
                   child: isLoading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        )
                       : freelancers.isEmpty
-                      ? Center(child: Text(t('no_freelancers_found', fallback: "No freelancers found")))
+                      ? Center(
+                          child: Text(
+                            t(
+                              'no_freelancers_found',
+                              fallback: "No freelancers found",
+                            ),
+                          ),
+                        )
                       : ListView.builder(
-                    itemCount: freelancers.length,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 0),
-                        child: FreelancerCard(freelancer: freelancers[index]),
-                      );
-                    },
-                  ),
+                          itemCount: freelancers.length,
+                          itemBuilder: (context, index) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 0),
+                              child: FreelancerCard(
+                                freelancer: freelancers[index],
+                              ),
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
@@ -294,13 +307,10 @@ class _FreelancerListState extends State<FreelancerList> {
           height: 60,
           decoration: const BoxDecoration(
             color: Colors.white,
-            border: Border(
-              top: BorderSide(color: Colors.black12),
-            ),
+            border: Border(top: BorderSide(color: Colors.black12)),
           ),
           child: Row(
             children: [
-
               /// Sort
               Expanded(
                 child: InkWell(
@@ -310,17 +320,23 @@ class _FreelancerListState extends State<FreelancerList> {
                     final value = await showModalBottomSheet<String>(
                       context: context,
                       shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(22),
+                        ),
                       ),
                       builder: (context) {
                         return StatefulBuilder(
                           builder: (context, setModalState) {
                             return Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                              padding: const EdgeInsets.fromLTRB(
+                                20,
+                                10,
+                                20,
+                                20,
+                              ),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-
                                   /// drag handle
                                   Container(
                                     width: 40,
@@ -351,16 +367,29 @@ class _FreelancerListState extends State<FreelancerList> {
                                   /// Relevance
                                   Theme(
                                     data: Theme.of(context).copyWith(
-                                        unselectedWidgetColor: const Color(0xFF64BE43) // inactive radio color
+                                      unselectedWidgetColor: const Color(
+                                        0xFF64BE43,
+                                      ), // inactive radio color
                                     ),
                                     child: Column(
                                       children: [
                                         RadioListTile<String>(
-                                          value: t('relevance', fallback: "Relevance"),
+                                          value: t(
+                                            'relevance',
+                                            fallback: "Relevance",
+                                          ),
                                           groupValue: tempSort,
                                           activeColor: const Color(0xFF64BE43),
-                                          title: Text(t('relevance', fallback: "Relevance"),
-                                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                          title: Text(
+                                            t(
+                                              'relevance',
+                                              fallback: "Relevance",
+                                            ),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 14,
+                                            ),
+                                          ),
                                           onChanged: (v) {
                                             setModalState(() {
                                               tempSort = v!;
@@ -370,11 +399,19 @@ class _FreelancerListState extends State<FreelancerList> {
 
                                         /// Rating (ADD THIS MISSING OPTION)
                                         RadioListTile<String>(
-                                          value: t('rating', fallback: "Rating"),
+                                          value: t(
+                                            'rating',
+                                            fallback: "Rating",
+                                          ),
                                           groupValue: tempSort,
                                           activeColor: const Color(0xFF64BE43),
-                                          title: Text(t('rating', fallback: "Rating"),
-                                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                          title: Text(
+                                            t('rating', fallback: "Rating"),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 14,
+                                            ),
+                                          ),
                                           onChanged: (v) {
                                             setModalState(() {
                                               tempSort = v!;
@@ -384,11 +421,19 @@ class _FreelancerListState extends State<FreelancerList> {
 
                                         /// Newest
                                         RadioListTile<String>(
-                                          value: t('newest', fallback: "Newest"),
+                                          value: t(
+                                            'newest',
+                                            fallback: "Newest",
+                                          ),
                                           groupValue: tempSort,
                                           activeColor: const Color(0xFF64BE43),
-                                          title: Text(t('newest', fallback: "Newest"),
-                                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                          title: Text(
+                                            t('newest', fallback: "Newest"),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 14,
+                                            ),
+                                          ),
                                           onChanged: (v) {
                                             setModalState(() {
                                               tempSort = v!;
@@ -398,11 +443,19 @@ class _FreelancerListState extends State<FreelancerList> {
 
                                         /// Oldest
                                         RadioListTile<String>(
-                                          value: t('oldest', fallback: "Oldest"),
+                                          value: t(
+                                            'oldest',
+                                            fallback: "Oldest",
+                                          ),
                                           groupValue: tempSort,
                                           activeColor: const Color(0xFF64BE43),
-                                          title: Text(t('oldest', fallback: "Oldest"),
-                                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                          title: Text(
+                                            t('oldest', fallback: "Oldest"),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 14,
+                                            ),
+                                          ),
                                           onChanged: (v) {
                                             setModalState(() {
                                               tempSort = v!;
@@ -421,9 +474,13 @@ class _FreelancerListState extends State<FreelancerList> {
                                     height: 44,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF64BE43),
+                                        backgroundColor: const Color(
+                                          0xFF64BE43,
+                                        ),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(30),
+                                          borderRadius: BorderRadius.circular(
+                                            30,
+                                          ),
                                         ),
                                       ),
                                       onPressed: () {
@@ -454,7 +511,7 @@ class _FreelancerListState extends State<FreelancerList> {
                         if (value == t('relevance', fallback: "Relevance")) {
                           selectedSortBy = null;
                         } else if (value == t('rating', fallback: "Rating")) {
-                          selectedSortBy = "rating";  // ADD THIS
+                          selectedSortBy = "rating"; // ADD THIS
                         } else if (value == t('newest', fallback: "Newest")) {
                           selectedSortBy = "latest";
                         } else if (value == t('oldest', fallback: "Oldest")) {
@@ -478,7 +535,10 @@ class _FreelancerListState extends State<FreelancerList> {
                     children: [
                       const Icon(Icons.swap_vert, color: Colors.black54),
                       const SizedBox(width: 6),
-                      Text(t('sort_by', fallback: "Sort By"), style: const TextStyle(color: Colors.black87)),
+                      Text(
+                        t('sort_by', fallback: "Sort By"),
+                        style: const TextStyle(color: Colors.black87),
+                      ),
                     ],
                   ),
                 ),
@@ -495,7 +555,10 @@ class _FreelancerListState extends State<FreelancerList> {
                     children: [
                       const Icon(Icons.tune, color: Colors.black54),
                       const SizedBox(width: 6),
-                      Text(t('filter', fallback: "Filter"), style: const TextStyle(color: Colors.black87)),
+                      Text(
+                        t('filter', fallback: "Filter"),
+                        style: const TextStyle(color: Colors.black87),
+                      ),
                     ],
                   ),
                 ),

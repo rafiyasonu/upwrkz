@@ -304,7 +304,9 @@ class _InvoiceState extends State<Invoice> {
 
   Widget _buildTabContent() {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
     }
 
     if (filteredInvoices.isEmpty) {
@@ -336,7 +338,9 @@ class _InvoiceState extends State<Invoice> {
         if (isLoadingMore || tabLoadingMore[tabIndex]!)
           const Padding(
             padding: EdgeInsets.all(16.0),
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
           ),
 
         // Show "No more data" message

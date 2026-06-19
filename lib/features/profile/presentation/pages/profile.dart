@@ -72,7 +72,9 @@ class _PublicProfileState extends State<PublicProfile>
   }
 
   Future<void> fetchProfileDetails() async {
-    debugPrint("Fetching profile for memberId: ${widget.memberId}, profileId: ${widget.profileId}");
+    debugPrint(
+      "Fetching profile for memberId: ${widget.memberId}, profileId: ${widget.profileId}",
+    );
     final response = await authUser.callApi(
       method: "GET",
       api: "/user/details",
@@ -114,7 +116,7 @@ class _PublicProfileState extends State<PublicProfile>
 
         if (!isAvailable && until != null && until.toString().isNotEmpty) {
           availabilityText =
-          "${t('offline_till', fallback: "Offline till")} ${DateFormat('dd MMM yyyy').format(DateTime.parse(until))}";
+              "${t('offline_till', fallback: "Offline till")} ${DateFormat('dd MMM yyyy').format(DateTime.parse(until))}";
         } else {
           availabilityText = _mapAvailability(perWeek ?? "");
         }
@@ -164,7 +166,8 @@ class _PublicProfileState extends State<PublicProfile>
   }
 
   String _mapAvailability(String? value) {
-    if (value == null || value.isEmpty) return t('not_sure', fallback: "Not sure");
+    if (value == null || value.isEmpty)
+      return t('not_sure', fallback: "Not sure");
     switch (value.toLowerCase()) {
       case "fulltime":
         return t('more_than_30_hrs', fallback: "More than 30 hrs/week");
@@ -184,6 +187,7 @@ class _PublicProfileState extends State<PublicProfile>
     }
     return lang["language_name"] ?? t('unknown', fallback: "Unknown");
   }
+
   Widget _getSelectedTab() {
     switch (_tabController.index) {
       case 0:
@@ -198,6 +202,7 @@ class _PublicProfileState extends State<PublicProfile>
         return const SizedBox();
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context).size;
@@ -205,7 +210,9 @@ class _PublicProfileState extends State<PublicProfile>
     if (isLoading) {
       return Scaffold(
         backgroundColor: const Color(0xFFF6F4F1),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
       );
     }
 
@@ -360,13 +367,13 @@ class _PublicProfileState extends State<PublicProfile>
                             t('reviews_ratings', fallback: "Reviews & Ratings"),
                             onTap: reviews.length > 2
                                 ? () {
-                              Navigator.push(
-                                context,
-                                smoothRoute(Reviews(
-                                  memberId: widget.memberId,
-                                )),
-                              );
-                            }
+                                    Navigator.push(
+                                      context,
+                                      smoothRoute(
+                                        Reviews(memberId: widget.memberId),
+                                      ),
+                                    );
+                                  }
                                 : null,
                           ),
                         ),
@@ -380,7 +387,9 @@ class _PublicProfileState extends State<PublicProfile>
                                 // Top Rating Summary
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 14, vertical: 12),
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.transparent,
                                     borderRadius: BorderRadius.circular(12),
@@ -388,12 +397,15 @@ class _PublicProfileState extends State<PublicProfile>
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(Icons.star,
-                                          color: Colors.orange, size: 32),
+                                      const Icon(
+                                        Icons.star,
+                                        color: Colors.orange,
+                                        size: 32,
+                                      ),
                                       const SizedBox(width: 10),
                                       Column(
                                         crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
@@ -406,15 +418,21 @@ class _PublicProfileState extends State<PublicProfile>
                                               ),
                                               const SizedBox(width: 6),
                                               Text(
-                                                t('very_satisfied', fallback: "Very Satisfied"),
+                                                t(
+                                                  'very_satisfied',
+                                                  fallback: "Very Satisfied",
+                                                ),
                                                 style: const TextStyle(
                                                   fontSize: 13,
                                                   color: Colors.black54,
                                                 ),
                                               ),
                                               const SizedBox(width: 4),
-                                              const Icon(Icons.verified,
-                                                  color: Colors.orange, size: 16)
+                                              const Icon(
+                                                Icons.verified,
+                                                color: Colors.orange,
+                                                size: 16,
+                                              ),
                                             ],
                                           ),
                                           Text(
@@ -424,9 +442,9 @@ class _PublicProfileState extends State<PublicProfile>
                                               color: Colors.black54,
                                               fontWeight: FontWeight.w900,
                                             ),
-                                          )
+                                          ),
                                         ],
-                                      )
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -434,17 +452,19 @@ class _PublicProfileState extends State<PublicProfile>
                                 const SizedBox(height: 14),
 
                                 // Reviews List
-                                for (int i = 0;
-                                i < reviews.take(2).length;
-                                i++) ...[
+                                for (
+                                  int i = 0;
+                                  i < reviews.take(2).length;
+                                  i++
+                                ) ...[
                                   _reviewItem(
                                     reviews[i]["member_name"] ?? "",
                                     DateTime.parse(reviews[i]["review_date"]),
                                     double.tryParse(
-                                      reviews[i]["average_review"]
-                                          ?.toString() ??
-                                          "0",
-                                    )?.round() ??
+                                          reviews[i]["average_review"]
+                                                  ?.toString() ??
+                                              "0",
+                                        )?.round() ??
                                         0,
                                     reviews[i]["review_comments"] ?? "",
                                     avatar: reviews[i]["logo"],
@@ -520,9 +540,7 @@ class _PublicProfileState extends State<PublicProfile>
               shape: BoxShape.circle,
               color: Colors.white,
             ),
-            child: ClipOval(
-              child: _profileImageWidget(),
-            ),
+            child: ClipOval(child: _profileImageWidget()),
           ),
         ),
         // Online indicator (matching EditProfile's notification dot style)
@@ -552,15 +570,19 @@ class _PublicProfileState extends State<PublicProfile>
         return SvgPicture.network(
           profileImageUrl!,
           fit: BoxFit.cover,
-          placeholderBuilder: (_) =>
-          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          placeholderBuilder: (_) => const Center(
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.primary,
+            ),
+          ),
         );
       }
       return Image.network(
         profileImageUrl!,
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) =>
-        const Icon(Icons.person, size: 50, color: Colors.grey),
+            const Icon(Icons.person, size: 50, color: Colors.grey),
       );
     }
     return const Icon(Icons.person, size: 50, color: Colors.grey);
@@ -615,11 +637,7 @@ class _PublicProfileState extends State<PublicProfile>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.star,
-                    color: Colors.amber,
-                    size: 16,
-                  ),
+                  const Icon(Icons.star, color: Colors.amber, size: 16),
                   const SizedBox(width: 4),
                   Text(
                     "$avgRating ($noOfReviews ${t('reviews', fallback: "reviews")})",
@@ -678,10 +696,7 @@ class _PublicProfileState extends State<PublicProfile>
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10),
         ],
       ),
       child: Column(
@@ -820,18 +835,12 @@ class _PublicProfileState extends State<PublicProfile>
         const SizedBox(height: 6),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w900,
-          ),
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 1),
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Colors.black87,
-          ),
+          style: const TextStyle(fontSize: 12, color: Colors.black87),
         ),
       ],
     );
@@ -876,7 +885,12 @@ class _PublicProfileState extends State<PublicProfile>
             ),
             const SizedBox(height: 6),
             Text(
-              overview.isNotEmpty ? overview : t('no_description_available', fallback: "No description available"),
+              overview.isNotEmpty
+                  ? overview
+                  : t(
+                      'no_description_available',
+                      fallback: "No description available",
+                    ),
               style: const TextStyle(
                 color: Colors.black87,
                 fontSize: 13,
@@ -921,25 +935,37 @@ class _PublicProfileState extends State<PublicProfile>
           tabs: [
             Tab(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 5,
+                ),
                 child: Text(t('education', fallback: 'Education')),
               ),
             ),
             Tab(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 5,
+                ),
                 child: Text(t('skills', fallback: 'Skills')),
               ),
             ),
             Tab(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 5,
+                ),
                 child: Text(t('experience', fallback: 'Experience')),
               ),
             ),
             Tab(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 5,
+                ),
                 child: Text(t('language', fallback: 'Language')),
               ),
             ),
@@ -954,7 +980,9 @@ class _PublicProfileState extends State<PublicProfile>
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Center(
-          child: Text(t('no_education_added', fallback: 'No education added yet')),
+          child: Text(
+            t('no_education_added', fallback: 'No education added yet'),
+          ),
         ),
       );
     }
@@ -1118,7 +1146,9 @@ class _PublicProfileState extends State<PublicProfile>
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Center(
-          child: Text(t('no_experience_added', fallback: 'No experience added yet')),
+          child: Text(
+            t('no_experience_added', fallback: 'No experience added yet'),
+          ),
         ),
       );
     }
@@ -1146,7 +1176,11 @@ class _PublicProfileState extends State<PublicProfile>
                       color: Colors.blue,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.work, color: Colors.white, size: 20),
+                    child: const Icon(
+                      Icons.work,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   // Text Content
@@ -1184,7 +1218,8 @@ class _PublicProfileState extends State<PublicProfile>
                           Row(
                             children: [
                               if (exp["country_code_short"] != null &&
-                                  exp["country_code_short"].toString().length == 2)
+                                  exp["country_code_short"].toString().length ==
+                                      2)
                                 SizedBox(
                                   width: 18,
                                   height: 12,
@@ -1220,7 +1255,9 @@ class _PublicProfileState extends State<PublicProfile>
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Center(
-          child: Text(t('no_languages_added', fallback: 'No languages added yet')),
+          child: Text(
+            t('no_languages_added', fallback: 'No languages added yet'),
+          ),
         ),
       );
     }
@@ -1283,12 +1320,12 @@ class _PublicProfileState extends State<PublicProfile>
   }
 
   Widget _reviewItem(
-      String name,
-      DateTime datetime,
-      int rating,
-      String text, {
-        String? avatar,
-      }) {
+    String name,
+    DateTime datetime,
+    int rating,
+    String text, {
+    String? avatar,
+  }) {
     final dateStr = DateFormat('d MMM yyyy, hh:mm a').format(datetime);
 
     return Padding(
@@ -1339,7 +1376,7 @@ class _PublicProfileState extends State<PublicProfile>
                     Row(
                       children: List.generate(
                         5,
-                            (i) => Icon(
+                        (i) => Icon(
                           i < rating ? Icons.star : Icons.star_border,
                           size: 14,
                           color: Colors.orange,
@@ -1357,10 +1394,7 @@ class _PublicProfileState extends State<PublicProfile>
             text,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.black87,
-            ),
+            style: const TextStyle(fontSize: 13, color: Colors.black87),
           ),
         ],
       ),
@@ -1382,7 +1416,7 @@ class _PublicProfileState extends State<PublicProfile>
           image: imageUrl.isNotEmpty
               ? NetworkImage(imageUrl)
               : const AssetImage('assets/images/portfolio1.png')
-          as ImageProvider,
+                    as ImageProvider,
           fit: BoxFit.cover,
         ),
       ),
