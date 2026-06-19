@@ -31,8 +31,7 @@ class _OfferDetailsState extends State<OfferDetails> {
 
     if (currentUserId == offerDetails!.owner?.id) {
       return offerDetails!.contractor;
-    }
-    else if (currentUserId == offerDetails!.contractor?.id) {
+    } else if (currentUserId == offerDetails!.contractor?.id) {
       return offerDetails!.owner;
     }
     return null;
@@ -41,8 +40,7 @@ class _OfferDetailsState extends State<OfferDetails> {
   bool get canAcceptReject {
     if (offerDetails == null || currentUserId == null) return false;
 
-    return isPendingContract &&
-        currentUserId == offerDetails!.contractor?.id;
+    return isPendingContract && currentUserId == offerDetails!.contractor?.id;
   }
 
   @override
@@ -68,8 +66,9 @@ class _OfferDetailsState extends State<OfferDetails> {
   }
 
   Future<void> _loadOfferDetails() async {
-    final data = await OfferDetailsService()
-        .fetchOfferDetails(contractId: widget.offer.offerId);
+    final data = await OfferDetailsService().fetchOfferDetails(
+      contractId: widget.offer.offerId,
+    );
 
     setState(() {
       offerDetails = data;
@@ -80,19 +79,22 @@ class _OfferDetailsState extends State<OfferDetails> {
   Future<void> _openAttachment(String url) async {
     if (url.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('invalid_file_url', fallback: "Invalid file URL"))),
+        SnackBar(
+          content: Text(t('invalid_file_url', fallback: "Invalid file URL")),
+        ),
       );
       return;
     }
 
     final Uri uri = Uri.parse(url);
 
-    if (!await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    )) {
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('could_not_open_file', fallback: "Could not open file"))),
+        SnackBar(
+          content: Text(
+            t('could_not_open_file', fallback: "Could not open file"),
+          ),
+        ),
       );
     }
   }
@@ -103,9 +105,18 @@ class _OfferDetailsState extends State<OfferDetails> {
       backgroundColor: Color(0xFFF6F4F1),
       body: SafeArea(
         child: isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(
+                child: CircularProgressIndicator(color: Colors.green),
+              )
             : offerDetails == null
-            ? Center(child: Text(t('failed_to_load_offer_details', fallback: "Failed to load offer details")))
+            ? Center(
+                child: Text(
+                  t(
+                    'failed_to_load_offer_details',
+                    fallback: "Failed to load offer details",
+                  ),
+                ),
+              )
             : _buildContent(),
       ),
     );
@@ -157,8 +168,7 @@ class _OfferDetailsState extends State<OfferDetails> {
 
                   const SizedBox(height: 15),
 
-                  if (offerDetails!.milestones.isNotEmpty)
-                    _milestoneCard(),
+                  if (offerDetails!.milestones.isNotEmpty) _milestoneCard(),
 
                   const SizedBox(height: 15),
 
@@ -166,8 +176,7 @@ class _OfferDetailsState extends State<OfferDetails> {
 
                   const SizedBox(height: 15),
 
-                  if (offerDetails!.attachments.isNotEmpty)
-                    _attachmentsCard(),
+                  if (offerDetails!.attachments.isNotEmpty) _attachmentsCard(),
 
                   const SizedBox(height: 20),
                 ],
@@ -189,10 +198,7 @@ class _OfferDetailsState extends State<OfferDetails> {
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 10),
-          Text(
-            offerDetails!.contractDetails,
-            softWrap: true,
-          ),
+          Text(offerDetails!.contractDetails, softWrap: true),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -233,11 +239,15 @@ class _OfferDetailsState extends State<OfferDetails> {
                   const SizedBox(height: 4),
                   Container(
                     child: Text(
-                      offerDetails!.isHourly ? t('hourly', fallback: "Hourly") : t('fixed', fallback: "Fixed"),
+                      offerDetails!.isHourly
+                          ? t('hourly', fallback: "Hourly")
+                          : t('fixed', fallback: "Fixed"),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: offerDetails!.isHourly ? Colors.orange : Colors.green,
+                        color: offerDetails!.isHourly
+                            ? Colors.orange
+                            : Colors.green,
                       ),
                     ),
                   ),
@@ -282,8 +292,8 @@ class _OfferDetailsState extends State<OfferDetails> {
                     child: Text(
                       t('accept_offer', fallback: "Accept Offer"),
                       style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
                       ),
                     ),
                   ),
@@ -316,7 +326,9 @@ class _OfferDetailsState extends State<OfferDetails> {
           ),
           _termRow(
             t('allow_manual_hour', fallback: "Allow Manual Hour"),
-            offerDetails!.allowManualHour == 1 ? t('yes', fallback: "Yes") : t('no', fallback: "No"),
+            offerDetails!.allowManualHour == 1
+                ? t('yes', fallback: "Yes")
+                : t('no', fallback: "No"),
           ),
         ],
       ),
@@ -335,10 +347,7 @@ class _OfferDetailsState extends State<OfferDetails> {
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
-          Expanded(
-            flex: 3,
-            child: Text(value),
-          ),
+          Expanded(flex: 3, child: Text(value)),
         ],
       ),
     );
@@ -350,7 +359,11 @@ class _OfferDetailsState extends State<OfferDetails> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            t('milestones', fallback: "Milestones (${offerDetails!.milestones.length.toString().padLeft(2, '0')})"),
+            t(
+              'milestones',
+              fallback:
+                  "Milestones (${offerDetails!.milestones.length.toString().padLeft(2, '0')})",
+            ),
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -409,7 +422,9 @@ class _OfferDetailsState extends State<OfferDetails> {
 
   Widget _profileCard() {
     final user = otherUser;
-    final userType = currentUserId == offerDetails!.owner?.id ? t('freelancer', fallback: "Freelancer") : t('client', fallback: "Client");
+    final userType = currentUserId == offerDetails!.owner?.id
+        ? t('freelancer', fallback: "Freelancer")
+        : t('client', fallback: "Client");
 
     return _whiteCard(
       child: Column(
@@ -444,7 +459,10 @@ class _OfferDetailsState extends State<OfferDetails> {
                     const SizedBox(height: 4),
                     Text(
                       user?.heading ?? userType,
-                      style: const TextStyle(color: Colors.black54, fontSize: 14),
+                      style: const TextStyle(
+                        color: Colors.black54,
+                        fontSize: 14,
+                      ),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                     ),
@@ -500,7 +518,10 @@ class _OfferDetailsState extends State<OfferDetails> {
               child: SizedBox(
                 width: 20,
                 height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.green,
+                ),
               ),
             ),
           );
@@ -631,9 +652,22 @@ class _OfferDetailsState extends State<OfferDetails> {
       offerId: widget.offer.offerId,
     );
 
-    success
-        ? _showDialog(t('offer_accepted_success', fallback: "Offer accepted successfully 🎉"))
-        : _showError(t('failed_to_accept_offer', fallback: "Failed to accept offer"));
+    if (success) {
+      _showSuccessDialog(
+        title: t('success', fallback: "Success!"),
+        message: t(
+          'offer_accepted_success',
+          fallback: "Offer accepted successfully 🎉",
+        ),
+        icon: Icons.check_circle_outline_rounded,
+        primaryColor: AppColors.primary,
+        accentColor: const Color(0xFFE8F5E9),
+      );
+    } else {
+      _showError(
+        t('failed_to_accept_offer', fallback: "Failed to accept offer"),
+      );
+    }
   }
 
   Future<void> _handleRejectOffer() async {
@@ -641,26 +675,113 @@ class _OfferDetailsState extends State<OfferDetails> {
       offerId: widget.offer.offerId,
     );
 
-    success
-        ? _showDialog(t('offer_rejected_success', fallback: "Offer rejected successfully"))
-        : _showError(t('failed_to_reject_offer', fallback: "Failed to reject offer"));
+    if (success) {
+      _showSuccessDialog(
+        title: t('offer_rejected', fallback: "Offer Rejected"),
+        message: t(
+          'offer_rejected_success',
+          fallback: "Offer rejected successfully",
+        ),
+        icon: Icons.info_outline_rounded,
+        primaryColor: Colors.red,
+        accentColor: const Color(0xFFFFEBEE),
+      );
+    } else {
+      _showError(
+        t('failed_to_reject_offer', fallback: "Failed to reject offer"),
+      );
+    }
   }
 
-  void _showDialog(String message) {
+  void _showSuccessDialog({
+    required String title,
+    required String message,
+    required IconData icon,
+    required Color primaryColor,
+    required Color accentColor,
+  }) {
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        title: Text(t('success', fallback: "Success")),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context); // close dialog
-              Navigator.pop(context, true); // 👈 send result back
-            },
-            child: Text(t('ok', fallback: "OK")),
+      barrierDismissible: false,
+      builder: (_) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.rectangle,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 20.0,
+                offset: const Offset(0.0, 10.0),
+              ),
+            ],
           ),
-        ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: accentColor,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: primaryColor, size: 40),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.black87,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.black54,
+                  height: 1.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    elevation: 0,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context); // close dialog
+                    Navigator.pop(context, true); // send result back
+                  },
+                  child: Text(
+                    t('ok', fallback: "OK"),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
