@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
@@ -872,63 +873,101 @@ class _AddHourPageState extends State<AddHourPage> {
   }
 
   Widget _buildFilePicker() {
-    return GestureDetector(
-      onTap: pickFiles,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.grey.shade300, width: 2),
-        ),
-        child: Column(
-          children: [
-            Icon(Icons.cloud_upload, size: 30, color: Colors.grey.shade400),
-            const SizedBox(height: 6),
-            Text(
-              t('click_to_select_files', fallback: "Click to select files"),
-              style: const TextStyle(fontSize: 14, color: Colors.black54),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              t('max_files_info', fallback: "Max 10 files (Images, PDF, Docs)"),
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 4),
-          ],
+    return DottedBorder(
+      borderType: BorderType.RRect,
+      radius: const Radius.circular(12),
+      dashPattern: const [6, 4],
+      color: Colors.grey.shade400,
+      strokeWidth: 1.2,
+      child: GestureDetector(
+        onTap: pickFiles,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.cloud_upload_outlined,
+                color: Colors.green,
+                size: 32,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                t('click_to_select_files', fallback: "Click to select files"),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                t('max_files_info', fallback: "Max 10 files (Images, PDF, Docs)"),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildUploadedFileItem(Map<String, dynamic> file, int index) {
-    final fileName =
-        file["original_name"]?.toString() ??
+    final fileName = file["original_name"]?.toString() ??
         t('unknown_file', fallback: "Unknown file");
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          Icon(_getFileIcon(fileName), size: 20, color: Colors.blue),
-          const SizedBox(width: 10),
+          const Icon(
+            Icons.insert_drive_file_outlined,
+            color: Colors.green,
+            size: 24,
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               fileName,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+              ),
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14),
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.close, size: 16, color: Colors.red),
+            icon: const Icon(
+              Icons.close,
+              color: Colors.redAccent,
+              size: 20,
+            ),
             onPressed: () => _deleteUploadedFile(index),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
           ),
         ],
       ),

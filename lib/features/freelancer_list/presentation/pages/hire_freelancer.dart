@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -760,28 +761,51 @@ class _HireFreelancerState extends State<HireFreelancer> {
     return Column(
       children: List.generate(uploadedFiles.length, (index) {
         final file = uploadedFiles[index];
+        final fileName = file["original_name"]?.toString() ??
+            t('unknown_file', fallback: "Unknown file");
         return Container(
           margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.grey.shade200),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.02),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Row(
             children: [
-              const Icon(Icons.insert_drive_file, size: 20),
-              const SizedBox(width: 8),
+              const Icon(
+                Icons.insert_drive_file_outlined,
+                color: AppColors.primary,
+                size: 24,
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  file["original_name"]?.toString() ??
-                      t('unknown_file', fallback: "Unknown file"),
+                  fileName,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black87,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close, color: Colors.red),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.redAccent,
+                  size: 20,
+                ),
                 onPressed: () => _deleteUploadedFile(index),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
               ),
             ],
           ),
@@ -1218,30 +1242,65 @@ class _HireFreelancerState extends State<HireFreelancer> {
   }
 
   Widget _uploadBox() {
-    return Container(
-      height: 50,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primary, width: 1.2),
-      ),
-      child: Center(
-        child: Row(
+    return DottedBorder(
+      borderType: BorderType.RRect,
+      radius: const Radius.circular(12),
+      dashPattern: const [6, 4],
+      color: Colors.grey.shade400,
+      strokeWidth: 1.2,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.upload_file, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                isUploading
-                    ? t('uploading', fallback: "Uploading...")
-                    : t('upload_attachments', fallback: "Upload Attachments"),
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+            if (isUploading) ...[
+              const SizedBox(
+                height: 32,
+                width: 32,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.green,
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
-            ),
+              const SizedBox(height: 8),
+              Text(
+                t('uploading', fallback: "Uploading..."),
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ] else ...[
+              const Icon(
+                Icons.cloud_upload_outlined,
+                color: AppColors.primary,
+                size: 32,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                t('upload_attachments', fallback: "Upload Attachments"),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                t('click_to_select_files', fallback: "Click to select files"),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ],
         ),
       ),

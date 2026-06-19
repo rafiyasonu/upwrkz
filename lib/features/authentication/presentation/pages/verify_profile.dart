@@ -512,66 +512,56 @@ class _VerifyProfileState extends State<VerifyProfile> {
           _showErrorMessage(t('please_wait_uploading_file', fallback: "Please wait, file is still uploading"));
         }
       },
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       child: DottedBorder(
         borderType: BorderType.RRect,
-        radius: const Radius.circular(16),
-        dashPattern: const [4, 4],
-        color: isUploaded ? Colors.green : const Color(0xFFE0E0E0),
-        strokeWidth: 1,
+        radius: const Radius.circular(12),
+        dashPattern: const [6, 4],
+        color: isUploaded ? Colors.green : Colors.grey.shade300,
+        strokeWidth: 1.2,
         child: Container(
-          height: 60,
+          height: 65,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
-              /// ICON CIRCLE
+              /// ICON CIRCLE / LOADER
               if (isUploading)
                 const SizedBox(
-                  height: 35,
-                  width: 35,
+                  height: 32,
+                  width: 32,
                   child: CircularProgressIndicator(
-                    strokeWidth: 2,
+                    strokeWidth: 2.5,
                     color: Colors.green,
                   ),
                 )
               else if (isUploaded)
                 Container(
-                  height: 35,
-                  width: 35,
+                  height: 32,
+                  width: 32,
                   decoration: BoxDecoration(
-                    color: Colors.green.shade100,
+                    color: const Color(0xFFEFF6FF),
                     borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFDBEAFE)),
                   ),
-                  child: const Icon(Icons.check, color: Colors.green, size: 20),
+                  child: const Icon(Icons.check_circle_outline, color: Colors.green, size: 20),
                 )
               else
-                Image.asset(
-                  "assets/images/dwnld.png",
-                  height: 35,
-                  width: 35,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    debugPrint(
-                      "⚠️ Could not load asset image: assets/images/dwnld.png",
-                    );
-                    return Container(
-                      height: 35,
-                      width: 35,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.attach_file, size: 20),
-                    );
-                  },
+                Container(
+                  height: 32,
+                  width: 32,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3F4F6),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.cloud_upload_outlined, color: Colors.grey, size: 20),
                 ),
               const SizedBox(width: 12),
 
-              /// TEXT
+              /// TEXT info
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -583,11 +573,11 @@ class _VerifyProfileState extends State<VerifyProfile> {
                           : t('address_proof_document', fallback: "Address Proof Document"),
                       style: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF4A4A4A),
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 2),
                     Text(
                       isUploading
                           ? t('uploading', fallback: "Uploading...")
@@ -596,17 +586,19 @@ class _VerifyProfileState extends State<VerifyProfile> {
                         fontSize: 12,
                         color: isUploaded
                             ? Colors.green
-                            : const Color(0xFF9E9E9E),
+                            : Colors.grey.shade500,
                         fontWeight: isUploaded
                             ? FontWeight.w500
                             : FontWeight.normal,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
               if (isUploaded)
-                const Icon(Icons.cloud_done, color: Colors.green, size: 20),
+                const Icon(Icons.cloud_done_outlined, color: Colors.green, size: 22),
             ],
           ),
         ),
