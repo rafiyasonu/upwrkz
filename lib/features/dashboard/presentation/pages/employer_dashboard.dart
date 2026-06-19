@@ -6,6 +6,8 @@ import 'package:upwrkz/features/contract/presentation/pages/contract_screen.dart
 import 'package:upwrkz/features/dashboard/presentation/pages/application_details.dart';
 import 'package:upwrkz/features/freelancer_list/presentation/pages/freelancer_list.dart';
 import 'package:upwrkz/features/project_screens_employer/presentation/pages/all_contract.dart';
+import 'package:upwrkz/main.dart';
+import 'package:upwrkz/Utils/sidebar_state.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
@@ -25,7 +27,7 @@ class EmployerDashboard extends StatefulWidget {
 }
 
 class _EmployerDashboardState extends State<EmployerDashboard>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, RouteAware {
   int selectedIndex = 0;
   bool get isHourly => widget.isHourly ?? false;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -87,6 +89,37 @@ class _EmployerDashboardState extends State<EmployerDashboard>
   @override
   void initState() {
     super.initState();
+    fetchDashboard();
+    dashboardRefreshNotifier.addListener(_onGlobalRefresh);
+  }
+
+  void _onGlobalRefresh() {
+    if (mounted) {
+      setState(() {
+        isLoading = true;
+      });
+      fetchDashboard();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
+  }
+
+  @override
+  void dispose() {
+    dashboardRefreshNotifier.removeListener(_onGlobalRefresh);
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    setState(() {
+      isLoading = true;
+    });
     fetchDashboard();
   }
 
@@ -172,11 +205,12 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
                     // NOTIFICATION ICON
                     GestureDetector(
-                      onTap: () {
-                        Navigator.push(
+                      onTap: () async {
+                        await Navigator.push(
                           context,
                           smoothRoute(NotificationScreen()),
                         );
+                        fetchDashboard();
                       },
                       child: Stack(
                         children: [
@@ -214,12 +248,13 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
                 // Search Bar
                 GestureDetector(
-                  onTap: () {
+                  onTap: () async {
                     // Navigate to Job List screen when tapped
-                    Navigator.push(
+                    await Navigator.push(
                       context,
                       smoothRoute(const FreelancerList()),
                     );
+                    fetchDashboard();
                   },
                   child: Container(
                     height: 46,
@@ -289,8 +324,9 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
                       // Add Money Button
                       GestureDetector(
-                        onTap: () {
-                          Navigator.push(context, smoothRoute(const AddFund()));
+                        onTap: () async {
+                          await Navigator.push(context, smoothRoute(const AddFund()));
+                          fetchDashboard();
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -365,11 +401,12 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                                   'recent_contracts',
                                   fallback: "Recent Contracts",
                                 ),
-                                onTap: () {
-                                  Navigator.push(
+                                onTap: () async {
+                                  await Navigator.push(
                                     context,
                                     smoothRoute(AllContract()),
                                   );
+                                  fetchDashboard();
                                 },
                               ),
 
@@ -401,8 +438,8 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                                       ? const Color(0xFF02A9E5)
                                       : const Color(0xFF64BE43),
 
-                                  onTap: () {
-                                    Navigator.push(
+                                  onTap: () async {
+                                    await Navigator.push(
                                       context,
                                       smoothRoute(
                                         MilestoneContract(
@@ -419,6 +456,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                                         ),
                                       ),
                                     );
+                                    fetchDashboard();
                                   },
                                 );
                               }),
@@ -674,8 +712,9 @@ class _EmployerDashboardState extends State<EmployerDashboard>
             borderRadius: BorderRadius.circular(30),
           ),
         ),
-        onPressed: () {
-          Navigator.push(context, smoothRoute(const JobPostStepOne()));
+        onPressed: () async {
+          await Navigator.push(context, smoothRoute(const JobPostStepOne()));
+          fetchDashboard();
         },
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -919,14 +958,15 @@ class _EmployerDashboardState extends State<EmployerDashboard>
             alignment: Alignment.center,
             child: InkWell(
               borderRadius: BorderRadius.circular(30),
-              onTap: () {
+              onTap: () async {
                 String bidId = proposal["bid_id"]?.toString() ?? "";
 
                 debugPrint("🟢 Bid ID: $bidId");
-                Navigator.push(
+                await Navigator.push(
                   context,
                   smoothRoute(ApplicationDetailsScreen(bidId: bidId)),
                 );
+                fetchDashboard();
               },
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,

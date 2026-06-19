@@ -11,6 +11,7 @@ import '../../../job_list/data/models/job_model.dart';
 import '../../../job_list/presentation/pages/project_details.dart';
 import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 import '../../data/models/proposal_model.dart';
+import 'package:upwrkz/Utils/sidebar_state.dart';
 
 class ProposalsResponse {
   final List<ProposalModel> proposals;
@@ -101,6 +102,7 @@ class _MyProposalsState extends State<MyProposals>
   void dispose() {
     _scrollController.removeListener(_scrollListener);
     _scrollController.dispose();
+    dashboardRefreshNotifier.value++;
     super.dispose();
   }
 

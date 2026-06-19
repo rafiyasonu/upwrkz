@@ -11,6 +11,7 @@ import '../../data/models/offer_model.dart';
 import '../../services/my_offers_service.dart';
 import '../../services/offer_action_service.dart';
 import 'offer_details.dart';
+import 'package:upwrkz/Utils/sidebar_state.dart';
 
 class MyOffers extends StatefulWidget {
   const MyOffers({super.key});
@@ -25,7 +26,8 @@ class _MyOffersState extends State<MyOffers> {
   final RefreshController _refreshController = RefreshController();
 
   final MyOffersService _service = MyOffersService();
-  final OfferActionService _offerActionService = OfferActionService(); // ADD THIS
+  final OfferActionService _offerActionService =
+      OfferActionService(); // ADD THIS
 
   bool isLoading = true;
   bool isLoadMore = false;
@@ -47,6 +49,8 @@ class _MyOffersState extends State<MyOffers> {
   void dispose() {
     _scrollController.dispose();
     _refreshController.dispose();
+    debugPrint("🔄 MY_OFFERS DISPOSE CALLED: Incrementing dashboardRefreshNotifier. Current value: ${dashboardRefreshNotifier.value}");
+    dashboardRefreshNotifier.value++;
     super.dispose();
   }
 
@@ -97,7 +101,7 @@ class _MyOffersState extends State<MyOffers> {
   /// 🔹 Scroll listener
   void _onScroll() {
     if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 120 &&
+            _scrollController.position.maxScrollExtent - 120 &&
         !isLoadMore &&
         currentPage < totalPage) {
       _loadMoreOffers();
@@ -112,7 +116,7 @@ class _MyOffersState extends State<MyOffers> {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return const Center(
-          child: CircularProgressIndicator(),
+          child: CircularProgressIndicator(color: Colors.green),
         );
       },
     );
@@ -130,7 +134,12 @@ class _MyOffersState extends State<MyOffers> {
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t('offer_accepted_success', fallback: "Offer accepted successfully 🎉")),
+          content: Text(
+            t(
+              'offer_accepted_success',
+              fallback: "Offer accepted successfully 🎉",
+            ),
+          ),
           backgroundColor: Colors.green,
         ),
       );
@@ -141,7 +150,12 @@ class _MyOffersState extends State<MyOffers> {
       // Show error message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t('offer_accept_failed', fallback: "Failed to accept offer. Please try again.")),
+          content: Text(
+            t(
+              'offer_accept_failed',
+              fallback: "Failed to accept offer. Please try again.",
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -156,7 +170,12 @@ class _MyOffersState extends State<MyOffers> {
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text(t('reject_offer', fallback: "Reject Offer")),
-          content: Text(t('confirm_reject_offer', fallback: "Are you sure you want to reject this offer?")),
+          content: Text(
+            t(
+              'confirm_reject_offer',
+              fallback: "Are you sure you want to reject this offer?",
+            ),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -164,9 +183,7 @@ class _MyOffersState extends State<MyOffers> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.red,
-              ),
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
               child: Text(t('reject', fallback: "Reject")),
             ),
           ],
@@ -182,7 +199,7 @@ class _MyOffersState extends State<MyOffers> {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return const Center(
-          child: CircularProgressIndicator(),
+          child: CircularProgressIndicator(color: Colors.green),
         );
       },
     );
@@ -200,7 +217,12 @@ class _MyOffersState extends State<MyOffers> {
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t('offer_rejected_success', fallback: "Offer rejected successfully")),
+          content: Text(
+            t(
+              'offer_rejected_success',
+              fallback: "Offer rejected successfully",
+            ),
+          ),
           backgroundColor: Colors.orange,
         ),
       );
@@ -211,7 +233,12 @@ class _MyOffersState extends State<MyOffers> {
       // Show error message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t('offer_reject_failed', fallback: "Failed to reject offer. Please try again.")),
+          content: Text(
+            t(
+              'offer_reject_failed',
+              fallback: "Failed to reject offer. Please try again.",
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -251,12 +278,13 @@ class _MyOffersState extends State<MyOffers> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 35, 15, 20   ),
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 35, 15, 20),
             child: Row(
               children: [
                 /// Back
                 GestureDetector(
                   onTap: () {
+                    dashboardRefreshNotifier.value++;
                     Navigator.pop(context);
                   },
                   child: const Icon(
@@ -314,16 +342,13 @@ class _MyOffersState extends State<MyOffers> {
                           decoration: BoxDecoration(
                             color: const Color(0xFF7ED321), // light green
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2,
-                            ),
+                            border: Border.all(color: Colors.white, width: 2),
                           ),
                         ),
                       ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -341,12 +366,13 @@ class _MyOffersState extends State<MyOffers> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     if (isLoading)
                       Container(
                         height: 300,
                         alignment: Alignment.center,
-                        child: const CircularProgressIndicator(),
+                        child: const CircularProgressIndicator(
+                          color: Colors.green,
+                        ),
                       )
                     else if (offers.isEmpty)
                       Container(
@@ -389,7 +415,8 @@ class _MyOffersState extends State<MyOffers> {
                             final statusUI = getStatusUI(item.status);
 
                             final DateTime parsedDate =
-                                DateTime.tryParse(item.contractDate) ?? DateTime.now();
+                                DateTime.tryParse(item.contractDate) ??
+                                DateTime.now();
 
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 2),
@@ -410,7 +437,9 @@ class _MyOffersState extends State<MyOffers> {
                                   contractAmount: item.isHourly
                                       ? "\$${item.contractAmount}/hr"
                                       : "\$${item.contractAmount}",
-                                  date: DateFormatter.formatDateTime(item.contractDate),
+                                  date: DateFormatter.formatDateTime(
+                                    item.contractDate,
+                                  ),
                                   status: statusUI["label"],
                                   statusBg: statusUI["bg"],
                                   statusColor: statusUI["color"],
@@ -431,7 +460,9 @@ class _MyOffersState extends State<MyOffers> {
                             Container(
                               padding: const EdgeInsets.symmetric(vertical: 20),
                               child: const Center(
-                                child: CircularProgressIndicator(),
+                                child: CircularProgressIndicator(
+                                  color: Colors.green,
+                                ),
                               ),
                             ),
 

@@ -8,3 +8,6 @@ ValueNotifier<int> notificationCount = ValueNotifier(0);
 
 /// ⭐ Review badge count
 ValueNotifier<int> reviewCount = ValueNotifier(0);
+
+/// 🔄 Notifier to trigger dashboard refresh
+final ValueNotifier<int> dashboardRefreshNotifier = ValueNotifier<int>(0);

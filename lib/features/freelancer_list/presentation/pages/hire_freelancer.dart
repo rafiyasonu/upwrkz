@@ -168,22 +168,33 @@ class _HireFreelancerState extends State<HireFreelancer> {
 
   Future<void> saveAndHire() async {
     if (contractTitleController.text.isEmpty) {
-      _showError(t('please_enter_contract_title', fallback: "Please enter contract title"));
+      _showError(
+        t(
+          'please_enter_contract_title',
+          fallback: "Please enter contract title",
+        ),
+      );
       return;
     }
 
     if (isHourly && hourlyRateController.text.isEmpty) {
-      _showError(t('please_enter_hourly_rate', fallback: "Please enter hourly rate"));
+      _showError(
+        t('please_enter_hourly_rate', fallback: "Please enter hourly rate"),
+      );
       return;
     }
 
     if (!isHourly && totalAmountController.text.isEmpty) {
-      _showError(t('please_enter_total_amount', fallback: "Please enter total amount"));
+      _showError(
+        t('please_enter_total_amount', fallback: "Please enter total amount"),
+      );
       return;
     }
 
     if (!isHourly && depositFull && selectedDueDate == null) {
-      _showError(t('please_select_due_date', fallback: "Please select a due date"));
+      _showError(
+        t('please_select_due_date', fallback: "Please select a due date"),
+      );
       return;
     }
 
@@ -191,27 +202,49 @@ class _HireFreelancerState extends State<HireFreelancer> {
       for (int i = 0; i < milestones.length; i++) {
         final milestone = milestones[i];
         if (milestone["desc"].text.isEmpty) {
-          _showError(t('please_enter_milestone_description', fallback: "Please enter description for milestone ${i + 1}"));
+          _showError(
+            t(
+              'please_enter_milestone_description',
+              fallback: "Please enter description for milestone ${i + 1}",
+            ),
+          );
           return;
         }
         if (milestone["date"] == null) {
-          _showError(t('please_select_milestone_due_date', fallback: "Please select due date for milestone ${i + 1}"));
+          _showError(
+            t(
+              'please_select_milestone_due_date',
+              fallback: "Please select due date for milestone ${i + 1}",
+            ),
+          );
           return;
         }
         if (milestone["amount"].text.isEmpty) {
-          _showError(t('please_enter_milestone_amount', fallback: "Please enter amount for milestone ${i + 1}"));
+          _showError(
+            t(
+              'please_enter_milestone_amount',
+              fallback: "Please enter amount for milestone ${i + 1}",
+            ),
+          );
           return;
         }
       }
     }
 
     if (descriptionController.text.isEmpty) {
-      _showError(t('please_enter_description', fallback: "Please enter description"));
+      _showError(
+        t('please_enter_description', fallback: "Please enter description"),
+      );
       return;
     }
 
     if (!agreed) {
-      _showError(t('please_agree_to_terms', fallback: "Please agree to terms and conditions"));
+      _showError(
+        t(
+          'please_agree_to_terms',
+          fallback: "Please agree to terms and conditions",
+        ),
+      );
       return;
     }
 
@@ -238,7 +271,9 @@ class _HireFreelancerState extends State<HireFreelancer> {
 
       if (depositFull) {
         if (selectedDueDate != null) {
-          hireData["milestone_due_date"] = DateFormat('yyyy-MM-dd').format(selectedDueDate!);
+          hireData["milestone_due_date"] = DateFormat(
+            'yyyy-MM-dd',
+          ).format(selectedDueDate!);
         }
       } else {
         final milestoneList = milestones.map((milestone) {
@@ -280,18 +315,31 @@ class _HireFreelancerState extends State<HireFreelancer> {
       if (response is Map<String, dynamic> && response["status"] == 1) {
         _showSuccessModal(
           t('hire_successful', fallback: "Hire Successful!"),
-          t('hire_success_message', fallback: "You have successfully hired the freelancer for this project."),
+          t(
+            'hire_success_message',
+            fallback:
+                "You have successfully hired the freelancer for this project.",
+          ),
         );
       } else {
         _showError(
-          response?["message"]?.toString() ?? t('failed_to_submit_proposal', fallback: "Failed to submit proposal"),
+          response?["message"]?.toString() ??
+              t(
+                'failed_to_submit_proposal',
+                fallback: "Failed to submit proposal",
+              ),
         );
       }
     } catch (e) {
       setState(() {
         isLoading = false;
       });
-      _showError(t('error_submitting_proposal', fallback: "Error submitting proposal: $e"));
+      _showError(
+        t(
+          'error_submitting_proposal',
+          fallback: "Error submitting proposal: $e",
+        ),
+      );
     }
   }
 
@@ -337,7 +385,9 @@ class _HireFreelancerState extends State<HireFreelancer> {
                       Expanded(
                         child: Text(
                           milestones[index]["date"] != null
-                              ? DateFormat('dd/MM/yyyy').format(milestones[index]["date"] as DateTime)
+                              ? DateFormat(
+                                  'dd/MM/yyyy',
+                                ).format(milestones[index]["date"] as DateTime)
                               : t('due_date', fallback: "Due date ▼"),
                           style: TextStyle(
                             color: milestones[index]["date"] != null
@@ -391,10 +441,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-          ),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8),
         ],
       ),
       child: Column(
@@ -441,7 +488,9 @@ class _HireFreelancerState extends State<HireFreelancer> {
   Future<bool> _uploadAttachment(File file) async {
     try {
       if (!await file.exists()) {
-        _showError(t('file_not_exist', fallback: "File does not exist: ${file.path}"));
+        _showError(
+          t('file_not_exist', fallback: "File does not exist: ${file.path}"),
+        );
         return false;
       }
 
@@ -449,7 +498,13 @@ class _HireFreelancerState extends State<HireFreelancer> {
       const maxSize = 10 * 1024 * 1024;
 
       if (fileSize > maxSize) {
-        _showError(t('file_size_exceeds', fallback: "File size exceeds limit (${(maxSize / 1024 / 1024).toStringAsFixed(0)}MB)"));
+        _showError(
+          t(
+            'file_size_exceeds',
+            fallback:
+                "File size exceeds limit (${(maxSize / 1024 / 1024).toStringAsFixed(0)}MB)",
+          ),
+        );
         return false;
       }
 
@@ -466,10 +521,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
         method: "CUSTOM_POST",
         api: "/upload_attachment",
         requireAuth: true,
-        data: {
-          "from": "bid",
-          "fileinput": file,
-        },
+        data: {"from": "bid", "fileinput": file},
       );
 
       print('upload file resp $response');
@@ -486,11 +538,22 @@ class _HireFreelancerState extends State<HireFreelancer> {
           }
           return true;
         } else {
-          _showError(t('invalid_upload_response', fallback: "Invalid upload response format"));
+          _showError(
+            t(
+              'invalid_upload_response',
+              fallback: "Invalid upload response format",
+            ),
+          );
           return false;
         }
       } else {
-        _showError(t('upload_failed', fallback: "Upload failed: ${response?["message"] ?? "Unknown error"}"));
+        _showError(
+          t(
+            'upload_failed',
+            fallback:
+                "Upload failed: ${response?["message"] ?? "Unknown error"}",
+          ),
+        );
         return false;
       }
     } catch (e) {
@@ -515,7 +578,9 @@ class _HireFreelancerState extends State<HireFreelancer> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.green,
-          content: Text(t('uploading_files_count', fallback: "Uploading file..")),
+          content: Text(
+            t('uploading_files_count', fallback: "Uploading file.."),
+          ),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -527,7 +592,12 @@ class _HireFreelancerState extends State<HireFreelancer> {
       if (files.length > 1 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(t('uploading_file_progress', fallback: "Uploading file ${i + 1} of $totalCount...")),
+            content: Text(
+              t(
+                'uploading_file_progress',
+                fallback: "Uploading file ${i + 1} of $totalCount...",
+              ),
+            ),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -545,12 +615,21 @@ class _HireFreelancerState extends State<HireFreelancer> {
 
     if (successCount > 0) {
       if (successCount == totalCount) {
-        _showSuccess(t('all_files_uploaded', fallback: "File uploaded successfully!"));
+        _showSuccess(
+          t('all_files_uploaded', fallback: "File uploaded successfully!"),
+        );
       } else {
-        _showSuccess(t('some_files_uploaded', fallback: "File uploaded successfully!"));
+        _showSuccess(
+          t('some_files_uploaded', fallback: "File uploaded successfully!"),
+        );
       }
     } else if (totalCount > 0) {
-      _showError(t('upload_files_failed', fallback: "Failed to upload files. Please try again."));
+      _showError(
+        t(
+          'upload_files_failed',
+          fallback: "Failed to upload files. Please try again.",
+        ),
+      );
     }
   }
 
@@ -565,7 +644,11 @@ class _HireFreelancerState extends State<HireFreelancer> {
           builder: (context) => AlertDialog(
             title: Text(t('remove_file', fallback: "Remove File?")),
             content: Text(
-              t('confirm_remove_file', fallback: "Are you sure you want to remove ${file["original_name"]} from this proposal?"),
+              t(
+                'confirm_remove_file',
+                fallback:
+                    "Are you sure you want to remove ${file["original_name"]} from this proposal?",
+              ),
             ),
             actions: [
               TextButton(
@@ -578,7 +661,12 @@ class _HireFreelancerState extends State<HireFreelancer> {
                     uploadedFiles.removeAt(index);
                   });
                   Navigator.pop(context);
-                  _showSuccess(t('file_removed_from_proposal', fallback: "File removed from proposal"));
+                  _showSuccess(
+                    t(
+                      'file_removed_from_proposal',
+                      fallback: "File removed from proposal",
+                    ),
+                  );
                 },
                 child: Text(
                   t('remove', fallback: "Remove"),
@@ -604,7 +692,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
     );
 
     if (result != null && result.files.isNotEmpty) {
-      final files = result.paths.where((path) => path != null).map((path) => File(path!)).toList();
+      final files = result.paths
+          .where((path) => path != null)
+          .map((path) => File(path!))
+          .toList();
 
       if (files.isNotEmpty) {
         setState(() {
@@ -622,7 +713,13 @@ class _HireFreelancerState extends State<HireFreelancer> {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(t('retry_uploads', fallback: "Retry Uploads")),
-          content: Text(t('retry_uploads_message', fallback: "You have ${attachments.length} file(s) that failed to upload. Retry upload?")),
+          content: Text(
+            t(
+              'retry_uploads_message',
+              fallback:
+                  "You have ${attachments.length} file(s) that failed to upload. Retry upload?",
+            ),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -661,7 +758,8 @@ class _HireFreelancerState extends State<HireFreelancer> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  file["original_name"]?.toString() ?? t('unknown_file', fallback: "Unknown file"),
+                  file["original_name"]?.toString() ??
+                      t('unknown_file', fallback: "Unknown file"),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -747,7 +845,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
                         const SizedBox(height: 15),
                         OnboardingTextField(
                           controller: weeklyLimitController,
-                          label: t('weekly_limit', fallback: "Weekly Limit (hours)"),
+                          label: t(
+                            'weekly_limit',
+                            fallback: "Weekly Limit (hours)",
+                          ),
                           keyboardType: TextInputType.number,
                         ),
                       ],
@@ -761,11 +862,15 @@ class _HireFreelancerState extends State<HireFreelancer> {
                 const SizedBox(height: 15),
                 PillDescriptionField(
                   controller: descriptionController,
-                  hintText: t('write_contract_description', fallback: "Write contract description here..."),
+                  hintText: t(
+                    'write_contract_description',
+                    fallback: "Write contract description here...",
+                  ),
                 ),
                 const SizedBox(height: 15),
 
-                if (isUploading) const LinearProgressIndicator(color: AppColors.primary),
+                if (isUploading)
+                  const LinearProgressIndicator(color: AppColors.primary),
 
                 GestureDetector(
                   onTap: isUploading ? null : _pickFiles,
@@ -778,7 +883,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
                     child: GestureDetector(
                       onTap: _retryFailedUploads,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Colors.orange),
@@ -789,8 +897,15 @@ class _HireFreelancerState extends State<HireFreelancer> {
                             Icon(Icons.refresh, color: Colors.orange, size: 16),
                             const SizedBox(width: 4),
                             Text(
-                              t('retry_uploads_count', fallback: "Retry ${attachments.length} failed upload(s)"),
-                              style: const TextStyle(color: Colors.orange, fontSize: 12),
+                              t(
+                                'retry_uploads_count',
+                                fallback:
+                                    "Retry ${attachments.length} failed upload(s)",
+                              ),
+                              style: const TextStyle(
+                                color: Colors.orange,
+                                fontSize: 12,
+                              ),
                             ),
                           ],
                         ),
@@ -816,7 +931,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
             Container(
               color: Colors.black.withValues(alpha: 0.3),
               child: const Center(
-                child: CircularProgressIndicator(),
+                child: CircularProgressIndicator(color: Colors.green),
               ),
             ),
         ],
@@ -844,7 +959,8 @@ class _HireFreelancerState extends State<HireFreelancer> {
             radius: 22,
             backgroundImage: widget.logo.isNotEmpty
                 ? NetworkImage(widget.logo)
-                : const AssetImage("assets/images/profileimg.png") as ImageProvider,
+                : const AssetImage("assets/images/profileimg.png")
+                      as ImageProvider,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -884,13 +1000,21 @@ class _HireFreelancerState extends State<HireFreelancer> {
   Widget _priceTypeToggle() {
     return Row(
       children: [
-        _toggleButton(t('hire_fixed_price', fallback: "Fixed Price"), !isHourly, () {
-          setState(() => isHourly = false);
-        }),
+        _toggleButton(
+          t('hire_fixed_price', fallback: "Fixed Price"),
+          !isHourly,
+          () {
+            setState(() => isHourly = false);
+          },
+        ),
         const SizedBox(width: 12),
-        _toggleButton(t('hire_hourly_price', fallback: "Hourly Price"), isHourly, () {
-          setState(() => isHourly = true);
-        }),
+        _toggleButton(
+          t('hire_hourly_price', fallback: "Hourly Price"),
+          isHourly,
+          () {
+            setState(() => isHourly = true);
+          },
+        ),
       ],
     );
   }
@@ -922,15 +1046,15 @@ class _HireFreelancerState extends State<HireFreelancer> {
                   ),
                   child: active
                       ? Center(
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  )
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        )
                       : null,
                 ),
                 const SizedBox(width: 8),
@@ -961,10 +1085,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-          ),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8),
         ],
       ),
       child: Column(
@@ -983,9 +1104,18 @@ class _HireFreelancerState extends State<HireFreelancer> {
           ),
           const SizedBox(height: 5),
 
-          _escrowOption(title: t('deposit_whole_project', fallback: "Deposit for the whole project"), value: true),
           _escrowOption(
-            title: t('deposit_lesser_amount', fallback: "Deposit a lesser amount for first milestone"),
+            title: t(
+              'deposit_whole_project',
+              fallback: "Deposit for the whole project",
+            ),
+            value: true,
+          ),
+          _escrowOption(
+            title: t(
+              'deposit_lesser_amount',
+              fallback: "Deposit a lesser amount for first milestone",
+            ),
             value: false,
           ),
 
@@ -1059,7 +1189,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
           const SizedBox(width: 4),
           Expanded(
             child: Text(
-              t('freelancer_profile_rate', fallback: "Freelancer's profile rate is \$25.00 /hr"),
+              t(
+                'freelancer_profile_rate',
+                fallback: "Freelancer's profile rate is \$25.00 /hr",
+              ),
               style: const TextStyle(fontSize: 13),
             ),
           ),
@@ -1083,7 +1216,9 @@ class _HireFreelancerState extends State<HireFreelancer> {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                isUploading ? t('uploading', fallback: "Uploading...") : t('upload_attachments', fallback: "Upload Attachments"),
+                isUploading
+                    ? t('uploading', fallback: "Uploading...")
+                    : t('upload_attachments', fallback: "Upload Attachments"),
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,
@@ -1117,7 +1252,10 @@ class _HireFreelancerState extends State<HireFreelancer> {
                 ),
                 TextSpan(text: t('including', fallback: ", including the ")),
                 TextSpan(
-                  text: t('user_agreement_privacy_policy', fallback: "User Agreement & Privacy Policy"),
+                  text: t(
+                    'user_agreement_privacy_policy',
+                    fallback: "User Agreement & Privacy Policy",
+                  ),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],

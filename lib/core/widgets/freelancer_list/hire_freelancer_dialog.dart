@@ -12,9 +12,13 @@ class HireFreelancerDialog extends StatefulWidget {
   final String memberHeading;
   final String logo;
 
-  const HireFreelancerDialog({super.key, required this.memberId, required this.memberName,
+  const HireFreelancerDialog({
+    super.key,
+    required this.memberId,
+    required this.memberName,
     required this.memberHeading,
-    required this.logo,});
+    required this.logo,
+  });
 
   @override
   State<HireFreelancerDialog> createState() => _HireFreelancerDialogState();
@@ -59,10 +63,7 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
     final response = await authUser.callApi(
       method: "GET",
       api: "/project/myproject",
-      extraQuery: {
-        "project_status": 2,
-        "page": currentPage,
-      },
+      extraQuery: {"project_status": 2, "page": currentPage},
     );
 
     if (response != null && response["status"] == 1) {
@@ -70,9 +71,7 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
       final list = data?["list"] as List<dynamic>?;
 
       if (list != null && list.isNotEmpty) {
-        projects.addAll(
-          list.map((e) => AllPostingModel.fromJson(e)).toList(),
-        );
+        projects.addAll(list.map((e) => AllPostingModel.fromJson(e)).toList());
       }
 
       totalPages = data?["total_page"] ?? 1;
@@ -99,10 +98,7 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
     final response = await authUser.callApi(
       method: "GET",
       api: "/project/myproject",
-      extraQuery: {
-        "project_status": 2,
-        "page": currentPage,
-      },
+      extraQuery: {"project_status": 2, "page": currentPage},
     );
 
     if (response != null && response["status"] == 1) {
@@ -129,7 +125,7 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
   /// SCROLL LISTENER FOR PAGINATION
   void _onScroll() {
     if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 100 &&
+            _scrollController.position.maxScrollExtent - 100 &&
         !isLoadingMore &&
         hasMorePages) {
       _loadNextPage();
@@ -152,15 +148,17 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
 
     final result = await Navigator.push(
       context,
-      smoothRoute(HireFreelancer(
-        projectId: selectedProject!.id,
-        projectTitle: selectedProject!.title,
-        bidId: widget.memberId,
-        memberId: widget.memberId,
-        memberName: widget.memberName,       // ✅ NEW
-        memberHeading: widget.memberHeading, // ✅ NEW
-        logo: widget.logo,
-      )),
+      smoothRoute(
+        HireFreelancer(
+          projectId: selectedProject!.id,
+          projectTitle: selectedProject!.title,
+          bidId: widget.memberId,
+          memberId: widget.memberId,
+          memberName: widget.memberName, // ✅ NEW
+          memberHeading: widget.memberHeading, // ✅ NEW
+          logo: widget.logo,
+        ),
+      ),
     );
 
     if (result != null) {
@@ -204,11 +202,7 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(
-                    Icons.close,
-                    color: Colors.white,
-                    size: 24,
-                  ),
+                  child: const Icon(Icons.close, color: Colors.white, size: 24),
                 ),
               ],
             ),
@@ -217,139 +211,142 @@ class _HireFreelancerDialogState extends State<HireFreelancerDialog> {
           // Content
           Expanded(
             child: isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(
+                    child: CircularProgressIndicator(color: Colors.green),
+                  )
                 : Column(
-              children: [
+                    children: [
+                      const Divider(height: 1),
 
-                const Divider(height: 1),
-
-                // Project List Title
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'All Projects',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF1F2937),
+                      // Project List Title
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'All Projects',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF1F2937),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ),
 
-                // Project List with Pagination
-                Expanded(
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: projects.length + (hasMorePages ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index == projects.length) {
-                        // Loading indicator at bottom
-                        return Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Center(
-                            child: isLoadingMore
-                                ? const SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                                : hasMorePages
-                                ? const Text(
-                              'Scroll to load more...',
-                              style: TextStyle(color: Colors.grey),
-                            )
-                                : const Text(
-                              'No more projects',
-                              style: TextStyle(color: Colors.grey),
-                            ),
-                          ),
-                        );
-                      }
+                      // Project List with Pagination
+                      Expanded(
+                        child: ListView.builder(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: projects.length + (hasMorePages ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index == projects.length) {
+                              // Loading indicator at bottom
+                              return Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Center(
+                                  child: isLoadingMore
+                                      ? const SizedBox(
+                                          height: 24,
+                                          width: 24,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.green,
+                                          ),
+                                        )
+                                      : hasMorePages
+                                      ? const Text(
+                                          'Scroll to load more...',
+                                          style: TextStyle(color: Colors.grey),
+                                        )
+                                      : const Text(
+                                          'No more projects',
+                                          style: TextStyle(color: Colors.grey),
+                                        ),
+                                ),
+                              );
+                            }
 
-                      final project = projects[index];
-                      final isSelected = selectedProject?.id == project.id;
+                            final project = projects[index];
+                            final isSelected =
+                                selectedProject?.id == project.id;
 
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            selectedProject = project;
-                          });
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.primary.withOpacity(0.1)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : Colors.grey.shade200,
-                              width: isSelected ? 1 : 1,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  project.title ?? '',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
+                            return GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  selectedProject = project;
+                                });
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(15),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.primary.withOpacity(0.1)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : Colors.grey.shade200,
+                                    width: isSelected ? 1 : 1,
                                   ),
                                 ),
-                              ),
-                              if (isSelected)
-                                const Icon(
-                                  Icons.check_circle,
-                                  color: AppColors.primary,
-                                  size: 24,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        project.title ?? '',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: isSelected
+                                              ? FontWeight.w600
+                                              : FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                    if (isSelected)
+                                      const Icon(
+                                        Icons.check_circle,
+                                        color: AppColors.primary,
+                                        size: 24,
+                                      ),
+                                  ],
                                 ),
-                            ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      // Process Button
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: _processHire,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Text(
+                              'Process',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ),
-                      );
-                    },
-                  ),
-                ),
-
-                // Process Button
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _processHire,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
                       ),
-                      child: const Text(
-                        'Process',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
         ],
       ),

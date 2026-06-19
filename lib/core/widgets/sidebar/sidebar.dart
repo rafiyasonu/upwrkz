@@ -253,13 +253,14 @@ class _SidebarState extends State<Sidebar> {
                             icon: Icons.message_outlined,
                             label: t('chats', fallback: 'Chats'),
                             isActive: activeMenu == "Message",
-                            onTap: () {
+                            onTap: () async {
                               activeSidebarItem.value = "Message";
                               Navigator.pop(context);
-                              Navigator.push(
+                              await Navigator.push(
                                 context,
                                 smoothRoute(const ChatListScreen()),
                               );
+                              dashboardRefreshNotifier.value++;
                             },
                           ),
                           Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
@@ -272,13 +273,14 @@ class _SidebarState extends State<Sidebar> {
                                 label: t('notifications', fallback: 'Notifications'),
                                 badgeCount: count > 0 ? count : null,
                                 isActive: activeMenu == "Notifications",
-                                onTap: () {
+                                onTap: () async {
                                   activeSidebarItem.value = "Notifications";
                                   Navigator.pop(context);
-                                  Navigator.push(
+                                  await Navigator.push(
                                     context,
                                     smoothRoute(const NotificationScreen()),
                                   );
+                                  dashboardRefreshNotifier.value++;
                                 },
                               );
                             },
@@ -289,23 +291,24 @@ class _SidebarState extends State<Sidebar> {
                             icon: Icons.favorite_border,
                             label: t('favorite', fallback: 'Favorite'),
                             isActive: activeMenu == "Favorite",
-                            onTap: () {
+                            onTap: () async {
                               activeSidebarItem.value = "Favorite";
                               Navigator.pop(context);
 
                               if (memberType == 'F') {
                                 // 👩‍💻 Freelancer → Favorite Jobs
-                                Navigator.push(
+                                await Navigator.push(
                                   context,
                                   smoothRoute(const FavoriteJobs()),
                                 );
                               } else {
                                 // 🏢 Employer → Favorite Freelancer
-                                Navigator.push(
+                                await Navigator.push(
                                   context,
                                   smoothRoute(const FavoriteFreelancer()),
                                 );
                               }
+                              dashboardRefreshNotifier.value++;
                             },
                           ),
                           Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
@@ -314,13 +317,14 @@ class _SidebarState extends State<Sidebar> {
                             icon: Icons.favorite_border,
                             label: t('resolutions', fallback: 'Resolutions'),
                             isActive: activeMenu == "Resolutions",
-                            onTap: () {
+                            onTap: () async {
                               activeSidebarItem.value = "Resolutions";
                               Navigator.pop(context);
-                              Navigator.push(
+                              await Navigator.push(
                                 context,
                                 smoothRoute(const DisputeList()),
                               );
+                              dashboardRefreshNotifier.value++;
                             },
                           ),
                           Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
@@ -333,13 +337,14 @@ class _SidebarState extends State<Sidebar> {
                                 label: t('reviews', fallback: 'Reviews'),
                                 badgeCount: count > 0 ? count : null,
                                 isActive: activeMenu == "Reviews",
-                                onTap: () {
+                                onTap: () async {
                                   activeSidebarItem.value = "Reviews";
                                   Navigator.pop(context);
-                                  Navigator.push(
+                                  await Navigator.push(
                                     context,
                                     smoothRoute(const Reviews()),
                                   );
+                                  dashboardRefreshNotifier.value++;
                                 },
                               );
                             },
@@ -363,10 +368,10 @@ class _SidebarState extends State<Sidebar> {
                                 "Withdraw",
                                 "Invoice",
                               ],
-                              onItemTap: (item) {
+                              onItemTap: (item) async {
                                 activeSidebarItem.value = item;
                                 Navigator.pop(context);
-                                Navigator.push(
+                                await Navigator.push(
                                   context,
                                   smoothRoute(
                                     {
@@ -377,6 +382,7 @@ class _SidebarState extends State<Sidebar> {
                                     }[item]!,
                                   ),
                                 );
+                                dashboardRefreshNotifier.value++;
                               },
                             ),
                           Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
@@ -399,10 +405,10 @@ class _SidebarState extends State<Sidebar> {
                                 "My Offers",
                                 "My Contracts",
                               ],
-                              onItemTap: (item) {
+                              onItemTap: (item) async {
                                 activeSidebarItem.value = item;
                                 Navigator.pop(context);
-                                Navigator.push(
+                                await Navigator.push(
                                   context,
                                   smoothRoute(
                                     {
@@ -412,6 +418,7 @@ class _SidebarState extends State<Sidebar> {
                                     }[item]!,
                                   ),
                                 );
+                                dashboardRefreshNotifier.value++;
                               },
                             )
                                 : SubmenuList(
@@ -422,10 +429,10 @@ class _SidebarState extends State<Sidebar> {
                                 "All Contracts",
                                 "Post a Job",
                               ],
-                              onItemTap: (item) {
+                              onItemTap: (item) async {
                                 activeSidebarItem.value = item;
                                 Navigator.pop(context);
-                                Navigator.push(
+                                await Navigator.push(
                                   context,
                                   smoothRoute(
                                     {
@@ -436,6 +443,7 @@ class _SidebarState extends State<Sidebar> {
                                     }[item]!,
                                   ),
                                 );
+                                dashboardRefreshNotifier.value++;
                               },
                             ),
                           Divider(height: 1, thickness: 0.4, color: Colors.grey.shade200,),
@@ -444,15 +452,16 @@ class _SidebarState extends State<Sidebar> {
                             icon: Icons.settings,
                             label: t('settings', fallback: 'Settings'),
                             isActive: activeMenu == "Settings",
-                            onTap: () {
+                            onTap: () async {
                               activeSidebarItem.value = "Settings";
                               Navigator.pop(context);
-                              Navigator.push(
+                              await Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => const Settings(),
                                 ),
                               );
+                              dashboardRefreshNotifier.value++;
                             },
                           ),
                           const SizedBox(height: 35),
@@ -561,18 +570,19 @@ class _SidebarState extends State<Sidebar> {
     }
 
     return InkWell(
-      onTap: () {
+      onTap: () async {
         if (memberType == "F") {
-          Navigator.push(
+          await Navigator.push(
             context,
             smoothRoute(const EditProfile()),
           );
         } else {
-          Navigator.push(
+          await Navigator.push(
             context,
             smoothRoute(const ProfileEmployer()),
           );
         }
+        dashboardRefreshNotifier.value++;
       },
       child: Container(
         padding: const EdgeInsets.all(12),

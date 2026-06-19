@@ -11,6 +11,7 @@ import '../../../sidebar_menu_screens/presentation/pages/notification.dart';
 
 import '../../data/models/contract_model.dart';
 import '../../services/my_contracts_service.dart';
+import 'package:upwrkz/Utils/sidebar_state.dart';
 
 class MyContracts extends StatefulWidget {
   final String? contractId;
@@ -49,6 +50,13 @@ class _MyContractsState extends State<MyContracts> {
         _loadContracts();
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    dashboardRefreshNotifier.value++;
+    super.dispose();
   }
 
 

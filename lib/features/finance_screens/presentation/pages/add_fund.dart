@@ -95,8 +95,6 @@ class _AddFundState extends State<AddFund> {
   //   }
   // }
 
-
-
   void _disconnectPusher() async {
     try {
       await _unsubscribeFromPaymentChannel();
@@ -196,12 +194,19 @@ class _AddFundState extends State<AddFund> {
   Future<String> _constructPaymentUrl(String method, String amount) async {
     // Validate amount
     if (amount.isEmpty || double.tryParse(amount) == null) {
-      throw Exception(t('enter_valid_amount', fallback: 'Please enter a valid amount'));
+      throw Exception(
+        t('enter_valid_amount', fallback: 'Please enter a valid amount'),
+      );
     }
 
     // Validate member ID
     if (_currentMemberId == null || _currentMemberId!.isEmpty) {
-      throw Exception(t('user_not_authenticated', fallback: 'User not authenticated. Please login again.'));
+      throw Exception(
+        t(
+          'user_not_authenticated',
+          fallback: 'User not authenticated. Please login again.',
+        ),
+      );
     }
 
     // Replace with your actual backend URL
@@ -211,7 +216,9 @@ class _AddFundState extends State<AddFund> {
   void _handleAddFunds() async {
     // Validation
     if (selectedMethod == null) {
-      _showErrorSnackbar(t('select_payment_method', fallback: 'Please select a payment method'));
+      _showErrorSnackbar(
+        t('select_payment_method', fallback: 'Please select a payment method'),
+      );
       return;
     }
 
@@ -222,7 +229,9 @@ class _AddFundState extends State<AddFund> {
 
     final amount = _amountController.text;
     if (double.tryParse(amount) == null || double.parse(amount) <= 0) {
-      _showErrorSnackbar(t('enter_valid_amount', fallback: 'Please enter a valid amount'));
+      _showErrorSnackbar(
+        t('enter_valid_amount', fallback: 'Please enter a valid amount'),
+      );
       return;
     }
 
@@ -240,11 +249,8 @@ class _AddFundState extends State<AddFund> {
       // Show bottom modal with WebView
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => PaymentWebViewScreen(url: url),
-        ),
+        MaterialPageRoute(builder: (_) => PaymentWebViewScreen(url: url)),
       );
-
     } catch (e) {
       print('Error processing payment: $e');
       _showErrorDialog(e.toString());
@@ -257,8 +263,6 @@ class _AddFundState extends State<AddFund> {
       }
     }
   }
-
-
 
   void _showPaymentWebViewModal(String url) {
     setState(() {
@@ -410,7 +414,10 @@ class _AddFundState extends State<AddFund> {
       _closeWebViewModal();
 
       // Show error dialog
-      String errorMessage = t('payment_failed', fallback: 'Payment failed. Please try again.');
+      String errorMessage = t(
+        'payment_failed',
+        fallback: 'Payment failed. Please try again.',
+      );
 
       if (eventData != null && eventData['message'] != null) {
         errorMessage = eventData['message'].toString();
@@ -437,20 +444,29 @@ class _AddFundState extends State<AddFund> {
   }
 
   void _showSuccessDialog(Map<String, dynamic>? eventData) {
-    String successMessage = t('funds_added_success', fallback: 'Funds added successfully to your wallet.');
+    String successMessage = t(
+      'funds_added_success',
+      fallback: 'Funds added successfully to your wallet.',
+    );
 
     if (eventData != null && eventData['message'] != null) {
       successMessage = eventData['message'].toString();
     } else if (eventData != null && eventData['amount'] != null) {
       final amount = eventData['amount'].toString();
-      successMessage = t('successfully_added_amount', fallback: 'Successfully added \$$amount to your wallet.');
+      successMessage = t(
+        'successfully_added_amount',
+        fallback: 'Successfully added \$$amount to your wallet.',
+      );
     }
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: Text(t('payment_successful', fallback: 'Payment Successful'), style: const TextStyle(color: Colors.green)),
+        title: Text(
+          t('payment_successful', fallback: 'Payment Successful'),
+          style: const TextStyle(color: Colors.green),
+        ),
         content: Text(successMessage),
         actions: [
           TextButton(
@@ -476,7 +492,10 @@ class _AddFundState extends State<AddFund> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(t('payment_failed', fallback: 'Payment Failed'), style: const TextStyle(color: Colors.red)),
+        title: Text(
+          t('payment_failed', fallback: 'Payment Failed'),
+          style: const TextStyle(color: Colors.red),
+        ),
         content: Text(message),
         actions: [
           TextButton(
@@ -527,13 +546,15 @@ class _AddFundState extends State<AddFund> {
 
                       /// Title
                       Text(
-                        t('add_fund_to_wallet', fallback: "Add fund to your wallet"),
+                        t(
+                          'add_fund_to_wallet',
+                          fallback: "Add fund to your wallet",
+                        ),
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-
                     ],
                   ),
                 ),
@@ -549,18 +570,20 @@ class _AddFundState extends State<AddFund> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Colors.grey.shade300),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 2,
+                        ),
                         child: Row(
                           children: [
-                            const Text(
-                              "\$",
-                              style: TextStyle(fontSize: 18),
-                            ),
+                            const Text("\$", style: TextStyle(fontSize: 18)),
                             const SizedBox(width: 8),
                             Expanded(
                               child: TextField(
                                 controller: _amountController,
-                                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                                keyboardType: TextInputType.numberWithOptions(
+                                  decimal: true,
+                                ),
                                 decoration: InputDecoration(
                                   hintText: t('amount_hint', fallback: "0.00"),
                                   border: InputBorder.none,
@@ -586,7 +609,10 @@ class _AddFundState extends State<AddFund> {
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            t('processing_fee_percentage', fallback: "2.9% + \$0.30"),
+                            t(
+                              'processing_fee_percentage',
+                              fallback: "2.9% + \$0.30",
+                            ),
                             style: const TextStyle(
                               color: Colors.black54,
                               fontWeight: FontWeight.w500,
@@ -601,20 +627,28 @@ class _AddFundState extends State<AddFund> {
                       // Payment options title
                       Text(
                         t('payment_options', fallback: "Payment options"),
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
 
                       const SizedBox(height: 10),
 
                       // Payment methods
-                      ..._paymentMethods.map((method) => _buildPaymentMethodCard(method)),
+                      ..._paymentMethods.map(
+                        (method) => _buildPaymentMethodCard(method),
+                      ),
                       const SizedBox(height: 35),
 
                       // Pay Now button
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: (selectedMethod == null || _amountController.text.isEmpty || _isLoading)
+                          onPressed:
+                              (selectedMethod == null ||
+                                  _amountController.text.isEmpty ||
+                                  _isLoading)
                               ? null
                               : _handleAddFunds,
                           style: ElevatedButton.styleFrom(
@@ -627,21 +661,26 @@ class _AddFundState extends State<AddFund> {
                           ),
                           child: _isLoading
                               ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                            ),
-                          )
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
                               : Text(
-                            t('open_payment_page', fallback: "Open Payment Page"),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                                  t(
+                                    'open_payment_page',
+                                    fallback: "Open Payment Page",
+                                  ),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                         ),
                       ),
                     ],
@@ -775,7 +814,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
           WebViewWidget(controller: controller),
 
           if (isLoading)
-            const Center(child: CircularProgressIndicator()),
+            const Center(child: CircularProgressIndicator(color: Colors.green)),
         ],
       ),
     );
