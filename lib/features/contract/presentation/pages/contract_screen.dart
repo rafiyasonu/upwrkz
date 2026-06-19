@@ -37,9 +37,9 @@ class MilestoneContract extends StatefulWidget {
     this.projectTitle,
     this.memberId,
     this.contractStatus,
-    this.memberName,      // ✅ Added
-    this.memberHeading,  // ✅ Added
-    this.logo,           // ✅ Added
+    this.memberName, // ✅ Added
+    this.memberHeading, // ✅ Added
+    this.logo, // ✅ Added
   });
 
   @override
@@ -64,9 +64,19 @@ class _MilestoneContractState extends State<MilestoneContract>
   // Define tabs based on contract type
   List<String> get tabs {
     if (isHourly) {
-      return [t('overview', fallback: "Overview"), t('work_logs', fallback: "Work Logs"), t('messages_files', fallback: "Messages & Files"), t('terms', fallback: "Terms"), t('invoice', fallback: "Invoice")];
+      return [
+        t('overview', fallback: "Overview"),
+        t('work_logs', fallback: "Work Logs"),
+        t('messages_files', fallback: "Messages & Files"),
+        t('terms', fallback: "Terms"),
+        t('invoice', fallback: "Invoice"),
+      ];
     } else {
-      return [t('milestone', fallback: "Milestone"), t('messages_files', fallback: "Messages & Files"), t('terms', fallback: "Terms")];
+      return [
+        t('milestone', fallback: "Milestone"),
+        t('messages_files', fallback: "Messages & Files"),
+        t('terms', fallback: "Terms"),
+      ];
     }
   }
 
@@ -122,7 +132,6 @@ class _MilestoneContractState extends State<MilestoneContract>
     }
   }
 
-
   @override
   void didUpdateWidget(covariant MilestoneContract oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -152,7 +161,12 @@ class _MilestoneContractState extends State<MilestoneContract>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(t('manual_hours_added_success', fallback: "Manual hours added successfully!")),
+            content: Text(
+              t(
+                'manual_hours_added_success',
+                fallback: "Manual hours added successfully!",
+              ),
+            ),
             backgroundColor: Colors.green,
             duration: const Duration(seconds: 2),
           ),
@@ -222,7 +236,9 @@ class _MilestoneContractState extends State<MilestoneContract>
 
                   // BOTTOM BUTTONS - Only show on Work Logs tab
                   if (isHourly && tabIndex == 1)
-                    if (memberType == 'F' && allowManualHour && widget.contractStatus == "1")
+                    if (memberType == 'F' &&
+                        allowManualHour &&
+                        widget.contractStatus == "1")
                       _buildFreelancerBottomButton()
                     else if (isOwner)
                       _buildBottomButtons(),
@@ -264,37 +280,200 @@ class _MilestoneContractState extends State<MilestoneContract>
 
   void _navigateToAddFund() {
     final TextEditingController amountController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: Text(t('add_fund', fallback: "Add Fund")),
-          content: TextField(
-            controller: amountController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(hintText: t('enter_amount', fallback: "Enter amount")),
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(t('cancel', fallback: "Cancel")),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () {
-                final amount = amountController.text.trim();
-                if (amount.isEmpty) return;
+          elevation: 8,
+          backgroundColor: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Icon & Header
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0FDF4),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFDCFCE7)),
+                        ),
+                        child: const Icon(
+                          Icons.account_balance_wallet_outlined,
+                          color: AppColors.buttonPrimary,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              t('add_fund', fallback: "Add Fund"),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              t(
+                                'add_fund_subtitle',
+                                fallback: "Deposit funds into contract escrow",
+                              ),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.subtitleColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
 
-                Navigator.pop(context);
-                _addFund(amount);
-              },
-              child: Text(t('ok', fallback: "OK")),
+                  // Text Field
+                  TextFormField(
+                    controller: amountController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return t(
+                          'enter_amount',
+                          fallback: "Please enter an amount",
+                        );
+                      }
+                      if (double.tryParse(value.trim()) == null ||
+                          double.parse(value.trim()) <= 0) {
+                        return t(
+                          'enter_valid_amount',
+                          fallback: "Please enter a valid amount",
+                        );
+                      }
+                      return null;
+                    },
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    decoration: InputDecoration(
+                      prefixIcon: const Padding(
+                        padding: EdgeInsets.only(left: 12, right: 6),
+                        child: Text(
+                          "\$",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black54,
+                          ),
+                        ),
+                      ),
+                      prefixIconConstraints: const BoxConstraints(
+                        minWidth: 0,
+                        minHeight: 0,
+                      ),
+                      hintText: "0.00",
+                      labelText: t('amount', fallback: "Amount"),
+                      labelStyle: const TextStyle(
+                        color: Colors.black54,
+                        fontSize: 13,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: Colors.grey.shade300),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: Colors.grey.shade300),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(
+                          color: AppColors.buttonPrimary,
+                          width: 2,
+                        ),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: AppColors.error),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Actions
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            side: BorderSide(color: Colors.grey.shade300),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: Text(
+                            t('cancel', fallback: "Cancel"),
+                            style: const TextStyle(
+                              color: Colors.black87,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            if (formKey.currentState?.validate() ?? false) {
+                              final amount = amountController.text.trim();
+                              Navigator.pop(context);
+                              _addFund(amount);
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.buttonPrimary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: Text(
+                            t('ok', fallback: "Add Fund"),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         );
       },
     );
@@ -306,10 +485,7 @@ class _MilestoneContractState extends State<MilestoneContract>
     final response = await auth.callApi(
       method: "POST",
       api: "/workroom/addfundtoescrow",
-      data: {
-        "cid": widget.contractId,
-        "amount": amount,
-      },
+      data: {"cid": widget.contractId, "amount": amount},
       requireAuth: true,
     );
 
@@ -318,14 +494,18 @@ class _MilestoneContractState extends State<MilestoneContract>
     if (response != null && response['status'] == 1) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t('fund_added_success', fallback: "Fund added successfully")),
+          content: Text(
+            t('fund_added_success', fallback: "Fund added successfully"),
+          ),
           backgroundColor: Colors.green,
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t('failed_to_add_fund', fallback: "Failed to add fund")),
+          content: Text(
+            t('failed_to_add_fund', fallback: "Failed to add fund"),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -403,7 +583,9 @@ class _MilestoneContractState extends State<MilestoneContract>
         elevation: 0,
       ),
       child: Row(
-        mainAxisAlignment: isFullWidth ? MainAxisAlignment.center : MainAxisAlignment.center,
+        mainAxisAlignment: isFullWidth
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.center,
         children: [
           Icon(icon, size: 18),
           const SizedBox(width: 6),

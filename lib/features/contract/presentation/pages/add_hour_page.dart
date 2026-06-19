@@ -82,10 +82,19 @@ class _AddHourPageState extends State<AddHourPage> {
       );
 
       if (result != null && result.files.isNotEmpty) {
-        final files = result.files.where((file) => file.path != null).map((file) => File(file.path!)).toList();
+        final files = result.files
+            .where((file) => file.path != null)
+            .map((file) => File(file.path!))
+            .toList();
 
         if (uploadedFiles.length + files.length > 10) {
-          _showError(t('max_files_limit', fallback: 'Maximum 10 files allowed. You already have ${uploadedFiles.length} files.'));
+          _showError(
+            t(
+              'max_files_limit',
+              fallback:
+                  'Maximum 10 files allowed. You already have ${uploadedFiles.length} files.',
+            ),
+          );
           return;
         }
 
@@ -102,10 +111,7 @@ class _AddHourPageState extends State<AddHourPage> {
         method: "CUSTOM_POST",
         api: "/upload_attachment",
         requireAuth: true,
-        data: {
-          "from": "bid",
-          "fileinput": file,
-        },
+        data: {"from": "bid", "fileinput": file},
       );
 
       if (response is Map<String, dynamic> && response["status"] == 1) {
@@ -114,7 +120,9 @@ class _AddHourPageState extends State<AddHourPage> {
         if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
           final uploadedFileData = {
             "file_name": uploadResponse["file_name"]?.toString() ?? "",
-            "original_name": uploadResponse["original_name"]?.toString() ?? file.path.split('/').last,
+            "original_name":
+                uploadResponse["original_name"]?.toString() ??
+                file.path.split('/').last,
             "is_new": "1",
           };
 
@@ -122,15 +130,31 @@ class _AddHourPageState extends State<AddHourPage> {
             uploadedFiles.add(uploadedFileData);
           });
 
-          _showSuccess(t('uploaded_file', fallback: "Uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}"));
+          _showSuccess(
+            t(
+              'uploaded_file',
+              fallback:
+                  "Uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}",
+            ),
+          );
           return true;
         } else {
-          _showError(t('invalid_upload_response', fallback: "Invalid upload response format"));
+          _showError(
+            t(
+              'invalid_upload_response',
+              fallback: "Invalid upload response format",
+            ),
+          );
           return false;
         }
       } else {
-        final errorMessage = response?["message"] ?? response?["response"]?["message"] ?? "Unknown error";
-        _showError(t('upload_failed', fallback: "Upload failed: $errorMessage"));
+        final errorMessage =
+            response?["message"] ??
+            response?["response"]?["message"] ??
+            "Unknown error";
+        _showError(
+          t('upload_failed', fallback: "Upload failed: $errorMessage"),
+        );
         return false;
       }
     } catch (e) {
@@ -163,11 +187,21 @@ class _AddHourPageState extends State<AddHourPage> {
     });
 
     if (successCount > 0) {
-      _showSuccess(t('files_uploaded_success', fallback: "$successCount file(s) uploaded successfully!"));
+      _showSuccess(
+        t(
+          'files_uploaded_success',
+          fallback: "$successCount file(s) uploaded successfully!",
+        ),
+      );
     }
 
     if (failedCount > 0) {
-      _showError(t('files_upload_failed', fallback: "$failedCount file(s) failed to upload"));
+      _showError(
+        t(
+          'files_upload_failed',
+          fallback: "$failedCount file(s) failed to upload",
+        ),
+      );
     }
   }
 
@@ -180,7 +214,12 @@ class _AddHourPageState extends State<AddHourPage> {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(t('remove_file', fallback: "Remove File?")),
-          content: Text(t('confirm_remove_file', fallback: "Are you sure you want to remove $fileName?")),
+          content: Text(
+            t(
+              'confirm_remove_file',
+              fallback: "Are you sure you want to remove $fileName?",
+            ),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -194,7 +233,10 @@ class _AddHourPageState extends State<AddHourPage> {
                 Navigator.pop(context);
                 _showSuccess(t('file_removed', fallback: "File removed"));
               },
-              child: Text(t('remove', fallback: "Remove"), style: const TextStyle(color: Colors.red)),
+              child: Text(
+                t('remove', fallback: "Remove"),
+                style: const TextStyle(color: Colors.red),
+              ),
             ),
           ],
         ),
@@ -275,24 +317,38 @@ class _AddHourPageState extends State<AddHourPage> {
         if (response["status"] == 1) {
           return {
             'status': 'success',
-            'message': response["response"]?["message"] ?? response["message"] ?? t('manual_hours_added', fallback: 'Manual hours added successfully!'),
+            'message':
+                response["response"]?["message"] ??
+                response["message"] ??
+                t(
+                  'manual_hours_added',
+                  fallback: 'Manual hours added successfully!',
+                ),
             'data': response["response"]?["data"] ?? response["data"] ?? {},
           };
         } else {
           return {
             'status': 'error',
-            'message': response["response"]?["message"] ?? response["message"] ?? t('failed_to_add_hours', fallback: 'Failed to add manual hours'),
+            'message':
+                response["response"]?["message"] ??
+                response["message"] ??
+                t(
+                  'failed_to_add_hours',
+                  fallback: 'Failed to add manual hours',
+                ),
             'data': response["response"]?["data"] ?? response["data"] ?? {},
           };
         }
       } else {
         return {
           'status': 'error',
-          'message': t('invalid_response_format', fallback: 'Invalid response format'),
+          'message': t(
+            'invalid_response_format',
+            fallback: 'Invalid response format',
+          ),
           'data': {},
         };
       }
-
     } catch (e) {
       return {
         'status': 'error',
@@ -311,22 +367,36 @@ class _AddHourPageState extends State<AddHourPage> {
     final minutes = int.tryParse(_minutesController.text) ?? 0;
 
     if (hours == 0 && minutes == 0) {
-      _showError(t('enter_duration', fallback: 'Please enter duration (hours or minutes)'));
+      _showError(
+        t(
+          'enter_duration',
+          fallback: 'Please enter duration (hours or minutes)',
+        ),
+      );
       return;
     }
 
     if (_startDate == null || _endDate == null) {
-      _showError(t('select_dates', fallback: 'Please select both start and end dates'));
+      _showError(
+        t('select_dates', fallback: 'Please select both start and end dates'),
+      );
       return;
     }
 
     if (_endDate!.isBefore(_startDate!)) {
-      _showError(t('end_date_before_start', fallback: 'End date cannot be before start date'));
+      _showError(
+        t(
+          'end_date_before_start',
+          fallback: 'End date cannot be before start date',
+        ),
+      );
       return;
     }
 
     if (minutes < 0 || minutes > 59) {
-      _showError(t('minutes_range', fallback: 'Minutes must be between 0 and 59'));
+      _showError(
+        t('minutes_range', fallback: 'Minutes must be between 0 and 59'),
+      );
       return;
     }
 
@@ -347,7 +417,13 @@ class _AddHourPageState extends State<AddHourPage> {
       final response = await _submitManualHoursWithFiles();
 
       if (response['status'] == 'success') {
-        _showSuccess(response['message'] ?? t('manual_hours_added', fallback: 'Manual hours added successfully!'));
+        _showSuccess(
+          response['message'] ??
+              t(
+                'manual_hours_added',
+                fallback: 'Manual hours added successfully!',
+              ),
+        );
 
         // Wait a bit before navigating to show success message
         await Future.delayed(const Duration(milliseconds: 1500));
@@ -356,7 +432,10 @@ class _AddHourPageState extends State<AddHourPage> {
           Navigator.pop(context, true);
         }
       } else {
-        _showError(response['message'] ?? t('failed_to_add_hours', fallback: 'Failed to add manual hours'));
+        _showError(
+          response['message'] ??
+              t('failed_to_add_hours', fallback: 'Failed to add manual hours'),
+        );
       }
     } catch (e) {
       _showError(t('error', fallback: 'Error: $e'));
@@ -402,180 +481,231 @@ class _AddHourPageState extends State<AddHourPage> {
       ),
       body: SafeArea(
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : SingleChildScrollView(
-          padding: const EdgeInsets.all(15),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Start Date Section
-                _buildDateField(
-                  label: t('start_date', fallback: "Start Date:"),
-                  date: _startDate,
-                  onTap: _pickStartDate,
-                ),
-                const SizedBox(height: 16),
+            ? const Center(
+                child: CircularProgressIndicator(color: Colors.green),
+              )
+            : Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(15),
+                      child: Form(
+                        key: _formKey,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Start Date Section
+                            _buildDateField(
+                              label: t('start_date', fallback: "Start Date:"),
+                              date: _startDate,
+                              onTap: _pickStartDate,
+                            ),
+                            const SizedBox(height: 16),
 
-                // Title Field
-                _buildTextField(
-                  label: t('title', fallback: "Title *"),
-                  controller: _titleController,
-                  hintText: t('enter_work_title', fallback: "Enter work title..."),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return t('please_enter_title', fallback: 'Please enter a title');
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
+                            // End Date Section
+                            _buildDateField(
+                              label: t('end_date', fallback: "End Date:"),
+                              date: _endDate,
+                              onTap: _pickEndDate,
+                            ),
 
-                // End Date Section
-                _buildDateField(
-                  label: t('end_date', fallback: "End Date:"),
-                  date: _endDate,
-                  onTap: _pickEndDate,
-                ),
-                const SizedBox(height: 16),
+                            const SizedBox(height: 16),
 
-                // Description Field
-                _buildTextField(
-                  label: t('description', fallback: "Description"),
-                  controller: _descriptionController,
-                  hintText: t('describe_work', fallback: "Describe your work..."),
-                  maxLines: 3,
-                  validator: null,
-                ),
-                const SizedBox(height: 16),
+                            // Duration Section
+                            Text(
+                              t('duration', fallback: "Duration *"),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                _buildDurationField(
+                                  controller: _hoursController,
+                                  label: t('hr', fallback: "hr"),
+                                  validator: (value) {
+                                    if ((value == null || value.isEmpty) &&
+                                        (_minutesController.text.isEmpty ||
+                                            int.tryParse(
+                                                  _minutesController.text,
+                                                ) ==
+                                                0)) {
+                                      return t(
+                                        'enter_hours',
+                                        fallback: 'Enter hours',
+                                      );
+                                    }
+                                    if (value != null && value.isNotEmpty) {
+                                      final hours = int.tryParse(value);
+                                      if (hours == null || hours < 0) {
+                                        return t(
+                                          'enter_valid_hours',
+                                          fallback: 'Enter valid hours',
+                                        );
+                                      }
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(width: 10),
+                                _buildDurationField(
+                                  controller: _minutesController,
+                                  label: t('min', fallback: "min"),
+                                  validator: (value) {
+                                    if ((value == null || value.isEmpty) &&
+                                        (_hoursController.text.isEmpty ||
+                                            int.tryParse(
+                                                  _hoursController.text,
+                                                ) ==
+                                                0)) {
+                                      return t(
+                                        'enter_minutes',
+                                        fallback: 'Enter minutes',
+                                      );
+                                    }
+                                    if (value != null && value.isNotEmpty) {
+                                      final minutes = int.tryParse(value);
+                                      if (minutes == null ||
+                                          minutes < 0 ||
+                                          minutes > 59) {
+                                        return t(
+                                          'minutes_0_59',
+                                          fallback: '0-59 minutes',
+                                        );
+                                      }
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            if (_hoursController.text.isNotEmpty ||
+                                _minutesController.text.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                  "${t('total_duration', fallback: 'Total Duration')}: ${_getTotalDurationDisplay()}",
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.green,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 16),
+                            // Title Field
+                            _buildTextField(
+                              label: t('add_hour_title', fallback: "Title *"),
+                              controller: _titleController,
+                              hintText: t(
+                                'enter_work_title',
+                                fallback: "Enter work title...",
+                              ),
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return t(
+                                    'please_enter_title',
+                                    fallback: 'Please enter a title',
+                                  );
+                                }
+                                return null;
+                              },
+                            ),
 
-                // Duration Section
-                Text(
-                  t('duration', fallback: "Duration *"),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    _buildDurationField(
-                      controller: _hoursController,
-                      label: t('hr', fallback: "hr"),
-                      validator: (value) {
-                        if ((value == null || value.isEmpty) &&
-                            (_minutesController.text.isEmpty || int.tryParse(_minutesController.text) == 0)) {
-                          return t('enter_hours', fallback: 'Enter hours');
-                        }
-                        if (value != null && value.isNotEmpty) {
-                          final hours = int.tryParse(value);
-                          if (hours == null || hours < 0) {
-                            return t('enter_valid_hours', fallback: 'Enter valid hours');
-                          }
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(width: 10),
-                    _buildDurationField(
-                      controller: _minutesController,
-                      label: t('min', fallback: "min"),
-                      validator: (value) {
-                        if ((value == null || value.isEmpty) &&
-                            (_hoursController.text.isEmpty || int.tryParse(_hoursController.text) == 0)) {
-                          return t('enter_minutes', fallback: 'Enter minutes');
-                        }
-                        if (value != null && value.isNotEmpty) {
-                          final minutes = int.tryParse(value);
-                          if (minutes == null || minutes < 0 || minutes > 59) {
-                            return t('minutes_0_59', fallback: '0-59 minutes');
-                          }
-                        }
-                        return null;
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                            const SizedBox(height: 16),
 
-                // Total Duration Display
-                if (_hoursController.text.isNotEmpty || _minutesController.text.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      t('total', fallback: 'Total: ${_getTotalDurationDisplay()}'),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.green,
-                        fontWeight: FontWeight.w500,
+                            // Description Field
+                            _buildTextField(
+                              label: t('description', fallback: "Description"),
+                              controller: _descriptionController,
+                              hintText: t(
+                                'describe_work',
+                                fallback: "Describe your work...",
+                              ),
+                              maxLines: 3,
+                              validator: null,
+                            ),
+                            const SizedBox(height: 16),
+
+                            // Uploading Indicator
+                            if (isUploading)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
+                                child: Row(
+                                  children: [
+                                    const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      t(
+                                        'uploading_files',
+                                        fallback: "Uploading files...",
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                            const SizedBox(height: 16),
+
+                            // Attachments Section
+                            Text(
+                              t('attachments', fallback: "Attachments"),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+
+                            _buildFilePicker(),
+
+                            // Uploaded Files List
+                            if (uploadedFiles.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              Text(
+                                t(
+                                  'uploaded_files',
+                                  fallback: "Uploaded Files:",
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              ...uploadedFiles.asMap().entries.map((entry) {
+                                final index = entry.key;
+                                final file = entry.value;
+                                return _buildUploadedFileItem(file, index);
+                              }),
+                            ],
+                            const SizedBox(height: 20),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-
-                // Uploading Indicator
-                if (isUploading)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Row(
-                      children: [
-                        const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(t('uploading_files', fallback: "Uploading files...")),
-                      ],
-                    ),
+                    padding: const EdgeInsets.fromLTRB(15, 8, 15, 15),
+                    child: _buildSubmitButton(),
                   ),
-
-                const SizedBox(height: 16),
-
-                // Attachments Section
-                Text(
-                  t('attachments', fallback: "Attachments"),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                _buildFilePicker(),
-
-                // Uploaded Files List
-                if (uploadedFiles.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    t('uploaded_files', fallback: "Uploaded Files:"),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ...uploadedFiles.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final file = entry.value;
-                    return _buildUploadedFileItem(file, index);
-                  }),
                 ],
-
-                const SizedBox(height: 30),
-
-                // Submit Button
-                _buildSubmitButton(),
-
-                const SizedBox(height: 20),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
@@ -611,10 +741,16 @@ class _AddHourPageState extends State<AddHourPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  date != null ? _formatDate(date) : t('select_date', fallback: "Select Date"),
+                  date != null
+                      ? _formatDate(date)
+                      : t('select_date', fallback: "Select Date"),
                   style: TextStyle(fontSize: 16, color: Colors.grey.shade800),
                 ),
-                Icon(Icons.calendar_today, size: 20, color: Colors.grey.shade600),
+                Icon(
+                  Icons.calendar_today,
+                  size: 20,
+                  color: Colors.grey.shade600,
+                ),
               ],
             ),
           ),
@@ -642,23 +778,35 @@ class _AddHourPageState extends State<AddHourPage> {
           ),
         ),
         const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.grey.shade300),
-          ),
-          child: TextFormField(
-            controller: controller,
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              hintText: hintText,
-              hintStyle: TextStyle(color: Colors.grey.shade600),
+        TextFormField(
+          controller: controller,
+          maxLines: maxLines ?? 1,
+          validator: validator,
+          style: TextStyle(fontSize: 16, color: Colors.grey.shade800),
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: TextStyle(color: Colors.grey.shade600),
+            contentPadding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.grey.shade300),
             ),
-            style: TextStyle(fontSize: 16, color: Colors.grey.shade800),
-            maxLines: maxLines ?? 1,
-            validator: validator,
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Colors.green, width: 1.5),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Colors.red),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Colors.red, width: 1.5),
+            ),
           ),
         ),
       ],
@@ -671,34 +819,53 @@ class _AddHourPageState extends State<AddHourPage> {
     required String? Function(String?)? validator,
   }) {
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: TextFormField(
-          controller: controller,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            border: InputBorder.none,
-            hintText: "0",
-            hintStyle: TextStyle(color: Colors.grey.shade600),
-            suffixIcon: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey.shade600,
+      child: TextFormField(
+        controller: controller,
+        keyboardType: TextInputType.number,
+        validator: validator,
+        onChanged: (_) => setState(() {}),
+        style: TextStyle(fontSize: 16, color: Colors.grey.shade800),
+        decoration: InputDecoration(
+          hintText: "0",
+          hintStyle: TextStyle(color: Colors.grey.shade600),
+          contentPadding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          suffixIcon: Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
                 ),
-              ),
+              ],
             ),
           ),
-          style: TextStyle(fontSize: 16, color: Colors.grey.shade800),
-          validator: validator,
-          onChanged: (_) => setState(() {}),
+          suffixIconConstraints: const BoxConstraints(
+            minWidth: 0,
+            minHeight: 0,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: Colors.grey.shade300),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: Colors.grey.shade300),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Colors.green, width: 1.5),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Colors.red),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Colors.red, width: 1.5),
+          ),
         ),
       ),
     );
@@ -717,11 +884,7 @@ class _AddHourPageState extends State<AddHourPage> {
         ),
         child: Column(
           children: [
-            Icon(
-              Icons.cloud_upload,
-              size: 30,
-              color: Colors.grey.shade400,
-            ),
+            Icon(Icons.cloud_upload, size: 30, color: Colors.grey.shade400),
             const SizedBox(height: 6),
             Text(
               t('click_to_select_files', fallback: "Click to select files"),
@@ -740,7 +903,9 @@ class _AddHourPageState extends State<AddHourPage> {
   }
 
   Widget _buildUploadedFileItem(Map<String, dynamic> file, int index) {
-    final fileName = file["original_name"]?.toString() ?? t('unknown_file', fallback: "Unknown file");
+    final fileName =
+        file["original_name"]?.toString() ??
+        t('unknown_file', fallback: "Unknown file");
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -752,11 +917,7 @@ class _AddHourPageState extends State<AddHourPage> {
       ),
       child: Row(
         children: [
-          Icon(
-            _getFileIcon(fileName),
-            size: 20,
-            color: Colors.blue,
-          ),
+          Icon(_getFileIcon(fileName), size: 20, color: Colors.blue),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -790,17 +951,20 @@ class _AddHourPageState extends State<AddHourPage> {
         ),
         child: _isLoading
             ? const SizedBox(
-          height: 20,
-          width: 20,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: Colors.white,
-          ),
-        )
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
             : Text(
-          t('add_hours', fallback: "Add Hours"),
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
+                t('add_hours', fallback: "Add Hours"),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
       ),
     );
   }
@@ -810,11 +974,18 @@ class _AddHourPageState extends State<AddHourPage> {
     final minutes = int.tryParse(_minutesController.text) ?? 0;
 
     if (hours > 0 && minutes > 0) {
-      return t('hours_and_minutes', fallback: '$hours hour${hours > 1 ? 's' : ''} $minutes minute${minutes > 1 ? 's' : ''}');
+      return t(
+        'hours_and_minutes',
+        fallback:
+            '$hours hour${hours > 1 ? 's' : ''} $minutes minute${minutes > 1 ? 's' : ''}',
+      );
     } else if (hours > 0) {
       return t('hours_only', fallback: '$hours hour${hours > 1 ? 's' : ''}');
     } else if (minutes > 0) {
-      return t('minutes_only', fallback: '$minutes minute${minutes > 1 ? 's' : ''}');
+      return t(
+        'minutes_only',
+        fallback: '$minutes minute${minutes > 1 ? 's' : ''}',
+      );
     }
     return t('zero_duration', fallback: '0 hours 0 minutes');
   }
