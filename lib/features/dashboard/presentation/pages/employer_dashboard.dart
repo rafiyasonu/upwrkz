@@ -325,7 +325,10 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       // Add Money Button
                       GestureDetector(
                         onTap: () async {
-                          await Navigator.push(context, smoothRoute(const AddFund()));
+                          await Navigator.push(
+                            context,
+                            smoothRoute(const AddFund()),
+                          );
                           fetchDashboard();
                         },
                         child: Container(

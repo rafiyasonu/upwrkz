@@ -7,6 +7,7 @@ import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/bottom_navigation/nav_item.dart';
 import 'package:upwrkz/core/widgets/sidebar/sidebar.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:upwrkz/Utils/sidebar_state.dart';
 
 class AddFund extends StatefulWidget {
   const AddFund({super.key});
@@ -247,10 +248,16 @@ class _AddFundState extends State<AddFund> {
       await _subscribeToPaymentChannel();
 
       // Show bottom modal with WebView
-      Navigator.push(
+      final result = await Navigator.push<String>(
         context,
         MaterialPageRoute(builder: (_) => PaymentWebViewScreen(url: url)),
       );
+
+      if (result == 'success') {
+        _handlePaymentSuccess(null);
+      } else if (result == 'failed') {
+        _handlePaymentError(null);
+      }
     } catch (e) {
       print('Error processing payment: $e');
       _showErrorDialog(e.toString());
@@ -395,14 +402,44 @@ class _AddFundState extends State<AddFund> {
       // Close webview modal
       _closeWebViewModal();
 
-      // Show success dialog
-      _showSuccessDialog(eventData);
+      // Determine success message
+      String successMessage = t(
+        'funds_added_success',
+        fallback: 'Funds added successfully to your wallet.',
+      );
+
+      if (eventData != null && eventData['message'] != null) {
+        successMessage = eventData['message'].toString();
+      } else if (eventData != null && eventData['amount'] != null) {
+        final amount = eventData['amount'].toString();
+        successMessage = t(
+          'successfully_added_amount',
+          fallback: 'Successfully added \$$amount to your wallet.',
+        );
+      }
+
+      // Show success message using SnackBar
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(successMessage),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+
+        // Pop the AddFund page (WebView is already popped)
+        Navigator.of(context).pop();
+      }
 
       // Reset form
       _amountController.clear();
       setState(() {
         selectedMethod = null;
       });
+
+      // Trigger auto-refresh of the dashboard
+      dashboardRefreshNotifier.value++;
 
       print('✅ Payment success handled');
     });
@@ -779,6 +816,7 @@ class PaymentWebViewScreen extends StatefulWidget {
 class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
   late final WebViewController controller;
   bool isLoading = true;
+  bool _isPopped = false;
 
   @override
   void initState() {
@@ -788,15 +826,46 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageStarted: (_) {
+          onPageStarted: (url) {
             setState(() => isLoading = true);
+            _checkUrl(url);
           },
-          onPageFinished: (_) {
+          onPageFinished: (url) {
             setState(() => isLoading = false);
+            _checkUrl(url);
+          },
+          onNavigationRequest: (request) {
+            _checkUrl(request.url);
+            return NavigationDecision.navigate;
           },
         ),
       )
       ..loadRequest(Uri.parse(widget.url));
+  }
+
+  void _checkUrl(String url) {
+    if (_isPopped) return;
+    final lowerUrl = url.toLowerCase();
+
+    // Check if the URL indicates payment success
+    if (lowerUrl.contains('success') ||
+        lowerUrl.contains('thank-you') ||
+        lowerUrl.contains('completed') ||
+        lowerUrl.contains('thank_you')) {
+      _isPopped = true;
+      if (mounted) {
+        Navigator.of(context).pop('success');
+      }
+    }
+    // Check if the URL indicates payment cancellation or failure
+    else if (lowerUrl.contains('cancel') ||
+        lowerUrl.contains('error') ||
+        lowerUrl.contains('failed')) {
+      _isPopped = true;
+      if (mounted) {
+        Navigator.of(context).pop('failed');
+      }
+    }
   }
 
   @override
