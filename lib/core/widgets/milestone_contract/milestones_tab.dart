@@ -707,9 +707,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
     );
 
     return GestureDetector(
-      onTap: () {
+      onTap: () async {
         debugPrint("👉 Milestone tapped: ${milestone.id}");
-        Navigator.push(
+        await Navigator.push(
           context,
           smoothRoute(
             MilestoneDetailsScreen(
@@ -717,6 +717,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
             ),
           ),
         );
+        if (mounted) {
+          _fetchOverview();
+        }
       },
       child: Container(
         padding: const EdgeInsets.all(12),
