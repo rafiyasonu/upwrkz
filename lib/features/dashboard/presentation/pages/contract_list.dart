@@ -108,7 +108,7 @@ class _ActivityFeedListState extends State<ContractList> {
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 30),
-                        child: CircularProgressIndicator(),
+                        child: CircularProgressIndicator(color: AppColors.primary),
                       ),
                     )
                   else if (contracts.isEmpty)

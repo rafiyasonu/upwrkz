@@ -646,6 +646,7 @@ class _AddHourPageState extends State<AddHourPage> {
                                       height: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                     const SizedBox(width: 10),
@@ -907,11 +908,11 @@ class _AddHourPageState extends State<AddHourPage> {
               ),
               const SizedBox(height: 4),
               Text(
-                t('max_files_info', fallback: "Max 10 files (Images, PDF, Docs)"),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade500,
+                t(
+                  'max_files_info',
+                  fallback: "Max 10 files (Images, PDF, Docs)",
                 ),
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -922,7 +923,8 @@ class _AddHourPageState extends State<AddHourPage> {
   }
 
   Widget _buildUploadedFileItem(Map<String, dynamic> file, int index) {
-    final fileName = file["original_name"]?.toString() ??
+    final fileName =
+        file["original_name"]?.toString() ??
         t('unknown_file', fallback: "Unknown file");
 
     return Container(
@@ -960,11 +962,7 @@ class _AddHourPageState extends State<AddHourPage> {
             ),
           ),
           IconButton(
-            icon: const Icon(
-              Icons.close,
-              color: Colors.redAccent,
-              size: 20,
-            ),
+            icon: const Icon(Icons.close, color: Colors.redAccent, size: 20),
             onPressed: () => _deleteUploadedFile(index),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),

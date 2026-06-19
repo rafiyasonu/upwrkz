@@ -23,9 +23,9 @@ class ApplicationDetailsScreen extends StatefulWidget {
     this.isHourly,
     this.projectId,
     required this.bidId,
-    this.memberName,      // ✅ Added
-    this.memberHeading,  // ✅ Added
-    this.logo,           // ✅ Added
+    this.memberName, // ✅ Added
+    this.memberHeading, // ✅ Added
+    this.logo, // ✅ Added
   });
 
   @override
@@ -109,12 +109,30 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
   }
 
   Map<String, String> actionMessages = {
-    "archive": t('application_added_to_archive', fallback: "Application added to archive"),
-    "shortlist": t('application_shortlisted', fallback: "Application shortlisted"),
-    "shortlist_off": t('application_removed_from_shortlist', fallback: "Application removed from shortlist"),
-    "interview": t('interview_request_sent', fallback: "Interview request sent"),
-    "unarchive": t('application_removed_from_archive', fallback: "Application removed from archive"),
-    "unshortlist": t('application_removed_from_shortlist', fallback: "Application removed from shortlist"),
+    "archive": t(
+      'application_added_to_archive',
+      fallback: "Application added to archive",
+    ),
+    "shortlist": t(
+      'application_shortlisted',
+      fallback: "Application shortlisted",
+    ),
+    "shortlist_off": t(
+      'application_removed_from_shortlist',
+      fallback: "Application removed from shortlist",
+    ),
+    "interview": t(
+      'interview_request_sent',
+      fallback: "Interview request sent",
+    ),
+    "unarchive": t(
+      'application_removed_from_archive',
+      fallback: "Application removed from archive",
+    ),
+    "unshortlist": t(
+      'application_removed_from_shortlist',
+      fallback: "Application removed from shortlist",
+    ),
   };
 
   Future<void> _handleAction({
@@ -134,20 +152,26 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
 
       // ✅ Use the values from the API response or widget properties
       final memberNameValue = widget.memberName ?? freelancer?["name"] ?? '';
-      final memberHeadingValue = widget.memberHeading ?? freelancer?["role"] ?? '';
+      final memberHeadingValue =
+          widget.memberHeading ?? freelancer?["role"] ?? '';
       final logoValue = widget.logo ?? freelancer?["profileImage"] ?? '';
 
       final result = await Navigator.push(
         context,
-        smoothRoute(HireFreelancer(
-          projectId: projectId.toString(),
-          bidId: bidId,
-          projectTitle: apiData?["projects"]?["project"]?["project_title"]?.toString() ?? '',
-          memberId: memberId,
-          memberName: memberNameValue,
-          memberHeading: memberHeadingValue,
-          logo: logoValue,
-        )),
+        smoothRoute(
+          HireFreelancer(
+            projectId: projectId.toString(),
+            bidId: bidId,
+            projectTitle:
+                apiData?["projects"]?["project"]?["project_title"]
+                    ?.toString() ??
+                '',
+            memberId: memberId,
+            memberName: memberNameValue,
+            memberHeading: memberHeadingValue,
+            logo: logoValue,
+          ),
+        ),
       );
 
       if (result == true && mounted) {
@@ -157,10 +181,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
     }
 
     if (actionKey == "messages") {
-      Navigator.push(
-        context,
-        smoothRoute(ChatListScreen()),
-      );
+      Navigator.push(context, smoothRoute(ChatListScreen()));
       return;
     }
 
@@ -195,7 +216,8 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         debugPrint("Server Msg : ${response["message"] ?? "No message"}");
 
         _showSuccess(
-          actionMessages[actionKey] ?? t('action_completed', fallback: "Action completed successfully"),
+          actionMessages[actionKey] ??
+              t('action_completed', fallback: "Action completed successfully"),
         );
 
         _loadData();
@@ -203,7 +225,10 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         debugPrint("❌ ACTION FAILED");
         debugPrint("Response : $response");
 
-        _showSuccess(response?["message"] ?? t('action_completed', fallback: "Action completed"));
+        _showSuccess(
+          response?["message"] ??
+              t('action_completed', fallback: "Action completed"),
+        );
       }
     } catch (e) {
       debugPrint("❌ Action Error: $e");
@@ -216,9 +241,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
       SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.green,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Row(
           children: [
             const Icon(Icons.check_circle, color: Colors.white),
@@ -276,9 +299,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                     leading: const Icon(Icons.arrow_forward_ios, size: 18),
                     title: Text(
                       action["name"],
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     onTap: () => _handleAction(
                       actionKey: action["key"],
@@ -307,7 +328,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         height: 44,
         fit: BoxFit.cover,
         placeholderBuilder: (_) =>
-        const Icon(Icons.person, size: 26, color: Colors.grey),
+            const Icon(Icons.person, size: 26, color: Colors.grey),
       );
     }
 
@@ -317,7 +338,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
       height: 44,
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) =>
-      const Icon(Icons.person, size: 26, color: Colors.grey),
+          const Icon(Icons.person, size: 26, color: Colors.grey),
     );
   }
 
@@ -325,7 +346,9 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
   Widget build(BuildContext context) {
     if (isLoading) {
       return Scaffold(
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
       );
     }
 
@@ -341,9 +364,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
               right: 16,
               bottom: 20,
             ),
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-            ),
+            decoration: const BoxDecoration(color: AppColors.primary),
             child: Row(
               children: [
                 GestureDetector(
@@ -457,8 +478,11 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
     final profileId = apiData?["memberInfo"]?["profile_id"]?.toString();
 
     // Only make it tappable if we have valid IDs
-    final bool canNavigate = memberId != null && memberId.isNotEmpty &&
-        profileId != null && profileId.isNotEmpty;
+    final bool canNavigate =
+        memberId != null &&
+        memberId.isNotEmpty &&
+        profileId != null &&
+        profileId.isNotEmpty;
 
     Widget cardContent = Container(
       padding: const EdgeInsets.all(13),
@@ -478,9 +502,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
           CircleAvatar(
             radius: 22,
             backgroundColor: Colors.grey.shade200,
-            child: ClipOval(
-              child: buildAvatar(freelancer["profileImage"]),
-            ),
+            child: ClipOval(child: buildAvatar(freelancer["profileImage"])),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -511,10 +533,7 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                   freelancer["role"] ?? t('freelancer', fallback: "Freelancer"),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Colors.black54,
-                  ),
+                  style: const TextStyle(fontSize: 13, color: Colors.black54),
                 ),
               ],
             ),
@@ -530,10 +549,9 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         onTap: () {
           Navigator.push(
             context,
-            smoothRoute(PublicProfile(
-              memberId: memberId,
-              profileId: profileId,
-            )),
+            smoothRoute(
+              PublicProfile(memberId: memberId, profileId: profileId),
+            ),
           );
         },
         child: cardContent,
@@ -568,12 +586,16 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
             children: [
               Expanded(
                 child: _statItem(
-                  isHourlyProject ? t('hourly_rate', fallback: "Hourly Rate") : t('bid_amount', fallback: "Bid Amount"),
+                  isHourlyProject
+                      ? t('hourly_rate', fallback: "Hourly Rate")
+                      : t('bid_amount', fallback: "Bid Amount"),
                   isHourlyProject ? "\$$hourlyRate/hr" : "\$$bidAmount",
                 ),
               ),
               _divider(),
-              Expanded(child: _statItem(t('earned', fallback: "Earned"), "\$$earned")),
+              Expanded(
+                child: _statItem(t('earned', fallback: "Earned"), "\$$earned"),
+              ),
               _divider(),
               Expanded(child: _statItem(t('jobs', fallback: "Jobs"), "$jobs")),
             ],
@@ -582,25 +604,31 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
           Row(
             children: [
               if (isHourlyProject) ...[
-                Expanded(child: _statItem(t('working_hours', fallback: "Working Hours"), "$hours")),
+                Expanded(
+                  child: _statItem(
+                    t('working_hours', fallback: "Working Hours"),
+                    "$hours",
+                  ),
+                ),
                 _divider(),
               ],
               if (availabilityRaw != null)
-                Expanded(child: _statItem(t('availability', fallback: "Availability"), availability)),
+                Expanded(
+                  child: _statItem(
+                    t('availability', fallback: "Availability"),
+                    availability,
+                  ),
+                ),
               const Expanded(child: SizedBox()),
             ],
-          )
+          ),
         ],
       ),
     );
   }
 
   Widget _divider() {
-    return Container(
-      width: 1,
-      height: 34,
-      color: Colors.grey.withOpacity(0.2),
-    );
+    return Container(width: 1, height: 34, color: Colors.grey.withOpacity(0.2));
   }
 
   Widget _statItem(String title, String value) {
@@ -610,19 +638,16 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         Text(
           value,
           style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 13,
-            color: Colors.black54,
-          ),
+          style: const TextStyle(fontSize: 13, color: Colors.black54),
         ),
       ],
     );
@@ -675,13 +700,17 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("${t('budget', fallback: "Budget")}: \$${milestone["bid_milestone_amount"]}"),
-                          Text("${t('due', fallback: "Due")}: ${milestone["bid_milestone_due_date"]}"),
+                          Text(
+                            "${t('budget', fallback: "Budget")}: \$${milestone["bid_milestone_amount"]}",
+                          ),
+                          Text(
+                            "${t('due', fallback: "Due")}: ${milestone["bid_milestone_due_date"]}",
+                          ),
                         ],
                       ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           );
@@ -709,7 +738,8 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  q["question_answer"] ?? t('no_answer_provided', fallback: "No answer provided"),
+                  q["question_answer"] ??
+                      t('no_answer_provided', fallback: "No answer provided"),
                 ),
               ],
             ),
@@ -793,9 +823,10 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style:
-              const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 10),
           child,
         ],

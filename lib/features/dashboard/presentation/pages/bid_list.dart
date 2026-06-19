@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
@@ -152,12 +153,13 @@ class _ActivityFeedListState extends State<BidList> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   if (isLoading)
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 30),
-                        child: CircularProgressIndicator(),
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
                       ),
                     )
                   else if (bidInvites.isEmpty)
@@ -176,12 +178,14 @@ class _ActivityFeedListState extends State<BidList> {
                       final bidId = b["bid_id"];
                       final hasBid =
                           bidId != null &&
-                              bidId.toString().isNotEmpty &&
-                              bidId.toString() != "0";
+                          bidId.toString().isNotEmpty &&
+                          bidId.toString() != "0";
 
                       return BidCard(
                         title: b["project_title"] ?? "",
-                        posted: yearsAgoFromDate(b["project_posted_date"] ?? ""),
+                        posted: yearsAgoFromDate(
+                          b["project_posted_date"] ?? "",
+                        ),
                         date: DateFormatter.formatDateTime(b["invite_date"]),
                         tag1: b["is_hourly"] == "1"
                             ? t('hourly', fallback: "Hourly")
@@ -191,7 +195,9 @@ class _ActivityFeedListState extends State<BidList> {
                         tag1Bg: const Color(0xFFFDE6BF),
                         tag1Color: const Color(0xFFFFA91D),
 
-                        tag2: hasBid ? t('already_bid', fallback: "Already Bid") : t('pending', fallback: "Pending"),
+                        tag2: hasBid
+                            ? t('already_bid', fallback: "Already Bid")
+                            : t('pending', fallback: "Pending"),
                         tag2Bg: hasBid
                             ? const Color(0xFFD7EECE)
                             : const Color(0xFFFDE6BF),
@@ -202,7 +208,6 @@ class _ActivityFeedListState extends State<BidList> {
                         hasSubmittedProposal: hasBid, // ✅ ADD THIS
                       );
                     }),
-
 
                   const SizedBox(height: 20),
                 ],

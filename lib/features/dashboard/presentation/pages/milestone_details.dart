@@ -636,7 +636,9 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
     if (isLoading || memberType == null) {
       return Scaffold(
         backgroundColor: const Color(0xFFF6F4F1),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
       );
     }
 

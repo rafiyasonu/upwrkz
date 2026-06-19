@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upwrkz/Utils/auth_user.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/sidebar/sidebar.dart';
 
@@ -66,10 +67,7 @@ class _EndContractScreenState extends State<EndContractScreen> {
   void _showErrorSnackbar(String message) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
       );
     }
   }
@@ -77,15 +75,20 @@ class _EndContractScreenState extends State<EndContractScreen> {
   // Calculate total score
   double get totalScore {
     return (skillsRating +
-        qualityRating +
-        availabilityRating +
-        deadlinesRating +
-        communicationRating +
-        cooperationRating) / 6;
+            qualityRating +
+            availabilityRating +
+            deadlinesRating +
+            communicationRating +
+            cooperationRating) /
+        6;
   }
 
   // Build rating row
-  Widget _buildRatingRow(String label, double rating, Function(double) onRatingChanged) {
+  Widget _buildRatingRow(
+    String label,
+    double rating,
+    Function(double) onRatingChanged,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -115,7 +118,9 @@ class _EndContractScreenState extends State<EndContractScreen> {
                   },
                   child: Icon(
                     index < rating.floor() ? Icons.star : Icons.star_border,
-                    color: index < rating.floor() ? Colors.amber : Colors.grey.shade400,
+                    color: index < rating.floor()
+                        ? Colors.amber
+                        : Colors.grey.shade400,
                     size: 28,
                   ),
                 );
@@ -132,7 +137,12 @@ class _EndContractScreenState extends State<EndContractScreen> {
     if (totalScore == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t('please_rate_category', fallback: 'Please rate at least one category')),
+          content: Text(
+            t(
+              'please_rate_category',
+              fallback: 'Please rate at least one category',
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -167,7 +177,12 @@ class _EndContractScreenState extends State<EndContractScreen> {
       if (res["status"] == 1) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(t('feedback_submitted_success', fallback: 'Feedback submitted successfully!')),
+            content: Text(
+              t(
+                'feedback_submitted_success',
+                fallback: 'Feedback submitted successfully!',
+              ),
+            ),
             backgroundColor: Colors.green.shade600,
           ),
         );
@@ -181,7 +196,13 @@ class _EndContractScreenState extends State<EndContractScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res["message"] ?? t('failed_to_submit_feedback', fallback: 'Failed to submit feedback')),
+            content: Text(
+              res["message"] ??
+                  t(
+                    'failed_to_submit_feedback',
+                    fallback: 'Failed to submit feedback',
+                  ),
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -218,10 +239,7 @@ class _EndContractScreenState extends State<EndContractScreen> {
         ),
         child: const Row(
           children: [
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: Colors.grey,
-            ),
+            CircleAvatar(radius: 30, backgroundColor: Colors.grey),
             SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -230,13 +248,13 @@ class _EndContractScreenState extends State<EndContractScreen> {
                   SizedBox(
                     width: 120,
                     height: 20,
-                    child: LinearProgressIndicator(),
+                    child: LinearProgressIndicator(color: AppColors.primary),
                   ),
                   SizedBox(height: 8),
                   SizedBox(
                     width: 80,
                     height: 16,
-                    child: LinearProgressIndicator(),
+                    child: LinearProgressIndicator(color: AppColors.primary),
                   ),
                 ],
               ),
@@ -246,9 +264,15 @@ class _EndContractScreenState extends State<EndContractScreen> {
       );
     }
 
-    final freelancerName = freelancerData?['freelancer_name'] ?? t('freelancer', fallback: 'Freelancer');
-    final contractTitle = freelancerData?['contract_title'] ?? t('contract', fallback: 'Contract');
-    final profileImage = freelancerData?['freelancer_profile_image'] ?? 'assets/images/profileimg.png';
+    final freelancerName =
+        freelancerData?['freelancer_name'] ??
+        t('freelancer', fallback: 'Freelancer');
+    final contractTitle =
+        freelancerData?['contract_title'] ??
+        t('contract', fallback: 'Contract');
+    final profileImage =
+        freelancerData?['freelancer_profile_image'] ??
+        'assets/images/profileimg.png';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -295,10 +319,7 @@ class _EndContractScreenState extends State<EndContractScreen> {
                 const SizedBox(height: 4),
                 Text(
                   contractTitle,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey.shade600,
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
                 ),
               ],
             ),
@@ -310,7 +331,9 @@ class _EndContractScreenState extends State<EndContractScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final freelancerName = freelancerData?['freelancer_name'] ?? t('the_freelancer', fallback: 'the freelancer');
+    final freelancerName =
+        freelancerData?['freelancer_name'] ??
+        t('the_freelancer', fallback: 'the freelancer');
 
     return Scaffold(
       key: _scaffoldKey,
@@ -429,50 +452,77 @@ class _EndContractScreenState extends State<EndContractScreen> {
                     child: Column(
                       children: [
                         // Skills Rating
-                        _buildRatingRow(t('skills', fallback: "Skills"), skillsRating, (rating) {
-                          setState(() => skillsRating = rating);
-                        }),
+                        _buildRatingRow(
+                          t('skills', fallback: "Skills"),
+                          skillsRating,
+                          (rating) {
+                            setState(() => skillsRating = rating);
+                          },
+                        ),
 
                         const Divider(height: 20),
 
                         // Quality Rating
-                        _buildRatingRow(t('quality', fallback: "Quality"), qualityRating, (rating) {
-                          setState(() => qualityRating = rating);
-                        }),
+                        _buildRatingRow(
+                          t('quality', fallback: "Quality"),
+                          qualityRating,
+                          (rating) {
+                            setState(() => qualityRating = rating);
+                          },
+                        ),
 
                         const Divider(height: 20),
 
                         // Availability Rating
-                        _buildRatingRow(t('availability', fallback: "Availability"), availabilityRating, (rating) {
-                          setState(() => availabilityRating = rating);
-                        }),
+                        _buildRatingRow(
+                          t('availability', fallback: "Availability"),
+                          availabilityRating,
+                          (rating) {
+                            setState(() => availabilityRating = rating);
+                          },
+                        ),
 
                         const Divider(height: 20),
 
                         // Deadlines Rating
-                        _buildRatingRow(t('deadlines', fallback: "Deadlines"), deadlinesRating, (rating) {
-                          setState(() => deadlinesRating = rating);
-                        }),
+                        _buildRatingRow(
+                          t('deadlines', fallback: "Deadlines"),
+                          deadlinesRating,
+                          (rating) {
+                            setState(() => deadlinesRating = rating);
+                          },
+                        ),
 
                         const Divider(height: 20),
 
                         // Communication Rating
-                        _buildRatingRow(t('communication', fallback: "Communication"), communicationRating, (rating) {
-                          setState(() => communicationRating = rating);
-                        }),
+                        _buildRatingRow(
+                          t('communication', fallback: "Communication"),
+                          communicationRating,
+                          (rating) {
+                            setState(() => communicationRating = rating);
+                          },
+                        ),
 
                         const Divider(height: 20),
 
                         // Cooperation Rating
-                        _buildRatingRow(t('cooperation', fallback: "Cooperation"), cooperationRating, (rating) {
-                          setState(() => cooperationRating = rating);
-                        }),
+                        _buildRatingRow(
+                          t('cooperation', fallback: "Cooperation"),
+                          cooperationRating,
+                          (rating) {
+                            setState(() => cooperationRating = rating);
+                          },
+                        ),
 
                         const SizedBox(height: 20),
 
                         // Total Score
                         Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 16,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.grey.shade100,
                             borderRadius: BorderRadius.circular(8),
@@ -541,7 +591,11 @@ class _EndContractScreenState extends State<EndContractScreen> {
                     child: TextField(
                       maxLines: 5,
                       decoration: InputDecoration(
-                        hintText: t('tell_experience', fallback: "Tell us about your experience working with $freelancerName..."),
+                        hintText: t(
+                          'tell_experience',
+                          fallback:
+                              "Tell us about your experience working with $freelancerName...",
+                        ),
                         hintStyle: TextStyle(color: Colors.grey.shade500),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -575,20 +629,20 @@ class _EndContractScreenState extends State<EndContractScreen> {
                       ),
                       child: isLoading
                           ? const SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
+                              height: 24,
+                              width: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : Text(
-                        t('submit_feedback', fallback: "Submit Feedback"),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                              t('submit_feedback', fallback: "Submit Feedback"),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                     ),
                   ),
 

@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../../Utils/auth_user.dart';
 import '../../../../core/localization/t.dart';
@@ -63,7 +63,6 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
       drawer: const Sidebar(),
       body: Column(
         children: [
-
           Padding(
             padding: const EdgeInsets.fromLTRB(15, 38, 15, 22),
             child: Row(
@@ -148,19 +147,23 @@ class _ActivityFeedListState extends State<ActivityFeedList> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   if (isLoading)
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 30),
-                        child: CircularProgressIndicator(),
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
                       ),
                     )
                   else if (notifications.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(
-                        t('no_activity_feed', fallback: "No activity feed available"),
+                        t(
+                          'no_activity_feed',
+                          fallback: "No activity feed available",
+                        ),
                         style: const TextStyle(
                           fontSize: 14,
                           color: Colors.black54,

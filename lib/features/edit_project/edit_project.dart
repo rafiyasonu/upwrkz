@@ -378,7 +378,8 @@ class _EditProjectState extends State<EditProject> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,
-          content: Text(response?["message"] ?? "Failed to update project")),
+          content: Text(response?["message"] ?? "Failed to update project"),
+        ),
       );
     }
   }
@@ -387,7 +388,11 @@ class _EditProjectState extends State<EditProject> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
     }
 
     return Scaffold(
@@ -863,7 +868,9 @@ class _EditProjectState extends State<EditProject> {
                       ),
                       Expanded(
                         child: Text(
-                          q.isNotEmpty ? q[0].toUpperCase() + q.substring(1) : q,
+                          q.isNotEmpty
+                              ? q[0].toUpperCase() + q.substring(1)
+                              : q,
                           style: const TextStyle(
                             fontSize: 14,
                             fontStyle: FontStyle.italic,
@@ -989,15 +996,16 @@ class _EditProjectState extends State<EditProject> {
 
               const SizedBox(width: 8),
 
-         Expanded(
-  child: _infoBox(
-    t('levell', fallback: "Level"),
-    (experienceLevelName != null && experienceLevelName!.isNotEmpty)
-        ? experienceLevelName![0].toUpperCase() +
-            experienceLevelName!.substring(1)
-        : "",
-  ),
-),
+              Expanded(
+                child: _infoBox(
+                  t('levell', fallback: "Level"),
+                  (experienceLevelName != null &&
+                          experienceLevelName!.isNotEmpty)
+                      ? experienceLevelName![0].toUpperCase() +
+                            experienceLevelName!.substring(1)
+                      : "",
+                ),
+              ),
             ],
           ),
 

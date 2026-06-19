@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../core/localization/t.dart';
 import '../../core/session/session.dart';
@@ -9,10 +10,7 @@ import '../../Utils/sidebar_state.dart';
 class BaseNavScreen extends StatefulWidget {
   final int initialIndex;
 
-  const BaseNavScreen({
-    super.key,
-    this.initialIndex = 0,
-  });
+  const BaseNavScreen({super.key, this.initialIndex = 0});
 
   @override
   State<BaseNavScreen> createState() => _BaseNavScreenState();
@@ -59,21 +57,23 @@ class _BaseNavScreenState extends State<BaseNavScreen> {
         if (snapshot.connectionState == ConnectionState.waiting &&
             snapshot.data == null) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            body: Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
           );
         }
 
         if (snapshot.hasError) {
           return Scaffold(
-            body: Center(
-              child: Text(t('Error: ${snapshot.error}')),
-            ),
+            body: Center(child: Text(t('Error: ${snapshot.error}'))),
           );
         }
 
         if (!snapshot.hasData) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            body: Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
           );
         }
 
