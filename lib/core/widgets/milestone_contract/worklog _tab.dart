@@ -28,12 +28,12 @@ class _WorklogsContentState extends State<WorklogsContent> {
   List<WorkLog> allLogs = [];
   String? selectedLogId;
   bool _showRefreshMessage = false;
-  
+
   // For checkbox selection in completed tab
   Set<String> selectedLogIds = {};
   bool isSelectAll = false;
   bool isBatchProcessing = false;
-  
+
   // Track current tab
   int _currentTabIndex = 0;
   final List<String> _tabTypes = ['all', 'pending', 'completed', 'rejected'];
@@ -98,7 +98,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
       extraQuery: {
         "contract_id": widget.contractId,
         "page": 1,
-        "show": showType
+        "show": showType,
       },
     );
 
@@ -106,9 +106,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
       final list = response['response']?['data']?['list'] ?? [];
 
       setState(() {
-        allLogs = List<WorkLog>.from(
-          list.map((e) => WorkLog.fromJson(e)),
-        );
+        allLogs = List<WorkLog>.from(list.map((e) => WorkLog.fromJson(e)));
         isLoading = false;
       });
     } else {
@@ -149,10 +147,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
             response?['response']?['message'] ?? "Failed to approve work log";
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(errorMessage),
-              backgroundColor: Colors.red,
-            ),
+            SnackBar(content: Text(errorMessage), backgroundColor: Colors.red),
           );
         }
       }
@@ -202,10 +197,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
             response?['response']?['message'] ?? "Failed to reject work log";
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(errorMessage),
-              backgroundColor: Colors.red,
-            ),
+            SnackBar(content: Text(errorMessage), backgroundColor: Colors.red),
           );
         }
       }
@@ -248,20 +240,20 @@ class _WorklogsContentState extends State<WorklogsContent> {
         requestData['plog[$i]'] = pidList[i];
       }
       print('Sending batch request data: $requestData');
-      
+
       final response = await _auth.callApi(
         method: "CUSTOM_POST",
         api: "/workroom/create_invoice_hourly",
         data: requestData,
         requireAuth: true,
       );
-  
+
       print('Batch API response: $response');
 
       await _fetchWorkLogs(_tabTypes[_currentTabIndex]);
-      
+
       int selectedCount = selectedLogIds.length;
-      
+
       setState(() {
         selectedLogIds.clear();
         isSelectAll = false;
@@ -269,8 +261,9 @@ class _WorklogsContentState extends State<WorklogsContent> {
 
       if (mounted) {
         if (response != null && response['status'] == 1) {
-          String message = "Invoice created for $selectedCount work log(s) successfully!";
-          
+          String message =
+              "Invoice created for $selectedCount work log(s) successfully!";
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(message),
@@ -279,7 +272,8 @@ class _WorklogsContentState extends State<WorklogsContent> {
             ),
           );
         } else {
-          final errorMessage = response?['response']?['message'] ?? "Failed to create invoice";
+          final errorMessage =
+              response?['response']?['message'] ?? "Failed to create invoice";
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(errorMessage),
@@ -322,19 +316,14 @@ class _WorklogsContentState extends State<WorklogsContent> {
             child: const Text("Cancel"),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
             onPressed: () async {
               Navigator.pop(context);
               if (selectedLogId != null) {
                 await _acceptWorkLog(selectedLogId!);
               }
             },
-            child: const Text(
-              "Approve",
-              style: TextStyle(color: Colors.white),
-            ),
+            child: const Text("Approve", style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -378,11 +367,17 @@ class _WorklogsContentState extends State<WorklogsContent> {
                 hintStyle: const TextStyle(fontSize: 14, color: Colors.grey),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: AppColors.primary, width: 1),
+                  borderSide: const BorderSide(
+                    color: AppColors.primary,
+                    width: 1,
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: AppColors.primary, width: 1.2),
+                  borderSide: const BorderSide(
+                    color: AppColors.primary,
+                    width: 1.2,
+                  ),
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -427,7 +422,9 @@ class _WorklogsContentState extends State<WorklogsContent> {
                       Navigator.pop(context);
                       if (selectedLogId != null) {
                         await _rejectWorkLog(
-                            selectedLogId!, reasonController.text.trim());
+                          selectedLogId!,
+                          reasonController.text.trim(),
+                        );
                       }
                     },
                     child: const Text(
@@ -498,15 +495,21 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   ),
 
                 _worklogsInnerTabs(),
-                
+
                 // Batch action buttons (only for completed tab when items are selected AND is freelancer)
-                if (selectedLogIds.isNotEmpty && _currentTabIndex == 2 && memberType == 'F')
+                if (selectedLogIds.isNotEmpty &&
+                    _currentTabIndex == 2 &&
+                    memberType == 'F')
                   _buildBatchActionBar(),
-                
+
                 const SizedBox(height: 10),
                 Expanded(
                   child: isLoading
-                      ? const Center(child: CircularProgressIndicator(color: AppColors.primary,))
+                      ? const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        )
                       : TabBarView(
                           children: [
                             _workLogList(context, allLogs, "All"),
@@ -560,7 +563,10 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   child: SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
               ElevatedButton.icon(
@@ -569,8 +575,9 @@ class _WorklogsContentState extends State<WorklogsContent> {
                     : () {
                         _batchProcessWorkLogs('accept');
                       },
-                label: const Text("Create Invoice" ,
-                style: TextStyle(color: Colors.white),
+                label: const Text(
+                  "Create Invoice",
+                  style: TextStyle(color: Colors.white),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -602,7 +609,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
         indicator: const UnderlineTabIndicator(
           borderSide: BorderSide(
             color: Colors.green, // ✅ underline color
-            width: 2,            // thickness
+            width: 2, // thickness
           ),
         ),
         labelPadding: EdgeInsets.symmetric(horizontal: 8),
@@ -628,17 +635,14 @@ class _WorklogsContentState extends State<WorklogsContent> {
   Widget _completedWorkLogList(BuildContext context, List<WorkLog> logs) {
     // Filter completed logs from the API response
     List<WorkLog> completedLogs = logs.where((e) => e.isApproved).toList();
-    
+
     if (completedLogs.isEmpty) {
       return const Center(
         child: Padding(
           padding: EdgeInsets.only(bottom: 50),
           child: Text(
             "No Completed Work Logs",
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
-            ),
+            style: TextStyle(fontSize: 16, color: Colors.grey),
           ),
         ),
       );
@@ -663,29 +667,19 @@ class _WorklogsContentState extends State<WorklogsContent> {
                 const SizedBox(width: 8),
                 const Text(
                   "Select All",
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                 ),
                 const Spacer(),
                 Text(
                   "${completedLogs.length} items",
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey,
-                  ),
+                  style: const TextStyle(fontSize: 14, color: Colors.grey),
                 ),
               ],
             ),
           ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(
-              left: 2,
-              right: 2,
-              bottom: 20,
-            ),
+            padding: const EdgeInsets.only(left: 2, right: 2, bottom: 20),
             child: ListView.builder(
               padding: const EdgeInsets.only(bottom: 16),
               itemCount: completedLogs.length,
@@ -745,10 +739,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
           ),
         ],
         border: isSelected
-            ? Border.all(
-                color: AppColors.primary.withOpacity(0.3),
-                width: 2,
-              )
+            ? Border.all(color: AppColors.primary.withOpacity(0.3), width: 2)
             : null,
       ),
       child: Column(
@@ -811,7 +802,9 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 6),
+                        horizontal: 6,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.primary,
                         borderRadius: BorderRadius.circular(20),
@@ -828,10 +821,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                     const SizedBox(height: 4),
                     const Text(
                       "Duration",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
@@ -861,12 +851,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    details,
-                    style: const TextStyle(
-                      fontSize: 14,
-                    ),
-                  ),
+                  Text(details, style: const TextStyle(fontSize: 14)),
                 ],
               ),
             ),
@@ -881,27 +866,22 @@ class _WorklogsContentState extends State<WorklogsContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Colors.grey,
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ],
     );
   }
 
   // Original work log list for other tabs
-  Widget _workLogList(BuildContext context, List<WorkLog> logs, String tabName) {
+  Widget _workLogList(
+    BuildContext context,
+    List<WorkLog> logs,
+    String tabName,
+  ) {
     // Filter logs based on tab
     List<WorkLog> filteredLogs;
     switch (tabName) {
@@ -923,21 +903,14 @@ class _WorklogsContentState extends State<WorklogsContent> {
           padding: const EdgeInsets.only(bottom: 50),
           child: Text(
             "No $tabName Work Logs",
-            style: const TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
-            ),
+            style: const TextStyle(fontSize: 16, color: Colors.grey),
           ),
         ),
       );
     }
 
     return Padding(
-      padding: const EdgeInsets.only(
-        left: 2,
-        right: 2,
-        bottom: 20,
-      ),
+      padding: const EdgeInsets.only(left: 2, right: 2, bottom: 20),
       child: ListView.builder(
         padding: const EdgeInsets.only(bottom: 16),
         itemCount: filteredLogs.length,
@@ -1046,10 +1019,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                     ),
                     const Text(
                       "Total Hours",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
@@ -1079,12 +1049,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    details,
-                    style: const TextStyle(
-                      fontSize: 13,
-                    ),
-                  ),
+                  Text(details, style: const TextStyle(fontSize: 13)),
                 ],
               ),
             ),
@@ -1117,9 +1082,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   const SizedBox(height: 4),
                   Text(
                     "Reason: ${rejectReason.isNotEmpty ? rejectReason : "Not specified"}",
-                    style: const TextStyle(
-                      fontSize: 13,
-                    ),
+                    style: const TextStyle(fontSize: 13),
                   ),
                 ],
               ),
@@ -1182,20 +1145,11 @@ class _WorklogsContentState extends State<WorklogsContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Colors.grey,
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ],
     );

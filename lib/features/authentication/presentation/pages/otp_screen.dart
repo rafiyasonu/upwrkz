@@ -117,9 +117,9 @@ class _OtpScreenState extends State<OtpScreen> {
       await saveMemberData(response);
 
       // ✅ 3️⃣ SAVE MEMBER TYPE (🔥 THIS WAS MISSING)
-      await prefs.setString("member_type", widget.isFreelancer ? "F" : "E");
+      await prefs.setString("member_type", widget.isFreelancer ? "F" : "C");
 
-      print("🔥 SAVED MEMBER TYPE: ${widget.isFreelancer ? 'F' : 'E'}");
+      print("🔥 SAVED MEMBER TYPE: ${widget.isFreelancer ? 'F' : 'C'}");
 
       final data = response["response"]["data"];
 
