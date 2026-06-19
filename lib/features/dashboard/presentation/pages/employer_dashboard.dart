@@ -95,9 +95,6 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
   void _onGlobalRefresh() {
     if (mounted) {
-      setState(() {
-        isLoading = true;
-      });
       fetchDashboard();
     }
   }
@@ -117,9 +114,6 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
   @override
   void didPopNext() {
-    setState(() {
-      isLoading = true;
-    });
     fetchDashboard();
   }
 
@@ -329,7 +323,6 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                             context,
                             smoothRoute(const AddFund()),
                           );
-                          fetchDashboard();
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(

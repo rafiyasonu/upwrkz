@@ -398,6 +398,9 @@ class _AddFundState extends State<AddFund> {
   }
 
   void _handlePaymentSuccess(Map<String, dynamic>? eventData) {
+    // Unfocus keyboard first to prevent it from blinking open/close
+    FocusScope.of(context).unfocus();
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // Close webview modal
       _closeWebViewModal();
@@ -437,9 +440,6 @@ class _AddFundState extends State<AddFund> {
       setState(() {
         selectedMethod = null;
       });
-
-      // Trigger auto-refresh of the dashboard
-      dashboardRefreshNotifier.value++;
 
       print('✅ Payment success handled');
     });
