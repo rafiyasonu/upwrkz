@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/Utils/sidebar_state.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/core/widgets/textfields/pill_dropdown_field.dart';
 
@@ -21,7 +22,8 @@ class _SubmitProposalState extends State<SubmitProposal> {
   String? paymentType = t('by_milestone', fallback: "By milestone");
 
   final navItems = buildNavItems();
-  bool hasSubmittedProposal = false;   // <= change this based on API or user action
+  bool hasSubmittedProposal =
+      false; // <= change this based on API or user action
   String? jobType = t('by_project', fallback: "By Project");
   final List<String> jobTypes = [
     t('by_milestone', fallback: "By Milestone"),
@@ -48,16 +50,14 @@ class _SubmitProposalState extends State<SubmitProposal> {
       backgroundColor: Colors.white,
       drawer: const Sidebar(),
       body: Column(
-        children: [          // --- REUSABLE HEADER ---
+        children: [
+          // --- REUSABLE HEADER ---
           AppHeader(
             onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
+              Navigator.push(context, slideLeftToRightRoute(const Sidebar()));
             },
             onNotificationTap: () {
-              Navigator.push(
-                context,
-                smoothRoute(const NotificationScreen()),
-              );
+              Navigator.push(context, smoothRoute(const NotificationScreen()));
             },
             onLanguageTap: () {
               // Open language selection popup
@@ -87,12 +87,15 @@ class _SubmitProposalState extends State<SubmitProposal> {
                     ),
                   ),
                   const SizedBox(height: 20),
+
                   /// PROJECT TIMELINE BLOCK
                   cardContainer(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        titleText(t('project_timeline', fallback: "Project timeline")),
+                        titleText(
+                          t('project_timeline', fallback: "Project timeline"),
+                        ),
                         const SizedBox(height: 8),
                         PillDropdownField(
                           value: selectedTimeline,
@@ -124,7 +127,10 @@ class _SubmitProposalState extends State<SubmitProposal> {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-                color: Colors.black12, blurRadius: 6, offset: Offset(0, -2)),
+              color: Colors.black12,
+              blurRadius: 6,
+              offset: Offset(0, -2),
+            ),
           ],
         ),
         child: Row(
@@ -144,14 +150,17 @@ class _SubmitProposalState extends State<SubmitProposal> {
               ),
             ),
 
-// SEND / REVISED PROPOSAL BUTTON
+            // SEND / REVISED PROPOSAL BUTTON
             Expanded(
               child: GestureDetector(
                 onTap: () {
                   SuccessDialog.show(
                     context,
-                    title: t('project_submitted_successfully', fallback: "Project Submitted Successfully"),
-                  );// <-- Works perfect  // <-- Works perfect
+                    title: t(
+                      'project_submitted_successfully',
+                      fallback: "Project Submitted Successfully",
+                    ),
+                  ); // <-- Works perfect  // <-- Works perfect
                 },
                 child: Container(
                   alignment: Alignment.center,
@@ -167,8 +176,6 @@ class _SubmitProposalState extends State<SubmitProposal> {
                 ),
               ),
             ),
-
-
           ],
         ),
       ),
@@ -238,10 +245,7 @@ class _SubmitProposalState extends State<SubmitProposal> {
       child: TextField(
         maxLines: null,
         expands: height > 60,
-        decoration: InputDecoration(
-          hintText: hint,
-          border: InputBorder.none,
-        ),
+        decoration: InputDecoration(hintText: hint, border: InputBorder.none),
       ),
     );
   }
@@ -256,10 +260,7 @@ class _SubmitProposalState extends State<SubmitProposal> {
         border: Border.all(color: Colors.black12),
       ),
       child: TextField(
-        decoration: InputDecoration(
-          hintText: hint,
-          border: InputBorder.none,
-        ),
+        decoration: InputDecoration(hintText: hint, border: InputBorder.none),
       ),
     );
   }
@@ -278,34 +279,68 @@ class _SubmitProposalState extends State<SubmitProposal> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(t('bid_price', fallback: "Bid price"), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              const Text("\$10.0", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(
+                t('bid_price', fallback: "Bid price"),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Text(
+                "\$10.0",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
             ],
           ),
           const SizedBox(height: 5),
           Text(
-            t('bid_price_description', fallback: "This includes all milestones, and is the amount your client will see"),
+            t(
+              'bid_price_description',
+              fallback:
+                  "This includes all milestones, and is the amount your client will see",
+            ),
             style: const TextStyle(color: Colors.black54),
           ),
           const Divider(height: 22),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(t('service_fee', fallback: "10% Service fee"), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              const Text("\$2.0", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(
+                t('service_fee', fallback: "10% Service fee"),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Text(
+                "\$2.0",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
             ],
           ),
           const Divider(height: 22),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(t('earnings', fallback: "Earnings"), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              const Text("\$12.0", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(
+                t('earnings', fallback: "Earnings"),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Text(
+                "\$12.0",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
             ],
           ),
           const SizedBox(height: 5),
           Text(
-            t('estimated_payment', fallback: "Your estimated payment, after service fees"),
+            t(
+              'estimated_payment',
+              fallback: "Your estimated payment, after service fees",
+            ),
             style: const TextStyle(color: Colors.black54),
           ),
         ],
@@ -319,10 +354,7 @@ class _SubmitProposalState extends State<SubmitProposal> {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: Colors.black45,
-          style: BorderStyle.solid,
-        ),
+        border: Border.all(color: Colors.black45, style: BorderStyle.solid),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -331,7 +363,10 @@ class _SubmitProposalState extends State<SubmitProposal> {
           const SizedBox(height: 8),
           Text(t('project_attachment', fallback: "Project Attachment")),
           const SizedBox(height: 4),
-          Text(t('upload_file', fallback: "Upload File"), style: const TextStyle(color: Colors.black54)),
+          Text(
+            t('upload_file', fallback: "Upload File"),
+            style: const TextStyle(color: Colors.black54),
+          ),
         ],
       ),
     );

@@ -155,7 +155,10 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                     // MENU ICON
                     GestureDetector(
                       onTap: () {
-                        _scaffoldKey.currentState!.openDrawer();
+                        Navigator.push(
+                          context,
+                          slideLeftToRightRoute(const Sidebar()),
+                        );
                       },
                       child: Container(
                         padding: const EdgeInsets.all(10),

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/localization/t.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/bottom_navigation/nav_item.dart';
+import '../../core/widgets/sidebar/sidebar.dart';
+import '../../Utils/sidebar_state.dart';
 
 class BaseNavScreen extends StatefulWidget {
   final int initialIndex;
@@ -78,6 +80,8 @@ class _BaseNavScreenState extends State<BaseNavScreen> {
         final navItems = snapshot.data!;
 
         return Scaffold(
+          key: baseScaffoldKey,
+          drawer: const Sidebar(),
           body: navItems[_selectedIndex].screen,
           bottomNavigationBar: AppBottomNavigationBar(
             selectedIndex: _selectedIndex,

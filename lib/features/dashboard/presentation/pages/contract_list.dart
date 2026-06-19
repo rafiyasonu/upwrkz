@@ -1,7 +1,6 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
-
+import 'package:upwrkz/Utils/sidebar_state.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
 import '../../../../core/constants/colors.dart';
@@ -77,7 +76,10 @@ class _ActivityFeedListState extends State<ContractList> {
           // --- REUSABLE HEADER ---
           AppHeader(
             onMenuTap: () {
-              _scaffoldKey.currentState!.openDrawer(); // <<< OPEN SIDEBAR
+              Navigator.push(
+                context,
+                slideLeftToRightRoute(const Sidebar()),
+              );
             },
             onNotificationTap: () {
               Navigator.push(

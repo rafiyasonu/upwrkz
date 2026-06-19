@@ -295,7 +295,10 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                     // MENU ICON
                     GestureDetector(
                       onTap: () {
-                        _scaffoldKey.currentState!.openDrawer();
+                        Navigator.push(
+                          context,
+                          slideLeftToRightRoute(const Sidebar()),
+                        );
                       },
                       child: Container(
                         padding: const EdgeInsets.all(10),

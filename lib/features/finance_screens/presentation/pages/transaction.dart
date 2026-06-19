@@ -75,7 +75,9 @@ class _TransactionState extends State<Transaction> {
         // e.g. "Android 13 (API 33)" or "SDK 33"
         if (versionString.contains("API ")) {
           final apiPart = versionString.split("API ")[1];
-          final apiLevel = int.tryParse(RegExp(r'\d+').stringMatch(apiPart) ?? "");
+          final apiLevel = int.tryParse(
+            RegExp(r'\d+').stringMatch(apiPart) ?? "",
+          );
           if (apiLevel != null) {
             return apiLevel;
           }

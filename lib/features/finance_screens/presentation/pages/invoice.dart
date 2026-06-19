@@ -43,26 +43,11 @@ class _InvoiceState extends State<Invoice> {
     3: [], // Rejected
   };
 
-  Map<int, int> tabPages = {
-    0: 1,
-    1: 1,
-    2: 1,
-    3: 1,
-  };
+  Map<int, int> tabPages = {0: 1, 1: 1, 2: 1, 3: 1};
 
-  Map<int, bool> tabHasMore = {
-    0: true,
-    1: true,
-    2: true,
-    3: true,
-  };
+  Map<int, bool> tabHasMore = {0: true, 1: true, 2: true, 3: true};
 
-  Map<int, bool> tabLoadingMore = {
-    0: false,
-    1: false,
-    2: false,
-    3: false,
-  };
+  Map<int, bool> tabLoadingMore = {0: false, 1: false, 2: false, 3: false};
 
   final ScrollController _scrollController = ScrollController();
 
@@ -286,7 +271,7 @@ class _InvoiceState extends State<Invoice> {
           _verticalDivider(),
           _tabItem(t('pending', fallback: "Pending"), 1),
           _verticalDivider(),
-          _tabItem(t('paid', fallback: "Paid"), 2),
+          _tabItem(t('paid_invoice', fallback: "Paid"), 2),
           _verticalDivider(),
           _tabItem(t('rejected', fallback: "Rejected"), 3),
         ],
@@ -323,7 +308,9 @@ class _InvoiceState extends State<Invoice> {
     }
 
     if (filteredInvoices.isEmpty) {
-      return Center(child: Text(t('no_invoices_found', fallback: "No invoices found")));
+      return Center(
+        child: Text(t('no_invoices_found', fallback: "No invoices found")),
+      );
     }
 
     return Column(
@@ -332,7 +319,10 @@ class _InvoiceState extends State<Invoice> {
           return GestureDetector(
             onTap: () => _openInvoice(invoice.invoiceUrl),
             child: InvoiceListCard(
-              title: t('invoice_hash', fallback: "Invoice #${invoice.invoiceNumber}"),
+              title: t(
+                'invoice_hash',
+                fallback: "Invoice #${invoice.invoiceNumber}",
+              ),
               budget: AmountFormatter.withCurrency(invoice.total),
               date: DateFormatter.formatDateTime(invoice.invoiceDate),
               status: invoice.statusText,
