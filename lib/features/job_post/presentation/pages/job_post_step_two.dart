@@ -742,7 +742,7 @@ class _JobPostStepTwoState extends State<JobPostStepTwo> {
               ),
             ),
             Padding(
-              padding: const EdgeInsetsGeometry.fromSTEB(15, 10, 15, 0),
+              padding: const EdgeInsetsGeometry.fromSTEB(15, 10, 15, 20),
               child: FullWidthButton(
                 title: t('continue', fallback: "Continue"),
                 isLoading: isLoading,

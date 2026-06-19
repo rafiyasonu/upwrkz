@@ -17,18 +17,13 @@ import '../../data/models/project_option_models.dart';
 class JobPostStepOne extends StatefulWidget {
   final String? projectId; // 👈 dataid for edit
 
-  const JobPostStepOne({
-    super.key,
-    this.projectId,
-  });
+  const JobPostStepOne({super.key, this.projectId});
 
   @override
   State<JobPostStepOne> createState() => _JobPostStepOneState();
 }
 
-
 class _JobPostStepOneState extends State<JobPostStepOne> {
-
   String? selectedCategoryId;
   String? selectedSubCategoryId;
 
@@ -41,7 +36,6 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
   ProjectSubCategory? selectedSubCategory;
 
   bool isLoading = false;
-
 
   final TextEditingController titleController = TextEditingController();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -62,6 +56,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
     super.initState();
     _loadProjectOptions();
   }
+
   Future<void> _loadProjectOptions() async {
     setState(() => isLoading = true);
 
@@ -77,14 +72,17 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
       final data = response["response"]["data"]["all_category"] as List;
 
       setState(() {
-        categories = data
-            .map((e) => ProjectCategory.fromJson(e))
-            .toList();
+        categories = data.map((e) => ProjectCategory.fromJson(e)).toList();
       });
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t('failed_to_load_categories', fallback: "Failed to load categories")),
+          content: Text(
+            t(
+              'failed_to_load_categories',
+              fallback: "Failed to load categories",
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -92,9 +90,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
   }
 
   Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.any,
-    );
+    final result = await FilePicker.platform.pickFiles(type: FileType.any);
 
     if (result != null && result.files.single.path != null) {
       setState(() {
@@ -124,7 +120,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
       },
       data: {
         "fileinput": selectedFile!, // 👈 File object
-        "from": "postjob",           // 👈 Text field
+        "from": "postjob", // 👈 Text field
       },
     );
 
@@ -137,14 +133,14 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
       setState(() {
         final String fileName = uploadData["file_name"] ?? "";
         final String originalName = uploadData["original_name"] ?? "";
-        
+
         // Store as JSON string for backend
-        attachmentOriginalName = '{"file_name":"$fileName","original_name":"$originalName"}';
+        attachmentOriginalName =
+            '{"file_name":"$fileName","original_name":"$originalName"}';
         attachmentDisplayName = fileName;
       });
       print("upload name: $attachmentOriginalName");
-    }
-    else {
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -167,7 +163,6 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
       body: SafeArea(
         child: Column(
           children: [
-
             /// TOP BAR
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
@@ -189,16 +184,15 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
               ),
             ),
             const SizedBox(height: 25),
+
             /// STEP INDICATOR
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
-
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-
                       /// 01 CIRCLE
                       Container(
                         height: 28,
@@ -213,9 +207,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                             child: Text(
                               "01",
                               style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
                               ),
                             ),
                           ),
@@ -227,9 +221,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                       const Text(
                         "/",
                         style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF4C9C2F)
+                          fontSize: 28,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF4C9C2F),
                         ),
                       ),
 
@@ -252,9 +246,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                             child: Text(
                               "04",
                               style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF4C9C2F),
-                                  fontSize: 12
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF4C9C2F),
+                                fontSize: 12,
                               ),
                             ),
                           ),
@@ -272,7 +266,6 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                       height: 5,
                       child: Stack(
                         children: [
-
                           /// Background
                           Container(
                             width: double.infinity,
@@ -296,7 +289,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                         ],
                       ),
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -310,7 +303,6 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   child: Column(
                     children: [
-
                       OnboardingTextField(
                         controller: titleController,
                         label: t('job_title', fallback: "Job Title*"),
@@ -323,8 +315,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                         hintText: t('category', fallback: "Category*"),
                         items: categories.map((e) => e.name).toList(),
                         onChanged: (value) {
-                          final category =
-                          categories.firstWhere((e) => e.name == value);
+                          final category = categories.firstWhere(
+                            (e) => e.name == value,
+                          );
 
                           setState(() {
                             selectedCategory = category;
@@ -344,8 +337,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                           hintText: t('speciality', fallback: "Speciality"),
                           items: subCategories.map((e) => e.name).toList(),
                           onChanged: (value) {
-                            final sub =
-                            subCategories.firstWhere((e) => e.name == value);
+                            final sub = subCategories.firstWhere(
+                              (e) => e.name == value,
+                            );
 
                             setState(() {
                               selectedSubCategory = sub;
@@ -359,7 +353,10 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
 
                       PillDescriptionField(
                         controller: descriptionController,
-                        hintText: t('write_project_description', fallback: "Write Project Description*"),
+                        hintText: t(
+                          'write_project_description',
+                          fallback: "Write Project Description*",
+                        ),
                       ),
 
                       const SizedBox(height: 15),
@@ -371,7 +368,7 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
               ),
             ),
             Padding(
-              padding: const EdgeInsetsGeometry.fromSTEB(15, 10, 15, 0),
+              padding: const EdgeInsetsGeometry.fromSTEB(15, 10, 15, 20),
               child: FullWidthButton(
                 title: t('continue', fallback: "Continue"),
                 isLoading: isLoading,
@@ -383,10 +380,14 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                       selectedCategory == null ||
                       selectedSubCategory == null ||
                       descriptionController.text.isEmpty) {
-
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(t('fill_all_required_fields', fallback: "Please fill all required fields")),
+                        content: Text(
+                          t(
+                            'fill_all_required_fields',
+                            fallback: "Please fill all required fields",
+                          ),
+                        ),
                         backgroundColor: Colors.red,
                       ),
                     );
@@ -413,7 +414,9 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                     context,
                     PageRouteBuilder(
                       transitionDuration: const Duration(milliseconds: 250),
-                      reverseTransitionDuration: const Duration(milliseconds: 120),
+                      reverseTransitionDuration: const Duration(
+                        milliseconds: 120,
+                      ),
                       pageBuilder: (_, __, ___) => JobPostStepTwo(
                         title: titleController.text,
                         description: descriptionController.text,
@@ -423,33 +426,36 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                         subCategoryName: selectedSubCategory!.name,
                         attachmentOriginalName: attachmentOriginalName,
                       ),
-                      transitionsBuilder: (_, animation, secondaryAnimation, child) {
-                        final isReverse = animation.status == AnimationStatus.reverse;
+                      transitionsBuilder:
+                          (_, animation, secondaryAnimation, child) {
+                            final isReverse =
+                                animation.status == AnimationStatus.reverse;
 
-                        if (isReverse) {
-                          return FadeTransition(
-                            opacity: animation,
-                            child: child,
-                          );
-                        }
+                            if (isReverse) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              );
+                            }
 
-                        const begin = Offset(1.0, 0.0);
-                        const end = Offset.zero;
+                            const begin = Offset(1.0, 0.0);
+                            const end = Offset.zero;
 
-                        final slideTween = Tween(begin: begin, end: end)
-                            .chain(CurveTween(curve: Curves.easeOut));
+                            final slideTween = Tween(
+                              begin: begin,
+                              end: end,
+                            ).chain(CurveTween(curve: Curves.easeOut));
 
-                        return SlideTransition(
-                          position: animation.drive(slideTween),
-                          child: FadeTransition(
-                            opacity: animation,
-                            child: child,
-                          ),
-                        );
-                      },
+                            return SlideTransition(
+                              position: animation.drive(slideTween),
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              ),
+                            );
+                          },
                     ),
                   );
-
                 },
               ),
             ),
@@ -478,7 +484,6 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
           ),
           child: Row(
             children: [
-
               /// ICON CIRCLE
               Image.asset(
                 "assets/images/dwnld.png",
@@ -505,13 +510,16 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                     ),
                     const SizedBox(height: 1),
                     Text(
-                      attachmentDisplayName ?? t('upload_file', fallback: "Upload File (Max size: 2MB)"),
+                      attachmentDisplayName ??
+                          t(
+                            'upload_file',
+                            fallback: "Upload File (Max size: 2MB)",
+                          ),
                       style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFF9E9E9E),
                       ),
                     ),
-            
                   ],
                 ),
               ),
@@ -520,19 +528,17 @@ class _JobPostStepOneState extends State<JobPostStepOne> {
                 const SizedBox(
                   height: 18,
                   width: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.green),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.green,
+                  ),
                 )
               else if (attachmentOriginalName != null)
-                const Icon(
-                  Icons.check_circle,
-                  color: Colors.green,
-                  size: 22,
-                ),
+                const Icon(Icons.check_circle, color: Colors.green, size: 22),
             ],
           ),
         ),
       ),
     );
   }
-
 }

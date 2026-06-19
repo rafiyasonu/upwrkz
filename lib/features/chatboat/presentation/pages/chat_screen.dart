@@ -58,6 +58,11 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _isOtherUserOnline = false;
   String? _otherUserId;
 
+  // Search functionality
+  bool _isSearching = false;
+  String _searchQuery = "";
+  final TextEditingController _searchController = TextEditingController();
+
   // Timer for debouncing refresh
   Timer? _refreshDebounceTimer;
 
@@ -691,7 +696,17 @@ class _ChatScreenState extends State<ChatScreen> {
     _activeMemberIds.clear();
     _scrollController.dispose();
     _controller.dispose();
+    _searchController.dispose();
     super.dispose();
+  }
+
+  List<ChatMessage> get filteredMessages {
+    if (_searchQuery.trim().isEmpty) return messages;
+    return messages.where((msg) {
+      return msg.message.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+          (msg.fileName != null &&
+              msg.fileName!.toLowerCase().contains(_searchQuery.toLowerCase()));
+    }).toList();
   }
 
   @override
@@ -708,87 +723,157 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: Row(
-          children: [
-            Stack(
-              children: [
-                CircleAvatar(
-                  backgroundImage: widget.profileUrl.isNotEmpty
-                      ? NetworkImage(widget.profileUrl)
-                      : null,
-                  radius: 16,
-                  backgroundColor: Colors.white,
-                  child: widget.profileUrl.isEmpty
-                      ? Text(
-                          widget.name.isNotEmpty
-                              ? widget.name[0].toUpperCase()
-                              : '?',
-                          style: const TextStyle(color: AppColors.primary),
-                        )
-                      : null,
+        leading: _isSearching
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () {
+                  setState(() {
+                    _isSearching = false;
+                    _searchQuery = '';
+                    _searchController.clear();
+                  });
+                },
+              )
+            : null,
+        title: _isSearching
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                cursorColor: Colors.white,
+                cursorHeight: 20,
+                style: const TextStyle(color: Colors.white, fontSize: 16),
+                decoration: InputDecoration(
+                  hintText: t('search_message', fallback: "Search message..."),
+                  hintStyle: const TextStyle(color: Colors.white60),
+                  border: InputBorder.none,
                 ),
-                if (_otherUserId != null)
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _isOtherUserOnline ? Colors.green : Colors.grey,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                onChanged: (value) {
+                  setState(() {
+                    _searchQuery = value;
+                  });
+                },
+              )
+            : Row(
                 children: [
-                  Text(
-                    widget.name,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                  Stack(
+                    children: [
+                      CircleAvatar(
+                        backgroundImage: widget.profileUrl.isNotEmpty
+                            ? NetworkImage(widget.profileUrl)
+                            : null,
+                        radius: 16,
+                        backgroundColor: Colors.white,
+                        child: widget.profileUrl.isEmpty
+                            ? Text(
+                                widget.name.isNotEmpty
+                                    ? widget.name[0].toUpperCase()
+                                    : '?',
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : null,
+                      ),
+                      if (_otherUserId != null)
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _isOtherUserOnline
+                                  ? Colors.green
+                                  : Colors.grey,
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.name,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        if (_otherUserId != null)
+                          Text(
+                            _isOtherUserOnline
+                                ? t('online', fallback: 'Online')
+                                : t('offline', fallback: 'Offline'),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: _isOtherUserOnline
+                                  ? Colors.greenAccent
+                                  : Colors.white70,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        if (widget.projectName.isNotEmpty &&
+                            _otherUserId == null)
+                          Text(
+                            widget.projectName,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.white70,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
                     ),
                   ),
-                  if (_otherUserId != null)
-                    Text(
-                      _isOtherUserOnline
-                          ? t('online', fallback: 'Online')
-                          : t('offline', fallback: 'Offline'),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: _isOtherUserOnline
-                            ? Colors.greenAccent
-                            : Colors.white70,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  if (widget.projectName.isNotEmpty && _otherUserId == null)
-                    Text(
-                      widget.projectName,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.white70,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
                 ],
               ),
+        actions: [
+          if (_isSearching)
+            IconButton(
+              icon: const Icon(Icons.clear),
+              onPressed: () {
+                if (_searchController.text.isEmpty) {
+                  setState(() {
+                    _isSearching = false;
+                    _searchQuery = '';
+                  });
+                } else {
+                  setState(() {
+                    _searchQuery = '';
+                    _searchController.clear();
+                  });
+                }
+              },
+            )
+          else
+            IconButton(
+              icon: const Icon(Icons.search),
+              onPressed: () {
+                setState(() {
+                  _isSearching = true;
+                });
+              },
             ),
-          ],
-        ),
+        ],
       ),
       body: SafeArea(
         child: messages.isEmpty && _isLoadingMessages
             ? const Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
+              )
+            : filteredMessages.isEmpty && _searchQuery.isNotEmpty
+            ? Center(
+                child: Text(
+                  t('no_messages_found', fallback: "No messages found"),
+                  style: const TextStyle(color: Colors.grey, fontSize: 16),
+                ),
               )
             : RepaintBoundary(
                 child: ListView.builder(
@@ -802,9 +887,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     horizontal: 12,
                     vertical: 8,
                   ),
-                  itemCount: messages.length,
+                  itemCount: filteredMessages.length,
                   itemBuilder: (_, index) {
-                    final message = messages[index];
+                    final message = filteredMessages[index];
                     return ChatBubble(
                       message: message,
                       key: ValueKey(message.id),
