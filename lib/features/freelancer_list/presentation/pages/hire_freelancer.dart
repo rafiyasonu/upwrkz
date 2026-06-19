@@ -761,7 +761,8 @@ class _HireFreelancerState extends State<HireFreelancer> {
     return Column(
       children: List.generate(uploadedFiles.length, (index) {
         final file = uploadedFiles[index];
-        final fileName = file["original_name"]?.toString() ??
+        final fileName =
+            file["original_name"]?.toString() ??
             t('unknown_file', fallback: "Unknown file");
         return Container(
           margin: const EdgeInsets.only(bottom: 8),
@@ -908,9 +909,6 @@ class _HireFreelancerState extends State<HireFreelancer> {
                   ),
                 ),
                 const SizedBox(height: 15),
-
-                if (isUploading)
-                  const LinearProgressIndicator(color: AppColors.primary),
 
                 GestureDetector(
                   onTap: isUploading ? null : _pickFiles,
@@ -1294,10 +1292,7 @@ class _HireFreelancerState extends State<HireFreelancer> {
               const SizedBox(height: 4),
               Text(
                 t('click_to_select_files', fallback: "Click to select files"),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade500,
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
                 textAlign: TextAlign.center,
               ),
             ],
