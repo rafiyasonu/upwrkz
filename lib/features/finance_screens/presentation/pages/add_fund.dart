@@ -248,16 +248,10 @@ class _AddFundState extends State<AddFund> {
       await _subscribeToPaymentChannel();
 
       // Show bottom modal with WebView
-      final result = await Navigator.push<String>(
+      Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => PaymentWebViewScreen(url: url)),
       );
-
-      if (result == 'success') {
-        _handlePaymentSuccess(null);
-      } else if (result == 'failed') {
-        _handlePaymentError(null);
-      }
     } catch (e) {
       print('Error processing payment: $e');
       _showErrorDialog(e.toString());
@@ -846,7 +840,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
   void _checkUrl(String url) {
     if (_isPopped) return;
     final lowerUrl = url.toLowerCase();
-
+    
     // Check if the URL indicates payment success
     if (lowerUrl.contains('success') ||
         lowerUrl.contains('thank-you') ||
@@ -854,16 +848,50 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
         lowerUrl.contains('thank_you')) {
       _isPopped = true;
       if (mounted) {
-        Navigator.of(context).pop('success');
+        // Show success message using SnackBar
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              t(
+                'funds_added_success',
+                fallback: 'Funds added successfully to your wallet.',
+              ),
+            ),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+
+        // Trigger auto-refresh of the dashboard
+        dashboardRefreshNotifier.value++;
+
+        // Pop both WebView and AddFund screens in a single transition
+        int count = 0;
+        Navigator.of(context).popUntil((_) => count++ >= 2);
       }
-    }
+    } 
     // Check if the URL indicates payment cancellation or failure
     else if (lowerUrl.contains('cancel') ||
-        lowerUrl.contains('error') ||
-        lowerUrl.contains('failed')) {
+             lowerUrl.contains('error') ||
+             lowerUrl.contains('failed')) {
       _isPopped = true;
       if (mounted) {
-        Navigator.of(context).pop('failed');
+        // Pop the WebView screen
+        Navigator.of(context).pop();
+        
+        // Show error snackbar
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              t(
+                'payment_failed',
+                fallback: 'Payment failed. Please try again.',
+              ),
+            ),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
       }
     }
   }
