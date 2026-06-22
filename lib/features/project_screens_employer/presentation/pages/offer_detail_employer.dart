@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import '../../../../Utils/date_formatter.dart';
@@ -59,7 +60,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
       backgroundColor: Color(0xFFF6F4F1),
       body: SafeArea(
         child: isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
             : offerDetails == null
             ? Center(child: Text(t('failed_to_load_offer_details', fallback: "Failed to load offer details")))
             : _buildContent(),
@@ -453,7 +454,7 @@ class _OfferDetailEmployerState extends State<OfferDetailEmployer> {
               child: SizedBox(
                 width: 20,
                 height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
               ),
             ),
           );

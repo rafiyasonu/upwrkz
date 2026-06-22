@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/profile/presentation/pages/profile.dart';
 import '../../../../Utils/auth_user.dart';
@@ -153,7 +154,7 @@ class _FavoriteFreelancerState extends State<FavoriteFreelancer> {
               /// BODY
               Expanded(
                 child: isLoading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                     : freelancers.isEmpty
                     ? Center(child: Text(t('no_favorites_found', fallback: "No favorites found")))
                     : RefreshIndicator(

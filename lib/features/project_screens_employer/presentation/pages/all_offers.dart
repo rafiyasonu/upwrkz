@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import '../../../../Utils/auth_user.dart';
 import '../../../../Utils/date_formatter.dart';
@@ -260,7 +261,7 @@ class _AllOffersState extends State<AllOffers> {
                       Container(
                         height: 300,
                         alignment: Alignment.center,
-                        child: const CircularProgressIndicator(),
+                        child: const CircularProgressIndicator(color: AppColors.primary),
                       )
 
                     // Empty state
@@ -345,7 +346,7 @@ class _AllOffersState extends State<AllOffers> {
                             Container(
                               padding: const EdgeInsets.symmetric(vertical: 20),
                               child: const Center(
-                                child: CircularProgressIndicator(),
+                                child: CircularProgressIndicator(color: AppColors.primary),
                               ),
                             ),
 

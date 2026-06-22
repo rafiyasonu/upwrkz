@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -29,11 +30,11 @@ class _ReviewsState extends State<Reviews> {
   final ScrollController _scrollController = ScrollController();
 
   bool _isTextOverflow(
-      String text,
-      TextStyle style,
-      double maxWidth, {
-        int maxLines = 2,
-      }) {
+    String text,
+    TextStyle style,
+    double maxWidth, {
+    int maxLines = 2,
+  }) {
     final textPainter = TextPainter(
       text: TextSpan(text: text, style: style),
       maxLines: maxLines,
@@ -57,7 +58,8 @@ class _ReviewsState extends State<Reviews> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       loadMoreReviews();
     }
   }
@@ -82,7 +84,8 @@ class _ReviewsState extends State<Reviews> {
       final res = await AuthUser().callApi(
         method: "GET",
         api: "/user/reviews",
-        extraQuery: { // Add extraQuery instead of data for GET requests
+        extraQuery: {
+          // Add extraQuery instead of data for GET requests
           "member_id": targetMemberId,
           "originatesoft_lang": "en",
           "page": pageToLoad.toString(),
@@ -97,12 +100,16 @@ class _ReviewsState extends State<Reviews> {
         final list = res["response"]?["data"]?["list"] ?? [];
 
         // Extract pagination info - adjust based on your API response structure
-        final totalPages = res["response"]?["data"]?["total_pages"] ??
+        final totalPages =
+            res["response"]?["data"]?["total_pages"] ??
             res["response"]?["total_pages"] ??
-            res["response"]?["data"]?["last_page"] ?? 0;
+            res["response"]?["data"]?["last_page"] ??
+            0;
 
-        final currentPageFromResponse = res["response"]?["data"]?["current_page"] ??
-            res["response"]?["current_page"] ?? pageToLoad;
+        final currentPageFromResponse =
+            res["response"]?["data"]?["current_page"] ??
+            res["response"]?["current_page"] ??
+            pageToLoad;
 
         setState(() {
           if (page == null || page == 1) {
@@ -129,7 +136,8 @@ class _ReviewsState extends State<Reviews> {
         });
 
         // ⭐ update sidebar badge (only if viewing own reviews)
-        if (widget.memberId == null || widget.memberId == userSession.memberId) {
+        if (widget.memberId == null ||
+            widget.memberId == userSession.memberId) {
           // Count only reviews where the user is the reviewer? Adjust logic as needed
           reviewCount.value = reviews.length;
         }
@@ -187,44 +195,57 @@ class _ReviewsState extends State<Reviews> {
       body: RefreshIndicator(
         onRefresh: _refreshReviews,
         child: isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              )
             : reviews.isEmpty
-            ? Center(child: Text(t('no_reviews_available', fallback: "No reviews available")))
-            : ListView.separated(
-          controller: _scrollController,
-          padding: const EdgeInsets.fromLTRB(15, 20, 15, 30),
-          itemCount: reviews.length + (hasMorePages ? 1 : 0),
-          separatorBuilder: (_, __) => const SizedBox(height: 20),
-          itemBuilder: (context, index) {
-            // Show loading indicator at the bottom
-            if (index == reviews.length) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Center(
-                  child: isLoadingMore
-                      ? const SizedBox(
-                    height: 24,
-                    width: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                      : const SizedBox.shrink(),
+            ? Center(
+                child: Text(
+                  t('no_reviews_available', fallback: "No reviews available"),
                 ),
-              );
-            }
+              )
+            : ListView.separated(
+                controller: _scrollController,
+                padding: const EdgeInsets.fromLTRB(15, 20, 15, 30),
+                itemCount: reviews.length + (hasMorePages ? 1 : 0),
+                separatorBuilder: (_, __) => const SizedBox(height: 20),
+                itemBuilder: (context, index) {
+                  // Show loading indicator at the bottom
+                  if (index == reviews.length) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      child: Center(
+                        child: isLoadingMore
+                            ? const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    );
+                  }
 
-            final item = reviews[index];
+                  final item = reviews[index];
 
-            return _buildReviewItem(
-              name: item["member_name"] ?? "",
-              date: DateFormatter.formatDateTime(item["review_date"] ?? ""),
-              profile: item["logo"] ?? "",
-              rating: double.tryParse(
-                item["average_review"]?.toString() ?? "0",
-              ) ?? 0,
-              review: item["review_comments"] ?? "",
-            );
-          },
-        ),
+                  return _buildReviewItem(
+                    name: item["member_name"] ?? "",
+                    date: DateFormatter.formatDateTime(
+                      item["review_date"] ?? "",
+                    ),
+                    profile: item["logo"] ?? "",
+                    rating:
+                        double.tryParse(
+                          item["average_review"]?.toString() ?? "0",
+                        ) ??
+                        0,
+                    review: item["review_comments"] ?? "",
+                  );
+                },
+              ),
       ),
     );
   }
@@ -296,21 +317,23 @@ class _ReviewsState extends State<Reviews> {
                   );
 
                   return GestureDetector(
-                    onTap: isOverflow ? () => _showFullReviewDialog(review) : null,
+                    onTap: isOverflow
+                        ? () => _showFullReviewDialog(review)
+                        : null,
                     child: RichText(
                       text: TextSpan(
                         text: review,
                         style: textStyle,
                         children: isOverflow
                             ? [
-                          TextSpan(
-                            text: t('read_more', fallback: "  Read More"),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: Colors.blue,
-                            ),
-                          ),
-                        ]
+                                TextSpan(
+                                  text: t('read_more', fallback: "  Read More"),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.blue,
+                                  ),
+                                ),
+                              ]
                             : [],
                       ),
                       maxLines: 2,

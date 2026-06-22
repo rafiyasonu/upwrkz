@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 
 import '../../../../Utils/auth_user.dart';
@@ -282,7 +283,7 @@ class _MyProposalsState extends State<MyProposals>
                           const Center(
                             child: Padding(
                               padding: EdgeInsets.only(top: 50),
-                              child: CircularProgressIndicator(),
+                              child: CircularProgressIndicator(color: AppColors.primary),
                             ),
                           )
                         else if (proposals.isEmpty)

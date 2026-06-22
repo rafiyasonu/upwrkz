@@ -60,9 +60,7 @@ class _DisputeListState extends State<DisputeList> {
       final response = await AuthUser().callApi(
         method: "GET",
         api: "/dispute_list",
-        extraQuery: {
-          "page": currentPage.toString(),
-        },
+        extraQuery: {"page": currentPage.toString()},
         requireAuth: true,
       );
 
@@ -88,19 +86,26 @@ class _DisputeListState extends State<DisputeList> {
               if (item['amount'] != null) {
                 amount = double.tryParse(item['amount'].toString()) ?? 0.0;
               } else if (item['milestone_amount'] != null) {
-                amount = double.tryParse(item['milestone_amount'].toString()) ?? 0.0;
+                amount =
+                    double.tryParse(item['milestone_amount'].toString()) ?? 0.0;
               } else if (item['contract_amount'] != null) {
-                amount = double.tryParse(item['contract_amount'].toString()) ?? 0.0;
+                amount =
+                    double.tryParse(item['contract_amount'].toString()) ?? 0.0;
               }
 
               return {
                 'project_id': item['project_id']?.toString() ?? 'N/A',
-                'project_title': item['project_title']?.toString() ?? t('no_title', fallback: 'No Title'),
+                'project_title':
+                    item['project_title']?.toString() ??
+                    t('no_title', fallback: 'No Title'),
                 'contract_id': item['contract_id']?.toString() ?? 'N/A',
                 'contract_title': item['contract_title']?.toString() ?? '',
                 'milestone_id': item['milestone_id']?.toString() ?? 'N/A',
-                'milestone_title': item['milestone_title']?.toString() ?? t('no_title', fallback: 'No Title'),
-                'last_dispute_date': item['last_dispute_date']?.toString() ?? '',
+                'milestone_title':
+                    item['milestone_title']?.toString() ??
+                    t('no_title', fallback: 'No Title'),
+                'last_dispute_date':
+                    item['last_dispute_date']?.toString() ?? '',
                 'dispute_status': item['dispute_status']?.toString() ?? '0',
                 'amount': amount,
               };
@@ -134,7 +139,8 @@ class _DisputeListState extends State<DisputeList> {
           if (!isLoadMore) {
             setState(() {
               hasError = true;
-              errorMessage = response['message']?.toString() ?? 'Failed to load disputes';
+              errorMessage =
+                  response['message']?.toString() ?? 'Failed to load disputes';
             });
           }
         }
@@ -184,9 +190,12 @@ class _DisputeListState extends State<DisputeList> {
 
     setState(() {
       filteredDisputes = disputes.where((dispute) {
-        final title = dispute['milestone_title']?.toString().toLowerCase() ?? '';
-        final projectTitle = dispute['project_title']?.toString().toLowerCase() ?? '';
-        final contractTitle = dispute['contract_title']?.toString().toLowerCase() ?? '';
+        final title =
+            dispute['milestone_title']?.toString().toLowerCase() ?? '';
+        final projectTitle =
+            dispute['project_title']?.toString().toLowerCase() ?? '';
+        final contractTitle =
+            dispute['contract_title']?.toString().toLowerCase() ?? '';
         final id = dispute['project_id']?.toString().toLowerCase() ?? '';
 
         return title.contains(query) ||
@@ -301,7 +310,10 @@ class _DisputeListState extends State<DisputeList> {
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: t('search_by_title_or_description', fallback: 'Search by title or description'),
+                  hintText: t(
+                    'search_by_title_or_description',
+                    fallback: 'Search by title or description',
+                  ),
                   hintStyle: TextStyle(color: Colors.grey.shade500),
                   prefixIcon: Icon(Icons.search, color: Colors.grey.shade500),
                   border: InputBorder.none,
@@ -320,122 +332,134 @@ class _DisputeListState extends State<DisputeList> {
           Expanded(
             child: isLoading
                 ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    t('loading_disputes', fallback: 'Loading disputes...'),
-                    style: const TextStyle(color: Colors.black),
-                  ),
-                ],
-              ),
-            )
-                : hasError
-                ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    color: Colors.grey.shade400,
-                    size: 64,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    errorMessage,
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 16,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: _refreshData,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: Text(t('retry', fallback: 'Retry')),
-                  ),
-                ],
-              ),
-            )
-                : filteredDisputes.isEmpty
-                ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.inbox_outlined,
-                    color: Colors.grey.shade400,
-                    size: 64,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    _searchController.text.isEmpty
-                        ? t('no_disputes_found', fallback: 'No disputes found')
-                        : t('no_disputes_match_search', fallback: 'No disputes match your search'),
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: _refreshData,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: Text(t('refresh', fallback: 'Refresh')),
-                  ),
-                ],
-              ),
-            )
-                : RefreshIndicator(
-              onRefresh: _refreshData,
-              color: AppColors.primary,
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (ScrollNotification scrollInfo) {
-                  if (!isLoadingMore &&
-                      hasMoreData &&
-                      scrollInfo.metrics.pixels >= scrollInfo.metrics.maxScrollExtent - 100) {
-                    _loadMoreDisputes();
-                  }
-                  return false;
-                },
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(8),
-                  itemCount: filteredDisputes.length + (hasMoreData ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index == filteredDisputes.length) {
-                      // Show loader at the bottom
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: SizedBox(
-                            height: 40,
-                            width: 40,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.primary,
                           ),
                         ),
-                      );
-                    }
-                    final dispute = filteredDisputes[index];
-                    return _buildDisputeCard(dispute);
-                  },
-                ),
-              ),
-            ),
+                        const SizedBox(height: 16),
+                        Text(
+                          t(
+                            'loading_disputes',
+                            fallback: 'Loading disputes...',
+                          ),
+                          style: const TextStyle(color: Colors.black),
+                        ),
+                      ],
+                    ),
+                  )
+                : hasError
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: Colors.grey.shade400,
+                          size: 64,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          errorMessage,
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 16,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: _refreshData,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Text(t('retry', fallback: 'Retry')),
+                        ),
+                      ],
+                    ),
+                  )
+                : filteredDisputes.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.inbox_outlined,
+                          color: Colors.grey.shade400,
+                          size: 64,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          _searchController.text.isEmpty
+                              ? t(
+                                  'no_disputes_found',
+                                  fallback: 'No disputes found',
+                                )
+                              : t(
+                                  'no_disputes_match_search',
+                                  fallback: 'No disputes match your search',
+                                ),
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: _refreshData,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Text(t('refresh', fallback: 'Refresh')),
+                        ),
+                      ],
+                    ),
+                  )
+                : RefreshIndicator(
+                    onRefresh: _refreshData,
+                    color: AppColors.primary,
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (ScrollNotification scrollInfo) {
+                        if (!isLoadingMore &&
+                            hasMoreData &&
+                            scrollInfo.metrics.pixels >=
+                                scrollInfo.metrics.maxScrollExtent - 100) {
+                          _loadMoreDisputes();
+                        }
+                        return false;
+                      },
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(8),
+                        itemCount:
+                            filteredDisputes.length + (hasMoreData ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index == filteredDisputes.length) {
+                            // Show loader at the bottom
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Center(
+                                child: SizedBox(
+                                  height: 40,
+                                  width: 40,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                          final dispute = filteredDisputes[index];
+                          return _buildDisputeCard(dispute);
+                        },
+                      ),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -450,8 +474,8 @@ class _DisputeListState extends State<DisputeList> {
     String displayTitle = dispute['milestone_title']?.isNotEmpty == true
         ? dispute['milestone_title']
         : (dispute['project_title']?.isNotEmpty == true
-        ? dispute['project_title']
-        : dispute['contract_title'] ?? 'No Title');
+              ? dispute['project_title']
+              : dispute['contract_title'] ?? 'No Title');
 
     // Format the amount
     String formattedAmount = _formatAmount(dispute['amount'] ?? 0.0);
@@ -514,7 +538,10 @@ class _DisputeListState extends State<DisputeList> {
                   Expanded(
                     child: Text(
                       displayDate,
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -552,7 +579,8 @@ class _DisputeListState extends State<DisputeList> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                if (dispute['contract_title']?.isNotEmpty == true && dispute['project_title'] != dispute['contract_title'])
+                if (dispute['contract_title']?.isNotEmpty == true &&
+                    dispute['project_title'] != dispute['contract_title'])
                   Text(
                     'Contract: ${dispute['contract_title']}',
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),

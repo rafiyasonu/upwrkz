@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import 'package:upwrkz/features/job_list/presentation/pages/project_details.dart';
 import '../../../../Utils/auth_user.dart';
@@ -242,7 +243,7 @@ class _FavoriteJobsState extends State<FavoriteJobs> {
             /// LIST
             Expanded(
               child: isLoading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                   : jobs.isEmpty
                   ? Center(child: Text(t('no_favorite_jobs_found', fallback: "No favorite jobs found")))
                   : RefreshIndicator(
