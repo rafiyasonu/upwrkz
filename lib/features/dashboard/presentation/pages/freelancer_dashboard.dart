@@ -721,7 +721,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                               // Horizontal slider for offers
                               SizedBox(
-                                height: 225,
+                                height: 165,
                                 child: ListView.builder(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: offerInvites.length,
@@ -746,7 +746,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                         o["member_avatar"];
 
                                     return Container(
-                                      width: 280,
+                                      width: 240,
                                       margin: const EdgeInsets.only(right: 13),
                                       child: InkWell(
                                         onTap: () async {

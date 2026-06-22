@@ -117,56 +117,12 @@ class OfferCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF1E293B),
                     ),
                   ),
 
-                  // Client info row (Avatar + Name)
-                  // Row(
-                  //   children: [
-                  //     ClipRRect(
-                  //       borderRadius: BorderRadius.circular(12),
-                  //       child: Container(
-                  //         width: 24,
-                  //         height: 24,
-                  //         color: Colors.grey.shade200,
-                  //         child: clientAvatar != null &&
-                  //                 clientAvatar!.isNotEmpty
-                  //             ? Image.network(
-                  //                 clientAvatar!,
-                  //                 fit: BoxFit.cover,
-                  //                 errorBuilder: (context, error, stackTrace) =>
-                  //                     const Icon(
-                  //                   Icons.person,
-                  //                   size: 16,
-                  //                   color: Colors.grey,
-                  //                 ),
-                  //               )
-                  //             : const Icon(
-                  //                 Icons.person,
-                  //                 size: 16,
-                  //                 color: Colors.grey,
-                  //               ),
-                  //       ),
-                  //     ),
-                  //     const SizedBox(width: 8),
-                  //     Expanded(
-                  //       child: Text(
-                  //         "Client: ${clientName ?? 'Client'}",
-                  //         maxLines: 1,
-                  //         overflow: TextOverflow.ellipsis,
-                  //         style: const TextStyle(
-                  //           fontSize: 13,
-                  //           color: Color(0xFF64748B),
-                  //           fontWeight: FontWeight.w400,
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
-                  // const SizedBox(height: 10),
                   // Price and Date Row
                   Row(
                     children: [
@@ -197,7 +153,7 @@ class OfferCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 12),
                   // Buttons (Decline / Accept)
                   if (status == "Pending")
                     Row(
@@ -206,13 +162,13 @@ class OfferCard extends StatelessWidget {
                           child: GestureDetector(
                             onTap: onReject,
                             child: Container(
-                              height: 38,
+                              height: 36,
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 border: Border.all(
                                   color: const Color(0xFFFF8A80),
                                 ),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               alignment: Alignment.center,
                               child: const Row(
@@ -242,10 +198,10 @@ class OfferCard extends StatelessWidget {
                           child: GestureDetector(
                             onTap: onAccept,
                             child: Container(
-                              height: 38,
+                              height: 36,
                               decoration: BoxDecoration(
                                 color: const Color(0xFF2E7D32),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               alignment: Alignment.center,
                               child: const Row(
