@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
+import 'package:upwrkz/core/localization/t.dart';
 import '../../../Utils/auth_user.dart';
 import '../../../features/contract/data/models/worklog_model.dart';
 
@@ -637,13 +638,49 @@ class _WorklogsContentState extends State<WorklogsContent> {
     List<WorkLog> completedLogs = logs.where((e) => e.isApproved).toList();
 
     if (completedLogs.isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.only(bottom: 50),
-          child: Text(
-            "No Completed Work Logs",
-            style: TextStyle(fontSize: 16, color: Colors.grey),
-          ),
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 0),
+        alignment: Alignment.center,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t('no_work_logs', fallback: "No Work Logs"),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1E293B),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    t(
+                      'no_work_logs_description',
+                      fallback:
+                          "You haven't added any work logs for this project. Would you like to add a work log?",
+                    ),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF64748B),
+                      height: 1.4,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 90,
+              height: 90,
+              child: CustomPaint(painter: _ClipboardIllustrationPainter()),
+            ),
+          ],
         ),
       );
     }
@@ -898,13 +935,49 @@ class _WorklogsContentState extends State<WorklogsContent> {
     }
 
     if (filteredLogs.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 50),
-          child: Text(
-            "No $tabName Work Logs",
-            style: const TextStyle(fontSize: 16, color: Colors.grey),
-          ),
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 0),
+        alignment: Alignment.center,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t('no_work_logs', fallback: "No Work Logs"),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1E293B),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    t(
+                      'no_work_logs_description',
+                      fallback:
+                          "You haven't added any work logs for this project. Would you like to add a work log?",
+                    ),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF64748B),
+                      height: 1.4,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 90,
+              height: 90,
+              child: CustomPaint(painter: _ClipboardIllustrationPainter()),
+            ),
+          ],
         ),
       );
     }
@@ -1154,4 +1227,180 @@ class _WorklogsContentState extends State<WorklogsContent> {
       ],
     );
   }
+}
+
+class _ClipboardIllustrationPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 1. Draw soft leaves/accents in background bottom-right
+    final leafPaint = Paint()
+      ..color = const Color(0xFFC8E6C9).withOpacity(0.4)
+      ..style = PaintingStyle.fill;
+
+    // Draw leaf 1
+    final leaf1Path = Path();
+    leaf1Path.moveTo(size.width * 0.8, size.height * 0.85);
+    leaf1Path.quadraticBezierTo(
+      size.width * 0.95,
+      size.height * 0.65,
+      size.width * 0.95,
+      size.height * 0.5,
+    );
+    leaf1Path.quadraticBezierTo(
+      size.width * 0.8,
+      size.height * 0.65,
+      size.width * 0.8,
+      size.height * 0.85,
+    );
+    canvas.drawPath(leaf1Path, leafPaint);
+
+    // Draw leaf 2
+    final leaf2Path = Path();
+    leaf2Path.moveTo(size.width * 0.75, size.height * 0.85);
+    leaf2Path.quadraticBezierTo(
+      size.width * 0.9,
+      size.height * 0.75,
+      size.width * 0.9,
+      size.height * 0.6,
+    );
+    leaf2Path.quadraticBezierTo(
+      size.width * 0.75,
+      size.height * 0.7,
+      size.width * 0.75,
+      size.height * 0.85,
+    );
+    canvas.drawPath(leaf2Path, leafPaint);
+
+    // 2. Draw Clipboard Board
+    final boardPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    final boardBorderPaint = Paint()
+      ..color = const Color(0xFFC8E6C9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    final RRect boardRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(
+        size.width * 0.15,
+        size.height * 0.15,
+        size.width * 0.55,
+        size.height * 0.75,
+      ),
+      const Radius.circular(8),
+    );
+    canvas.drawRRect(boardRect, boardPaint);
+    canvas.drawRRect(boardRect, boardBorderPaint);
+
+    // 3. Draw Clip on Top
+    final clipPaint = Paint()
+      ..color = const Color(0xFF78909C)
+      ..style = PaintingStyle.fill;
+
+    final clipRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(
+        size.width * 0.32,
+        size.height * 0.1,
+        size.width * 0.21,
+        size.height * 0.08,
+      ),
+      const Radius.circular(2),
+    );
+    canvas.drawRRect(clipRect, clipPaint);
+
+    // 4. Draw list items inside clipboard
+    final activePaint = Paint()
+      ..color = const Color(0xFF4CAF50)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    final activeFillPaint = Paint()
+      ..color = const Color(0xFF4CAF50)
+      ..style = PaintingStyle.fill;
+
+    final inactivePaint = Paint()
+      ..color = const Color(0xFFB0BEC5)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    final linePaint = Paint()
+      ..color = const Color(0xFFECEFF1)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 3;
+
+    final activeLinePaint = Paint()
+      ..color = const Color(0xFF37474F)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 3;
+
+    double startY = size.height * 0.3;
+    double spacing = size.height * 0.14;
+
+    for (int i = 0; i < 4; i++) {
+      double y = startY + i * spacing;
+      if (i == 0) {
+        // Active item
+        canvas.drawCircle(Offset(size.width * 0.28, y), 4.5, activePaint);
+        canvas.drawCircle(Offset(size.width * 0.28, y), 2, activeFillPaint);
+        canvas.drawLine(
+          Offset(size.width * 0.38, y),
+          Offset(size.width * 0.62, y),
+          activeLinePaint,
+        );
+      } else {
+        // Inactive item
+        canvas.drawCircle(Offset(size.width * 0.28, y), 4.5, inactivePaint);
+        canvas.drawLine(
+          Offset(size.width * 0.38, y),
+          Offset(size.width * 0.62, y),
+          linePaint,
+        );
+      }
+    }
+
+    // 5. Draw Question mark chat bubble on top-right
+    final bubblePaint = Paint()
+      ..color = const Color(0xFFA5D6A7)
+      ..style = PaintingStyle.fill;
+
+    // Bubble body circle
+    canvas.drawCircle(
+      Offset(size.width * 0.72, size.height * 0.22),
+      12,
+      bubblePaint,
+    );
+
+    // Little triangle path for tail
+    final bubbleTailPath = Path();
+    bubbleTailPath.moveTo(size.width * 0.65, size.height * 0.25);
+    bubbleTailPath.lineTo(size.width * 0.6, size.height * 0.32);
+    bubbleTailPath.lineTo(size.width * 0.72, size.height * 0.3);
+    bubbleTailPath.close();
+    canvas.drawPath(bubbleTailPath, bubblePaint);
+
+    // Draw question mark text inside bubble
+    final textPainter = TextPainter(textDirection: TextDirection.ltr);
+    textPainter.text = const TextSpan(
+      text: '?',
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: 14,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+    textPainter.layout();
+    textPainter.paint(
+      canvas,
+      Offset(
+        size.width * 0.72 - textPainter.width / 2,
+        size.height * 0.22 - textPainter.height / 2,
+      ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
