@@ -692,7 +692,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             Text(
               t('submit_work', fallback: "Submit Work"),
               style: const TextStyle(
-                fontSize: 17,
+                fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
               ),
@@ -704,7 +704,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                   milestoneDetails!.milestoneTitle[0].toUpperCase() +
                       milestoneDetails!.milestoneTitle.substring(1),
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     color: Colors.black87,
                     fontWeight: FontWeight.w400,
                   ),
@@ -725,29 +725,36 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
               const SizedBox(height: 15),
             ],
             _detailsCard(),
-            const SizedBox(height: 20),
+            const SizedBox(height: 15),
             _submissionCard(),
             if (memberType == 'C') ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 15),
               _userProfileCard(),
             ],
-            const SizedBox(height: 120),
+            const SizedBox(height: 30),
           ],
         ),
       ),
       bottomNavigationBar: canSubmitWork
-          ? Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF64BE43),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
+          ? Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -4),
                   ),
+                ],
+              ),
+              child: ElevatedButton.icon(
+                icon: const Icon(
+                  Icons.send_rounded,
+                  color: Colors.white,
+                  size: 18,
                 ),
-                onPressed: _openSubmitSheet,
-                child: Text(
+                label: Text(
                   t('submit_work', fallback: "Submit Work"),
                   style: const TextStyle(
                     fontSize: 16,
@@ -755,6 +762,15 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2E7D32),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: _openSubmitSheet,
               ),
             )
           : null,
@@ -770,12 +786,12 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           Text(
             t('milestone_details', fallback: "Milestone Details"),
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.bold,
               color: Color(0xFF1E293B),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _buildDetailRow(
             icon: Icons.business_center_outlined,
             label: t('contract', fallback: "Contract"),
@@ -821,19 +837,23 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
     required Widget valueWidget,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF388E3C), size: 18),
+              Icon(
+                icon,
+                color: const Color.fromARGB(255, 81, 184, 86),
+                size: 16,
+              ),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: const TextStyle(
                   color: Color(0xFF475569),
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -853,7 +873,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       textAlign: TextAlign.end,
       style: const TextStyle(
         color: Color(0xFF1E293B),
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -870,13 +890,13 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         ? const Color(0xFFD1FAE5)
         : isRejected
         ? const Color(0xFFFEE2E2)
-        : const Color(0xFFFEF3C7);
+        : const Color.fromARGB(255, 255, 246, 209);
 
     final Color textColor = isApproved
         ? const Color(0xFF059669)
         : isRejected
         ? const Color(0xFFDC2626)
-        : const Color(0xFFD97706);
+        : const Color.fromARGB(255, 235, 146, 45);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -904,9 +924,12 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
           children: [
             Text(
               t('submission', fallback: "Submission"),
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
-            const Divider(height: 25),
+            const Divider(
+              height: 15,
+              color: Color.fromARGB(255, 240, 240, 240),
+            ),
             Text(t('no_submissions_yet', fallback: "No submissions yet")),
             if (memberType == 'F' && milestoneDetails!.canShowButtons) ...[
               const SizedBox(height: 16),
@@ -932,10 +955,14 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
             t('submission', fallback: "Submission"),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          const Divider(height: 25),
+          const Divider(height: 15, color: Color.fromARGB(255, 240, 240, 240)),
           for (int i = 0; i < submissionLogs.length; i++) ...[
             _submittedItem(submissionLogs[i]),
-            if (i != submissionLogs.length - 1) const Divider(),
+            if (i != submissionLogs.length - 1)
+              const Divider(
+                height: 15,
+                color: Color.fromARGB(255, 240, 240, 240),
+              ),
           ],
         ],
       ),
@@ -950,6 +977,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const SizedBox(height: 5),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1001,6 +1029,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SizedBox(height: 5),
         Row(
           children: [
             Icon(
@@ -1019,8 +1048,9 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         ),
         const SizedBox(height: 4),
         Text(formattedTime, style: const TextStyle(color: Colors.grey)),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         Text(log.message),
+        const SizedBox(height: 5),
         // Show attachments if available
         if (log.attachments != null && log.attachments!.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -1605,7 +1635,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
   Widget _card(Widget child) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
