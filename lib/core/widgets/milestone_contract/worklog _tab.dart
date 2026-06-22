@@ -9,12 +9,14 @@ class WorklogsContent extends StatefulWidget {
   final String contractId;
   final bool refreshData;
   final VoidCallback? onRefreshRequested;
+  final bool showAddHourButton;
 
   const WorklogsContent({
     super.key,
     required this.contractId,
     this.refreshData = false,
     this.onRefreshRequested,
+    this.showAddHourButton = false,
   });
 
   @override
@@ -659,11 +661,17 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    t(
-                      'no_work_logs_description',
-                      fallback:
-                          "You haven't added any work logs for this project. Would you like to add a work log?",
-                    ),
+                    widget.showAddHourButton
+                        ? t(
+                            'no_work_logs_description',
+                            fallback:
+                                "You haven't added any work logs for this project. Would you like to add a work log?",
+                          )
+                        : t(
+                            'no_work_logs_till_yet',
+                            fallback:
+                                "There is no work logs, No contract found",
+                          ),
                     style: const TextStyle(
                       fontSize: 12,
                       color: Color(0xFF64748B),
@@ -956,11 +964,17 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    t(
-                      'no_work_logs_description',
-                      fallback:
-                          "You haven't added any work logs for this project. Would you like to add a work log?",
-                    ),
+                    widget.showAddHourButton
+                        ? t(
+                            'no_work_logs_description',
+                            fallback:
+                                "You haven't added any work logs for this project. Would you like to add a work log?",
+                          )
+                        : t(
+                            'no_work_logs_till_yet',
+                            fallback:
+                                "You don't have any work logs for this project, No contract found",
+                          ),
                     style: const TextStyle(
                       fontSize: 12,
                       color: Color(0xFF64748B),

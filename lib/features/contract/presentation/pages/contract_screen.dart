@@ -635,9 +635,14 @@ class _MilestoneContractState extends State<MilestoneContract>
             memberId: widget.memberId,
           );
         case 1:
+          final showAddHourButton =
+              memberType == 'F' &&
+              allowManualHour &&
+              widget.contractStatus == "1";
           return WorklogsContent(
             contractId: widget.contractId,
             key: ValueKey<int>(_worklogsRefreshCounter),
+            showAddHourButton: showAddHourButton,
           );
         case 2:
           return MessagesTab(contractId: widget.contractId);
