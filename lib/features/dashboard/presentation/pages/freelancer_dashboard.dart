@@ -158,7 +158,9 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
   }
 
   void _onGlobalRefresh() {
-    debugPrint("🔄 FREELANCER_DASHBOARD: _onGlobalRefresh called! mounted: $mounted, Current value: ${dashboardRefreshNotifier.value}");
+    debugPrint(
+      "🔄 FREELANCER_DASHBOARD: _onGlobalRefresh called! mounted: $mounted, Current value: ${dashboardRefreshNotifier.value}",
+    );
     if (mounted) {
       setState(() {
         isLoading = true;
@@ -177,7 +179,9 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
   @override
   void dispose() {
-    debugPrint("🔄 FREELANCER_DASHBOARD: dispose called! Unregistering listener.");
+    debugPrint(
+      "🔄 FREELANCER_DASHBOARD: dispose called! Unregistering listener.",
+    );
     dashboardRefreshNotifier.removeListener(_onGlobalRefresh);
     routeObserver.unsubscribe(this);
     super.dispose();
@@ -561,40 +565,46 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                         ],
                       ),
 
-                      const SizedBox(height: 14),
-
                       if (isVerificationLoading)
                         const SizedBox()
                       else if (isVerified)
                         const SizedBox()
                       else if (isDocSubmitted)
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.orange.shade50,
-                            borderRadius: BorderRadius.circular(30),
+                        Padding(
+                          padding: const EdgeInsetsGeometry.fromSTEB(
+                            0,
+                            10,
+                            0,
+                            0,
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.access_time,
-                                color: Colors.orange,
-                                size: 18,
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                t(
-                                  'verification_under_process',
-                                  fallback: "Verification is under process",
-                                ),
-                                style: TextStyle(
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.shade50,
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.access_time,
                                   color: Colors.orange,
-                                  fontWeight: FontWeight.w600,
+                                  size: 18,
                                 ),
-                              ),
-                            ],
+                                SizedBox(width: 8),
+                                Text(
+                                  t(
+                                    'verification_under_process',
+                                    fallback: "Verification is under process",
+                                  ),
+                                  style: TextStyle(
+                                    color: Colors.orange,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         )
                       else
@@ -607,39 +617,47 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                             fetchDashboard();
                             fetchVerificationStatus();
                           },
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFF833AB4),
-                                  Color(0xFFFD1D1D),
-                                  Color(0xFFFCB045),
+                          child: Padding(
+                            padding: const EdgeInsetsGeometry.fromSTEB(
+                              0,
+                              10,
+                              0,
+                              0,
+                            ),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFF833AB4),
+                                    Color(0xFFFD1D1D),
+                                    Color(0xFFFCB045),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.verified_user,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    t(
+                                      'verify_your_profile',
+                                      fallback: "Verify your Profile",
+                                    ),
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ],
                               ),
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.verified_user,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                                SizedBox(width: 8),
-                                Text(
-                                  t(
-                                    'verify_your_profile',
-                                    fallback: "Verify your Profile",
-                                  ),
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
                             ),
                           ),
                         ),
@@ -679,6 +697,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            const SizedBox(height: 20),
                             _statsGrid(),
 
                             const SizedBox(height: 20),
@@ -702,7 +721,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                               // Horizontal slider for offers
                               SizedBox(
-                                height: 215,
+                                height: 225,
                                 child: ListView.builder(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: offerInvites.length,
@@ -712,6 +731,19 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                                     final String status =
                                         o["contract_status"]?.toString() ?? "0";
+
+                                    final String? clientName =
+                                        o["owner"]?["member_name"] ??
+                                        o["client_name"] ??
+                                        o["owner_name"] ??
+                                        o["member_name"];
+
+                                    final String? clientAvatar =
+                                        o["owner"]?["member_avatar"] ??
+                                        o["owner"]?["avatar"] ??
+                                        o["client_logo"] ??
+                                        o["logo"] ??
+                                        o["member_avatar"];
 
                                     return Container(
                                       width: 280,
@@ -739,6 +771,8 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                           status: _statusText(status),
                                           statusBg: _statusBg(status),
                                           statusColor: _statusColor(status),
+                                          clientName: clientName,
+                                          clientAvatar: clientAvatar,
                                           onAccept: () async {
                                             final success =
                                                 await _offerActionService
@@ -1030,80 +1064,141 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
   Widget _statsGrid() {
     if (stats == null) return const SizedBox();
 
-    return GridView.count(
-      shrinkWrap: true,
-      crossAxisCount: 2,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 13,
-      physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 2.2,
-      children: [
-        _statItem(
-          t('total_earned', fallback: "Total Earned"),
-          "\$$totalEarned",
-          Icons.attach_money_rounded,
-          Colors.orange,
-        ),
-        _statItem(
-          t('total_jobs', fallback: "Total Jobs"),
-          totalJobs,
-          Icons.work,
-          Colors.green,
-        ),
-        _statItem(
-          t('total_offers', fallback: "Total Offers"),
-          stats?["total_offer"]?.toString() ?? "0",
-          Icons.local_offer,
-          Colors.blue,
-        ),
-        _statItem(
-          t('working_hours', fallback: "Working Hours"),
-          totalHours,
-          Icons.access_time,
-          Colors.redAccent,
-        ),
-      ],
-    );
-  }
-
-  Widget _statItem(String title, String value, IconData icon, Color bgColor) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(blurRadius: 6, color: Colors.black.withOpacity(0.05)),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
-      child: Row(
-        children: [
-          // 🔵 Circular Icon Background
-          Container(
-            height: 35,
-            width: 35,
-            decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: Icon(icon, color: Colors.white, size: 18),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final items = [
+            _statItem(
+              title: t('totall', fallback: "Total"),
+              value: totalJobs,
+              subtitle: t('jobss', fallback: "Jobs"),
+              icon: Icons.shopping_bag_outlined,
+              iconColor: const Color(0xFF2E7D32),
+              bgColor: const Color(0xFFEFFDF4),
             ),
+            _statItem(
+              title: t('totall', fallback: "Total"),
+              value: "\$$totalEarned",
+              subtitle: t('earnings', fallback: "Earnings"),
+              icon: Icons.monetization_on_outlined,
+              iconColor: const Color(0xFF6A1B9A),
+              bgColor: const Color(0xFFF3E5F5),
+            ),
+            _statItem(
+              title: t('totall', fallback: "Total"),
+              value: stats?["total_offer"]?.toString() ?? "0",
+              subtitle: t('offerss', fallback: "Offers"),
+              icon: Icons.assignment_outlined,
+              iconColor: const Color(0xFFE65100),
+              bgColor: const Color(0xFFFFF3E0),
+            ),
+            _statItem(
+              title: t('totall', fallback: "Total"),
+              value: totalHours,
+              subtitle: t('workingg', fallback: "Working Hours"),
+              icon: Icons.access_time_rounded,
+              iconColor: const Color(0xFF1565C0),
+              bgColor: const Color(0xFFE3F2FD),
+            ),
+          ];
+
+          // If screen is wide enough to display all comfortably without scrolling (e.g. tablet or landscape)
+          final bool canFitAll = constraints.maxWidth >= 540;
+
+          if (canFitAll) {
+            return IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(child: items[0]),
+                  _verticalDivider(),
+                  Expanded(child: items[1]),
+                  _verticalDivider(),
+                  Expanded(child: items[2]),
+                  _verticalDivider(),
+                  Expanded(child: items[3]),
+                ],
+              ),
+            );
+          } else {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: IntrinsicHeight(
+                child: Row(
+                  children: [
+                    SizedBox(width: 120, child: items[0]),
+                    _verticalDivider(),
+                    const SizedBox(width: 10),
+                    SizedBox(width: 120, child: items[1]),
+                    _verticalDivider(),
+                    const SizedBox(width: 10),
+                    SizedBox(width: 120, child: items[2]),
+                    _verticalDivider(),
+                    const SizedBox(width: 10),
+                    SizedBox(width: 120, child: items[3]),
+                  ],
+                ),
+              ),
+            );
+          }
+        },
+      ),
+    );
+  }
+
+  Widget _verticalDivider() {
+    return Container(width: 1, height: 35, color: Colors.grey.shade200);
+  }
+
+  Widget _statItem({
+    required String title,
+    required String value,
+    required String subtitle,
+    required IconData icon,
+    required Color iconColor,
+    required Color bgColor,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Circular Icon
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
+            child: Icon(icon, color: iconColor, size: 18),
           ),
-
-          const SizedBox(width: 10),
-
+          const SizedBox(width: 8),
+          // Text details
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                    color: Colors.black87,
+                    fontSize: 11,
+                    color: Color(0xFF64748B),
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -1112,9 +1207,20 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 16,
-                    color: Color(0xFF64BE43),
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E293B),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF94A3B8),
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ],

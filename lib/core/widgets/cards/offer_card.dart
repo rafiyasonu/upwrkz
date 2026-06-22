@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'rounded_card.dart';
 
 class OfferCard extends StatelessWidget {
   final String title;
@@ -8,9 +7,11 @@ class OfferCard extends StatelessWidget {
   final String status;
   final Color statusBg;
   final Color statusColor;
+  final String? clientName;
+  final String? clientAvatar;
 
-  final VoidCallback? onAccept;   // NEW
-  final VoidCallback? onReject;   // NEW
+  final VoidCallback? onAccept;
+  final VoidCallback? onReject;
 
   const OfferCard({
     super.key,
@@ -20,132 +21,276 @@ class OfferCard extends StatelessWidget {
     required this.status,
     required this.statusBg,
     required this.statusColor,
-    this.onAccept,   // NEW
-    this.onReject,   // NEW
+    this.clientName,
+    this.clientAvatar,
+    this.onAccept,
+    this.onReject,
   });
 
   @override
   Widget build(BuildContext context) {
-    return RoundedCard(
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
           children: [
-            /// Title + Arrow
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            /// Status Chip
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: statusBg,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                status,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: statusColor,
+            // Decorative Highlight behind Ribbon
+            Positioned(
+              top: 0,
+              left: 14,
+              child: Container(
+                width: 18,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: Colors.orange.withOpacity(0.1),
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(8),
+                    bottomRight: Radius.circular(8),
+                  ),
                 ),
               ),
             ),
-
-            const SizedBox(height: 8),
-
-            /// Contract Amount
-            Text(
-              contractAmount,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+            // Hanging Orange Ribbon / Bookmark tag
+            Positioned(
+              top: 0,
+              left: 16,
+              child: ClipPath(
+                clipper: RibbonClipper(),
+                child: Container(
+                  width: 14,
+                  height: 26,
+                  color: const Color(0xFFFD8C00),
+                ),
               ),
             ),
-
-            const SizedBox(height: 4),
-
-            /// Time • Date
-            Text(
-              date,
-              style: const TextStyle(
-                fontSize: 15,
-                color: Colors.black87,
+            // Card Content
+            Padding(
+              padding: const EdgeInsets.only(
+                top: 16,
+                left: 16,
+                right: 16,
+                bottom: 16,
               ),
-            ),
-
-            const SizedBox(height: 16),
-
-            /// Bottom Buttons
-            Row(
-              children: [
-
-                if (status == "Pending") ...[
-                  /// Cancel Button
-                  GestureDetector(
-                    onTap: onReject,  // 🔥 Trigger callback
-                    child: Container(
-                      height: 44,
-                      width: 44,
-                      decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.08),
-                        shape: BoxShape.circle,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Top Row with Status Chip
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusBg,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          status,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: statusColor,
+                          ),
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.close,
-                        color: Colors.red,
-                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  // Title
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1E293B),
                     ),
                   ),
-
-                  const SizedBox(width: 12),
-
-                  /// Accept Button
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: onAccept,  // 🔥 Trigger callback
-                      child: Container(
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.green.withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Colors.green),
+                  const SizedBox(height: 8),
+                  // Client info row (Avatar + Name)
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          color: Colors.grey.shade200,
+                          child: clientAvatar != null &&
+                                  clientAvatar!.isNotEmpty
+                              ? Image.network(
+                                  clientAvatar!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      const Icon(
+                                    Icons.person,
+                                    size: 16,
+                                    color: Colors.grey,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.person,
+                                  size: 16,
+                                  color: Colors.grey,
+                                ),
                         ),
-                        alignment: Alignment.center,
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.check, color: Colors.green, size: 18),
-                            SizedBox(width: 6),
-                            Text(
-                              "Accept",
-                              style: TextStyle(
-                                color: Colors.green,
-                                fontWeight: FontWeight.w600,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          "Client: ${clientName ?? 'Client'}",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF64748B),
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  // Price and Date Row
+                  Row(
+                    children: [
+                      Text(
+                        contractAmount,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E293B),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        "•",
+                        style: TextStyle(color: Colors.grey.shade400),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        date,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF64748B),
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  // Buttons (Decline / Accept)
+                  if (status == "Pending")
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: onReject,
+                            child: Container(
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                border: Border.all(
+                                  color: const Color(0xFFFF8A80),
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              alignment: Alignment.center,
+                              child: const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.close,
+                                    color: Colors.redAccent,
+                                    size: 18,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    "Decline",
+                                    style: TextStyle(
+                                      color: Colors.redAccent,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: onAccept,
+                            child: Container(
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF2E7D32),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              alignment: Alignment.center,
+                              child: const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.check,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    "Accept",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ]
-
-              ],
+                ],
+              ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class RibbonClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height);
+    path.lineTo(size.width / 2, size.height - 6);
+    path.lineTo(size.width, size.height);
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
 }
