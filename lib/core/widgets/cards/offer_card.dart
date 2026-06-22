@@ -50,7 +50,7 @@ class OfferCard extends StatelessWidget {
               top: 0,
               left: 14,
               child: Container(
-                width: 18,
+                width: 28,
                 height: 28,
                 decoration: BoxDecoration(
                   color: Colors.orange.withOpacity(0.1),
@@ -64,12 +64,12 @@ class OfferCard extends StatelessWidget {
             // Hanging Orange Ribbon / Bookmark tag
             Positioned(
               top: 0,
-              left: 16,
+              left: 21,
               child: ClipPath(
                 clipper: RibbonClipper(),
                 child: Container(
-                  width: 14,
-                  height: 26,
+                  width: 15,
+                  height: 22,
                   color: const Color(0xFFFD8C00),
                 ),
               ),
@@ -77,10 +77,10 @@ class OfferCard extends StatelessWidget {
             // Card Content
             Padding(
               padding: const EdgeInsets.only(
-                top: 16,
-                left: 16,
-                right: 16,
-                bottom: 16,
+                top: 15,
+                left: 15,
+                right: 15,
+                bottom: 15,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,51 +122,51 @@ class OfferCard extends StatelessWidget {
                       color: Color(0xFF1E293B),
                     ),
                   ),
-                  const SizedBox(height: 8),
+
                   // Client info row (Avatar + Name)
-                  Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          width: 24,
-                          height: 24,
-                          color: Colors.grey.shade200,
-                          child: clientAvatar != null &&
-                                  clientAvatar!.isNotEmpty
-                              ? Image.network(
-                                  clientAvatar!,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      const Icon(
-                                    Icons.person,
-                                    size: 16,
-                                    color: Colors.grey,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.person,
-                                  size: 16,
-                                  color: Colors.grey,
-                                ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          "Client: ${clientName ?? 'Client'}",
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF64748B),
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
+                  // Row(
+                  //   children: [
+                  //     ClipRRect(
+                  //       borderRadius: BorderRadius.circular(12),
+                  //       child: Container(
+                  //         width: 24,
+                  //         height: 24,
+                  //         color: Colors.grey.shade200,
+                  //         child: clientAvatar != null &&
+                  //                 clientAvatar!.isNotEmpty
+                  //             ? Image.network(
+                  //                 clientAvatar!,
+                  //                 fit: BoxFit.cover,
+                  //                 errorBuilder: (context, error, stackTrace) =>
+                  //                     const Icon(
+                  //                   Icons.person,
+                  //                   size: 16,
+                  //                   color: Colors.grey,
+                  //                 ),
+                  //               )
+                  //             : const Icon(
+                  //                 Icons.person,
+                  //                 size: 16,
+                  //                 color: Colors.grey,
+                  //               ),
+                  //       ),
+                  //     ),
+                  //     const SizedBox(width: 8),
+                  //     Expanded(
+                  //       child: Text(
+                  //         "Client: ${clientName ?? 'Client'}",
+                  //         maxLines: 1,
+                  //         overflow: TextOverflow.ellipsis,
+                  //         style: const TextStyle(
+                  //           fontSize: 13,
+                  //           color: Color(0xFF64748B),
+                  //           fontWeight: FontWeight.w400,
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
+                  // const SizedBox(height: 10),
                   // Price and Date Row
                   Row(
                     children: [
@@ -181,7 +181,10 @@ class OfferCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         "•",
-                        style: TextStyle(color: Colors.grey.shade400),
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 22,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -194,7 +197,7 @@ class OfferCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 15),
                   // Buttons (Decline / Accept)
                   if (status == "Pending")
                     Row(
