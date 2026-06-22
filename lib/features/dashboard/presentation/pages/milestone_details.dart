@@ -467,7 +467,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
     }
   }
 
-  Future<void> _selectFiles() async {
+  Future<void> _selectFiles({VoidCallback? onStateChanged}) async {
     final result = await FilePicker.platform.pickFiles(
       allowMultiple: true,
       type: FileType.custom,
@@ -487,6 +487,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       setState(() {
         isUploading = true;
       });
+      if (onStateChanged != null) onStateChanged();
 
       int successCount = 0;
       for (var platformFile in result.files) {
@@ -500,6 +501,7 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       setState(() {
         isUploading = false;
       });
+      if (onStateChanged != null) onStateChanged();
 
       if (successCount > 0) {
         _showSuccess(
@@ -1350,252 +1352,382 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Drag Handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 15),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
               ),
-
-              // Title Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    t('submit_work', fallback: "Submit Work"),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(15, 15, 15, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Drag Handle
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade300,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, color: Colors.black54),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
 
-              // Description Label
-              Text(
-                t('description', fallback: "Description"),
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Description Text Field
-              TextField(
-                controller: _descController,
-                maxLines: 3,
-                style: const TextStyle(fontSize: 15, color: Colors.black87),
-                decoration: InputDecoration(
-                  hintText: t(
-                    'describe_your_work',
-                    fallback: "Describe your work here...",
-                  ),
-                  hintStyle: TextStyle(color: Colors.grey.shade400),
-                  fillColor: Colors.grey.shade50,
-                  filled: true,
-                  contentPadding: const EdgeInsets.all(16),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.grey.shade200),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.grey.shade200),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
+                    // Title Row
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          t('submit_work', fallback: "Submit Work"),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close, color: Colors.black54),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
+                    const SizedBox(height: 15),
 
-              // File upload section
-              _buildFileUploadSection(),
-
-              // Uploaded files list
-              if (uploadedFiles.isNotEmpty) ...[
-                const SizedBox(height: 18),
-                _buildUploadedFilesList(),
-              ],
-              const SizedBox(height: 28),
-
-              // Submit Button
-              FullWidthButton(
-                title: t('submitw', fallback: "Submit"),
-                onTap: submitWork,
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFileUploadSection() {
-    return DottedBorder(
-      borderType: BorderType.RRect,
-      radius: const Radius.circular(12),
-      dashPattern: const [6, 4],
-      color: Colors.grey.shade400,
-      strokeWidth: 1.2,
-      child: GestureDetector(
-        onTap: isUploading ? null : _selectFiles,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (isUploading) ...[
-                const SizedBox(
-                  height: 32,
-                  width: 32,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: Colors.green,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  t('uploading', fallback: "Uploading..."),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ] else ...[
-                const Icon(
-                  Icons.cloud_upload_outlined,
-                  color: Colors.green,
-                  size: 32,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  t('drag_drop_or_click', fallback: "Select Attachments"),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  t('click_to_select_files', fallback: "Click to select files"),
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildUploadedFilesList() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          t('uploaded_files', fallback: "Uploaded Files:"),
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 8),
-        ...uploadedFiles.asMap().entries.map((entry) {
-          final index = entry.key;
-          final file = entry.value;
-          final fileName =
-              file["original_name"]?.toString() ??
-              t('unknown_file', fallback: "Unknown file");
-          return Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.02),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.insert_drive_file_outlined,
-                  color: Colors.green,
-                  size: 24,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    fileName,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black87,
+                    // Description Label with red asterisk
+                    RichText(
+                      text: TextSpan(
+                        text: t('description', fallback: "Description"),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                        children: const [
+                          TextSpan(
+                            text: " *",
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ],
+                      ),
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                    const SizedBox(height: 10),
+
+                    // Description Text Field with embedded character counter
+                    Stack(
+                      children: [
+                        TextField(
+                          controller: _descController,
+                          maxLines: 3,
+                          maxLength: 1000,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.black87,
+                          ),
+                          onChanged: (val) {
+                            setModalState(() {});
+                          },
+                          decoration: InputDecoration(
+                            hintText: t(
+                              'describe_your_work_hint',
+                              fallback:
+                                  "Write a summary of the work you have completed...",
+                            ),
+                            hintStyle: TextStyle(
+                              color: Colors.grey.shade400,
+                              fontSize: 13,
+                            ),
+                            fillColor: Colors.white,
+                            filled: true,
+                            contentPadding: const EdgeInsets.fromLTRB(
+                              10,
+                              10,
+                              10,
+                              5,
+                            ),
+                            counterText: "",
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(
+                                color: Colors.grey.shade300,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: AppColors.primary,
+                                width: 1.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 10,
+                          right: 12,
+                          child: Text(
+                            "${_descController.text.length}/1000",
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 15),
+
+                    // Attachments Section
+                    RichText(
+                      text: TextSpan(
+                        text: t('attachments', fallback: "Attachments"),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                        children: const [
+                          TextSpan(
+                            text: " *",
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      t(
+                        'upload_files_hint',
+                        fallback: "Upload files related to this milestone",
+                      ),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Horizontal Wrap for Attachments
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        ...uploadedFiles.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final file = entry.value;
+                          final fileName =
+                              file["original_name"]?.toString() ??
+                              "Unknown file";
+
+                          // Determine file properties based on extension
+                          final ext = fileName.toLowerCase().split('.').last;
+                          Color bgColor = const Color(0xFFF1F5F9);
+                          Color iconColor = const Color(0xFF475569);
+                          IconData iconData = Icons.insert_drive_file_rounded;
+
+                          if ([
+                            'png',
+                            'jpg',
+                            'jpeg',
+                            'gif',
+                            'webp',
+                          ].contains(ext)) {
+                            bgColor = const Color(0xFFEFFDF4); // light green
+                            iconColor = const Color(0xFF16A34A);
+                            iconData = Icons.image_rounded;
+                          } else if (['pdf'].contains(ext)) {
+                            bgColor = const Color(0xFFEFF6FF); // light blue
+                            iconColor = const Color(0xFF2563EB);
+                            iconData = Icons.description_rounded;
+                          } else if ([
+                            'zip',
+                            'rar',
+                            'tar',
+                            'gz',
+                          ].contains(ext)) {
+                            bgColor = const Color(0xFFFAF5FF); // light purple
+                            iconColor = const Color(0xFF9333EA);
+                            iconData = Icons.archive_rounded;
+                          } else if (['doc', 'docx'].contains(ext)) {
+                            bgColor = const Color(0xFFEFF6FF);
+                            iconColor = const Color(0xFF1D4ED8);
+                            iconData = Icons.article_rounded;
+                          }
+
+                          // Mock size based on filename
+                          final mockSize =
+                              "${((fileName.hashCode.abs() % 40) + 10) / 10} MB";
+
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: 95,
+                                height: 95,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: bgColor,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(iconData, color: iconColor, size: 24),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      fileName,
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF1E293B),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      mockSize,
+                                      style: const TextStyle(
+                                        fontSize: 9,
+                                        color: Color(0xFF64748B),
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Positioned(
+                                top: 4,
+                                right: 4,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    _deleteUploadedFile(index);
+                                    setModalState(() {});
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.1),
+                                          blurRadius: 2,
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.close,
+                                      size: 10,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        }),
+                        // Add File Button at the end
+                        GestureDetector(
+                          onTap: () async {
+                            await _selectFiles(
+                              onStateChanged: () {
+                                setModalState(() {});
+                              },
+                            );
+                          },
+                          child: DottedBorder(
+                            borderType: BorderType.RRect,
+                            radius: const Radius.circular(12),
+                            dashPattern: const [4, 4],
+                            color: const Color(0xFFCBD5E1),
+                            strokeWidth: 1.2,
+                            child: Container(
+                              width: 93,
+                              height: 93,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (isUploading)
+                                    const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Color(0xFF2E7D32),
+                                      ),
+                                    )
+                                  else ...[
+                                    const Icon(
+                                      Icons.add,
+                                      color: Color(0xFF2E7D32),
+                                      size: 28,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    const Text(
+                                      "Add File",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF2E7D32),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 28),
+
+                    // Submit Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2E7D32),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: submitWork,
+                        child: Text(
+                          t('submitw', fallback: "Submit"),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                 ),
-                IconButton(
-                  icon: const Icon(
-                    Icons.close,
-                    color: Colors.redAccent,
-                    size: 20,
-                  ),
-                  onPressed: () => _deleteUploadedFile(index),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-              ],
-            ),
-          );
-        }),
-      ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
