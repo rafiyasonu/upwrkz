@@ -131,13 +131,13 @@ class _AddHourPageState extends State<AddHourPage> {
             uploadedFiles.add(uploadedFileData);
           });
 
-          _showSuccess(
-            t(
-              'uploaded_file',
-              fallback:
-                  "Uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}",
-            ),
-          );
+          // _showSuccess(
+          //   t(
+          //     'uploaded_file',
+          //     fallback:
+          //         "Uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}",
+          //   ),
+          // );
           return true;
         } else {
           _showError(
@@ -187,14 +187,14 @@ class _AddHourPageState extends State<AddHourPage> {
       isUploading = false;
     });
 
-    if (successCount > 0) {
-      _showSuccess(
-        t(
-          'files_uploaded_success',
-          fallback: "$successCount file(s) uploaded successfully!",
-        ),
-      );
-    }
+    // if (successCount > 0) {
+    //   _showSuccess(
+    //     t(
+    //       'files_uploaded_success',
+    //       fallback: "$successCount file(s) uploaded successfully!",
+    //     ),
+    //   );
+    // }
 
     if (failedCount > 0) {
       _showError(
@@ -213,33 +213,113 @@ class _AddHourPageState extends State<AddHourPage> {
 
       showDialog(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(t('remove_file', fallback: "Remove File?")),
-          content: Text(
-            t(
-              'confirm_remove_file',
-              fallback: "Are you sure you want to remove $fileName?",
+        builder: (context) => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+          ),
+          elevation: 8,
+          backgroundColor: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Trash Icon Container
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF2F2),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFFFEE2E2)),
+                  ),
+                  child: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: Colors.redAccent,
+                    size: 32,
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                // Title
+                Text(
+                  t('remove_file', fallback: "Remove File?"),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Content Description
+                Text(
+                  t(
+                    'confirm_remove_file',
+                    fallback: "Are you sure you want to remove $fileName?",
+                  ),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.black54,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Action Buttons Row
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          side: BorderSide(color: Colors.grey.shade300),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: Text(
+                          t('cancel', fallback: "Cancel"),
+                          style: const TextStyle(
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            uploadedFiles.removeAt(index);
+                          });
+                          Navigator.pop(context);
+                          _showSuccess(
+                            t('file_removed', fallback: "File removed"),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.redAccent,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: Text(
+                          t('removef', fallback: "Remove"),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(t('cancel', fallback: "Cancel")),
-            ),
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  uploadedFiles.removeAt(index);
-                });
-                Navigator.pop(context);
-                _showSuccess(t('file_removed', fallback: "File removed"));
-              },
-              child: Text(
-                t('remove', fallback: "Remove"),
-                style: const TextStyle(color: Colors.red),
-              ),
-            ),
-          ],
         ),
       );
     }
@@ -633,6 +713,19 @@ class _AddHourPageState extends State<AddHourPage> {
                             ),
                             const SizedBox(height: 16),
 
+                            // Attachments Section
+                            Text(
+                              t('attachments', fallback: "Attachments"),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+
+                            _buildFilePicker(),
+
                             // Uploading Indicator
                             if (isUploading)
                               Padding(
@@ -659,21 +752,6 @@ class _AddHourPageState extends State<AddHourPage> {
                                   ],
                                 ),
                               ),
-
-                            const SizedBox(height: 16),
-
-                            // Attachments Section
-                            Text(
-                              t('attachments', fallback: "Attachments"),
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black87,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-
-                            _buildFilePicker(),
 
                             // Uploaded Files List
                             if (uploadedFiles.isNotEmpty) ...[
