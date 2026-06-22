@@ -675,30 +675,55 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         milestoneDetails!.isEscrowBool;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F4F1),
+      backgroundColor: const Color.fromARGB(255, 254, 253, 251),
       appBar: AppBar(
         toolbarHeight: 50,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: const Color(0xFFF6F4F1),
+        backgroundColor: const Color.fromARGB(255, 254, 253, 251),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          milestoneDetails!.milestoneTitle.isNotEmpty
-              ? milestoneDetails!.milestoneTitle[0].toUpperCase() +
-                    milestoneDetails!.milestoneTitle.substring(1)
-              : '',
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              t('submit_work', fallback: "Submit Work"),
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+              ),
+            ),
+            if (milestoneDetails!.milestoneTitle.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2.0),
+                child: Text(
+                  milestoneDetails!.milestoneTitle[0].toUpperCase() +
+                      milestoneDetails!.milestoneTitle.substring(1),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.black87,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsetsDirectional.fromSTEB(15, 10, 15, 15),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 5),
+            if (canSubmitWork) ...[
+              _buildSubmitWorkBanner(),
+              const SizedBox(height: 15),
+            ],
             _detailsCard(),
             const SizedBox(height: 20),
             _submissionCard(),
@@ -743,45 +768,129 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            t('details', fallback: "Details"),
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            t('milestone_details', fallback: "Milestone Details"),
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E293B),
+            ),
           ),
-          const Divider(height: 25),
-          Text(
-            "${t('contract', fallback: "Contract")}: ${milestoneDetails!.contractTitle}",
+          const SizedBox(height: 16),
+          _buildDetailRow(
+            icon: Icons.business_center_outlined,
+            label: t('contract', fallback: "Contract"),
+            valueWidget: _buildValueText(milestoneDetails!.contractTitle),
           ),
-          const SizedBox(height: 6),
-          Text(
-            "${t('milestone', fallback: "Milestone")}: ${milestoneDetails!.milestoneTitle}",
+          _buildDetailRow(
+            icon: Icons.flag_outlined,
+            label: t('milestone', fallback: "Milestone"),
+            valueWidget: _buildValueText(milestoneDetails!.milestoneTitle),
           ),
-          const SizedBox(height: 6),
-          Text(
-            "${t('due_date', fallback: "Due Date")}: ${_formatDate(milestoneDetails!.milestoneDueDate)}",
+          _buildDetailRow(
+            icon: Icons.calendar_today_outlined,
+            label: t('due_date', fallback: "Due Date"),
+            valueWidget: _buildValueText(
+              _formatDate(milestoneDetails!.milestoneDueDate),
+            ),
           ),
           if (milestoneDetails!.approvedDate != null &&
-              milestoneDetails!.approvedDate!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              "${t('approved_date', fallback: "Approved Date")}: ${_formatDateTime(milestoneDetails!.approvedDate!)}",
+              milestoneDetails!.approvedDate!.isNotEmpty)
+            _buildDetailRow(
+              icon: Icons.calendar_today_outlined,
+              label: t('approved_date', fallback: "Approved Date"),
+              valueWidget: _buildValueText(
+                _formatDateTime(milestoneDetails!.approvedDate!),
+              ),
             ),
-          ],
-          const SizedBox(height: 6),
-          Text(
-            "${t('status', fallback: "Status")}: ${milestoneDetails!.isApprovedBool
-                ? t('approved', fallback: 'Approved')
-                : milestoneDetails!.isRejectedBool
-                ? t('rejected', fallback: 'Rejected')
-                : t('pending', fallback: 'Pending')}",
-            style: TextStyle(
-              color: milestoneDetails!.isApprovedBool
-                  ? Colors.green
-                  : milestoneDetails!.isRejectedBool
-                  ? Colors.red
-                  : Colors.orange,
-              fontWeight: FontWeight.w600,
+          _buildDetailRow(
+            icon: Icons.hub_outlined,
+            label: t('status', fallback: "Status"),
+            valueWidget: _buildStatusBadge(
+              milestoneDetails!.isApprovedBool,
+              milestoneDetails!.isRejectedBool,
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDetailRow({
+    required IconData icon,
+    required String label,
+    required Widget valueWidget,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: const Color(0xFF388E3C), size: 18),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Color(0xFF475569),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          Flexible(
+            child: Align(alignment: Alignment.centerRight, child: valueWidget),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildValueText(String text) {
+    return Text(
+      text,
+      textAlign: TextAlign.end,
+      style: const TextStyle(
+        color: Color(0xFF1E293B),
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(bool isApproved, bool isRejected) {
+    final String statusText = isApproved
+        ? t('approved', fallback: 'Approved')
+        : isRejected
+        ? t('rejected', fallback: 'Rejected')
+        : t('pending', fallback: 'Pending');
+
+    final Color bgColor = isApproved
+        ? const Color(0xFFD1FAE5)
+        : isRejected
+        ? const Color(0xFFFEE2E2)
+        : const Color(0xFFFEF3C7);
+
+    final Color textColor = isApproved
+        ? const Color(0xFF059669)
+        : isRejected
+        ? const Color(0xFFDC2626)
+        : const Color(0xFFD97706);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        statusText,
+        style: TextStyle(
+          color: textColor,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -1505,4 +1614,120 @@ class _MilestoneDetailsScreenState extends State<MilestoneDetailsScreen> {
       child: child,
     );
   }
+
+  /// ---------------- SUBMIT WORK BANNER ----------------
+  Widget _buildSubmitWorkBanner() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0FDF4),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFDCFCE7), width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFDCFCE7), width: 1.5),
+            ),
+            child: const Icon(
+              Icons.assignment_turned_in_rounded,
+              color: Color(0xFF4CAF50),
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t(
+                    'ready_to_submit_title',
+                    fallback:
+                        "Great! You're ready to submit your work for this milestone.",
+                  ),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1E293B),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  t(
+                    'ready_to_submit_subtitle',
+                    fallback: "Client will be notified once you submit.",
+                  ),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF64748B),
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 55,
+            height: 45,
+            child: CustomPaint(
+              painter: _DottedFlightPainter(),
+              child: Align(
+                alignment: const Alignment(0.8, -0.6),
+                child: Transform.rotate(
+                  angle: -0.5,
+                  child: const Icon(
+                    Icons.send_rounded,
+                    color: Color(0xFF4CAF50),
+                    size: 22,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DottedFlightPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFF81C784).withOpacity(0.6)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    final path = Path();
+    path.moveTo(size.width * 0.1, size.height * 0.9);
+    path.quadraticBezierTo(
+      size.width * 0.4,
+      size.height * 0.8,
+      size.width * 0.7,
+      size.height * 0.3,
+    );
+
+    const double dashWidth = 3;
+    const double dashSpace = 3;
+    double distance = 0.0;
+
+    for (var pathMetric in path.computeMetrics()) {
+      while (distance < pathMetric.length) {
+        canvas.drawPath(
+          pathMetric.extractPath(distance, distance + dashWidth),
+          paint,
+        );
+        distance += dashWidth + dashSpace;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
