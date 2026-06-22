@@ -498,13 +498,14 @@ class _AddHourPageState extends State<AddHourPage> {
       final response = await _submitManualHoursWithFiles();
 
       if (response['status'] == 'success') {
-        _showSuccess(
-          response['message'] ??
-              t(
-                'manual_hours_added',
-                fallback: 'Manual hours added successfully!',
-              ),
-        );
+        // Success message is shown on the contract screen to avoid duplicate messages and clipping during popping transition.
+        // _showSuccess(
+        //   response['message'] ??
+        //       t(
+        //         'manual_hours_added',
+        //         fallback: 'Manual hours added successfully!',
+        //       ),
+        // );
 
         // Wait a bit before navigating to show success message
         await Future.delayed(const Duration(milliseconds: 1500));
