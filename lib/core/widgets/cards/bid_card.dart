@@ -169,10 +169,10 @@ class BidCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 15),
                 // 3-Column Middle Section (Budget | Category | Bids)
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.symmetric(vertical: 2),
                   decoration: BoxDecoration(
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
@@ -181,24 +181,23 @@ class BidCard extends StatelessWidget {
                     children: [
                       // Budget Column
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: [
                             const Text(
-                              "Budget",
+                              "Budget:",
                               style: TextStyle(
-                                fontSize: 10,
-                                color: Color(0xFF94A3B8),
+                                fontSize: 14,
+                                color: Colors.black54,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(width: 5),
                             Text(
                               budget ?? "N/A",
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF1E293B),
                               ),
@@ -206,39 +205,39 @@ class BidCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      _verticalDivider(),
-                      const SizedBox(width: 12),
-                      // Category Column
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              "Category",
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Color(0xFF94A3B8),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              category ?? "General",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E293B),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      // _verticalDivider(),
+                      // const SizedBox(width: 12),
+                      // // Category Column
+                      // Expanded(
+                      //   child: Column(
+                      //     crossAxisAlignment: CrossAxisAlignment.start,
+                      //     children: [
+                      //       const Text(
+                      //         "Visibility",
+                      //         style: TextStyle(
+                      //           fontSize: 10,
+                      //           color: Color(0xFF94A3B8),
+                      //           fontWeight: FontWeight.w500,
+                      //         ),
+                      //       ),
+                      //       const SizedBox(height: 4),
+                      //       Text(
+                      //         "Public",
+                      //         maxLines: 1,
+                      //         overflow: TextOverflow.ellipsis,
+                      //         style: const TextStyle(
+                      //           fontSize: 13,
+                      //           fontWeight: FontWeight.bold,
+                      //           color: Color(0xFF1E293B),
+                      //         ),
+                      //       ),
+                      //     ],
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 2),
                 // Calendar Posted Time Row
                 Row(
                   children: [
@@ -262,7 +261,7 @@ class BidCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 20),
                 // Send Bid / Already Bid Button
                 GestureDetector(
                   onTap: onSendProposal,

@@ -850,7 +850,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               const SizedBox(height: 12),
 
                               SizedBox(
-                                height: 210,
+                                height: 196,
                                 child: ListView.builder(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: bidInvites.length,
