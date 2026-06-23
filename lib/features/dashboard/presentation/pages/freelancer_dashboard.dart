@@ -888,14 +888,14 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                         "color": const Color.fromARGB(
                                           255,
                                           255,
-                                          221,
                                           29,
+                                          255,
                                         ),
                                         "bg": const Color.fromARGB(
                                           255,
-                                          245,
-                                          253,
-                                          191,
+                                          250,
+                                          205,
+                                          249,
                                         ),
                                       }, // Yellow
                                       {
@@ -992,6 +992,108 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               const SizedBox(height: 15),
                             ],
 
+                            if (contracts.isNotEmpty) ...[
+                              _sectionTitle(
+                                t(
+                                  'recent_contracts',
+                                  fallback: "Recent Contracts",
+                                ),
+                                onTap: () async {
+                                  await Navigator.push(
+                                    context,
+                                    smoothRoute(
+                                      MyContracts(
+                                        contractId: widget.contractId,
+                                      ),
+                                    ),
+                                  );
+                                  fetchDashboard();
+                                },
+                              ),
+                              const SizedBox(height: 12),
+
+                              ...contracts.take(3).toList().asMap().entries.map(
+                                (entry) {
+                                  final index = entry.key;
+                                  final c = entry.value;
+                                  final bool completed =
+                                      c["is_contract_ended"] == "1";
+
+                                  final contractThemes = [
+                                    {
+                                      "icon": Icons.desktop_windows,
+                                      "bg": const Color.fromARGB(
+                                        255,
+                                        133,
+                                        41,
+                                        22,
+                                      ),
+                                    },
+                                    {
+                                      "icon": Icons.code,
+                                      "bg": const Color(0xFF1565C0),
+                                    },
+                                    {
+                                      "icon": Icons.brush,
+                                      "bg": const Color(0xFF6A1B9A),
+                                    },
+                                    {
+                                      "icon": Icons.analytics,
+                                      "bg": const Color(0xFFE65100),
+                                    },
+                                  ];
+                                  final theme =
+                                      contractThemes[index %
+                                          contractThemes.length];
+
+                                  return FreelancerContractCard(
+                                    title: c["contract_title"] ?? "",
+                                    budget: "\$${c["contract_amount"]}",
+                                    date: DateFormatter.formatDateTime(
+                                      c["contract_date"],
+                                    ),
+                                    progressStatus: completed
+                                        ? t('completed', fallback: "Completed")
+                                        : t(
+                                            'in_process',
+                                            fallback: "In Process",
+                                          ),
+                                    progressBg: completed
+                                        ? const Color(0xFFBDE9F8)
+                                        : const Color(0xFFD7EECE),
+                                    progressText: completed
+                                        ? const Color(0xFF02A9E5)
+                                        : const Color(0xFF64BE43),
+                                    icon: theme["icon"] as IconData,
+                                    iconBg: theme["bg"] as Color,
+                                    onTap: () async {
+                                      await Navigator.push(
+                                        context,
+                                        smoothRoute(
+                                          MilestoneContract(
+                                            isHourly:
+                                                c["is_hourly"] ==
+                                                "1", // ✅ correct source
+                                            contractId:
+                                                c["contract_id"]?.toString() ??
+                                                "", // ✅ correct ID
+                                            contractName:
+                                                c["contract_title"] ??
+                                                t(
+                                                  'contract_details',
+                                                  fallback: "Contract Details",
+                                                ), // ✅ ADD THIS
+                                          ),
+                                        ),
+                                      );
+                                      fetchDashboard();
+                                    },
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 0),
+                            ],
+
                             if (notifications.isNotEmpty) ...[
                               Row(
                                 mainAxisAlignment:
@@ -1059,73 +1161,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   notifications.take(3).toList(),
                                 ),
                               ),
-                              const SizedBox(height: 20),
-                            ],
-
-                            if (contracts.isNotEmpty) ...[
-                              _sectionTitle(
-                                t(
-                                  'recent_contracts',
-                                  fallback: "Recent Contracts",
-                                ),
-                                onTap: () async {
-                                  await Navigator.push(
-                                    context,
-                                    smoothRoute(
-                                      MyContracts(
-                                        contractId: widget.contractId,
-                                      ),
-                                    ),
-                                  );
-                                  fetchDashboard();
-                                },
-                              ),
-                              const SizedBox(height: 12),
-
-                              ...contracts.take(3).map((c) {
-                                final bool completed =
-                                    c["is_contract_ended"] == "1";
-
-                                return FreelancerContractCard(
-                                  title: c["contract_title"] ?? "",
-                                  budget: "\$${c["contract_amount"]}",
-                                  date: DateFormatter.formatDateTime(
-                                    c["contract_date"],
-                                  ),
-                                  progressStatus: completed
-                                      ? t('completed', fallback: "Completed")
-                                      : t('in_process', fallback: "In Process"),
-                                  progressBg: completed
-                                      ? const Color(0xFFBDE9F8)
-                                      : const Color(0xFFD7EECE),
-                                  progressText: completed
-                                      ? const Color(0xFF02A9E5)
-                                      : const Color(0xFF64BE43),
-                                  onTap: () async {
-                                    await Navigator.push(
-                                      context,
-                                      smoothRoute(
-                                        MilestoneContract(
-                                          isHourly:
-                                              c["is_hourly"] ==
-                                              "1", // ✅ correct source
-                                          contractId:
-                                              c["contract_id"]?.toString() ??
-                                              "", // ✅ correct ID
-                                          contractName:
-                                              c["contract_title"] ??
-                                              t(
-                                                'contract_details',
-                                                fallback: "Contract Details",
-                                              ), // ✅ ADD THIS
-                                        ),
-                                      ),
-                                    );
-                                    fetchDashboard();
-                                  },
-                                );
-                              }),
-                              const SizedBox(height: 30),
+                              const SizedBox(height: 40),
                             ],
                           ],
                         ),
@@ -1563,6 +1599,8 @@ class FreelancerContractCard extends StatelessWidget {
   final String progressStatus;
   final Color progressBg;
   final Color progressText;
+  final IconData icon;
+  final Color iconBg;
   final VoidCallback? onTap;
 
   const FreelancerContractCard({
@@ -1573,6 +1611,8 @@ class FreelancerContractCard extends StatelessWidget {
     required this.progressStatus,
     required this.progressBg,
     required this.progressText,
+    required this.icon,
+    required this.iconBg,
     this.onTap,
   });
 
@@ -1598,19 +1638,15 @@ class FreelancerContractCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Left Section: Green Icon + Title & Started Date
+              // Left Section: Dynamic Icon & Background
               Container(
                 width: 35,
                 height: 35,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1B5E20), // Dark green color
+                  color: iconBg,
                   borderRadius: BorderRadius.circular(7),
                 ),
-                child: const Icon(
-                  Icons.desktop_windows,
-                  color: Colors.white,
-                  size: 21,
-                ),
+                child: Icon(icon, color: Colors.white, size: 21),
               ),
               const SizedBox(width: 10),
               Expanded(

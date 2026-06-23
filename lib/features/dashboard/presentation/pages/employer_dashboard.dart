@@ -378,15 +378,17 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            const SizedBox(height: 20),
+
                             /// STATS
                             _statsGrid(),
 
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 10),
 
                             /// POST JOB BUTTON
                             _postJobButton(),
 
-                            const SizedBox(height: 25),
+                            const SizedBox(height: 20),
 
                             /// RECENT APPLICATIONS
                             if (proposals.isNotEmpty) _recentApplications(),
@@ -411,54 +413,91 @@ class _EmployerDashboardState extends State<EmployerDashboard>
 
                               const SizedBox(height: 12),
 
-                              ...contracts.take(3).map((c) {
-                                /// APPROVAL STATUS
-                                // final bool approved =
-                                //     c["contract_status"] == "1";
+                              ...contracts.take(3).toList().asMap().entries.map(
+                                (entry) {
+                                  final index = entry.key;
+                                  final c = entry.value;
 
-                                /// PROGRESS STATUS
-                                final bool completed =
-                                    c["is_contract_ended"] == "1";
+                                  /// APPROVAL STATUS
+                                  // final bool approved =
+                                  //     c["contract_status"] == "1";
 
-                                return EmployerContractCard(
-                                  title: c["contract_title"] ?? "",
-                                  budget: "\$${c["contract_amount"]}",
-                                  date: DateFormatter.formatDateTime(
-                                    c["contract_date"],
-                                  ),
+                                  /// PROGRESS STATUS
+                                  final bool completed =
+                                      c["is_contract_ended"] == "1";
 
-                                  progressStatus: completed
-                                      ? t('completed', fallback: "Completed")
-                                      : t('in_process', fallback: "In Process"),
-                                  progressBg: completed
-                                      ? const Color(0xFFBDE9F8)
-                                      : const Color(0xFFD7EECE),
-                                  progressText: completed
-                                      ? const Color(0xFF02A9E5)
-                                      : const Color(0xFF64BE43),
-
-                                  onTap: () async {
-                                    await Navigator.push(
-                                      context,
-                                      smoothRoute(
-                                        MilestoneContract(
-                                          isHourly: c["is_hourly"] == "1",
-                                          contractId:
-                                              c["contract_id"]?.toString() ??
-                                              "",
-                                          contractName:
-                                              c["contract_title"] ??
-                                              t(
-                                                'contract_details',
-                                                fallback: "Contract Details",
-                                              ), // ✅ ADD THIS
-                                        ),
+                                  final contractThemes = [
+                                    {
+                                      "icon": Icons.desktop_windows,
+                                      "bg": const Color.fromARGB(
+                                        255,
+                                        133,
+                                        41,
+                                        22,
                                       ),
-                                    );
-                                    fetchDashboard();
-                                  },
-                                );
-                              }),
+                                    },
+                                    {
+                                      "icon": Icons.code,
+                                      "bg": const Color(0xFF1565C0),
+                                    },
+                                    {
+                                      "icon": Icons.brush,
+                                      "bg": const Color(0xFF6A1B9A),
+                                    },
+                                    {
+                                      "icon": Icons.analytics,
+                                      "bg": const Color(0xFFE65100),
+                                    },
+                                  ];
+                                  final theme =
+                                      contractThemes[index %
+                                          contractThemes.length];
+
+                                  return EmployerContractCard(
+                                    title: c["contract_title"] ?? "",
+                                    budget: "\$${c["contract_amount"]}",
+                                    date: DateFormatter.formatDateTime(
+                                      c["contract_date"],
+                                    ),
+
+                                    progressStatus: completed
+                                        ? t('completed', fallback: "Completed")
+                                        : t(
+                                            'in_process',
+                                            fallback: "In Process",
+                                          ),
+                                    progressBg: completed
+                                        ? const Color(0xFFBDE9F8)
+                                        : const Color(0xFFD7EECE),
+                                    progressText: completed
+                                        ? const Color(0xFF02A9E5)
+                                        : const Color(0xFF64BE43),
+                                    icon: theme["icon"] as IconData,
+                                    iconBg: theme["bg"] as Color,
+
+                                    onTap: () async {
+                                      await Navigator.push(
+                                        context,
+                                        smoothRoute(
+                                          MilestoneContract(
+                                            isHourly: c["is_hourly"] == "1",
+                                            contractId:
+                                                c["contract_id"]?.toString() ??
+                                                "",
+                                            contractName:
+                                                c["contract_title"] ??
+                                                t(
+                                                  'contract_details',
+                                                  fallback: "Contract Details",
+                                                ), // ✅ ADD THIS
+                                          ),
+                                        ),
+                                      );
+                                      fetchDashboard();
+                                    },
+                                  );
+                                },
+                              ),
                               const SizedBox(height: 30),
                               // Column(
                               //   mainAxisSize: MainAxisSize.min,
@@ -525,44 +564,45 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     );
   }
 
-  Widget _statItem(String title, String value, IconData icon, Color bgColor) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(blurRadius: 6, color: Colors.black.withValues(alpha: 0.05)),
-        ],
-      ),
+  Widget _verticalDivider() {
+    return Container(width: 1, height: 35, color: Colors.grey.shade200);
+  }
+
+  Widget _statItem({
+    required String title,
+    required String value,
+    required String subtitle,
+    required IconData icon,
+    required Color iconColor,
+    required Color bgColor,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 🔵 Circular Icon Background
+          // Circular Icon
           Container(
-            height: 35,
-            width: 35,
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: Icon(icon, color: Colors.white, size: 18),
-            ),
+            child: Icon(icon, color: iconColor, size: 18),
           ),
-
-          const SizedBox(width: 10),
-
+          const SizedBox(width: 8),
+          // Text details
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   title,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                    color: Colors.black87,
+                    fontSize: 11,
+                    color: Color(0xFF64748B),
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -571,9 +611,20 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 16,
-                    color: Color(0xFF64BE43),
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E293B),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF94A3B8),
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ],
@@ -638,21 +689,24 @@ class _EmployerDashboardState extends State<EmployerDashboard>
         if (onTap != null)
           GestureDetector(
             onTap: onTap,
-            child: Container(
-              height: 22,
-              width: 38,
-              decoration: BoxDecoration(
-                color: Color(0xFF1B5E20), // dark green like screenshot
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  t('view_all', fallback: "View all"),
+                  style: const TextStyle(
+                    color: Color(0xFF1B5E20),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right,
+                  color: Color(0xFF1B5E20),
+                  size: 16,
+                ),
+              ],
             ),
           ),
       ],
@@ -662,39 +716,99 @@ class _EmployerDashboardState extends State<EmployerDashboard>
   Widget _statsGrid() {
     if (stats == null) return const SizedBox();
 
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 13,
-      childAspectRatio: 2.0,
-      children: [
-        _statItem(
-          t('open_contracts', fallback: "Open Contracts"),
-          stats!["open_contract"].toString(),
-          Icons.folder,
-          Colors.orange,
-        ),
-        _statItem(
-          t('completed_contracts', fallback: "Completed Contracts"),
-          stats!["complete_contract"].toString(),
-          Icons.done_all,
-          Colors.green,
-        ),
-        _statItem(
-          t('total_spent', fallback: "Total Spent"),
-          "\$${stats!["total_spent"]}",
-          Icons.attach_money,
-          Colors.blue,
-        ),
-        _statItem(
-          t('wallet_balance', fallback: "Wallet Balance"),
-          "\$${wallet?["balance"] ?? "0"}",
-          Icons.wallet,
-          Colors.redAccent,
-        ),
-      ],
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final items = [
+            _statItem(
+              title: t('open', fallback: "Open"),
+              value: stats!["open_contract"].toString(),
+              subtitle: t('contractt', fallback: "Contracts"),
+              icon: Icons.folder_open_outlined,
+              iconColor: const Color(0xFFE65100),
+              bgColor: const Color(0xFFFFF3E0),
+            ),
+            _statItem(
+              title: t('completed', fallback: "Completed"),
+              value: stats!["complete_contract"].toString(),
+              subtitle: t('contractt', fallback: "Contracts"),
+              icon: Icons.assignment_turned_in_outlined,
+              iconColor: const Color(0xFF2E7D32),
+              bgColor: const Color(0xFFEFFDF4),
+            ),
+            _statItem(
+              title: t('total', fallback: "Total"),
+              value: "\$${stats!["total_spent"]}",
+              subtitle: t('spent', fallback: "Spent"),
+              icon: Icons.monetization_on_outlined,
+              iconColor: const Color(0xFF6A1B9A),
+              bgColor: const Color(0xFFF3E5F5),
+            ),
+            _statItem(
+              title: t('wallet', fallback: "Wallet"),
+              value: "\$${wallet?["balance"] ?? "0"}",
+              subtitle: t('balancee', fallback: "Balance"),
+              icon: Icons.account_balance_wallet_outlined,
+              iconColor: const Color(0xFF1565C0),
+              bgColor: const Color(0xFFE3F2FD),
+            ),
+          ];
+
+          // If screen is wide enough to display all comfortably without scrolling (e.g. tablet or landscape)
+          final bool canFitAll = constraints.maxWidth >= 540;
+
+          if (canFitAll) {
+            return IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(child: items[0]),
+                  _verticalDivider(),
+                  Expanded(child: items[1]),
+                  _verticalDivider(),
+                  Expanded(child: items[2]),
+                  _verticalDivider(),
+                  Expanded(child: items[3]),
+                ],
+              ),
+            );
+          } else {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: IntrinsicHeight(
+                child: Row(
+                  children: [
+                    SizedBox(width: 120, child: items[0]),
+                    _verticalDivider(),
+                    const SizedBox(width: 10),
+                    SizedBox(width: 120, child: items[1]),
+                    _verticalDivider(),
+                    const SizedBox(width: 10),
+                    SizedBox(width: 120, child: items[2]),
+                    _verticalDivider(),
+                    const SizedBox(width: 10),
+                    SizedBox(width: 120, child: items[3]),
+                  ],
+                ),
+              ),
+            );
+          }
+        },
+      ),
     );
   }
 
@@ -1006,6 +1120,8 @@ class EmployerContractCard extends StatelessWidget {
   final String progressStatus;
   final Color progressBg;
   final Color progressText;
+  final IconData icon;
+  final Color iconBg;
 
   final VoidCallback? onTap;
 
@@ -1020,6 +1136,8 @@ class EmployerContractCard extends StatelessWidget {
     required this.progressStatus,
     required this.progressBg,
     required this.progressText,
+    required this.icon,
+    required this.iconBg,
     this.onTap,
   });
 
@@ -1028,72 +1146,95 @@ class EmployerContractCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 13),
-        padding: const EdgeInsets.all(14),
+        margin: const EdgeInsets.only(bottom: 15),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              blurRadius: 6,
-              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 10,
+              color: Colors.black.withOpacity(0.04),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            /// TITLE
-            Row(
-              children: [
-                /// TITLE (Now safe)
-                Expanded(
-                  child: Text(
-                    title, // use your dynamic title
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Left Section: Dynamic Icon & Background
+              Container(
+                width: 35,
+                height: 35,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                child: Icon(icon, color: Colors.white, size: 21),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E293B),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      "Started: $date",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Vertical Divider
+              Container(
+                width: 1,
+                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                color: Colors.grey.shade200,
+              ),
+              // Right Section: Budget + Status Badge + Chevron Right
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    budget,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1E293B),
                     ),
                   ),
-                ),
-
-                /// STATUS CHIP
-                _statusChip(progressStatus, progressBg, progressText),
-              ],
-            ),
-
-            const SizedBox(height: 8),
-
-            /// BUDGET + DATE
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  date,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, color: Colors.black54),
-                ),
-                Text(
-                  budget,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(height: 4),
+                  _chip(progressStatus, progressBg, progressText),
+                ],
+              ),
+              const SizedBox(width: 10),
+              const Icon(Icons.chevron_right, color: Colors.black54, size: 20),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _statusChip(String label, Color bg, Color text) {
+  Widget _chip(String label, Color bg, Color text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -1103,7 +1244,7 @@ class EmployerContractCard extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: FontWeight.w600,
           color: text,
         ),
