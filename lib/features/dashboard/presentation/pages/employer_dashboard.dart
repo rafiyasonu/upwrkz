@@ -890,13 +890,25 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     }
 
     // Get profile image URL
-    String profileImage =
-        proposal["logo"] ??
-        "https://upwrkz.com/assets/default/images/default/thumb/default-member-logo.svg";
+    final String? logoUrl = proposal["logo"];
+    final bool hasValidLogo =
+        logoUrl != null &&
+        logoUrl.isNotEmpty &&
+        !logoUrl.contains("default-member-logo.svg");
 
     // Get member name
     String memberName =
         proposal["member_name"] ?? t('unknown', fallback: "Unknown");
+
+    // Calculate initials
+    final String initials = (() {
+      if (memberName.isEmpty) return "";
+      final parts = memberName.trim().split(RegExp(r'\s+'));
+      if (parts.length > 1) {
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+      return parts[0][0].toUpperCase();
+    })();
 
     // Get member heading/role
     String memberRole =
@@ -952,24 +964,40 @@ class _EmployerDashboardState extends State<EmployerDashboard>
             children: [
               CircleAvatar(
                 radius: 22,
-                backgroundColor: Colors.grey.shade300,
-                child: ClipOval(
-                  child: (profileImage.isNotEmpty)
-                      ? Image.network(
-                          profileImage,
+                backgroundColor: const Color(
+                  0xFFE8F5E9,
+                ), // light green background for initials
+                child: hasValidLogo
+                    ? ClipOval(
+                        child: Image.network(
+                          logoUrl,
                           width: 44,
                           height: 44,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
-                            return const Icon(
-                              Icons.person,
-                              size: 26,
-                              color: Colors.grey,
+                            return Center(
+                              child: Text(
+                                initials,
+                                style: const TextStyle(
+                                  color: Color(0xFF2E7D32),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                ),
+                              ),
                             );
                           },
-                        )
-                      : const Icon(Icons.person, size: 26, color: Colors.grey),
-                ),
+                        ),
+                      )
+                    : Center(
+                        child: Text(
+                          initials,
+                          style: const TextStyle(
+                            color: Color(0xFF2E7D32),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
               ),
 
               const Spacer(),
@@ -1061,41 +1089,40 @@ class _EmployerDashboardState extends State<EmployerDashboard>
           const SizedBox(height: 18),
 
           /// VIEW APPLICATION BUTTON
-          Container(
-            height: 38,
-            decoration: BoxDecoration(
-              color: Colors.green.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: Colors.green),
-            ),
-            alignment: Alignment.center,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(30),
-              onTap: () async {
-                String bidId = proposal["bid_id"]?.toString() ?? "";
+          GestureDetector(
+            onTap: () async {
+              String bidId = proposal["bid_id"]?.toString() ?? "";
 
-                debugPrint("🟢 Bid ID: $bidId");
-                await Navigator.push(
-                  context,
-                  smoothRoute(ApplicationDetailsScreen(bidId: bidId)),
-                );
-                fetchDashboard();
-              },
+              debugPrint("🟢 Bid ID: $bidId");
+              await Navigator.push(
+                context,
+                smoothRoute(ApplicationDetailsScreen(bidId: bidId)),
+              );
+              fetchDashboard();
+            },
+            child: Container(
+              height: 38,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: const Color(0xFF2E7D32)),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              alignment: Alignment.center,
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.visibility_outlined,
-                    size: 18,
-                    color: Color(0xFF64BE43),
+                    color: Color(0xFF2E7D32),
+                    size: 16,
                   ),
-                  SizedBox(width: 8),
+                  SizedBox(width: 6),
                   Text(
                     "View Application",
                     style: TextStyle(
-                      color: Color(0xFF64BE43),
-                      fontSize: 12,
+                      color: Color(0xFF2E7D32),
                       fontWeight: FontWeight.w600,
+                      fontSize: 14,
                     ),
                   ),
                 ],
