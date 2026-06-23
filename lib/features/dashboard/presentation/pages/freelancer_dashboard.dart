@@ -700,7 +700,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                             const SizedBox(height: 20),
                             _statsGrid(),
 
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 15),
 
                             if (offerInvites.isNotEmpty) ...[
                               _sectionTitle(
@@ -829,7 +829,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   },
                                 ),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 15),
                             ],
 
                             if (bidInvites.isNotEmpty) ...[
@@ -850,7 +850,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               const SizedBox(height: 12),
 
                               SizedBox(
-                                height: 190,
+                                height: 210,
                                 child: ListView.builder(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: bidInvites.length,
@@ -862,6 +862,11 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                         bidId != null &&
                                         bidId.toString().isNotEmpty &&
                                         bidId.toString() != "0";
+
+                                    final String displayBudget =
+                                        b["is_hourly"] == "1"
+                                        ? "\$${b["budget"] ?? '0'}/hr"
+                                        : "\$${b["budget"] ?? '0'}";
 
                                     return Padding(
                                       padding: const EdgeInsets.only(right: 13),
@@ -900,6 +905,14 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                               ? const Color(0xFF64BE43)
                                               : const Color(0xFFFFA91D),
                                           hasSubmittedProposal: hasBid,
+                                          budget: displayBudget,
+                                          category:
+                                              b["project_type_name"] ??
+                                              b["experience_level_name"] ??
+                                              "General",
+                                          bidsCount:
+                                              b["total_proposal"]?.toString() ??
+                                              "0",
                                           onTap: () async {
                                             final proposal =
                                                 ProposalModel.fromJson(b);
@@ -938,47 +951,77 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   },
                                 ),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 15),
                             ],
 
                             if (notifications.isNotEmpty) ...[
-                              _sectionTitle(
-                                t('activity_feed', fallback: "Activity Feed"),
-                                onTap: () async {
-                                  await Navigator.push(
-                                    context,
-                                    smoothRoute(const NotificationScreen()),
-                                  );
-                                  fetchDashboard();
-                                },
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    t(
+                                      'activity_feed',
+                                      fallback: "Activity Feed",
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF33343A),
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () async {
+                                      await Navigator.push(
+                                        context,
+                                        smoothRoute(const NotificationScreen()),
+                                      );
+                                      fetchDashboard();
+                                    },
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          t('view_all', fallback: "View all"),
+                                          style: const TextStyle(
+                                            color: Color(0xFF1B5E20),
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        const Icon(
+                                          Icons.chevron_right,
+                                          color: Color(0xFF1B5E20),
+                                          size: 16,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 12),
-
-                              ...notifications.take(3).map((item) {
-                                return ActivityCard(
-                                  title: item["notification"] ?? "",
-                                  senderName:
-                                      item["template_data"]?["SENDER_NAME"] ??
-                                      "",
-                                  date: DateFormatter.formatDateTime(
-                                    item["sent_date"],
-                                  ),
-                                  timeAgo: item["time_ago"] ?? "",
-                                  // onTap: () {
-                                  //   Navigator.push(
-                                  //     context,
-                                  //     MaterialPageRoute(
-                                  //       builder: (_) =>
-                                  //           const ActivityFeedScreen(
-                                  //             projectId: '',
-                                  //           ),
-                                  //     ),
-                                  //   );
-                                  // },
-                                );
-                              }),
-
-                              const SizedBox(height: 10),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.04),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                  horizontal: 12,
+                                ),
+                                child: _buildActivityTimeline(
+                                  notifications.take(5).toList(),
+                                ),
+                              ),
+                              const SizedBox(height: 20),
                             ],
 
                             if (contracts.isNotEmpty) ...[
@@ -1285,25 +1328,172 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
         if (onTap != null)
           GestureDetector(
             onTap: onTap,
-            child: Container(
-              height: 22,
-              width: 38,
-              decoration: BoxDecoration(
-                color: Color(0xFF1B5E20), // dark green like screenshot
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  t('view_all', fallback: "View all"),
+                  style: const TextStyle(
+                    color: Color(0xFF1B5E20),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right,
+                  color: Color(0xFF1B5E20),
+                  size: 16,
+                ),
+              ],
             ),
           ),
       ],
     );
+  }
+
+  Widget _buildActivityTimeline(List items) {
+    return Column(
+      children: List.generate(items.length, (index) {
+        final item = items[index];
+        final bool isFirst = index == 0;
+        final bool isLast = index == items.length - 1;
+        final String notificationText = item["notification"] ?? "";
+        final String timeAgoText = item["time_ago"] ?? "";
+
+        final style = _getNotificationStyle(notificationText);
+
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Timeline vertical dashed line and grey dot
+              SizedBox(
+                width: 16,
+                child: Column(
+                  children: [
+                    if (!isFirst)
+                      Expanded(
+                        child: CustomPaint(
+                          size: const Size(1, double.infinity),
+                          painter: DashedLinePainter(),
+                        ),
+                      )
+                    else
+                      const SizedBox(height: 16),
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    if (!isLast)
+                      Expanded(
+                        child: CustomPaint(
+                          size: const Size(1, double.infinity),
+                          painter: DashedLinePainter(),
+                        ),
+                      )
+                    else
+                      const SizedBox(height: 16),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              // Solid circle with white icon
+              Center(
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: style["color"] as Color,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    style["icon"] as IconData,
+                    color: Colors.white,
+                    size: 14,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              // Message text
+              Expanded(
+                child: Center(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Text(
+                            notificationText,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        timeAgoText,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  Map<String, dynamic> _getNotificationStyle(String title) {
+    final lowerTitle = title.toLowerCase();
+    if (lowerTitle.contains("offer")) {
+      return {
+        "color": const Color(0xFF1B5E20), // Solid green like screenshot
+        "icon": Icons.description_outlined,
+      };
+    } else if (lowerTitle.contains("contract") ||
+        lowerTitle.contains("ended")) {
+      return {
+        "color": const Color(0xFF1976D2), // Solid blue
+        "icon": Icons.business_center_outlined,
+      };
+    } else if (lowerTitle.contains("submission") ||
+        lowerTitle.contains("accepted")) {
+      return {
+        "color": const Color(0xFF7B1FA2), // Solid purple
+        "icon": Icons.check_circle_outline,
+      };
+    } else if (lowerTitle.contains("payment") ||
+        lowerTitle.contains("received") ||
+        lowerTitle.contains("\$")) {
+      return {
+        "color": const Color(0xFFE65100), // Solid orange
+        "icon": Icons.monetization_on_outlined,
+      };
+    } else if (lowerTitle.contains("message")) {
+      return {
+        "color": const Color(0xFF616161), // Solid grey
+        "icon": Icons.chat_bubble_outline,
+      };
+    } else {
+      return {
+        "color": const Color(0xFF616161),
+        "icon": Icons.notifications_none,
+      };
+    }
   }
 }
 
@@ -1311,10 +1501,6 @@ class FreelancerContractCard extends StatelessWidget {
   final String title;
   final String budget;
   final String date;
-
-  // final String approvalStatus;
-  // final Color approvalBg;
-  // final Color approvalText;
 
   final String progressStatus;
   final Color progressBg;
@@ -1326,9 +1512,6 @@ class FreelancerContractCard extends StatelessWidget {
     required this.title,
     required this.budget,
     required this.date,
-    // required this.approvalStatus,
-    // required this.approvalBg,
-    // required this.approvalText,
     required this.progressStatus,
     required this.progressBg,
     required this.progressText,
@@ -1341,65 +1524,97 @@ class FreelancerContractCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 13),
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
-            BoxShadow(blurRadius: 6, color: Colors.black.withOpacity(0.06)),
+            BoxShadow(
+              blurRadius: 10,
+              color: Colors.black.withOpacity(0.04),
+              offset: const Offset(0, 4),
+            ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            /// TITLE
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Left Section: Green Icon + Title & Started Date
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1B5E20), // Dark green color
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.desktop_windows,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E293B),
+                      ),
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      "Started: $date",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Vertical Divider
+              Container(
+                width: 1,
+                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                color: Colors.grey.shade200,
+              ),
+              // Right Section: Budget + Status Badge + Chevron Right
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        budget,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E293B),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _chip(progressStatus, progressBg, progressText),
+                    ],
                   ),
-                ),
-                _chip(progressStatus, progressBg, progressText),
-              ],
-            ),
-
-            const SizedBox(height: 3),
-
-            /// BUDGET + DATE
-            Text(
-              date,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15, color: Colors.black87),
-            ),
-            const SizedBox(height: 1),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  budget,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Colors.black87,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Icon(
-                  Icons.keyboard_arrow_right,
-                  color: AppColors.primary,
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right, color: Colors.black54, size: 20),
+            ],
+          ),
         ),
       ),
     );
@@ -1415,7 +1630,7 @@ class FreelancerContractCard extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: FontWeight.w600,
           color: text,
         ),
@@ -1477,4 +1692,39 @@ Color _statusColor(String status) {
     default:
       return const Color(0xFFFFA91D);
   }
+}
+
+class DashedLinePainter extends CustomPainter {
+  final Color color;
+  final double dashHeight;
+  final double dashGap;
+  final double strokeWidth;
+
+  DashedLinePainter({
+    this.color = const Color(0xFFCCCCCC),
+    this.dashHeight = 4,
+    this.dashGap = 3,
+    this.strokeWidth = 1,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    double startY = 0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke;
+
+    while (startY < size.height) {
+      canvas.drawLine(
+        Offset(size.width / 2, startY),
+        Offset(size.width / 2, startY + dashHeight),
+        paint,
+      );
+      startY += dashHeight + dashGap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
