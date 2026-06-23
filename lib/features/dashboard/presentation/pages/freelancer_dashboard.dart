@@ -324,20 +324,34 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            "${t('hi', fallback: 'Hi')}, $memberName 👋",
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  "${t('hi', fallback: 'Hi')}, $memberName",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 0),
+                              const Text("👋", style: TextStyle(fontSize: 16)),
+                              const SizedBox(width: 5),
+                            ],
                           ),
                           const SizedBox(height: 1),
                           Text(
-                            t('good_morning', fallback: "Good Morning"),
+                            t(
+                              'good_morningg',
+                              fallback: "Good to see you back!",
+                            ),
                             style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              color: Colors.white70,
+                              fontSize: 13,
                             ),
                           ),
                         ],
@@ -474,7 +488,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               children: [
                                 Row(
                                   children: [
-                                    Expanded(
+                                    Flexible(
                                       child: Text(
                                         memberName,
                                         maxLines: 1,
@@ -550,14 +564,14 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                               fetchDashboard();
                             },
                             child: Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.grey.shade200,
-                                shape: BoxShape.circle,
+                                color: Colors.green.shade100,
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Icon(
                                 Icons.edit,
-                                size: 20,
+                                size: 19,
                                 color: AppColors.primary,
                               ),
                             ),
@@ -1621,8 +1635,8 @@ class FreelancerContractCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 15),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        margin: const EdgeInsets.only(bottom: 13),
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),

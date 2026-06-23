@@ -180,20 +180,31 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            "${t('hi', fallback: "Hi")}, $memberName 👋",
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  "${t('hi', fallback: "Hi")}, $memberName",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 0),
+                              const Text("👋", style: TextStyle(fontSize: 16)),
+                              const SizedBox(width: 5),
+                            ],
                           ),
                           const SizedBox(height: 1),
                           const Text(
-                            "Good Morning",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                            "Good to see you back!",
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
                             ),
                           ),
                         ],
@@ -302,8 +313,8 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                               t('wallet_balance', fallback: "Wallet Balance"),
                               style: const TextStyle(
                                 fontSize: 14,
-                                color: Colors.black87,
-                                fontWeight: FontWeight.w500,
+                                color: Colors.black54,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -329,20 +340,31 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 12,
+                            horizontal: 16,
+                            vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF64BE43), // Green button
-                            borderRadius: BorderRadius.circular(30),
+                            color: AppColors.primary.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(
-                            t('add_money', fallback: "Add Money"),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.account_balance_wallet_outlined,
+                                color: AppColors.primary,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                t('add_money', fallback: "Add Money"),
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -818,11 +840,11 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       margin: const EdgeInsets.only(top: 10),
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF64BE43),
+          backgroundColor: AppColors.primary,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(vertical: 13),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
         onPressed: () async {
@@ -837,7 +859,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
             Text(
               "Post a Job",
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
               ),
@@ -871,7 +893,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                 padding: EdgeInsets.only(
                   right: index < proposals.length - 1 ? 12 : 0,
                 ),
-                child: _buildApplicationCard(proposal),
+                child: _buildApplicationCard(proposal, index),
               );
             },
           ),
@@ -880,7 +902,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
     );
   }
 
-  Widget _buildApplicationCard(Map<String, dynamic> proposal) {
+  Widget _buildApplicationCard(Map<String, dynamic> proposal, int index) {
     // Parse rating as double
     double rating = 0.0;
     try {
@@ -913,6 +935,26 @@ class _EmployerDashboardState extends State<EmployerDashboard>
       }
       return singleWord.toUpperCase();
     })();
+
+    final themes = [
+      {
+        "bg": const Color(0xFFF3E5F5), // Light Purple bg
+        "fg": const Color(0xFF6A1B9A), // Dark Purple fg
+      },
+      {
+        "bg": const Color.fromARGB(255, 239, 252, 253), // Light Green bg
+        "fg": const Color.fromARGB(255, 46, 125, 122), // Dark Green fg
+      },
+      {
+        "bg": const Color(0xFFE3F2FD), // Light Blue bg
+        "fg": const Color(0xFF1565C0), // Dark Blue fg
+      },
+      {
+        "bg": const Color(0xFFFFF3E0), // Light Orange bg
+        "fg": const Color(0xFFE65100), // Dark Orange fg
+      },
+    ];
+    final theme = themes[index % themes.length];
 
     // Get member heading/role
     String memberRole =
@@ -968,9 +1010,7 @@ class _EmployerDashboardState extends State<EmployerDashboard>
             children: [
               CircleAvatar(
                 radius: 22,
-                backgroundColor: const Color(
-                  0xFFE8F5E9,
-                ), // light green background for initials
+                backgroundColor: theme["bg"] as Color,
                 child: hasValidLogo
                     ? ClipOval(
                         child: Image.network(
@@ -982,8 +1022,8 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                             return Center(
                               child: Text(
                                 initials,
-                                style: const TextStyle(
-                                  color: Color(0xFF2E7D32),
+                                style: TextStyle(
+                                  color: theme["fg"] as Color,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
                                 ),
@@ -995,8 +1035,8 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                     : Center(
                         child: Text(
                           initials,
-                          style: const TextStyle(
-                            color: Color(0xFF2E7D32),
+                          style: TextStyle(
+                            color: theme["fg"] as Color,
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
                           ),
@@ -1016,19 +1056,19 @@ class _EmployerDashboardState extends State<EmployerDashboard>
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF5F5F6), // light orange bg
+                      color: theme["bg"] as Color,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.star, size: 14, color: Colors.orange),
+                        Icon(Icons.star, size: 14, color: theme["fg"] as Color),
                         const SizedBox(width: 4),
                         Text(
                           "$rating ($reviewCount)",
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
+                            color: theme["fg"] as Color,
                           ),
                         ),
                       ],
@@ -1083,10 +1123,10 @@ class _EmployerDashboardState extends State<EmployerDashboard>
             projectTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF64BE43),
+              color: theme["fg"] as Color,
             ),
           ),
 
@@ -1177,8 +1217,8 @@ class EmployerContractCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 15),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        margin: const EdgeInsets.only(bottom: 13),
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
