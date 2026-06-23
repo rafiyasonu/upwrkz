@@ -55,17 +55,9 @@ class BidCard extends StatelessWidget {
         ? Icons.build_outlined
         : Icons.work_outline_rounded;
 
-    final Color iconColor = isDesign
-        ? const Color(0xFF6A1B9A)
-        : isConstruction
-        ? const Color(0xFF2E7D32)
-        : const Color(0xFFE65100);
+    final Color iconColor = tag2Color;
 
-    final Color iconBg = isDesign
-        ? const Color(0xFFF3E5F5)
-        : isConstruction
-        ? const Color(0xFFEFFDF4)
-        : const Color(0xFFFFF3E0);
+    final Color iconBg = tag2Bg;
 
     return Container(
       decoration: BoxDecoration(

@@ -745,6 +745,16 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                         o["logo"] ??
                                         o["member_avatar"];
 
+                                    final ribbonColors = [
+                                      const Color(0xFF1976D2), // Blue
+                                      const Color(0xFFFD8C00), // Orange
+                                      const Color(0xFF64BE43), // Green
+                                      const Color(0xFF7B1FA2), // Purple
+                                    ];
+                                    final Color ribbonColor =
+                                        ribbonColors[index %
+                                            ribbonColors.length];
+
                                     return Container(
                                       width: 240,
                                       margin: const EdgeInsets.only(right: 13),
@@ -773,6 +783,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                           statusColor: _statusColor(status),
                                           clientName: clientName,
                                           clientAvatar: clientAvatar,
+                                          ribbonColor: ribbonColor,
                                           onAccept: () async {
                                             final success =
                                                 await _offerActionService
@@ -868,6 +879,37 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                         ? "\$${b["budget"] ?? '0'}/hr"
                                         : "\$${b["budget"] ?? '0'}";
 
+                                    final themeColors = [
+                                      {
+                                        "color": const Color(0xFF1976D2),
+                                        "bg": const Color(0xFFE3F2FD),
+                                      }, // Blue
+                                      {
+                                        "color": const Color.fromARGB(
+                                          255,
+                                          255,
+                                          221,
+                                          29,
+                                        ),
+                                        "bg": const Color.fromARGB(
+                                          255,
+                                          245,
+                                          253,
+                                          191,
+                                        ),
+                                      }, // Yellow
+                                      {
+                                        "color": const Color(0xFF64BE43),
+                                        "bg": const Color(0xFFD7EECE),
+                                      }, // Green
+                                      {
+                                        "color": const Color(0xFF7B1FA2),
+                                        "bg": const Color(0xFFF3E5F5),
+                                      }, // Purple
+                                    ];
+                                    final theme =
+                                        themeColors[index % themeColors.length];
+
                                     return Padding(
                                       padding: const EdgeInsets.only(right: 13),
                                       child: SizedBox(
@@ -898,12 +940,8 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                                   'pending',
                                                   fallback: "Pending",
                                                 ),
-                                          tag2Bg: hasBid
-                                              ? const Color(0xFFD7EECE)
-                                              : const Color(0xFFFDE6BF),
-                                          tag2Color: hasBid
-                                              ? const Color(0xFF64BE43)
-                                              : const Color(0xFFFFA91D),
+                                          tag2Bg: theme["bg"]!,
+                                          tag2Color: theme["color"]!,
                                           hasSubmittedProposal: hasBid,
                                           budget: displayBudget,
                                           category:
@@ -1018,7 +1056,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                                   horizontal: 12,
                                 ),
                                 child: _buildActivityTimeline(
-                                  notifications.take(5).toList(),
+                                  notifications.take(3).toList(),
                                 ),
                               ),
                               const SizedBox(height: 20),
@@ -1363,6 +1401,26 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
         final style = _getNotificationStyle(notificationText);
 
+        final themeColors = [
+          {
+            "color": const Color(0xFF1976D2),
+            "bg": const Color(0xFFE3F2FD),
+          }, // Blue
+          {
+            "color": const Color(0xFFFFA91D),
+            "bg": const Color(0xFFFDE6BF),
+          }, // Yellow
+          {
+            "color": const Color(0xFF64BE43),
+            "bg": const Color(0xFFD7EECE),
+          }, // Green
+          {
+            "color": const Color(0xFF7B1FA2),
+            "bg": const Color(0xFFF3E5F5),
+          }, // Purple
+        ];
+        final theme = themeColors[index % themeColors.length];
+
         return IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1408,12 +1466,12 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(
-                    color: style["color"] as Color,
+                    color: theme["bg"] as Color,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     style["icon"] as IconData,
-                    color: Colors.white,
+                    color: theme["color"] as Color,
                     size: 14,
                   ),
                 ),

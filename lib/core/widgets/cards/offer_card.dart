@@ -9,6 +9,7 @@ class OfferCard extends StatelessWidget {
   final Color statusColor;
   final String? clientName;
   final String? clientAvatar;
+  final Color? ribbonColor;
 
   final VoidCallback? onAccept;
   final VoidCallback? onReject;
@@ -23,6 +24,7 @@ class OfferCard extends StatelessWidget {
     required this.statusColor,
     this.clientName,
     this.clientAvatar,
+    this.ribbonColor,
     this.onAccept,
     this.onReject,
   });
@@ -45,7 +47,7 @@ class OfferCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: Stack(
           children: [
-            // Decorative Highlight behind Ribbon
+             // Decorative Highlight behind Ribbon
             Positioned(
               top: 0,
               left: 14,
@@ -53,7 +55,7 @@ class OfferCard extends StatelessWidget {
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.1),
+                  color: (ribbonColor ?? const Color(0xFFFD8C00)).withOpacity(0.1),
                   borderRadius: const BorderRadius.only(
                     bottomLeft: Radius.circular(8),
                     bottomRight: Radius.circular(8),
@@ -61,7 +63,7 @@ class OfferCard extends StatelessWidget {
                 ),
               ),
             ),
-            // Hanging Orange Ribbon / Bookmark tag
+            // Hanging Ribbon / Bookmark tag
             Positioned(
               top: 0,
               left: 21,
@@ -70,7 +72,7 @@ class OfferCard extends StatelessWidget {
                 child: Container(
                   width: 15,
                   height: 22,
-                  color: const Color(0xFFFD8C00),
+                  color: ribbonColor ?? const Color(0xFFFD8C00),
                 ),
               ),
             ),
