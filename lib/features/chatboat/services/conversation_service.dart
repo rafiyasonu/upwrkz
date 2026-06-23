@@ -1,33 +1,25 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-
+import 'package:upwrkz/Utils/auth_user.dart';
 import '../data/models/conversation_page_model.dart';
 
 class ConversationService {
-  static const String conversationUrl =
-      "https://upwrkz.com/app/user/conversation_group";
-
   // ================= FETCH CONVERSATIONS =================
   static Future<ConversationPage> fetchConversations(
       String myUserId, {
         required int page,
       }) async {
-    final uri = Uri.parse(conversationUrl).replace(
-      queryParameters: {
-        "originatesoft_lang": "en",
-        "member_id": myUserId,
+    final res = await AuthUser().callApi(
+      method: "GET",
+      api: "/user/conversation_group",
+      extraQuery: {
         "page": page.toString(),
       },
     );
 
-    final response = await http.get(uri);
-
-    if (response.statusCode != 200) {
-      throw Exception("Failed to load conversations");
+    if (res == null || res["status"] != 1) {
+      throw Exception(res?["message"] ?? "Failed to load conversations");
     }
 
-    final jsonData = jsonDecode(response.body);
-    final responseData = jsonData["response"];
+    final responseData = res["response"];
 
     return ConversationPage.fromJson(responseData, myUserId);
   }

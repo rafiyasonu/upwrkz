@@ -805,21 +805,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             color: Colors.white,
                           ),
                         ),
-                        if (_otherUserId != null)
-                          Text(
-                            _isOtherUserOnline
-                                ? t('online', fallback: 'Online')
-                                : t('offline', fallback: 'Offline'),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: _isOtherUserOnline
-                                  ? Colors.greenAccent
-                                  : Colors.white70,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        if (widget.projectName.isNotEmpty &&
-                            _otherUserId == null)
+                        if (widget.projectName.isNotEmpty)
                           Text(
                             widget.projectName,
                             style: const TextStyle(
