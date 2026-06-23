@@ -1431,7 +1431,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
                           child: Text(
                             notificationText,
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF1E293B),
                             ),
@@ -1523,8 +1523,8 @@ class FreelancerContractCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 13),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        margin: const EdgeInsets.only(bottom: 15),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -1542,19 +1542,19 @@ class FreelancerContractCard extends StatelessWidget {
             children: [
               // Left Section: Green Icon + Title & Started Date
               Container(
-                width: 48,
-                height: 48,
+                width: 35,
+                height: 35,
                 decoration: BoxDecoration(
                   color: const Color(0xFF1B5E20), // Dark green color
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(7),
                 ),
                 child: const Icon(
                   Icons.desktop_windows,
                   color: Colors.white,
-                  size: 24,
+                  size: 21,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1570,7 +1570,7 @@ class FreelancerContractCard extends StatelessWidget {
                         color: Color(0xFF1E293B),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       "Started: $date",
                       maxLines: 1,
@@ -1594,24 +1594,19 @@ class FreelancerContractCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        budget,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      _chip(progressStatus, progressBg, progressText),
-                    ],
+                  Text(
+                    budget,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1E293B),
+                    ),
                   ),
+                  const SizedBox(height: 4),
+                  _chip(progressStatus, progressBg, progressText),
                 ],
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               const Icon(Icons.chevron_right, color: Colors.black54, size: 20),
             ],
           ),
