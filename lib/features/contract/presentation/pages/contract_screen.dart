@@ -67,24 +67,54 @@ class _MilestoneContractState extends State<MilestoneContract>
       return [
         t('overview', fallback: "Overview"),
         t('work_logs', fallback: "Work Logs"),
-        t('messages_files', fallback: "Messages & Files"),
+        t('chatt', fallback: "Chat"),
         t('terms', fallback: "Terms"),
         t('invoice', fallback: "Invoice"),
       ];
     } else {
       return [
-        t('milestone', fallback: "Milestone"),
-        t('messages_files', fallback: "Messages & Files"),
+        t('milestonee', fallback: "Milestone"),
+        t('chatt', fallback: "Chat"),
         t('terms', fallback: "Terms"),
       ];
     }
   }
+
+  int unreadChatCount = 0;
 
   @override
   void initState() {
     super.initState();
     _loadMemberType();
     _fetchOverview();
+    _fetchUnreadChatCount();
+  }
+
+  Future<void> _fetchUnreadChatCount() async {
+    try {
+      final auth = AuthUser();
+      final messageRes = await auth.callApi(
+        method: "GET",
+        api: "/workroom/message",
+        data: {"contract_id": widget.contractId},
+      );
+      if (messageRes != null && messageRes["status"] == 1) {
+        final unread =
+            int.tryParse(
+              messageRes["response"]?["data"]?["active_chat"]?["unread_msg_count"]
+                      ?.toString() ??
+                  '0',
+            ) ??
+            0;
+        if (mounted) {
+          setState(() {
+            unreadChatCount = unread;
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint("Error fetching unread chat count: $e");
+    }
   }
 
   Future<void> _fetchOverview() async {
@@ -179,12 +209,12 @@ class _MilestoneContractState extends State<MilestoneContract>
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFFF6F4F1),
+      backgroundColor: const Color.fromARGB(255, 255, 255, 255),
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(15, 10, 15, 15),
+              padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
               child: Row(
                 children: [
                   /// Back
@@ -199,14 +229,14 @@ class _MilestoneContractState extends State<MilestoneContract>
                     ),
                   ),
 
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 20),
 
                   /// Title
                   Expanded(
                     child: Text(
                       widget.contractName,
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
                       softWrap: true,
@@ -599,27 +629,33 @@ class _MilestoneContractState extends State<MilestoneContract>
   }
 
   Widget _buildTabs() {
+    final bool shouldScroll = tabs.length > 3;
+
     return Container(
-      height: 45,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      width: double.infinity,
+      height: 44,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.black12),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Colors.grey.shade200),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: List.generate(tabs.length, (index) {
-            return Row(
-              children: [
-                _tabItem(tabs[index], index),
-                if (index != tabs.length - 1) _verticalDivider(),
-              ],
-            );
-          }),
-        ),
-      ),
+      child: shouldScroll
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                children: List.generate(tabs.length, (index) {
+                  return _tabItem(tabs[index], index, horizontalPadding: 16);
+                }),
+              ),
+            )
+          : Row(
+              children: List.generate(tabs.length, (index) {
+                return Expanded(
+                  child: _tabItem(tabs[index], index, horizontalPadding: 2),
+                );
+              }),
+            ),
     );
   }
 
@@ -667,22 +703,75 @@ class _MilestoneContractState extends State<MilestoneContract>
     }
   }
 
-  Widget _tabItem(String title, int index) {
+  Widget _tabItem(String title, int index, {double horizontalPadding = 16}) {
     final bool isActive = tabIndex == index;
+    final bool isMessageTab =
+        title.toLowerCase().contains("message") ||
+        title.toLowerCase().contains("chat");
 
     return GestureDetector(
       onTap: () => setState(() => tabIndex = index),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Center(
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? AppColors.primary : Colors.black54,
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Spacer(),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: isActive
+                        ? const Color(0xFF1B5E20)
+                        : const Color(0xFF64748B),
+                  ),
+                ),
+                if (isMessageTab && unreadChatCount > 0)
+                  Positioned(
+                    top: -6,
+                    right: -16,
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 14,
+                        minHeight: 14,
+                      ),
+                      child: Center(
+                        child: Text(
+                          "$unreadChatCount",
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ),
+            const Spacer(),
+            Container(
+              height: 3,
+              width: 40,
+              decoration: BoxDecoration(
+                color: isActive ? const Color(0xFF1B5E20) : Colors.transparent,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(3),
+                  topRight: Radius.circular(3),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
