@@ -4,6 +4,7 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import '../../../Utils/auth_user.dart';
 import '../../../features/contract/data/models/worklog_model.dart';
+import '../../../Utils/date_formatter.dart';
 
 class WorklogsContent extends StatefulWidget {
   final String contractId;
@@ -1059,7 +1060,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
     required bool canApprove,
   }) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -1084,22 +1085,22 @@ class _WorklogsContentState extends State<WorklogsContent> {
                 ),
               ),
               Text(
-                date,
+                DateFormatter.formatDateTime(date),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF2E7D32),
+                  color: Color(0xFF2E7D32),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           // Time information
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.grey[50],
+              color: const Color.fromARGB(255, 239, 253, 239),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -1108,17 +1109,18 @@ class _WorklogsContentState extends State<WorklogsContent> {
                 _info("Start", startDate),
                 Column(
                   children: [
-                    Text(
-                      duration,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
-                      ),
-                    ),
                     const Text(
                       "Total Hours",
                       style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      duration,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ],
                 ),
@@ -1129,11 +1131,12 @@ class _WorklogsContentState extends State<WorklogsContent> {
 
           // Details
           if (details.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.grey[50],
+                color: const Color.fromARGB(255, 239, 253, 239),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
