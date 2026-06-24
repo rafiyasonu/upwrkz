@@ -42,8 +42,7 @@ class ChatBubble extends StatelessWidget {
                   // 🗑️ DELETE (only my messages, not deleted)
                   if (isMe && !message.isDeleted && onDelete != null)
                     ListTile(
-                      leading:
-                      const Icon(Icons.delete, color: Colors.red),
+                      leading: const Icon(Icons.delete, color: Colors.red),
                       title: const Text('Delete message'),
                       onTap: () {
                         Navigator.pop(context);
@@ -56,23 +55,21 @@ class ChatBubble extends StatelessWidget {
           );
         },
         child: Column(
-          crossAxisAlignment:
-          isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isMe
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             // 🔹 CHAT BUBBLE
             Container(
               margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-              padding:
-              const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
               decoration: BoxDecoration(
-                color: isMe ? const Color(0xffd9fdd3) : Colors.white,
+                color: isMe ? const Color(0xffEFF7E8) : const Color(0xffF5F5F5),
                 borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(12),
-                  topRight: const Radius.circular(12),
-                  bottomLeft:
-                  isMe ? const Radius.circular(12) : Radius.zero,
-                  bottomRight:
-                  isMe ? Radius.zero : const Radius.circular(12),
+                  topLeft: const Radius.circular(16),
+                  topRight: const Radius.circular(16),
+                  bottomLeft: isMe ? const Radius.circular(16) : Radius.zero,
+                  bottomRight: isMe ? Radius.zero : const Radius.circular(16),
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -83,8 +80,9 @@ class ChatBubble extends StatelessWidget {
                 ],
               ),
               child: Column(
-                crossAxisAlignment:
-                isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                crossAxisAlignment: isMe
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
                 children: [
                   /// 🔁 REPLIED MESSAGE PREVIEW
                   if (message.parentMessage != null)
@@ -116,7 +114,7 @@ class ChatBubble extends StatelessWidget {
                     Text(
                       message.message,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         color: Colors.black,
                         fontStyle: FontStyle.italic,
                       ),
@@ -192,8 +190,7 @@ class ChatBubble extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
-                                decoration:
-                                TextDecoration.underline,
+                                decoration: TextDecoration.underline,
                               ),
                             ),
                           ),
@@ -205,10 +202,7 @@ class ChatBubble extends StatelessWidget {
 
                   /// 💬 TEXT MESSAGE
                   if (!message.isDeleted && message.message.isNotEmpty)
-                    Text(
-                      message.message,
-                      style: const TextStyle(fontSize: 15),
-                    ),
+                    Text(message.message, style: const TextStyle(fontSize: 14)),
                 ],
               ),
             ),
@@ -218,10 +212,7 @@ class ChatBubble extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
               child: Text(
                 _formatTime(message.timestamp),
-                style: const TextStyle(
-                  fontSize: 10,
-                  color: Colors.grey,
-                ),
+                style: const TextStyle(fontSize: 10, color: Colors.grey),
               ),
             ),
           ],

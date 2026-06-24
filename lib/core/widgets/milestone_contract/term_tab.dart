@@ -63,92 +63,142 @@ class _TermsTabState extends State<TermsTab> {
     final isOwner = termResponse!.data!.isOwner == 1;
 
     final String profileName;
-    final String profileHeading;
     final String? profileLogo;
+    final String profileRole = isOwner ? "Freelancer" : "Client";
+    final String avgRatingStr = isOwner ? details.contractor.avgRating : "0.0";
 
     if (isOwner) {
       // I am an employer, show freelancer (contractor)
       profileName = details.contractor.memberName;
-      profileHeading = details.contractor.heading;
       profileLogo = details.contractor.logo;
     } else {
       // I am a freelancer, show employer (owner)
       profileName = details.owner.organizationName;
-      profileHeading = details.owner.memberName;
       profileLogo = details.owner.logo;
     }
+
+    final double avgRating = double.tryParse(avgRatingStr) ?? 0.0;
+    final String ratingDisplay = avgRating > 0 ? avgRating.toStringAsFixed(1) : "0.0";
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 6,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
+        /// PROFILE CARD (Matches overview_tab flat style)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 15, top: 10),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(15, 15, 0, 0),
-                child: CircleAvatar(
-                  radius: 22.5,
-                  backgroundColor: Colors.grey[200],
-                  backgroundImage: (profileLogo != null &&
-                      profileLogo.isNotEmpty)
-                      ? NetworkImage(profileLogo)
-                      : const AssetImage("assets/images/profileimg.png")
-                  as ImageProvider,
-                ),
+              // Avatar with online status dot
+              Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: Colors.grey[200],
+                    backgroundImage: (profileLogo != null && profileLogo.isNotEmpty)
+                        ? NetworkImage(profileLogo)
+                        : const AssetImage("assets/images/profileimg.png") as ImageProvider,
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: -1,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2E7D32),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(width: 12),
 
-              /// MAIN CONTENT
+              // Details
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 15, 10, 0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
+                    Text(
+                      profileRole,
+                      style: TextStyle(
+                        color: Colors.grey[600],
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
                             profileName,
                             style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2C3E50),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (ratingDisplay != "0.0") ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE8F5E9),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.star,
+                                  color: Color(0xFF2E7D32),
+                                  size: 12,
+                                ),
+                                const SizedBox(width: 2),
+                                Text(
+                                  ratingDisplay,
+                                  style: const TextStyle(
+                                    color: Color(0xFF2E7D32),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          GestureDetector(
-                            onTapDown: (tapDetails) {
-                              _showInvoiceMenu(context, tapDetails.globalPosition);
-                            },
-                            child: const Icon(Icons.more_vert),
-                          ),
                         ],
-                      ),
+                      ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
-                      child: Text(
-                        profileHeading,
-                        style: const TextStyle(
-                          color: Colors.black54,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 15),
                   ],
+                ),
+              ),
+              const SizedBox(width: 8),
+
+              // More vertical menu action
+              GestureDetector(
+                onTapDown: (tapDetails) {
+                  _showInvoiceMenu(context, tapDetails.globalPosition);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[100],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.more_vert,
+                    color: Colors.black54,
+                    size: 18,
+                  ),
                 ),
               ),
             ],
@@ -173,12 +223,25 @@ class _TermsTabState extends State<TermsTab> {
                 details.allowManualHour ? t('allowed', fallback: 'Allowed') : t('not_allowed', fallback: 'Not Allowed'),
               ),
               const SizedBox(height: 12),
+              const Divider(height: 1, thickness: 1),
+              const SizedBox(height: 12),
               Text(
                 t('description', fallback: 'Description'),
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-              const SizedBox(height: 4),
-              Text(details.description),
+              const SizedBox(height: 6),
+              Text(
+                details.description,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.4,
+                  color: Color(0xFF2C3E50),
+                ),
+              ),
             ],
           ),
         ),
@@ -188,18 +251,26 @@ class _TermsTabState extends State<TermsTab> {
 
   Widget _row(String title, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          SizedBox(
-            width: 130,
-            child: Text(
-              "$title:",
-              style: const TextStyle(fontWeight: FontWeight.w600),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.grey[600],
+              fontWeight: FontWeight.w500,
             ),
           ),
-          Expanded(child: Text(value)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF2C3E50),
+            ),
+          ),
         ],
       ),
     );

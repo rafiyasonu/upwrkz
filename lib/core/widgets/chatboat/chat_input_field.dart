@@ -32,10 +32,11 @@ class ChatInputField extends StatelessWidget {
         children: [
           Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 0),
+              padding: const EdgeInsets.symmetric(horizontal: 0,),
               decoration: BoxDecoration(
                 color: AppColors.backgroundColor,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: Colors.grey.shade200, width: 1),
               ),
               child: Row(
                 children: [
@@ -45,9 +46,10 @@ class ChatInputField extends StatelessWidget {
                       child: TextField(
                         controller: controller,
                         decoration: const InputDecoration(
-                          hintText: "Message",
+                          hintText: "Type a message..",
+                          hintStyle: TextStyle(fontSize: 14),
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(vertical: 10),
+                          contentPadding: EdgeInsets.symmetric(vertical: 8),
                         ),
                       ),
                     ),
@@ -55,7 +57,11 @@ class ChatInputField extends StatelessWidget {
 
                   IconButton(
                     onPressed: onAttach,
-                    icon: const Icon(Icons.attach_file, color: AppColors.primary, size: 26),
+                    icon: const Icon(
+                      Icons.attach_file,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
                   ),
                 ],
               ),
@@ -72,17 +78,16 @@ class ChatInputField extends StatelessWidget {
               }
             },
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(8),
               decoration: const BoxDecoration(
                 color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.send, color: Colors.white, size: 20),
+              child: const Icon(Icons.send, color: Colors.white, size: 18),
             ),
           ),
         ],
       ),
     );
-
   }
 }

@@ -202,7 +202,7 @@ class _MessagesTabState extends State<MessagesTab> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.78, // 👈 give height
       decoration: BoxDecoration(
-        color: const Color(0xffF4F6FA),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade200, width: 1),
       ),

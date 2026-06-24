@@ -719,7 +719,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -946,6 +946,7 @@ class _ChatScreenState extends State<ChatScreen> {
               onSend: sendMessage,
               onAttach: pickAndUploadAttachment,
             ),
+            const SizedBox(height: 10),
           ],
         ),
       ),
