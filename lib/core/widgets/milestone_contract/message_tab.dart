@@ -39,6 +39,9 @@ class _MessagesTabState extends State<MessagesTab> {
   ChatApiResponse? chatResponse;
   List<ChatMessage> messages = [];
 
+  bool _isSearching = false;
+  final TextEditingController _searchController = TextEditingController();
+
   String get chatroomId => chatResponse!.data.activeChat.conversationsId;
 
   String? get myUserId => userSession.memberId;
@@ -96,6 +99,7 @@ class _MessagesTabState extends State<MessagesTab> {
 
     _controller.dispose();
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -199,8 +203,8 @@ class _MessagesTabState extends State<MessagesTab> {
       height: MediaQuery.of(context).size.height * 0.78, // 👈 give height
       decoration: BoxDecoration(
         color: const Color(0xffF4F6FA),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade300, width: 1.5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200, width: 1),
       ),
       child: _messagesView(),
     );
@@ -208,52 +212,120 @@ class _MessagesTabState extends State<MessagesTab> {
 
   Widget _messagesView() {
     final activeChat = chatResponse!.data.activeChat;
+    final filteredMessages = _isSearching && _searchController.text.isNotEmpty
+        ? messages
+              .where(
+                (msg) => msg.message.toLowerCase().contains(
+                  _searchController.text.toLowerCase(),
+                ),
+              )
+              .toList()
+        : messages;
+
     return Column(
       children: [
         /// 🔹 MESSAGE BOARD HEADER
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
           decoration: BoxDecoration(
             color: Colors.white,
             border: const Border(bottom: BorderSide(color: Color(0xffE5E7EB))),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(12),
+              topRight: Radius.circular(12),
+            ),
           ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundImage: activeChat.avatar.isNotEmpty
-                    ? NetworkImage(activeChat.avatar)
-                    : const AssetImage("assets/images/profileimg.png")
-                          as ImageProvider,
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    activeChat.name,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
+          child: _isSearching
+              ? Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.black54),
+                      onPressed: () {
+                        setState(() {
+                          _isSearching = false;
+                          _searchController.clear();
+                        });
+                      },
                     ),
-                  ),
-                  Text(
-                    activeChat.onlineStatus
-                        ? t('online', fallback: 'Online')
-                        : t('offline', fallback: 'Offline'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: activeChat.onlineStatus
-                          ? Colors.green
-                          : Colors.grey,
+                    Expanded(
+                      child: TextField(
+                        controller: _searchController,
+                        autofocus: true,
+                        cursorHeight: 19,
+                        cursorColor: Colors.grey,
+                        decoration: InputDecoration(
+                          hintText: t(
+                            'search_messages',
+                            fallback: 'Search messages...',
+                          ),
+                          border: InputBorder.none,
+                          hintStyle: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        style: const TextStyle(fontSize: 14),
+                        onChanged: (val) {
+                          setState(() {});
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                    if (_searchController.text.isNotEmpty)
+                      IconButton(
+                        icon: const Icon(Icons.clear, color: Colors.black54),
+                        onPressed: () {
+                          setState(() {
+                            _searchController.clear();
+                          });
+                        },
+                      ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundImage: activeChat.avatar.isNotEmpty
+                          ? NetworkImage(activeChat.avatar)
+                          : const AssetImage("assets/images/profileimg.png")
+                                as ImageProvider,
+                    ),
+                    const SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          activeChat.name,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        Text(
+                          activeChat.onlineStatus
+                              ? t('online', fallback: 'Online')
+                              : t('offline', fallback: 'Offline'),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: activeChat.onlineStatus
+                                ? Colors.green
+                                : Colors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.search, color: Colors.black54),
+                      onPressed: () {
+                        setState(() {
+                          _isSearching = true;
+                        });
+                      },
+                    ),
+                  ],
+                ),
         ),
 
         /// 🔹 MESSAGES
@@ -262,18 +334,21 @@ class _MessagesTabState extends State<MessagesTab> {
             controller: _scrollController,
             reverse: true,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
-            itemCount: messages.length + (_isUploading ? 1 : 0),
+            itemCount: filteredMessages.length + (_isUploading ? 1 : 0),
             itemBuilder: (_, i) {
               if (_isUploading) {
                 if (i == 0) {
                   return _uploadingIndicator();
                 }
                 return ChatBubble(
-                  message: messages[i - 1],
+                  message: filteredMessages[i - 1],
                   onDownload: _openFile,
                 );
               }
-              return ChatBubble(message: messages[i], onDownload: _openFile);
+              return ChatBubble(
+                message: filteredMessages[i],
+                onDownload: _openFile,
+              );
             },
           ),
         ),

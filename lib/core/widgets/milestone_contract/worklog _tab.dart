@@ -499,14 +499,14 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   ),
 
                 _worklogsInnerTabs(),
-
+                const SizedBox(height: 5),
                 // Batch action buttons (only for completed tab when items are selected AND is freelancer)
                 if (selectedLogIds.isNotEmpty &&
                     _currentTabIndex == 2 &&
                     memberType == 'F')
                   _buildBatchActionBar(),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 5),
                 Expanded(
                   child: isLoading
                       ? const Center(
@@ -547,8 +547,8 @@ class _WorklogsContentState extends State<WorklogsContent> {
   // ---------------- BATCH ACTION BAR ----------------
   Widget _buildBatchActionBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: AppColors.primary.withOpacity(0.1),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      color: Color(0xFF1D4ED8).withOpacity(0.1),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -556,7 +556,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
             "${selectedLogIds.length} selected",
             style: const TextStyle(
               fontWeight: FontWeight.w600,
-              color: AppColors.primary,
+              color: Color(0xFF1D4ED8),
             ),
           ),
           Row(
@@ -569,7 +569,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.primary,
+                      color: Color(0xFF1D4ED8),
                     ),
                   ),
                 ),
@@ -584,7 +584,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   style: TextStyle(color: Colors.white),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: Color(0xFF1D4ED8),
                 ),
               ),
             ],
@@ -718,8 +718,8 @@ class _WorklogsContentState extends State<WorklogsContent> {
         // Select All checkbox header (only for freelancer)
         if (completedLogs.isNotEmpty && memberType == 'F')
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: Colors.grey[50],
+            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 1),
+            color: Colors.transparent,
             child: Row(
               children: [
                 Checkbox(
@@ -727,17 +727,25 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   onChanged: (value) {
                     _toggleSelectAll(completedLogs);
                   },
-                  activeColor: AppColors.primary,
+
+                  activeColor: Color(0xFF1D4ED8),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 0),
                 const Text(
                   "Select All",
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black87,
+                  ),
                 ),
                 const Spacer(),
-                Text(
-                  "${completedLogs.length} items",
-                  style: const TextStyle(fontSize: 14, color: Colors.grey),
+                Padding(
+                  padding: const EdgeInsetsGeometry.fromSTEB(0, 0, 5, 0),
+                  child: Text(
+                    "${completedLogs.length} items",
+                    style: const TextStyle(fontSize: 14, color: Colors.grey),
+                  ),
                 ),
               ],
             ),
@@ -791,28 +799,21 @@ class _WorklogsContentState extends State<WorklogsContent> {
     required VoidCallback onSelectionChanged,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.primary.withOpacity(0.05) : Colors.white,
+        color: isSelected ? const Color(0xFFEFF6FF) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 8,
-            spreadRadius: 2,
-            offset: const Offset(0, 2),
-          ),
-        ],
-        border: isSelected
-            ? Border.all(color: AppColors.primary.withOpacity(0.3), width: 2)
-            : null,
+        border: Border.all(
+          color: isSelected ? const Color(0xFF3B82F6) : const Color(0xFFEEEEEE),
+          width: isSelected ? 2 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Checkbox and Date row
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (memberType == 'F') ...[
                 Checkbox(
@@ -820,9 +821,9 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   onChanged: (value) {
                     onSelectionChanged();
                   },
-                  activeColor: AppColors.primary,
+                  activeColor: const Color(0xFF1D4ED8),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 0),
               ],
               Expanded(
                 child: Row(
@@ -838,11 +839,11 @@ class _WorklogsContentState extends State<WorklogsContent> {
                       ),
                     ),
                     Text(
-                      date,
+                      DateFormatter.formatDateTime(date),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Colors.grey,
+                        color: Color(0xFF1976D2),
                       ),
                     ),
                   ],
@@ -850,13 +851,13 @@ class _WorklogsContentState extends State<WorklogsContent> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 2),
 
-          // Duration section with green background
+          // Duration section with blue background
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
+              color: const Color(0xFFEFF6FF),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -865,28 +866,18 @@ class _WorklogsContentState extends State<WorklogsContent> {
                 _completedInfo("Start Date", startDate),
                 Column(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        duration,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
                     const Text(
                       "Duration",
                       style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      duration,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1D4ED8),
+                      ),
                     ),
                   ],
                 ),
@@ -897,11 +888,12 @@ class _WorklogsContentState extends State<WorklogsContent> {
 
           // Details section
           if (details.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.all(12),
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.grey[50],
+                color: const Color(0xFFEFF6FF),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
@@ -912,11 +904,14 @@ class _WorklogsContentState extends State<WorklogsContent> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey,
+                      color: Color(0xFF1D4ED8),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(details, style: const TextStyle(fontSize: 14)),
+                  const SizedBox(height: 6),
+                  Text(
+                    details,
+                    style: const TextStyle(fontSize: 14, color: Colors.black54),
+                  ),
                 ],
               ),
             ),
@@ -1059,6 +1054,32 @@ class _WorklogsContentState extends State<WorklogsContent> {
     required String rejectReason,
     required bool canApprove,
   }) {
+    final Color accentBgColor;
+    final Color accentTextColor;
+    final Color dateTextColor;
+
+    if (_currentTabIndex == 1) {
+      // Pending -> Orangish
+      accentBgColor = const Color.fromARGB(255, 254, 243, 227);
+      accentTextColor = const Color(0xFFE65100);
+      dateTextColor = const Color(0xFFEF6C00);
+    } else if (_currentTabIndex == 2) {
+      // Completed -> Blueish
+      accentBgColor = const Color.fromARGB(255, 235, 245, 255);
+      accentTextColor = const Color(0xFF1565C0);
+      dateTextColor = const Color(0xFF1976D2);
+    } else if (_currentTabIndex == 3) {
+      // Rejected -> Reddish
+      accentBgColor = const Color.fromARGB(255, 255, 235, 235);
+      accentTextColor = const Color(0xFFC62828);
+      dateTextColor = const Color(0xFFD32F2F);
+    } else {
+      // All -> Greenish
+      accentBgColor = const Color.fromARGB(255, 239, 253, 239);
+      accentTextColor = AppColors.primary;
+      dateTextColor = const Color(0xFF2E7D32);
+    }
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -1086,10 +1107,10 @@ class _WorklogsContentState extends State<WorklogsContent> {
               ),
               Text(
                 DateFormatter.formatDateTime(date),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF2E7D32),
+                  color: dateTextColor,
                 ),
               ),
             ],
@@ -1100,7 +1121,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 239, 253, 239),
+              color: accentBgColor,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -1116,10 +1137,10 @@ class _WorklogsContentState extends State<WorklogsContent> {
                     const SizedBox(height: 4),
                     Text(
                       duration,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: accentTextColor,
                       ),
                     ),
                   ],
@@ -1136,18 +1157,18 @@ class _WorklogsContentState extends State<WorklogsContent> {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color.fromARGB(255, 239, 253, 239),
+                color: accentBgColor,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     "Details",
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey,
+                      color: accentTextColor,
                     ),
                   ),
                   const SizedBox(height: 4),
