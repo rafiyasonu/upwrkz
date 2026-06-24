@@ -836,7 +836,7 @@ class _OverviewTabState extends State<OverviewTab> {
               Row(
                 children: [
                   _buildBudgetCol(
-                    label: t('total_budget', fallback: 'Total Budget'),
+                    label: t('total_bill', fallback: 'Total Bill'),
                     value: "\$${_formatCurrency(contract!.totalBill)}",
                     icon: Icons.account_balance_wallet_outlined,
                     color: const Color(0xFF2E7D32),
@@ -850,7 +850,7 @@ class _OverviewTabState extends State<OverviewTab> {
                     bgColor: const Color(0xFFE3F2FD),
                   ),
                   _buildBudgetCol(
-                    label: t('paid', fallback: 'Paid'),
+                    label: t('amount_paid', fallback: 'Amount Paid'),
                     value: "\$${_formatCurrency(contract!.milestonePaid)}",
                     icon: Icons.monetization_on_outlined,
                     color: const Color(0xFF7B1FA2),
