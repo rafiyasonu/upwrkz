@@ -310,7 +310,7 @@ class _MessagesTabState extends State<MessagesTab> {
                             fontSize: 11,
                             color: activeChat.onlineStatus
                                 ? Colors.green
-                                : Colors.grey,
+                                : Colors.black54,
                           ),
                         ),
                       ],
