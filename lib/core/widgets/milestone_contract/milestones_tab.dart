@@ -330,16 +330,63 @@ class _MilestonesTabState extends State<MilestonesTab> {
     );
   }
 
-  Widget _activityRow(String title, String value) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(title, style: const TextStyle(fontSize: 15)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
-      ],
-    ),
-  );
+  String _formatCurrency(dynamic value) {
+    if (value == null) return "0.00";
+    final amount = double.tryParse(value.toString()) ?? 0.0;
+    return amount.toStringAsFixed(2);
+  }
+
+  Widget _buildBudgetCol({
+    required String label,
+    required String value,
+    required IconData icon,
+    required Color color,
+    required Color bgColor,
+    bool showBorder = true,
+  }) {
+    return Expanded(
+      child: Container(
+        decoration: BoxDecoration(
+          border: showBorder
+              ? Border(right: BorderSide(color: Colors.grey[200]!, width: 1))
+              : null,
+        ),
+        child: Column(
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: bgColor,
+              child: Icon(icon, color: color, size: 20),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.grey[600],
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2C3E50),
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _reviewCard({
     required String title,
@@ -353,7 +400,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: const [
           BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2)),
         ],
@@ -411,106 +458,315 @@ class _MilestonesTabState extends State<MilestonesTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        /// PROFILE CARD
         (() {
           final String profileName;
-          final String profileHeading;
+          final String profileRole; // "Client" or "Freelancer"
           final String? profileLogo;
+          final String avgRatingStr;
 
           if (memberType == 'F') {
             // I am a freelancer, show employer (owner)
-            profileName = contract!.owner.organizationName;
-            profileHeading = contract!.owner.memberName;
+            profileName = contract!.owner.organizationName.isNotEmpty
+                ? contract!.owner.organizationName
+                : contract!.owner.memberName;
+            profileRole = "Client";
             profileLogo = contract!.owner.logo;
+            avgRatingStr = contract!.owner.statistics?.avgRating ?? "0.0";
           } else {
             // I am an employer, show freelancer (contractor)
             profileName = contract!.contractor.memberName;
-            profileHeading = contract!.contractor.memberHeading;
+            profileRole = "Freelancer";
             profileLogo = contract!.contractor.logo;
+            avgRatingStr = contract!.contractor.avgRating;
           }
 
-          return Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Row(
+          final double avgRating = double.tryParse(avgRatingStr) ?? 0.0;
+          final String ratingDisplay = avgRating > 0
+              ? avgRating.toStringAsFixed(1)
+              : "0.0";
+
+          final String statusText;
+          final Color statusBg;
+          final Color statusTextColor;
+          final bool showChevron;
+
+          if (contract!.isContractEnded == "1") {
+            statusText = "Completed";
+            statusBg = const Color(0xFFE0F7FA);
+            statusTextColor = const Color(0xFF00838F);
+            showChevron = false;
+          } else if (contract!.isPause == "1") {
+            statusText = "Paused";
+            statusBg = const Color(0xFFFFF3E0);
+            statusTextColor = const Color(0xFFEF6C00);
+            showChevron = (memberType == 'C');
+          } else {
+            statusText = "In Progress";
+            statusBg = const Color(0xFFE8F5E9);
+            statusTextColor = const Color(0xFF2E7D32);
+            showChevron = (memberType == 'C');
+          }
+
+          // Calculate completion percentage
+          double progressPercent = 0.0;
+          if (contract!.isContractEnded == "1") {
+            progressPercent = 1.0;
+          } else {
+            if (contract!.milestones.isNotEmpty) {
+              double totalAmount = 0.0;
+              double approvedAmount = 0.0;
+              for (var m in contract!.milestones) {
+                double amt = double.tryParse(m.amount) ?? 0.0;
+                totalAmount += amt;
+                if (m.isApproved) {
+                  approvedAmount += amt;
+                }
+              }
+              if (totalAmount > 0) {
+                progressPercent = approvedAmount / totalAmount;
+              }
+            }
+          }
+          final int progressDisplay = (progressPercent * 100).toInt();
+
+          // Calculate days left
+          String daysLeftText = "";
+          if (contract!.isContractEnded == "1") {
+            daysLeftText = "Ended";
+          } else {
+            DateTime? endDate;
+            if (contract!.contractEndDate != null &&
+                contract!.contractEndDate.toString().isNotEmpty) {
+              endDate = DateTime.tryParse(contract!.contractEndDate.toString());
+            }
+            if (endDate == null && contract!.milestones.isNotEmpty) {
+              for (var m in contract!.milestones) {
+                DateTime? mDate = DateTime.tryParse(m.dueDate);
+                if (mDate != null) {
+                  if (endDate == null || mDate.isAfter(endDate)) {
+                    endDate = mDate;
+                  }
+                }
+              }
+            }
+            if (endDate != null) {
+              final difference = endDate.difference(DateTime.now()).inDays;
+              if (difference > 0) {
+                daysLeftText = "$difference Days Left";
+              } else if (difference == 0) {
+                daysLeftText = "Ends Today";
+              } else {
+                daysLeftText = "${difference.abs()} Days Overdue";
+              }
+            } else {
+              daysLeftText = "No Deadline";
+            }
+          }
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 15, top: 10),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                /// PROFILE IMAGE
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(15, 15, 0, 0),
-                  child: CircleAvatar(
-                    radius: 22.5,
-                    backgroundColor: Colors.grey[200],
-                    backgroundImage:
-                        (profileLogo != null && profileLogo.isNotEmpty)
-                        ? NetworkImage(profileLogo)
-                        : const AssetImage("assets/images/profileimg.png")
-                              as ImageProvider,
-                  ),
-                ),
-
-                const SizedBox(width: 12),
-
-                /// MAIN CONTENT
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      /// NAME + FLAG + STATUS BADGE
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(0, 15, 10, 0),
+                // Top row: Avatar, Details, Status Pill
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Avatar with online status dot
+                    Stack(
+                      children: [
+                        CircleAvatar(
+                          radius: 22,
+                          backgroundColor: Colors.grey[200],
+                          backgroundImage:
+                              (profileLogo != null && profileLogo.isNotEmpty)
+                              ? NetworkImage(profileLogo)
+                              : const AssetImage("assets/images/profileimg.png")
+                                    as ImageProvider,
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: -1,
+                          child: Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2E7D32),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 12),
+                    // Details (Role, Name, Rating badge)
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            profileRole,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  profileName,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF2C3E50),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE8F5E9),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.star,
+                                      color: Color(0xFF2E7D32),
+                                      size: 12,
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      ratingDisplay,
+                                      style: const TextStyle(
+                                        color: Color(0xFF2E7D32),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // Status badge (clickable if client)
+                    GestureDetector(
+                      onTapDown: showChevron
+                          ? (details) {
+                              _showInvoiceMenu(context, details.globalPosition);
+                            }
+                          : null,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: statusBg,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              profileName,
-                              style: const TextStyle(
-                                fontSize: 16,
+                              statusText,
+                              style: TextStyle(
+                                color: statusTextColor,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-
-                            /// MENU BUTTON
-                            if (memberType == 'C')
-                              GestureDetector(
-                                onTapDown: (TapDownDetails details) {
-                                  _showInvoiceMenu(
-                                    context,
-                                    details.globalPosition,
-                                  );
-                                },
-                                child: const Icon(
-                                  Icons.more_vert,
-                                  color: Colors.black54,
-                                ),
+                            if (showChevron) ...[
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.keyboard_arrow_down,
+                                color: statusTextColor,
+                                size: 16,
                               ),
+                            ],
                           ],
                         ),
                       ),
-
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
-                        child: Text(
-                          profileHeading,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                // Bottom row: completion % + progress bar + days left
+                Row(
+                  children: [
+                    // Completion percent column
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "$progressDisplay%",
                           style: const TextStyle(
-                            color: Colors.black54,
-                            fontSize: 14,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1B5E20),
                           ),
                         ),
+                        const Text(
+                          "Complete",
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 10),
+                    // Linear progress indicator
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(5),
+                        child: LinearProgressIndicator(
+                          value: progressPercent,
+                          backgroundColor: Colors.grey[200],
+                          color: const Color(0xFF2E7D32),
+                          minHeight: 7,
+                        ),
                       ),
-
-                      const SizedBox(height: 15),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 10),
+                    // Remaining days indicator
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          color: Colors.grey[600],
+                          size: 13,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          daysLeftText,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey[600],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -520,38 +776,93 @@ class _MilestonesTabState extends State<MilestonesTab> {
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: [
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [
               BoxShadow(
                 color: Colors.black12,
                 blurRadius: 6,
-                offset: const Offset(0, 3),
+                offset: Offset(0, 3),
               ),
             ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _activityRow("Budget", "\$${contract!.contractAmount}"),
-              _activityRow("In Escrow", "\$${contract!.inEscrow ?? 0}"),
-              _activityRow(
-                "Milestones Paid",
-                "\$${contract!.milestonePaid ?? 0}",
+              Text(
+                t('budget_summary', fallback: 'Budget Summary'),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2C3E50),
+                ),
               ),
-              _activityRow("Not Started", "\$${contract!.notStarted ?? 0}"),
-              _activityRow("Remaining", "\$${contract!.balanceRemain}"),
-              _activityRow("Total Spent", "\$${contract!.totalBill}"),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  _buildBudgetCol(
+                    label: t('budget', fallback: 'Budget'),
+                    value: "\$${_formatCurrency(contract!.contractAmount)}",
+                    icon: Icons.wallet_outlined,
+                    color: const Color(0xFF2E7D32),
+                    bgColor: const Color(0xFFE8F5E9),
+                  ),
+                  _buildBudgetCol(
+                    label: t('total_spent', fallback: 'Total Spent'),
+                    value: "\$${_formatCurrency(contract!.totalBill)}",
+                    icon: Icons.account_balance_wallet_outlined,
+                    color: const Color(0xFF7B1FA2),
+                    bgColor: const Color(0xFFF3E5F5),
+                  ),
+                  _buildBudgetCol(
+                    label: t('in_escrow', fallback: 'In Escrow'),
+                    value: "\$${_formatCurrency(contract!.inEscrow)}",
+                    icon: Icons.shield_outlined,
+                    color: const Color(0xFF1565C0),
+                    bgColor: const Color(0xFFE3F2FD),
+                    showBorder: false,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Divider(height: 1, thickness: 1),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  _buildBudgetCol(
+                    label: t('amount_paid', fallback: 'Amount Paid'),
+                    value: "\$${_formatCurrency(contract!.milestonePaid)}",
+                    icon: Icons.monetization_on_outlined,
+                    color: Colors.teal,
+                    bgColor: const Color(0xFFE0F2F1),
+                  ),
+                  _buildBudgetCol(
+                    label: t('remaining', fallback: 'Remaining'),
+                    value: "\$${_formatCurrency(contract!.balanceRemain)}",
+                    icon: Icons.wallet_giftcard_outlined,
+                    color: const Color(0xFFE65100),
+                    bgColor: const Color(0xFFFFF3E0),
+                  ),
+                  _buildBudgetCol(
+                    label: t('not_started', fallback: 'Not Started'),
+                    value: "\$${_formatCurrency(contract!.notStarted)}",
+                    icon: Icons.hourglass_empty_outlined,
+                    color: Colors.grey,
+                    bgColor: const Color(0xFFEEEEEE),
+                    showBorder: false,
+                  ),
+                ],
+              ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 15),
         if (contract!.isContractEnded == "1")
           Container(
             width: double.infinity,
-            margin: const EdgeInsets.only(bottom: 20),
+            margin: const EdgeInsets.only(bottom: 15),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
               boxShadow: const [
                 BoxShadow(
                   color: Colors.black12,
@@ -561,14 +872,14 @@ class _MilestonesTabState extends State<MilestonesTab> {
               ],
             ),
             child: Padding(
-              padding: const EdgeInsetsGeometry.fromSTEB(15, 15, 15, 15),
+              padding: const EdgeInsetsGeometry.fromSTEB(12, 12, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     "Contract ended on ${contract!.contractEndDate}",
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: Colors.green,
                     ),
@@ -591,7 +902,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
             padding: const EdgeInsets.symmetric(horizontal: 5),
             child: Text(
               t('reviews', fallback: 'Reviews'),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
           ),
           const SizedBox(height: 8),
@@ -654,57 +965,173 @@ class _MilestonesTabState extends State<MilestonesTab> {
 
   Widget buildMilestonesSection(BuildContext context) {
     if (contract == null || contract!.milestones.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Text(
-          "No milestones available",
-          style: TextStyle(color: Colors.black54),
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(24),
+        margin: const EdgeInsets.only(top: 15),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFEEEEEE), width: 1),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 6,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: Color(0xFFF5F7F8),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.assignment_outlined,
+                color: Colors.grey,
+                size: 40,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              "No Milestones Available",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2C3E50),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              "There are no milestones set up for this contract yet. Active milestones will appear here.",
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: Colors.grey, height: 1.4),
+            ),
+          ],
         ),
       );
     }
 
-    return Container(
-      padding: const EdgeInsetsGeometry.fromSTEB(12, 12, 12, 18),
-      margin: const EdgeInsets.only(top: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "Milestones",
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 10),
+        const Text(
+          "Milestones",
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF2C3E50),
           ),
-          const Divider(),
-          const SizedBox(height: 8),
-          ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            itemCount: contract!.milestones.length,
-            itemBuilder: (context, index) {
-              final isLast = index == contract!.milestones.length - 1;
+        ),
+        const SizedBox(height: 10),
+        ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: contract!.milestones.length,
+          itemBuilder: (context, index) {
+            final isLast = index == contract!.milestones.length - 1;
 
-              return Padding(
-                padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
-                child: _milestoneCard(context, contract!.milestones[index]),
-              );
-            },
-          ),
-        ],
-      ),
+            return Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+              child: _milestoneCard(
+                context,
+                contract!.milestones[index],
+                index,
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 
-  Widget _milestoneCard(BuildContext context, ContractMilestone milestone) {
+  Widget _milestoneCard(
+    BuildContext context,
+    ContractMilestone milestone,
+    int index,
+  ) {
     bool isDisputed = contract!.disputedMilestone.any(
       (disputed) => disputed.contractMilestoneId == milestone.id,
     );
+
+    String displayTitle = milestone.title;
+    if (!RegExp(r'^\d+\.').hasMatch(displayTitle)) {
+      displayTitle = "${index + 1}. $displayTitle";
+    }
+
+    final bool isApproved = milestone.isApproved;
+    final bool isEscrow = milestone.isEscrow;
+
+    final Color cardBgColor;
+    final Color cardBorderColor;
+    final Widget statusCircleWidget;
+    final String statusText;
+    final String labelText;
+    final Color statusColor;
+    final Color badgeBgColor;
+
+    if (isApproved) {
+      cardBgColor = const Color(0xFFF4FBF2);
+      cardBorderColor = const Color(0xFFE2F4DF);
+      statusColor = const Color(0xFF2E7D32);
+      badgeBgColor = const Color(0xFFE2F4DF);
+      statusText = "Completed";
+      labelText = "Paid";
+      statusCircleWidget = Container(
+        width: 24,
+        height: 24,
+        decoration: const BoxDecoration(
+          color: Color(0xFFC8E6C9),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.check, color: Color(0xFF2E7D32), size: 17),
+      );
+    } else if (isEscrow) {
+      cardBgColor = const Color(0xFFFFFBF4);
+      cardBorderColor = const Color(0xFFFDECD2);
+      statusColor = const Color(0xFFEF6C00);
+      badgeBgColor = const Color(0xFFFFF3E0);
+      statusText = "In Progress";
+      labelText = "In Escrow";
+      statusCircleWidget = Container(
+        width: 24,
+        height: 24,
+        decoration: const BoxDecoration(
+          color: Color.fromARGB(255, 253, 239, 217),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.pending_actions_outlined,
+          color: Color(0xFFEF6C00),
+          size: 17,
+        ),
+      );
+    } else {
+      cardBgColor = Colors.white;
+      cardBorderColor = const Color(0xFFEEEEEE);
+      statusColor = const Color(0xFF607D8B);
+      badgeBgColor = const Color(0xFFECEFF1);
+      statusText = "Pending";
+      labelText = "In Escrow";
+      statusCircleWidget = SizedBox(
+        width: 24,
+        height: 24,
+        child: CustomPaint(
+          painter: DashedCirclePainter(
+            color: Colors.grey.shade400,
+            strokeWidth: 1.5,
+            dashes: 12,
+            gapSize: 3,
+          ),
+        ),
+      );
+    }
 
     return GestureDetector(
       onTap: () async {
@@ -722,229 +1149,279 @@ class _MilestonesTabState extends State<MilestonesTab> {
         }
       },
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: milestone.isEscrow
-              ? const Color(0xFFEFFCE9)
-              : const Color(0xFFFFF3E0),
-          borderRadius: BorderRadius.circular(14),
+          color: cardBgColor,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: cardBorderColor, width: 1),
         ),
-        child: Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    milestone.title,
-                    style: const TextStyle(
-                      fontSize: 15,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                statusCircleWidget,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              displayTitle,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF2C3E50),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: badgeBgColor,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              statusText,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: statusColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 1),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                "Budget: \$${_formatCurrency(milestone.amount)}",
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey[600],
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                "•",
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: Colors.grey[400],
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                "Due: ${milestone.dueDate}",
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey[600],
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            labelText,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: statusColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 14,
+                  color: Colors.grey[400],
+                ),
+              ],
+            ),
+            if (milestone.isEscrow &&
+                !milestone.isApproved &&
+                memberType == 'C' &&
+                !isDisputed) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 32,
+                child: OutlinedButton(
+                  onPressed: () async {
+                    debugPrint(
+                      "🚨 Make Dispute clicked for milestone ${milestone.id}",
+                    );
+                    final result = await Navigator.push(
+                      context,
+                      smoothRoute(
+                        MakeDispute(
+                          milestoneId: milestone.id,
+                          contractId: widget.contractId,
+                        ),
+                      ),
+                    );
+
+                    if (result == true && mounted) {
+                      _fetchOverview();
+                    }
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Colors.red),
+                    backgroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  child: const Text(
+                    "Make Dispute",
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-
-                  const SizedBox(height: 4),
-
-                  Row(
-                    children: [
-                      const Text("Budget: ", style: TextStyle(fontSize: 13)),
-                      Text(
-                        "\$${milestone.amount}",
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                      const SizedBox(width: 12),
-                      const Text("Due: ", style: TextStyle(fontSize: 13)),
-                      Text(
-                        milestone.dueDate,
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                    ],
-                  ),
-
-                  if (milestone.isEscrow &&
-                      !milestone.isApproved &&
-                      memberType == 'C' &&
-                      !isDisputed) ...[
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: 32,
-                      child: OutlinedButton(
-                        onPressed: () async {
-                          debugPrint(
-                            "🚨 Make Dispute clicked for milestone ${milestone.id}",
-                          );
-                          final result = await Navigator.push(
-                            context,
-                            smoothRoute(
-                              MakeDispute(
-                                milestoneId: milestone.id,
-                                contractId: widget.contractId,
-                              ),
-                            ),
-                          );
-
-                          if (result == true && mounted) {
-                            _fetchOverview();
-                          }
-                        },
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Colors.red),
-                          backgroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                        ),
-                        child: const Text(
-                          "Make Dispute",
-                          style: TextStyle(
-                            color: Colors.red,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-
-                  if (isDisputed) ...[
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: 32,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          for (var disputed in contract!.disputedMilestone) {
-                            if (disputed.contractMilestoneId == milestone.id) {
-                              debugPrint(
-                                "👁️ View Dispute clicked for milestone ${milestone.id}, Dispute ID: ${disputed.projectContractDisputeId}",
-                              );
-                              Navigator.push(
-                                context,
-                                smoothRoute(
-                                  DisputeDetailsScreen(
-                                    disputeId: disputed.contractMilestoneId,
-                                    contractId: widget.contractId,
-                                    isApproved: milestone.isApproved,
-                                  ),
-                                ),
-                              );
-                              return;
-                            }
-                          }
-
-                          debugPrint(
-                            "⚠️ No dispute found for milestone ${milestone.id}",
-                          );
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                "No dispute details found for this milestone",
-                              ),
-                              backgroundColor: Colors.red,
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                        ),
-                        child: const Text(
-                          "View Dispute",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-
-                  if (!milestone.isEscrow) ...[
-                    const SizedBox(height: 8),
-                    if (memberType == 'C') ...[
-                      isInitiating
-                          ? const SizedBox(
-                              height: 28,
-                              child: Center(
-                                child: SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : SizedBox(
-                              height: 28,
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  debugPrint(
-                                    "▶️ Initiate pressed for milestone ${milestone.id}",
-                                  );
-                                  _showInitiateConfirmation(
-                                    context,
-                                    milestone.id,
-                                    milestone.title,
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  backgroundColor: AppColors.primary,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                                child: const Text(
-                                  "Initiate",
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                    ] else ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.grey[200],
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Text(
-                          "Not Started",
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ],
+                ),
               ),
-            ),
+            ],
+            if (isDisputed) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 32,
+                child: ElevatedButton(
+                  onPressed: () {
+                    for (var disputed in contract!.disputedMilestone) {
+                      if (disputed.contractMilestoneId == milestone.id) {
+                        debugPrint(
+                          "👁️ View Dispute clicked for milestone ${milestone.id}, Dispute ID: ${disputed.projectContractDisputeId}",
+                        );
+                        Navigator.push(
+                          context,
+                          smoothRoute(
+                            DisputeDetailsScreen(
+                              disputeId: disputed.contractMilestoneId,
+                              contractId: widget.contractId,
+                              isApproved: milestone.isApproved,
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                    }
 
-            const SizedBox(width: 8),
-
-            const Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-              color: AppColors.primary,
-            ),
+                    debugPrint(
+                      "⚠️ No dispute found for milestone ${milestone.id}",
+                    );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          "No dispute details found for this milestone",
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
+                  child: const Text(
+                    "View Dispute",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            if (!milestone.isEscrow) ...[
+              const SizedBox(height: 8),
+              if (memberType == 'C') ...[
+                isInitiating
+                    ? const SizedBox(
+                        height: 28,
+                        child: Center(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      )
+                    : SizedBox(
+                        height: 28,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            debugPrint(
+                              "▶️ Initiate pressed for milestone ${milestone.id}",
+                            );
+                            _showInitiateConfirmation(
+                              context,
+                              milestone.id,
+                              milestone.title,
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            backgroundColor: AppColors.primary,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                          child: const Text(
+                            "Initiate",
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+              ] else ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Text(
+                    "Not Started",
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
+            ],
           ],
         ),
       ),
@@ -1048,4 +1525,47 @@ class _MilestonesTabState extends State<MilestonesTab> {
         break;
     }
   }
+}
+
+class DashedCirclePainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+  final int dashes;
+  final double gapSize;
+
+  DashedCirclePainter({
+    this.color = Colors.grey,
+    this.strokeWidth = 1.5,
+    this.dashes = 16,
+    this.gapSize = 3,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double radius = size.width / 2;
+    final Paint paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke;
+
+    final double circumference = 2 * 3.141592653589793 * radius;
+    final double dashLength = (circumference / dashes) - gapSize;
+    final double dashAngle = (dashLength / radius);
+    final double gapAngle = (gapSize / radius);
+
+    double currentAngle = 0.0;
+    for (int i = 0; i < dashes; i++) {
+      canvas.drawArc(
+        Rect.fromCircle(center: Offset(radius, radius), radius: radius),
+        currentAngle,
+        dashAngle,
+        false,
+        paint,
+      );
+      currentAngle += dashAngle + gapAngle;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

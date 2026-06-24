@@ -593,43 +593,62 @@ class _WorklogsContentState extends State<WorklogsContent> {
     );
   }
 
-  // ---------------- TABS ----------------
   Widget _worklogsInnerTabs() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 0),
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color.fromARGB(
+          255,
+          240,
+          250,
+          241,
+        ), // Modern light track background
         borderRadius: BorderRadius.circular(10),
       ),
-      child: TabBar(
-        isScrollable: true,
-        dividerColor: Colors.transparent,
-        labelColor: Colors.green,
-        unselectedLabelColor: Colors.grey,
-        labelStyle: const TextStyle(
-          fontWeight: FontWeight.w700, // bold active tab
-        ),
-        indicator: const UnderlineTabIndicator(
-          borderSide: BorderSide(
-            color: Colors.green, // ✅ underline color
-            width: 2, // thickness
+      child: SizedBox(
+        height: 32, // Constrained decreased height
+        child: TabBar(
+          isScrollable: false, // Not scrollable
+          dividerColor: Colors.transparent,
+          labelColor: Colors.white,
+          unselectedLabelColor: const Color.fromARGB(255, 64, 72, 84),
+          labelStyle: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
           ),
+          unselectedLabelStyle: const TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 12,
+          ),
+          indicatorSize: TabBarIndicatorSize.tab,
+          indicator: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: AppColors.primary,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withOpacity(0.2),
+                blurRadius: 3,
+                offset: const Offset(0, 1.5),
+              ),
+            ],
+          ),
+          labelPadding: EdgeInsets.zero,
+          onTap: (index) {
+            setState(() {
+              _currentTabIndex = index;
+              selectedLogIds.clear();
+              isSelectAll = false;
+            });
+            _fetchWorkLogs(_tabTypes[index]);
+          },
+          tabs: const [
+            Tab(text: "All"),
+            Tab(text: "Pending"),
+            Tab(text: "Completed"),
+            Tab(text: "Rejected"),
+          ],
         ),
-        labelPadding: EdgeInsets.symmetric(horizontal: 8),
-        onTap: (index) {
-          setState(() {
-            _currentTabIndex = index;
-            selectedLogIds.clear();
-            isSelectAll = false;
-          });
-          _fetchWorkLogs(_tabTypes[index]);
-        },
-        tabs: const [
-          Tab(text: "All"),
-          Tab(text: "Pending"),
-          Tab(text: "Completed"),
-          Tab(text: "Rejected"),
-        ],
       ),
     );
   }
@@ -1044,14 +1063,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 8,
-            spreadRadius: 2,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: const Color(0xFFEEEEEE), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1076,7 +1088,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: Colors.grey,
+                  color: const Color(0xFF2E7D32),
                 ),
               ),
             ],

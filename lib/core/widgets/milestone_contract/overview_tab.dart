@@ -382,7 +382,7 @@ class _OverviewTabState extends State<OverviewTab> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: const [
           BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2)),
         ],
@@ -397,22 +397,25 @@ class _OverviewTabState extends State<OverviewTab> {
                 title,
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  fontSize: 14,
                 ),
               ),
               Row(
                 children: [
-                  const Icon(Icons.star, color: Colors.orange, size: 18),
+                  const Icon(Icons.star, color: Colors.orange, size: 17),
                   const SizedBox(width: 4),
                   Text(
                     starRating.toStringAsFixed(1),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             comment,
             style: const TextStyle(color: Colors.black87, fontSize: 14),
@@ -909,14 +912,14 @@ class _OverviewTabState extends State<OverviewTab> {
           ),
         ),
 
-        const SizedBox(height: 20),
+        const SizedBox(height: 15),
         if (contract!.isContractEnded == "1")
           Container(
             width: double.infinity,
-            margin: const EdgeInsets.only(bottom: 20),
+            margin: const EdgeInsets.only(bottom: 15),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
               boxShadow: const [
                 BoxShadow(
                   color: Colors.black12,
@@ -926,26 +929,24 @@ class _OverviewTabState extends State<OverviewTab> {
               ],
             ),
             child: Padding(
-              padding: const EdgeInsetsGeometry.fromSTEB(15, 15, 15, 15),
+              padding: const EdgeInsetsGeometry.fromSTEB(12, 12, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     "Contract ended on ${contract!.contractEndDate}",
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Colors.green,
+                      color: const Color(0xFF2E7D32),
                     ),
                   ),
                   if (memberType == 'C' && isOwner && reviewToMe == null)
-                    Text(
-                      "Freelancer not send feedback yet",
-                      style: const TextStyle(
-                        color: Colors.orange,
-                        fontSize: 14,
-                      ),
-                    ),
+                    const SizedBox(height: 2),
+                  Text(
+                    "Freelancer not send feedback yet",
+                    style: const TextStyle(color: Colors.orange, fontSize: 14),
+                  ),
                 ],
               ),
             ),
@@ -956,16 +957,16 @@ class _OverviewTabState extends State<OverviewTab> {
             padding: const EdgeInsets.symmetric(horizontal: 5),
             child: Text(
               t('reviews', fallback: 'Reviews'),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           _reviewCard(
             title: t('your_review', fallback: 'Your Review'),
             rating: reviewByMe!.rating,
             comment: reviewByMe!.review,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 13),
           _reviewCard(
             title: memberType == 'F'
                 ? t('employer_review', fallback: "Employer's Review")
@@ -973,7 +974,7 @@ class _OverviewTabState extends State<OverviewTab> {
             rating: reviewToMe!.rating,
             comment: reviewToMe!.review,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 15),
         ],
 
         /// END CONTRACT SECTION
