@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 class FullWidthButton extends StatelessWidget {
   final String title;
   final VoidCallback? onTap;
@@ -25,7 +24,7 @@ class FullWidthButton extends StatelessWidget {
         height: 46,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(12),
         ),
         alignment: Alignment.center,
         child: isLoading
