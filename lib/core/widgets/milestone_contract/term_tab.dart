@@ -457,10 +457,17 @@ class _TermsTabState extends State<TermsTab> {
               ),
               const SizedBox(height: 4),
               Text(
-                details.description,
-                style: const TextStyle(
+                details.description.trim().isEmpty
+                    ? 'No description available'
+                    : details.description,
+                style: TextStyle(
                   fontSize: 13,
-                  color: Colors.black87,
+                  color: details.description.trim().isEmpty
+                      ? Colors.grey.shade500
+                      : Colors.black87,
+                  fontStyle: details.description.trim().isEmpty
+                      ? FontStyle.italic
+                      : FontStyle.normal,
                   height: 1.4,
                 ),
               ),

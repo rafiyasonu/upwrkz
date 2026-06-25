@@ -42,6 +42,10 @@ class _MessagesTabState extends State<MessagesTab> {
   bool _isSearching = false;
   final TextEditingController _searchController = TextEditingController();
 
+  int _page = 1;
+  bool _hasMore = true;
+  bool _loadingMore = false;
+
   String get chatroomId => chatResponse!.data.activeChat.conversationsId;
 
   String? get myUserId => userSession.memberId;
@@ -73,7 +77,15 @@ class _MessagesTabState extends State<MessagesTab> {
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_scrollListener);
     _init();
+  }
+
+  void _scrollListener() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      _loadMoreMessages();
+    }
   }
 
   Future<void> _init() async {
@@ -92,6 +104,7 @@ class _MessagesTabState extends State<MessagesTab> {
 
   @override
   void dispose() {
+    _scrollController.removeListener(_scrollListener);
     if (_channel != null && chatResponse != null) {
       _pusher.unsubscribe(channelName: chatroomId);
     }
@@ -116,6 +129,10 @@ class _MessagesTabState extends State<MessagesTab> {
   Future<void> _loadMessages() async {
     if (chatResponse == null) return;
 
+    _page = 1;
+    _hasMore = true;
+    _loadingMore = false;
+
     final res = await _auth.callApi(
       method: "GET",
       api: "/user/message_list",
@@ -131,8 +148,58 @@ class _MessagesTabState extends State<MessagesTab> {
 
     messages = list.map((e) => ChatMessage.fromApi(e, myUserId ?? "")).toList();
 
+    if (messages.length < 10) {
+      _hasMore = false;
+    }
+
     setState(() {});
     _scrollToBottom();
+  }
+
+  Future<void> _loadMoreMessages() async {
+    if (_loadingMore || !_hasMore || chatResponse == null) return;
+
+    setState(() {
+      _loadingMore = true;
+    });
+
+    final nextPage = _page + 1;
+
+    final res = await _auth.callApi(
+      method: "GET",
+      api: "/user/message_list",
+      data: {"chatroom": chatroomId, "page": nextPage.toString()},
+    );
+
+    if (res == null || res["status"] != 1) {
+      setState(() {
+        _loadingMore = false;
+      });
+      return;
+    }
+
+    final List list = res["response"]?["data"]?["all_mesages"] ?? [];
+
+    if (list.isEmpty) {
+      setState(() {
+        _hasMore = false;
+        _loadingMore = false;
+      });
+      return;
+    }
+
+    final List<ChatMessage> newMessages = list
+        .map((e) => ChatMessage.fromApi(e, myUserId ?? ""))
+        .toList();
+
+    setState(() {
+      messages.addAll(newMessages);
+      _page = nextPage;
+      _loadingMore = false;
+      if (newMessages.length < 10) {
+        _hasMore = false;
+      }
+    });
   }
 
   Future<void> _initPusher() async {
@@ -328,25 +395,47 @@ class _MessagesTabState extends State<MessagesTab> {
                 ),
         ),
 
-        /// 🔹 MESSAGES
         Expanded(
           child: ListView.builder(
             controller: _scrollController,
             reverse: true,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
-            itemCount: filteredMessages.length + (_isUploading ? 1 : 0),
+            itemCount:
+                filteredMessages.length +
+                (_isUploading ? 1 : 0) +
+                (_loadingMore ? 1 : 0),
             itemBuilder: (_, i) {
+              int msgIndex = i;
+
               if (_isUploading) {
                 if (i == 0) {
                   return _uploadingIndicator();
                 }
-                return ChatBubble(
-                  message: filteredMessages[i - 1],
-                  onDownload: _openFile,
-                );
+                msgIndex = i - 1;
               }
+
+              if (_loadingMore) {
+                final lastIndex =
+                    filteredMessages.length + (_isUploading ? 1 : 0);
+                if (i == lastIndex) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Center(
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+              }
+
               return ChatBubble(
-                message: filteredMessages[i],
+                message: filteredMessages[msgIndex],
                 onDownload: _openFile,
               );
             },

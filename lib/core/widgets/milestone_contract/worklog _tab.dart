@@ -39,7 +39,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
 
   // Track current tab
   int _currentTabIndex = 0;
-  final List<String> _tabTypes = ['all', 'pending', 'completed', 'rejected'];
+  final List<String> _tabTypes = ['all', 'pending', 'approved', 'rejected'];
 
   @override
   void initState() {
