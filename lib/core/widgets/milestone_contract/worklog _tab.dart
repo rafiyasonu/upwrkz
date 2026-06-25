@@ -4,7 +4,6 @@ import 'package:upwrkz/core/constants/colors.dart';
 import 'package:upwrkz/core/localization/t.dart';
 import '../../../Utils/auth_user.dart';
 import '../../../features/contract/data/models/worklog_model.dart';
-import '../../../Utils/date_formatter.dart';
 
 class WorklogsContent extends StatefulWidget {
   final String contractId;
@@ -798,20 +797,22 @@ class _WorklogsContentState extends State<WorklogsContent> {
     required bool isSelected,
     required VoidCallback onSelectionChanged,
   }) {
+    final String initial = title.isNotEmpty ? title[0].toUpperCase() : "?";
+
     return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isSelected ? const Color(0xFFEFF6FF) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isSelected ? const Color(0xFF3B82F6) : const Color(0xFFEEEEEE),
+          color: isSelected ? const Color(0xFF3B82F6) : Colors.grey.shade200,
           width: isSelected ? 2 : 1,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Checkbox and Date row
+          // Top Row: Checkbox, Avatar, Title, Date
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -823,120 +824,252 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   },
                   activeColor: const Color(0xFF1D4ED8),
                 ),
-                const SizedBox(width: 0),
+                const SizedBox(width: 4),
               ],
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: _getAvatarColor(initial),
+                child: Text(
+                  initial,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: _getAvatarTextColor(initial),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2C3E50),
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    color: Colors.grey[500],
+                    size: 13,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _formatCardDate(date),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey[600],
                     ),
-                    Text(
-                      DateFormatter.formatDateTime(date),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF1976D2),
-                      ),
-                    ),
-                  ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // Time Info Block
+          _buildTimeBlock(
+            startDate: _formatCardDate(startDate),
+            endDate: _formatCardDate(endDate),
+            duration: duration,
+          ),
+
+          // Details Section
+          if (details.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              t('details', fallback: 'Details'),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2C3E50),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              details,
+              style: const TextStyle(fontSize: 13, color: Colors.black87),
+            ),
+          ],
+
+          const SizedBox(height: 12),
+
+          // Bottom Row: Status Pill and Chevron
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildStatusPill("1"), // Completed status
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade200),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Icon(
+                  Icons.chevron_right,
+                  color: Colors.black54,
+                  size: 18,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 2),
-
-          // Duration section with blue background
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEFF6FF),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _completedInfo("Start Date", startDate),
-                Column(
-                  children: [
-                    const Text(
-                      "Duration",
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      duration,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1D4ED8),
-                      ),
-                    ),
-                  ],
-                ),
-                _completedInfo("End Date", endDate),
-              ],
-            ),
-          ),
-
-          // Details section
-          if (details.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "Details",
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF1D4ED8),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    details,
-                    style: const TextStyle(fontSize: 14, color: Colors.black54),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ],
       ),
     );
   }
 
-  // NEW: Info widget for completed tab
-  Widget _completedInfo(String label, String value) {
+  // Helper widgets and formatters
+  Color _getAvatarColor(String char) {
+    final int code = char.isEmpty ? 63 : char.codeUnitAt(0);
+    final List<Color> colors = [
+      Colors.red.shade50,
+      Colors.green.shade50,
+      Colors.blue.shade50,
+      Colors.orange.shade50,
+      Colors.purple.shade50,
+      Colors.teal.shade50,
+      Colors.pink.shade50,
+      Colors.indigo.shade50,
+    ];
+    return colors[code % colors.length];
+  }
+
+  Color _getAvatarTextColor(String char) {
+    final int code = char.isEmpty ? 63 : char.codeUnitAt(0);
+    final List<Color> colors = [
+      Colors.red.shade800,
+      Colors.green.shade800,
+      Colors.blue.shade800,
+      Colors.orange.shade800,
+      Colors.purple.shade800,
+      Colors.teal.shade800,
+      Colors.pink.shade800,
+      Colors.indigo.shade800,
+    ];
+    return colors[code % colors.length];
+  }
+
+  String _formatCardDate(String dateStr) {
+    final parsed = DateTime.tryParse(dateStr);
+    if (parsed == null) return dateStr;
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
+    return "${parsed.day} ${months[parsed.month - 1]} ${parsed.year}";
+  }
+
+  Widget _buildTimeBlock({
+    required String startDate,
+    required String endDate,
+    required String duration,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FA),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _timeCol("Start", startDate),
+          _timeCol("Total Hours", duration, isDuration: true),
+          _timeCol("End", endDate),
+        ],
+      ),
+    );
+  }
+
+  Widget _timeCol(String label, String value, {bool isDuration = false}) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: Colors.grey[500],
+            fontWeight: FontWeight.w500,
+          ),
+        ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: isDuration
+                ? const Color(0xFF2E7D32)
+                : const Color(0xFF2C3E50),
+          ),
         ),
       ],
     );
   }
 
-  // Original work log list for other tabs
+  Widget _buildStatusPill(String status) {
+    final String label;
+    final Color bgColor;
+    final Color textColor;
+
+    switch (status) {
+      case "0": // Pending
+        label = "Pending";
+        bgColor = const Color(0xFFFFF3E0);
+        textColor = const Color(0xFFE65100);
+        break;
+      case "1": // Completed/Approved
+        label = "Completed";
+        bgColor = const Color(0xFFE8F5E9);
+        textColor = const Color(0xFF2E7D32);
+        break;
+      case "2": // Rejected
+        label = "Rejected";
+        bgColor = const Color(0xFFFFEBEE);
+        textColor = const Color(0xFFC62828);
+        break;
+      default:
+        label = "Unknown";
+        bgColor = Colors.grey.shade100;
+        textColor = Colors.grey;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+          color: textColor,
+        ),
+      ),
+    );
+  }
+
   Widget _workLogList(
     BuildContext context,
     List<WorkLog> logs,
@@ -1054,163 +1187,136 @@ class _WorklogsContentState extends State<WorklogsContent> {
     required String rejectReason,
     required bool canApprove,
   }) {
-    final Color accentBgColor;
-    final Color accentTextColor;
-    final Color dateTextColor;
-
-    if (_currentTabIndex == 1) {
-      // Pending -> Orangish
-      accentBgColor = const Color.fromARGB(255, 254, 243, 227);
-      accentTextColor = const Color(0xFFE65100);
-      dateTextColor = const Color(0xFFEF6C00);
-    } else if (_currentTabIndex == 2) {
-      // Completed -> Blueish
-      accentBgColor = const Color.fromARGB(255, 235, 245, 255);
-      accentTextColor = const Color(0xFF1565C0);
-      dateTextColor = const Color(0xFF1976D2);
-    } else if (_currentTabIndex == 3) {
-      // Rejected -> Reddish
-      accentBgColor = const Color.fromARGB(255, 255, 235, 235);
-      accentTextColor = const Color(0xFFC62828);
-      dateTextColor = const Color(0xFFD32F2F);
-    } else {
-      // All -> Greenish
-      accentBgColor = const Color.fromARGB(255, 239, 253, 239);
-      accentTextColor = AppColors.primary;
-      dateTextColor = const Color(0xFF2E7D32);
-    }
+    final String initial = title.isNotEmpty ? title[0].toUpperCase() : "?";
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE), width: 1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade200, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with title and date
+          // Top Row: Avatar, Title, Date
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Text(
                   title,
                   style: const TextStyle(
                     fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2C3E50),
                   ),
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),
               ),
-              Text(
-                DateFormatter.formatDateTime(date),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: dateTextColor,
-                ),
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    color: _getAvatarTextColor(initial),
+                    size: 13,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _formatCardDate(date),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: _getAvatarTextColor(initial),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
           const SizedBox(height: 10),
 
-          // Time information
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: accentBgColor,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _info("Start", startDate),
-                Column(
-                  children: [
-                    const Text(
-                      "Total Hours",
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      duration,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: accentTextColor,
-                      ),
-                    ),
-                  ],
-                ),
-                _info("End", endDate),
-              ],
-            ),
+          // Time Info Block
+          _buildTimeBlock(
+            startDate: _formatCardDate(startDate),
+            endDate: _formatCardDate(endDate),
+            duration: duration,
           ),
 
-          // Details
+          // Details Section
           if (details.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: accentBgColor,
-                borderRadius: BorderRadius.circular(8),
+            Text(
+              t('details', fallback: 'Details'),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2C3E50),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Details",
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: accentTextColor,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(details, style: const TextStyle(fontSize: 13)),
-                ],
-              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              details,
+              style: const TextStyle(fontSize: 13, color: Colors.black87),
             ),
           ],
 
-          // Rejection reason
+          // Reject Reason Card
           if (status == "2") ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.all(12),
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.05),
+                color: const Color(0xFFFFEBEE),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: Colors.red.withOpacity(0.2),
-                  width: 1,
-                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "Submission Rejected",
+                    "Rejected",
                     style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.red,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                      color: Color(0xFFC62828),
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     "Reason: ${rejectReason.isNotEmpty ? rejectReason : "Not specified"}",
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 13, color: Colors.black87),
                   ),
                 ],
               ),
             ),
           ],
+
+          const SizedBox(height: 12),
+
+          // Bottom Row: Status Pill and Chevron
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (status != "2") _buildStatusPill(status) else const SizedBox(),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade200),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Icon(
+                  Icons.chevron_right,
+                  color: Colors.black54,
+                  size: 18,
+                ),
+              ),
+            ],
+          ),
 
           // Action buttons (only show if canApprove is true)
           if (canApprove) ...[
@@ -1261,20 +1367,6 @@ class _WorklogsContentState extends State<WorklogsContent> {
           ],
         ],
       ),
-    );
-  }
-
-  Widget _info(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
-      ],
     );
   }
 }

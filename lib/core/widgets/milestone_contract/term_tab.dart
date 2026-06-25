@@ -34,9 +34,7 @@ class _TermsTabState extends State<TermsTab> {
     final res = await _authUser.callApi(
       method: "GET",
       api: "/workroom/term",
-      data: {
-        "contract_id": widget.contractId,
-      },
+      data: {"contract_id": widget.contractId},
     );
 
     if (res != null && res['status'] == 1) {
@@ -49,161 +47,317 @@ class _TermsTabState extends State<TermsTab> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Center(child: Padding(
-        padding: EdgeInsetsGeometry.fromSTEB(0, 20, 0, 0),
-        child: CircularProgressIndicator(color: AppColors.primary),
-      ));
+      return const Center(
+        child: Padding(
+          padding: EdgeInsetsGeometry.fromSTEB(0, 20, 0, 0),
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
     }
 
     if (termResponse == null) {
-      return Center(child: Text(t('failed_to_load_contract_terms', fallback: 'Failed to load contract terms')));
+      return Center(
+        child: Text(
+          t(
+            'failed_to_load_contract_terms',
+            fallback: 'Failed to load contract terms',
+          ),
+        ),
+      );
     }
 
     final details = termResponse!.data!.contractDetails;
     final isOwner = termResponse!.data!.isOwner == 1;
 
-    final String profileName;
-    final String? profileLogo;
-    final String profileRole = isOwner ? "Freelancer" : "Client";
-    final String avgRatingStr = isOwner ? details.contractor.avgRating : "0.0";
-
-    if (isOwner) {
-      // I am an employer, show freelancer (contractor)
-      profileName = details.contractor.memberName;
-      profileLogo = details.contractor.logo;
-    } else {
-      // I am a freelancer, show employer (owner)
-      profileName = details.owner.organizationName;
-      profileLogo = details.owner.logo;
-    }
-
-    final double avgRating = double.tryParse(avgRatingStr) ?? 0.0;
-    final String ratingDisplay = avgRating > 0 ? avgRating.toStringAsFixed(1) : "0.0";
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        /// PROFILE CARD (Matches overview_tab flat style)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 15, top: 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Avatar with online status dot
-              Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: Colors.grey[200],
-                    backgroundImage: (profileLogo != null && profileLogo.isNotEmpty)
-                        ? NetworkImage(profileLogo)
-                        : const AssetImage("assets/images/profileimg.png") as ImageProvider,
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: -1,
-                    child: Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2E7D32),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 12),
+        /// PROFILE CARD
+        (() {
+          final String profileName;
+          final String profileRole; // "Client" or "Freelancer"
+          final String? profileLogo;
+          final String avgRatingStr;
 
-              // Details
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          if (!isOwner) {
+            // I am a freelancer, show employer (owner)
+            profileName = details.owner.memberName;
+            profileRole = "Client";
+            profileLogo = details.owner.logo;
+            avgRatingStr = details.owner.statistics?.avgRating ?? "0.0";
+          } else {
+            // I am an employer, show freelancer (contractor)
+            profileName = details.contractor.memberName;
+            profileRole = "Freelancer";
+            profileLogo = details.contractor.logo;
+            avgRatingStr = details.contractor.avgRating;
+          }
+
+          final double avgRating = double.tryParse(avgRatingStr) ?? 0.0;
+          final String ratingDisplay = avgRating > 0
+              ? avgRating.toStringAsFixed(1)
+              : "0.0";
+
+          final String statusText;
+          final Color statusBg;
+          final Color statusTextColor;
+          final bool showChevron;
+
+          if (details.isContractEnded == "1") {
+            statusText = "Completed";
+            statusBg = const Color(0xFFE0F7FA);
+            statusTextColor = const Color(0xFF00838F);
+            showChevron = false;
+          } else if (details.isPause == "1") {
+            statusText = "Paused";
+            statusBg = const Color(0xFFFFF3E0);
+            statusTextColor = const Color(0xFFEF6C00);
+            showChevron = isOwner;
+          } else {
+            statusText = "In Progress";
+            statusBg = const Color(0xFFE8F5E9);
+            statusTextColor = const Color(0xFF2E7D32);
+            showChevron = isOwner;
+          }
+
+          // Calculate completion percentage
+          double progressPercent = 0.0;
+          if (details.isContractEnded == "1") {
+            progressPercent = 1.0;
+          }
+          final int progressDisplay = (progressPercent * 100).toInt();
+
+          // Calculate days left
+          String daysLeftText = "";
+          if (details.isContractEnded == "1") {
+            daysLeftText = "Ended";
+          } else {
+            DateTime? endDate = DateTime.tryParse(details.contractDate);
+            if (endDate != null) {
+              final difference = endDate.difference(DateTime.now()).inDays;
+              if (difference > 0) {
+                daysLeftText = "$difference Days Left";
+              } else if (difference == 0) {
+                daysLeftText = "Ends Today";
+              } else {
+                daysLeftText = "${difference.abs()} Days Overdue";
+              }
+            } else {
+              daysLeftText = "No Deadline";
+            }
+          }
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 15, top: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top row: Avatar, Details, Status Pill
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      profileRole,
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 1),
-                    Row(
+                    // Avatar with online status dot
+                    Stack(
                       children: [
-                        Flexible(
-                          child: Text(
-                            profileName,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF2C3E50),
+                        CircleAvatar(
+                          radius: 22,
+                          backgroundColor: Colors.grey[200],
+                          backgroundImage:
+                              (profileLogo != null && profileLogo.isNotEmpty)
+                              ? NetworkImage(profileLogo)
+                              : const AssetImage("assets/images/profileimg.png")
+                                    as ImageProvider,
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: -1,
+                          child: Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2E7D32),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (ratingDisplay != "0.0") ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE8F5E9),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.star,
-                                  color: Color(0xFF2E7D32),
-                                  size: 12,
-                                ),
-                                const SizedBox(width: 2),
-                                Text(
-                                  ratingDisplay,
-                                  style: const TextStyle(
-                                    color: Color(0xFF2E7D32),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                      ],
+                    ),
+                    const SizedBox(width: 12),
+                    // Details (Role, Name, Rating badge)
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            profileRole,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
+                          const SizedBox(height: 1),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  profileName,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF2C3E50),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE8F5E9),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.star,
+                                      color: Color(0xFF2E7D32),
+                                      size: 12,
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      ratingDisplay,
+                                      style: const TextStyle(
+                                        color: Color(0xFF2E7D32),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // Status badge (clickable if client)
+                    GestureDetector(
+                      onTapDown: showChevron
+                          ? (tapDetails) {
+                              _showInvoiceMenu(
+                                context,
+                                tapDetails.globalPosition,
+                              );
+                            }
+                          : null,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: statusBg,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              statusText,
+                              style: TextStyle(
+                                color: statusTextColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (showChevron) ...[
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.keyboard_arrow_down,
+                                color: statusTextColor,
+                                size: 16,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                // Bottom row: completion % + progress bar + days left
+                Row(
+                  children: [
+                    // Completion percent column
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "$progressDisplay%",
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1B5E20),
+                          ),
+                        ),
+                        const Text(
+                          "Complete",
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 10),
+                    // Linear progress indicator
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(5),
+                        child: LinearProgressIndicator(
+                          value: progressPercent,
+                          backgroundColor: Colors.grey[200],
+                          color: const Color(0xFF2E7D32),
+                          minHeight: 7,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    // Remaining days indicator
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          color: Colors.grey[600],
+                          size: 13,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          daysLeftText,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey[600],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ],
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-
-              // More vertical menu action
-              GestureDetector(
-                onTapDown: (tapDetails) {
-                  _showInvoiceMenu(context, tapDetails.globalPosition);
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.more_vert,
-                    color: Colors.black54,
-                    size: 18,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+          );
+        })(),
 
         /// CONTRACT INFO
         Container(
@@ -212,34 +366,102 @@ class _TermsTabState extends State<TermsTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _row(t('project', fallback: 'Project'), details.projectTitle),
-              _row(t('contract', fallback: 'Contract'), details.contractTitle),
-              _row(t('type', fallback: 'Type'), details.isHourly ? t('hourly', fallback: 'Hourly') : t('fixed', fallback: 'Fixed')),
-              _row(t('amount', fallback: 'Amount'), "₹ ${details.contractAmount}"),
-              _row(t('contract_date', fallback: 'Contract Date'), details.contractDate),
-              _row(t('max_hours', fallback: 'Max Hours'), details.maxHourLimit),
-              _row(
-                t('manual_hours', fallback: 'Manual Hours'),
-                details.allowManualHour ? t('allowed', fallback: 'Allowed') : t('not_allowed', fallback: 'Not Allowed'),
-              ),
-              const SizedBox(height: 12),
-              const Divider(height: 1, thickness: 1),
-              const SizedBox(height: 12),
+              // Header Row
               Text(
-                t('description', fallback: 'Description'),
-                style: TextStyle(
+                t('contract_terms', fallback: 'Contract Terms'),
+                style: const TextStyle(
                   fontSize: 14,
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2C3E50),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 18),
+              // Main Row
+              Row(
+                children: [
+                  _buildTermCol(
+                    label: t('type', fallback: 'Type'),
+                    value: details.isHourly
+                        ? t('hourly', fallback: 'Hourly')
+                        : t('fixed', fallback: 'Fixed'),
+                    icon: Icons.assignment_outlined,
+                    color: const Color(0xFF2E7D32),
+                    bgColor: const Color(0xFFE8F5E9),
+                  ),
+                  _buildTermCol(
+                    label: t('amount', fallback: 'Amount'),
+                    value: "₹${details.contractAmount}",
+                    icon: Icons.monetization_on_outlined,
+                    color: const Color(0xFF1565C0),
+                    bgColor: const Color(0xFFE3F2FD),
+                  ),
+                  _buildTermCol(
+                    label: t('contract_date', fallback: 'Contract Date'),
+                    value: _formatContractDate(details.contractDate),
+                    icon: Icons.calendar_today_outlined,
+                    color: const Color(0xFF7B1FA2),
+                    bgColor: const Color(0xFFF3E5F5),
+                    showBorder: false,
+                  ),
+                ],
+              ),
+              // Secondary Row (holds the remaining terms in 3-column alignment)
+              const SizedBox(height: 16),
+              Row(
+                children: details.isHourly
+                    ? [
+                        _buildTermCol(
+                          label: t('max_hours', fallback: 'Max Hours'),
+                          value: details.maxHourLimit,
+                          icon: Icons.access_time_outlined,
+                          color: const Color(0xFFE65100),
+                          bgColor: const Color(0xFFFFF3E0),
+                        ),
+                        _buildTermCol(
+                          label: t('manual_hours', fallback: 'Manual Hours'),
+                          value: details.allowManualHour
+                              ? t('allowed', fallback: 'Allowed')
+                              : t('not_allowed', fallback: 'Not Allowed'),
+                          icon: Icons.lock_open_outlined,
+                          color: const Color(0xFF00838F),
+                          bgColor: const Color(0xFFE0F7FA),
+                          showBorder: false,
+                        ),
+                        const Expanded(child: SizedBox()),
+                      ]
+                    : [
+                        _buildTermCol(
+                          label: t('manual_hours', fallback: 'Manual Hours'),
+                          value: details.allowManualHour
+                              ? t('allowed', fallback: 'Allowed')
+                              : t('not_allowed', fallback: 'Not Allowed'),
+                          icon: Icons.lock_open_outlined,
+                          color: const Color(0xFFE65100),
+                          bgColor: const Color(0xFFFFF3E0),
+                          showBorder: false,
+                        ),
+                        const Expanded(child: SizedBox()),
+                        const Expanded(child: SizedBox()),
+                      ],
+              ),
+              const SizedBox(height: 16),
+              const Divider(height: 0.5, thickness: 0.5),
+              const SizedBox(height: 16),
+              Text(
+                t('description', fallback: 'Description'),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2C3E50),
+                ),
+              ),
+              const SizedBox(height: 4),
               Text(
                 details.description,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
+                  color: Colors.black87,
                   height: 1.4,
-                  color: Color(0xFF2C3E50),
                 ),
               ),
             ],
@@ -249,29 +471,54 @@ class _TermsTabState extends State<TermsTab> {
     );
   }
 
-  Widget _row(String title, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey[600],
-              fontWeight: FontWeight.w500,
+  Widget _buildTermCol({
+    required String label,
+    required String value,
+    required IconData icon,
+    required Color color,
+    required Color bgColor,
+    bool showBorder = true,
+  }) {
+    return Expanded(
+      child: Container(
+        decoration: BoxDecoration(
+          border: showBorder
+              ? Border(right: BorderSide(color: Colors.grey[200]!, width: 1))
+              : null,
+        ),
+        child: Column(
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: bgColor,
+              child: Icon(icon, color: color, size: 20),
             ),
-          ),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF2C3E50),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.grey[600],
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2C3E50),
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -281,11 +528,7 @@ class _TermsTabState extends State<TermsTab> {
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
       boxShadow: const [
-        BoxShadow(
-          color: Colors.black12,
-          blurRadius: 6,
-          offset: Offset(0, 3),
-        ),
+        BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
       ],
     );
   }
@@ -306,7 +549,11 @@ class _TermsTabState extends State<TermsTab> {
           value: "view",
           child: Row(
             children: [
-              const Icon(Icons.visibility_outlined, size: 18, color: Colors.black54),
+              const Icon(
+                Icons.visibility_outlined,
+                size: 18,
+                color: Colors.black54,
+              ),
               const SizedBox(width: 6),
               Text(
                 t('view_offer', fallback: 'View Offer'),
@@ -323,7 +570,11 @@ class _TermsTabState extends State<TermsTab> {
           value: "accept",
           child: Row(
             children: [
-              const Icon(Icons.file_copy_outlined, size: 18, color: Colors.black54),
+              const Icon(
+                Icons.file_copy_outlined,
+                size: 18,
+                color: Colors.black54,
+              ),
               const SizedBox(width: 6),
               Text(
                 t('view_original_proposal', fallback: 'View Original Proposal'),
@@ -343,7 +594,10 @@ class _TermsTabState extends State<TermsTab> {
               const Icon(Icons.work_outline, size: 18, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
-                t('view_original_job_posting', fallback: 'View original job posting'),
+                t(
+                  'view_original_job_posting',
+                  fallback: 'View original job posting',
+                ),
                 style: const TextStyle(
                   color: Colors.black54,
                   fontWeight: FontWeight.w600,
@@ -366,9 +620,8 @@ class _TermsTabState extends State<TermsTab> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => OfferDetailEmployer(
-              contractId: widget.contractId,
-            ),
+            builder: (context) =>
+                OfferDetailEmployer(contractId: widget.contractId),
           ),
         );
       } else {
@@ -380,7 +633,8 @@ class _TermsTabState extends State<TermsTab> {
                 projectId: details?.projectId ?? '',
                 projectTitle: details?.projectTitle ?? '',
                 offerId: widget.contractId,
-                contractAmount: double.tryParse(details?.contractAmount ?? '0') ?? 0,
+                contractAmount:
+                    double.tryParse(details?.contractAmount ?? '0') ?? 0,
                 isHourly: details?.isHourly ?? false,
                 status: OfferStatus.approved,
                 contractDate: details?.contractDate ?? '',
@@ -436,5 +690,25 @@ class _TermsTabState extends State<TermsTab> {
         );
       }
     }
+  }
+
+  String _formatContractDate(String dateStr) {
+    final parsed = DateTime.tryParse(dateStr);
+    if (parsed == null) return dateStr;
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
+    return "${parsed.day} ${months[parsed.month - 1]} ${parsed.year}";
   }
 }

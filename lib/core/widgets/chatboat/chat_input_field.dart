@@ -32,7 +32,7 @@ class ChatInputField extends StatelessWidget {
         children: [
           Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 0,),
+              padding: const EdgeInsets.symmetric(horizontal: 0),
               decoration: BoxDecoration(
                 color: AppColors.backgroundColor,
                 borderRadius: BorderRadius.circular(30),

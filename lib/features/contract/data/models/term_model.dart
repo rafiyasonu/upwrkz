@@ -47,6 +47,9 @@ class ContractDetails {
   final String bidId;
   final Owner owner;
   final Contractor contractor;
+  final String isPause;
+  final String isContractEnded;
+  final dynamic contractEndDate;
 
   ContractDetails({
     required this.projectTitle,
@@ -61,6 +64,9 @@ class ContractDetails {
     required this.bidId,
     required this.owner,
     required this.contractor,
+    required this.isPause,
+    required this.isContractEnded,
+    required this.contractEndDate,
   });
 
   factory ContractDetails.fromJson(Map<String, dynamic> json) {
@@ -77,6 +83,9 @@ class ContractDetails {
       bidId: json['bid_id'] ?? '',
       owner: Owner.fromJson(json['owner']),
       contractor: Contractor.fromJson(json['contractor']),
+      isPause: json['is_pause']?.toString() ?? '',
+      isContractEnded: json['is_contract_ended']?.toString() ?? '',
+      contractEndDate: json['contract_end_date'],
     );
   }
 }
@@ -85,11 +94,13 @@ class Owner {
   final String memberName;
   final String organizationName;
   final String? logo;
+  final OwnerStatistics? statistics;
 
   Owner({
     required this.memberName,
     required this.organizationName,
     this.logo,
+    this.statistics,
   });
 
   factory Owner.fromJson(Map<String, dynamic> json) {
@@ -97,6 +108,21 @@ class Owner {
       memberName: json['member_name'] ?? '',
       organizationName: json['organization_name'] ?? '',
       logo: json['logo'],
+      statistics: json['statistics'] != null
+          ? OwnerStatistics.fromJson(json['statistics'])
+          : null,
+    );
+  }
+}
+
+class OwnerStatistics {
+  final String avgRating;
+
+  OwnerStatistics({required this.avgRating});
+
+  factory OwnerStatistics.fromJson(Map<String, dynamic> json) {
+    return OwnerStatistics(
+      avgRating: json['avg_rating']?.toString() ?? '0.0',
     );
   }
 }
