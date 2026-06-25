@@ -18,7 +18,6 @@ class ProjectDetailsEmployer extends StatefulWidget {
 }
 
 class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
-  bool hasSubmittedProposal = false;
   bool isLoading = true;
   JobDetailsModel? details;
 
@@ -31,32 +30,20 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
   }
 
   Future<void> _loadDetails() async {
-    final data = await _service.fetchJobDetails(projectId: widget.projectId);
+    try {
+      final res = await _service.fetchJobDetails(projectId: widget.projectId);
 
-    if (data != null) {
-      setState(() {
-        details = JobDetailsModel.fromJson(data);
-        isLoading = false;
-      });
-    } else {
+      if (res != null) {
+        setState(() {
+          details = JobDetailsModel.fromJson(res);
+          isLoading = false;
+        });
+      } else {
+        setState(() => isLoading = false);
+      }
+    } catch (e) {
+      debugPrint("ProjectDetailsEmployer error: $e");
       setState(() => isLoading = false);
-    }
-  }
-
-  String postedAgo(String dateTime) {
-    final posted = DateTime.tryParse(dateTime);
-    if (posted == null) return "";
-
-    final diff = DateTime.now().difference(posted);
-
-    if (diff.inDays > 0) {
-      return t('days_ago', fallback: "${diff.inDays} days ago");
-    } else if (diff.inHours > 0) {
-      return t('hours_ago', fallback: "${diff.inHours} hours ago");
-    } else if (diff.inMinutes > 0) {
-      return t('minutes_ago', fallback: "${diff.inMinutes} minutes ago");
-    } else {
-      return t('just_now', fallback: "Just now");
     }
   }
 
@@ -230,35 +217,29 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                                               'Posted ${postedAgo(details!.postedDate)}',
                                         ),
                                         style: const TextStyle(
-                                          color: Colors.black45,
-                                          fontSize: 12,
+                                          color: Color(0xFF1976D2),
+                                          fontSize: 13,
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          details!.title,
-                                          style: const TextStyle(
-                                            color: Colors.black87,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 18,
-                                            height: 1.3,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                  const SizedBox(height: 15),
+                                  Text(
+                                    details!.title,
+                                    style: const TextStyle(
+                                      color: Colors.black87,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                      height: 1.3,
+                                    ),
                                   ),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: 3),
                                   Text(
                                     "${details!.category}, ${details!.subCategory}",
                                     style: const TextStyle(
                                       fontSize: 13,
-                                      color: Colors.black54,
+                                      color: Colors.black87,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -288,7 +269,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
 
                             // ---------- PROJECT INFO GRID ----------
                             Container(
-                              padding: const EdgeInsets.all(16),
+                              padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(16),
@@ -312,89 +293,149 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                                     ),
                                   ),
                                   const SizedBox(height: 12),
-                                  SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      children: [
-                                        if (details!
-                                            .projectType
-                                            .isNotEmpty) ...[
-                                          _statChipWidget(
-                                            details!.projectType,
-                                            icon: Icons.work_outline,
-                                            bgColor: const Color(0xFFE3F2FD),
-                                            textColor: const Color(0xFF1976D2),
+                                  LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      final itemWidth =
+                                          (constraints.maxWidth - 12) / 2;
+                                      return Wrap(
+                                        spacing: 10,
+                                        runSpacing: 10,
+                                        children: [
+                                          if (details!.projectType.isNotEmpty)
+                                            SizedBox(
+                                              width: itemWidth,
+                                              child: _infoTile(
+                                                title: t(
+                                                  'project_typee',
+                                                  fallback: "Project Type",
+                                                ),
+                                                value: details!.projectType,
+                                                icon: Icons.work_outline,
+                                                iconColor: const Color(
+                                                  0xFF1976D2,
+                                                ),
+                                                iconBgColor: const Color(
+                                                  0xFFE3F2FD,
+                                                ),
+                                              ),
+                                            ),
+                                          SizedBox(
+                                            width: itemWidth,
+                                            child: _infoTile(
+                                              title: t(
+                                                'duration',
+                                                fallback: "Duration",
+                                              ),
+                                              value: details!.duration,
+                                              icon:
+                                                  Icons.calendar_today_outlined,
+                                              iconColor: const Color(
+                                                0xFF7B1FA2,
+                                              ),
+                                              iconBgColor: const Color(
+                                                0xFFF3E5F5,
+                                              ),
+                                            ),
                                           ),
-                                          const SizedBox(width: 8),
+                                          SizedBox(
+                                            width: itemWidth,
+                                            child: _infoTile(
+                                              title: t(
+                                                'freelancers',
+                                                fallback: "Freelancers",
+                                              ),
+                                              value: details!.freelancers
+                                                  .toString(),
+                                              icon: Icons.people_outline,
+                                              iconColor: const Color(
+                                                0xFF7B1FA2,
+                                              ),
+                                              iconBgColor: const Color(
+                                                0xFFF3E5F5,
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: itemWidth,
+                                            child: _infoTile(
+                                              title: t(
+                                                'proposals',
+                                                fallback: "Proposals",
+                                              ),
+                                              value: details!.totalProposal
+                                                  .toString(),
+                                              icon: Icons
+                                                  .insert_drive_file_outlined,
+                                              iconColor: const Color(
+                                                0xFF64BE43,
+                                              ),
+                                              iconBgColor: const Color(
+                                                0xFFD7EECE,
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: itemWidth,
+                                            child: _infoTile(
+                                              title: t(
+                                                'payment_type',
+                                                fallback: "Payment Type",
+                                              ),
+                                              value: details!.isHourly
+                                                  ? t(
+                                                      'hourly',
+                                                      fallback: "Hourly",
+                                                    )
+                                                  : t(
+                                                      'fixed',
+                                                      fallback: "Fixed",
+                                                    ),
+                                              icon: Icons.payment_outlined,
+                                              iconColor: const Color(
+                                                0xFF1976D2,
+                                              ),
+                                              iconBgColor: const Color(
+                                                0xFFE3F2FD,
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: itemWidth,
+                                            child: _infoTile(
+                                              title: t(
+                                                'experiencee',
+                                                fallback: "Experience",
+                                              ),
+                                              value: details!.experienceLevel,
+                                              icon: Icons.trending_up,
+                                              iconColor: const Color(
+                                                0xFFFFA91D,
+                                              ),
+                                              iconBgColor: const Color(
+                                                0xFFFDE6BF,
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: itemWidth,
+                                            child: _infoTile(
+                                              title: t(
+                                                'rate',
+                                                fallback: "Rate",
+                                              ),
+                                              value: details!.projectBudget,
+                                              icon: Icons.attach_money_outlined,
+                                              iconColor: const Color(
+                                                0xFF64BE43,
+                                              ),
+                                              iconBgColor: const Color(
+                                                0xFFD7EECE,
+                                              ),
+                                            ),
+                                          ),
                                         ],
-                                        _statChipWidget(
-                                          "${details!.freelancers} ${t('freelancer', fallback: "Freelancer")}",
-                                          icon: Icons.people_outline,
-                                          bgColor: const Color(0xFFF3E5F5),
-                                          textColor: const Color(0xFF7B1FA2),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        _statChipWidget(
-                                          "${details!.totalProposal} ${t('proposal', fallback: "Proposal")}",
-                                          icon:
-                                              Icons.insert_drive_file_outlined,
-                                          bgColor: const Color(0xFFD7EECE),
-                                          textColor: const Color(0xFF64BE43),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  GridView.count(
-                                    padding: EdgeInsets.zero,
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    crossAxisCount: 2,
-                                    childAspectRatio: 2.2,
-                                    crossAxisSpacing: 12,
-                                    mainAxisSpacing: 12,
-                                    children: [
-                                      _infoTile(
-                                        title: t(
-                                          'payment_type',
-                                          fallback: "Payment Type",
-                                        ),
-                                        value: details!.isHourly
-                                            ? t('hourly', fallback: "Hourly")
-                                            : t('fixed', fallback: "Fixed"),
-                                        icon: Icons.payment_outlined,
-                                        iconColor: const Color(0xFF1976D2),
-                                        iconBgColor: const Color(0xFFE3F2FD),
-                                      ),
-                                      _infoTile(
-                                        title: t(
-                                          'duration',
-                                          fallback: "Duration",
-                                        ),
-                                        value: details!.duration,
-                                        icon: Icons.calendar_today_outlined,
-                                        iconColor: const Color(0xFF7B1FA2),
-                                        iconBgColor: const Color(0xFFF3E5F5),
-                                      ),
-                                      _infoTile(
-                                        title: t(
-                                          'experience_level',
-                                          fallback: "Experience Level",
-                                        ),
-                                        value: details!.experienceLevel,
-                                        icon: Icons.trending_up,
-                                        iconColor: const Color(0xFFFFA91D),
-                                        iconBgColor: const Color(0xFFFDE6BF),
-                                      ),
-                                      _infoTile(
-                                        title: t('rate', fallback: "Rate"),
-                                        value: details!.projectBudget,
-                                        icon: Icons.attach_money_outlined,
-                                        iconColor: const Color(0xFF64BE43),
-                                        iconBgColor: const Color(0xFFD7EECE),
-                                      ),
-                                    ],
+                                      );
+                                    },
                                   ),
                                 ],
                               ),
@@ -403,67 +444,142 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                             const SizedBox(height: 15),
 
                             // ---------- SKILLS ----------
-                            Text(
-                              t(
-                                'skills_and_expertise',
-                                fallback: "Skills and Expertise",
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.04),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                               ),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(5),
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xFFFFF3E0),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.star_outline_rounded,
+                                          size: 14,
+                                          color: Color(0xFFE65100),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        t(
+                                          'skills_and_expertise',
+                                          fallback: "Skills and Expertise",
+                                        ),
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  buildSkills(details!.skills),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 10),
-                            buildSkills(details!.skills),
 
                             const SizedBox(height: 15),
 
                             // ---------- ACTIVITIES ON JOB ----------
-                            Text(
-                              t(
-                                'activities_on_job',
-                                fallback: "Activities on this job",
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.04),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                               ),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(5),
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xFFE8F5E9),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.analytics_outlined,
+                                          size: 14,
+                                          color: Color(0xFF2E7D32),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        t(
+                                          'activities_on_job',
+                                          fallback: "Activities on this job",
+                                        ),
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _statCard(
+                                          details!.totalInvite.toString(),
+                                          t('invite', fallback: "Invite"),
+                                          const Color(0xFF64BE43),
+                                          bgColor: const Color(0xFFF1FBEB),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: _statCard(
+                                          details!.totalInterview.toString(),
+                                          t(
+                                            'interviews',
+                                            fallback: "Interviews",
+                                          ),
+                                          const Color(0xFF02A9E5),
+                                          bgColor: const Color(0xFFE3F2FD),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: _statCard(
+                                          details!.totalHires.toString(),
+                                          t('hires', fallback: "Hires"),
+                                          const Color(0xFFFFA91D),
+                                          bgColor: const Color(0xFFFFF3E0),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                            ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _statCard(
-                                    details!.totalInvite.toString(),
-                                    t('invite', fallback: "Invite"),
-                                    const Color(0xFF64BE43),
-                                    bgColor: const Color(0xFFF1FBEB),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _statCard(
-                                    details!.totalInterview.toString(),
-                                    t('interviews', fallback: "Interviews"),
-                                    const Color(0xFF02A9E5),
-                                    bgColor: const Color(0xFFE3F2FD),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _statCard(
-                                    details!.totalHires.toString(),
-                                    t('hires', fallback: "Hires"),
-                                    const Color(0xFFFFA91D),
-                                    bgColor: const Color(0xFFFFF3E0),
-                                  ),
-                                ),
-                              ],
                             ),
 
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 15),
 
                             // ---------- CLIENT INFO ----------
                             clientInfoCard(details!),
@@ -504,7 +620,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
           Text(
             isVerified
                 ? t('verified', fallback: "Payment Verified")
-                : t('notverified', fallback: "Payment not nerified"),
+                : t('notverified', fallback: "Payment not verified"),
             style: TextStyle(
               color: isVerified ? Colors.green[800] : Colors.red[800],
               fontSize: 11,
@@ -524,7 +640,7 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
     required Color iconBgColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: const Color(0xFFF9F9FB),
         borderRadius: BorderRadius.circular(12),
@@ -533,12 +649,12 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
               color: iconBgColor,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 16, color: iconColor),
+            child: Icon(icon, size: 14, color: iconColor),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -551,18 +667,16 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 11,
-                    color: Colors.black54,
+                    fontSize: 12,
+                    color: Colors.black87,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
                   ),
@@ -588,13 +702,17 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: const Color(0xFFFFF3E0),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.black12),
+              border: Border.all(color: const Color(0xFFFFE0B2)),
             ),
             child: Text(
               "+$remaining",
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                color: Color(0xFFE65100),
+              ),
             ),
           ),
       ],
@@ -605,16 +723,9 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFF4F6F8),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black.withOpacity(0.08)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.01),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: Colors.black.withOpacity(0.04)),
       ),
       child: Text(
         text,
@@ -630,14 +741,14 @@ class _ProjectDetailsEmployerState extends State<ProjectDetailsEmployer> {
 
 Widget _statCard(String title, String info, Color color, {Color? bgColor}) {
   return Container(
-    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
     decoration: BoxDecoration(
       color: bgColor ?? Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       boxShadow: [
         BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8),
       ],
-      border: Border(bottom: BorderSide(color: color, width: 3)),
+      border: Border(bottom: BorderSide(color: color, width: 2)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -650,7 +761,7 @@ Widget _statCard(String title, String info, Color color, {Color? bgColor}) {
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 1),
         Text(
           info,
           maxLines: 1,
@@ -725,10 +836,10 @@ Widget _cardWidget({required String title, required Widget child}) {
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 15,
-            color: Colors.black87,
+            color: const Color(0xFF7B1FA2),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         child,
       ],
     ),
@@ -787,9 +898,9 @@ Widget clientInfoCard(JobDetailsModel details) {
           ],
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         const Divider(height: 1, color: Color(0xFFEEEEEE)),
-        const SizedBox(height: 12),
+        const SizedBox(height: 18),
 
         /// CLIENT NAME & COUNTRY
         Row(
@@ -800,192 +911,79 @@ Widget clientInfoCard(JobDetailsModel details) {
                 color: Colors.blue.shade50,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.business_center_outlined,
-                size: 18,
-                color: Colors.blue.shade700,
-              ),
+              child: Icon(Icons.person, size: 18, color: Colors.blue.shade700),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    t('company_client', fallback: "Client"),
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey.shade500,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        details.clientName,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Text("🇮🇳", style: TextStyle(fontSize: 14)),
+                    ],
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    details.clientName,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
+                  Row(
+                    children: [
+                      Icon(Icons.star, color: Colors.amber.shade700, size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        "${details.clientRating} (${details.clientReviews} ${t('reviews', fallback: "Reviews")})",
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            Row(
-              children: [
-                const Text("🇮🇳", style: TextStyle(fontSize: 16)),
-                const SizedBox(width: 6),
-                Text(
-                  details.clientCountry,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
 
-        const SizedBox(height: 16),
-
-        /// RATING
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.amber.shade50,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.star, color: Colors.amber.shade700, size: 18),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  t('rating', fallback: "Rating"),
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.grey.shade500,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  "${details.clientRating} (${details.clientReviews} ${t('reviews', fallback: "Reviews")})",
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 16),
+        const SizedBox(height: 22),
 
         /// PROJECTS + HIRES + SPENT
-        Row(
-          children: [
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD7EECE),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      t('projects', fallback: "Projects"),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF2E6B18),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "${details.totalProjects}",
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E6B18),
-                      ),
-                    ),
-                  ],
-                ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _statChipWidget(
+                "${details.totalProjects} ${t('projects', fallback: "Projects")}",
+                icon: Icons.work_outline,
+                bgColor: const Color(0xFFD7EECE),
+                textColor: const Color(0xFF2E6B18),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE3F2FD),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      t('hires', fallback: "Hires"),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF1565C0),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "${details.totalHired}",
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1565C0),
-                      ),
-                    ),
-                  ],
-                ),
+              const SizedBox(width: 8),
+              _statChipWidget(
+                "${details.totalHired} ${t('hires', fallback: "Hires")}",
+                icon: Icons.people_outline,
+                bgColor: const Color(0xFFE3F2FD),
+                textColor: const Color(0xFF1565C0),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3E5F5),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      t('spent', fallback: "Spent"),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF6A1B9A),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "\$${details.totalSpent}",
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF6A1B9A),
-                      ),
-                    ),
-                  ],
-                ),
+              const SizedBox(width: 8),
+              _statChipWidget(
+                "\$${details.totalSpent} ${t('spentt', fallback: "Spent")}",
+                icon: Icons.wallet,
+                bgColor: const Color(0xFFF3E5F5),
+                textColor: const Color(0xFF6A1B9A),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        const SizedBox(height: 2),
       ],
     ),
   );
@@ -1044,5 +1042,22 @@ class _InfoRow extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+String postedAgo(String dateTime) {
+  final posted = DateTime.tryParse(dateTime);
+  if (posted == null) return "";
+
+  final diff = DateTime.now().difference(posted);
+
+  if (diff.inDays > 0) {
+    return t('days_ago', fallback: "${diff.inDays} days ago");
+  } else if (diff.inHours > 0) {
+    return t('hours_ago', fallback: "${diff.inHours} hours ago");
+  } else if (diff.inMinutes > 0) {
+    return t('minutes_ago', fallback: "${diff.inMinutes} minutes ago");
+  } else {
+    return t('just_now', fallback: "Just now");
   }
 }

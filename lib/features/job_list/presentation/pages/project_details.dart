@@ -993,9 +993,9 @@ Widget clientInfoCard(JobDetailsModel details) {
           ],
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         const Divider(height: 1, color: Color(0xFFEEEEEE)),
-        const SizedBox(height: 12),
+        const SizedBox(height: 18),
 
         /// CLIENT NAME & COUNTRY
         Row(
@@ -1006,94 +1006,49 @@ Widget clientInfoCard(JobDetailsModel details) {
                 color: Colors.blue.shade50,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.business_center_outlined,
-                size: 18,
-                color: Colors.blue.shade700,
-              ),
+              child: Icon(Icons.person, size: 18, color: Colors.blue.shade700),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    t('company_client', fallback: "Client"),
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey.shade500,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        details.clientName,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Text("🇮🇳", style: TextStyle(fontSize: 14)),
+                    ],
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    details.clientName,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
+                  Row(
+                    children: [
+                      Icon(Icons.star, color: Colors.amber.shade700, size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        "${details.clientRating} (${details.clientReviews} ${t('reviews', fallback: "Reviews")})",
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            Row(
-              children: [
-                const Text("🇮🇳", style: TextStyle(fontSize: 16)),
-                const SizedBox(width: 6),
-                Text(
-                  details.clientCountry,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
 
-        const SizedBox(height: 16),
-
-        /// RATING
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.amber.shade50,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.star, color: Colors.amber.shade700, size: 18),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  t('rating', fallback: "Rating"),
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.grey.shade500,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  "${details.clientRating} (${details.clientReviews} ${t('reviews', fallback: "Reviews")})",
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 16),
+        const SizedBox(height: 22),
 
         /// PROJECTS + HIRES + SPENT
         SingleChildScrollView(
@@ -1123,6 +1078,7 @@ Widget clientInfoCard(JobDetailsModel details) {
             ],
           ),
         ),
+        const SizedBox(height: 2),
       ],
     ),
   );
