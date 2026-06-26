@@ -60,9 +60,7 @@ class _MyProposalsState extends State<MyProposals>
     final response = await _authUser.callApi(
       method: "GET",
       api: "/project/bid_freelancer",
-      data: {
-        "page": page.toString(),
-      },
+      data: {"page": page.toString()},
     );
 
     if (response["status"] == 1) {
@@ -214,8 +212,8 @@ class _MyProposalsState extends State<MyProposals>
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        height: 38,
-                        width: 38,
+                        height: 37,
+                        width: 37,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           color: Color(0xFF1F5F1A), // dark green background
@@ -223,7 +221,7 @@ class _MyProposalsState extends State<MyProposals>
                         child: const Icon(
                           Icons.notifications_none,
                           color: Colors.white,
-                          size: 22,
+                          size: 20,
                         ),
                       ),
 
@@ -237,16 +235,13 @@ class _MyProposalsState extends State<MyProposals>
                           decoration: BoxDecoration(
                             color: const Color(0xFF7ED321), // light green
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2,
-                            ),
+                            border: Border.all(color: Colors.white, width: 2),
                           ),
                         ),
                       ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -258,7 +253,10 @@ class _MyProposalsState extends State<MyProposals>
                   SingleChildScrollView(
                     controller: _scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 0,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -278,19 +276,25 @@ class _MyProposalsState extends State<MyProposals>
                         //   )
                         // else
                         //   const SizedBox(height: 10),
-
                         if (isLoading && proposals.isEmpty)
                           const Center(
                             child: Padding(
                               padding: EdgeInsets.only(top: 50),
-                              child: CircularProgressIndicator(color: AppColors.primary),
+                              child: CircularProgressIndicator(
+                                color: AppColors.primary,
+                              ),
                             ),
                           )
                         else if (proposals.isEmpty)
                           Center(
                             child: Padding(
                               padding: const EdgeInsets.only(top: 50),
-                              child: Text(t('no_proposals_found', fallback: "No proposals found")),
+                              child: Text(
+                                t(
+                                  'no_proposals_found',
+                                  fallback: "No proposals found",
+                                ),
+                              ),
                             ),
                           )
                         else
@@ -298,14 +302,16 @@ class _MyProposalsState extends State<MyProposals>
                             children: [
                               // Existing proposals
                               ...proposals.map((item) {
-
                                 final isHourly = item.isHourly;
                                 final isHired = item.isHired;
 
                                 return ProposalCard(
                                   title: item.title,
-                                  posted: "${t('posted_on', fallback: "Posted on")} ${DateFormatter.formatDateTime(item.postedDate)}",
-                                  date: DateFormatter.formatDateTime(item.bidDate),
+                                  posted:
+                                      "${t('posted_on', fallback: "Posted on")} ${DateFormatter.formatDateTime(item.postedDate)}",
+                                  date: DateFormatter.formatDateTime(
+                                    item.bidDate,
+                                  ),
 
                                   tag1: item.isHourly
                                       ? t('hourly', fallback: "Hourly")
@@ -325,9 +331,15 @@ class _MyProposalsState extends State<MyProposals>
                                       ? Color(0xFF64BE43)
                                       : Colors.grey,
 
-                                  tag2: isHired ? t('hired', fallback: "Hired") : t('pending', fallback: "Pending"),
-                                  tag2Bg: isHired ? Color(0xFFD7EECE) : Color(0xFFFDE6BF),
-                                  tag2Color: isHired ? Color(0xFF64BE43) : Color(0xFFFFA91D),
+                                  tag2: isHired
+                                      ? t('hired', fallback: "Hired")
+                                      : t('pending', fallback: "Pending"),
+                                  tag2Bg: isHired
+                                      ? Color(0xFFD7EECE)
+                                      : Color(0xFFFDE6BF),
+                                  tag2Color: isHired
+                                      ? Color(0xFF64BE43)
+                                      : Color(0xFFFFA91D),
 
                                   hasSubmittedProposal: true,
                                   isHired: isHired, // ✅ ADD THIS
@@ -365,11 +377,17 @@ class _MyProposalsState extends State<MyProposals>
                               // "No more data" message
                               if (!hasMoreData && proposals.isNotEmpty)
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 20),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 20,
+                                  ),
                                   child: Column(
                                     children: [
                                       Text(
-                                        t('all_pages_loaded', fallback: "All $totalPages pages loaded"),
+                                        t(
+                                          'all_pages_loaded',
+                                          fallback:
+                                              "All $totalPages pages loaded",
+                                        ),
                                         style: const TextStyle(
                                           color: Colors.grey,
                                           fontSize: 14,
@@ -417,9 +435,7 @@ class _MyProposalsState extends State<MyProposals>
                           child: const SizedBox(
                             width: 25,
                             height: 25,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 3,
-                            ),
+                            child: CircularProgressIndicator(strokeWidth: 3),
                           ),
                         ),
                       ),

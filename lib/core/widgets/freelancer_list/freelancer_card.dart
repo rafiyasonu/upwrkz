@@ -1,4 +1,6 @@
+import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 
 import '../../../features/freelancer_list/data/models/freelancer_model.dart';
@@ -26,6 +28,16 @@ class _FreelancerCardState extends State<FreelancerCard> {
     isFav = widget.freelancer.isFav;
   }
 
+  String _formatJoinedDate(String dateStr) {
+    if (dateStr.isEmpty) return '';
+    try {
+      final parsedDate = DateTime.parse(dateStr);
+      return "Joined on ${DateFormat('d MMMM yyyy').format(parsedDate)}";
+    } catch (e) {
+      return "Joined on $dateStr";
+    }
+  }
+
   Future<void> _toggleFavorite() async {
     if (isLoading) return;
 
@@ -46,11 +58,9 @@ class _FreelancerCardState extends State<FreelancerCard> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
-    print("Freelancer: ${widget.freelancer.name}, isFav: $isFav");
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
+    return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
@@ -62,204 +72,319 @@ class _FreelancerCardState extends State<FreelancerCard> {
           ),
         );
       },
-      child: Card(
-        color: Colors.white,
-        margin: const EdgeInsets.only(bottom: 15),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// Top Row
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: Colors.grey.shade200,
-                    backgroundImage: widget.freelancer.avatar.isNotEmpty
-                        ? NetworkImage(widget.freelancer.avatar)
-                        : null,
-                    child: widget.freelancer.avatar.isEmpty
-                        ? const Icon(Icons.person, size: 18, color: Colors.grey)
-                        : null,
-                  ),
-                  const SizedBox(width: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// Top Row (Avatar, Name, Rating, Fav Icon)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: const Color(0xFFF3F4F6),
+                  backgroundImage: widget.freelancer.avatar.isNotEmpty
+                      ? NetworkImage(widget.freelancer.avatar)
+                      : null,
+                  child: widget.freelancer.avatar.isEmpty
+                      ? const Icon(
+                          Icons.person_rounded,
+                          size: 20,
+                          color: Color(0xFF9CA3AF),
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 12),
 
-                  /// Name + Rating
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
+                /// Name & Rating Rating Badge
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
                               widget.freelancer.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                color: Color(0xFF111827),
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            const Icon(Icons.verified, color: Colors.green, size: 16),
-                          ],
-                        ),
-                        const SizedBox(height: 1),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: AppColors.backgroundColor,
-                            borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.star, size: 14, color: Colors.amber),
-                              const SizedBox(width: 3),
-                              Text(
-                                '(${widget.freelancer.rating ?? 0})',
-                                style: const TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.verified_user_rounded,
+                            color: Color(0xFF10B981),
+                            size: 16,
+                          ),
+                        ],
+                      ),
+                      if (widget.freelancer.memberHeading.isNotEmpty ||
+                          widget.freelancer.country.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            if (widget.freelancer.memberHeading.isNotEmpty)
+                              Flexible(
+                                child: Text(
+                                  widget.freelancer.memberHeading,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF6B7280),
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
-                            ],
-                          ),
-                        )
+                            const SizedBox(width: 6),
+                            if (widget.freelancer.country.isNotEmpty)
+                              if (widget.freelancer.countryCode.isNotEmpty)
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(2),
+                                  child: SizedBox(
+                                    width: 18,
+                                    height: 12,
+                                    child: CountryFlag.fromCountryCode(
+                                      widget.freelancer.countryCode
+                                          .toUpperCase(),
+                                    ),
+                                  ),
+                                )
+                              else
+                                Text(
+                                  widget.freelancer.country,
+                                  style: const TextStyle(
+                                    color: Color(0xFF6B7280),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                          ],
+                        ),
                       ],
-                    ),
+                    ],
                   ),
+                ),
+                const SizedBox(width: 12),
 
-                  /// ❤️ Favorite Icon (UPDATED)
-                  GestureDetector(
-                    onTap: _toggleFavorite,
+                /// ❤️ Favorite Icon
+                GestureDetector(
+                  onTap: _toggleFavorite,
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: isFav
+                          ? const Color(0xFFFEE2E2)
+                          : const Color(0xFFF3F4F6),
+                      shape: BoxShape.circle,
+                    ),
                     child: isLoading
                         ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                            height: 16,
+                            width: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : Icon(
-                      isFav ? Icons.favorite : Icons.favorite_border,
-                      color: isFav ? Colors.red : Colors.green,
-                      size: 22,
+                            isFav
+                                ? Icons.favorite
+                                : Icons.favorite_border_rounded,
+                            color: isFav
+                                ? const Color(0xFFEF4444)
+                                : const Color(0xFF6B7280),
+                            size: 16,
+                          ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 15),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFBEB),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: const Color.fromARGB(255, 250, 235, 174),
                     ),
-                  )
-                ],
-              ),
-
-              const SizedBox(height: 6),
-
-              /// Location & Rate
-              Row(
-                children: [
-                  const Icon(Icons.location_on, size: 14, color: Colors.black38),
-                  const SizedBox(width: 2),
-                  Text(
-                    widget.freelancer.country,
-                    style: const TextStyle(
-                        color: Colors.black54,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600),
                   ),
-                  const Spacer(),
-                  Text(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.star_rounded,
+                        size: 14,
+                        color: Color(0xFFF59E0B),
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        '${widget.freelancer.rating ?? 0.0}',
+                        style: const TextStyle(
+                          color: Color(0xFFB45309),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5F3FF),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFE9D5FF)),
+                  ),
+                  child: Text(
                     "\$${widget.freelancer.hourlyRate} / hr",
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                      color: Color(0xFF6D28D9),
+                    ),
                   ),
-                ],
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFD1FAE5)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.trending_up_rounded,
+                        size: 14,
+                        color: Color(0xFF047857),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        "${widget.freelancer.successRate}% Success",
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 11,
+                          color: Color(0xFF047857),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: Color(0xFFF3F4F6)),
+            const SizedBox(height: 10),
+
+            /// Skills List
+            if (widget.freelancer.skills.isNotEmpty) ...[
+              const Text(
+                "Skilled on",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF374151),
+                ),
               ),
-
-              const SizedBox(height: 10),
-
-              /// Skills
+              const SizedBox(height: 8),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
                 child: Row(
                   children: widget.freelancer.skills
                       .take(5)
                       .map(
                         (skill) => Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: _skillChip(skill),
-                    ),
-                  )
+                          padding: const EdgeInsets.only(right: 6),
+                          child: _skillChip(skill),
+                        ),
+                      )
                       .toList(),
                 ),
               ),
+              const SizedBox(height: 12),
+            ],
 
-              const SizedBox(height: 15),
+            const Divider(height: 1, color: Color(0xFFF3F4F6)),
+            const SizedBox(height: 12),
 
-              /// Bottom Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFFFC107),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.trending_up,
-                          size: 12,
+            /// Bottom Action Row (Joined Date & Hire Button)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (widget.freelancer.memberRegisterDate.isNotEmpty)
+                  Text(
+                    _formatJoinedDate(widget.freelancer.memberRegisterDate),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color.fromARGB(255, 58, 62, 69),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  )
+                else
+                  const SizedBox.shrink(),
+                GestureDetector(
+                  onTap: () {
+                    showHireFreelancerDialog(context);
+                  },
+                  child: Container(
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20),
+                      child: Text(
+                        "Hire Talent",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
                           color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Row(
-                        children: [
-                          Text(
-                            "${widget.freelancer.successRate}%",
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
-                                color: Color(0xFF64BE43)),
-                          ),
-                          const SizedBox(width: 4),
-                          const Text(
-                            "Job Success",
-                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-
-                  GestureDetector(
-                    onTap: () {
-                      showHireFreelancerDialog(context);
-                    },
-                    child: Container(
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Color(0xFF64BE43),
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: const Padding(
-                        padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
-                        child: Text(
-                          "Hire Freelancer",
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -267,15 +392,18 @@ class _FreelancerCardState extends State<FreelancerCard> {
 
   Widget _skillChip(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(40),
-        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFFF3F4F6),
       ),
       child: Text(
         text,
         style: const TextStyle(
-            color: Colors.black54, fontSize: 11, fontWeight: FontWeight.w600),
+          color: Color(0xFF4B5563),
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
