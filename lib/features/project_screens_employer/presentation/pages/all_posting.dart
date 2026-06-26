@@ -391,69 +391,154 @@ class _AllPostingState extends State<AllPosting> {
   Widget _projectCard(BuildContext context, AllPostingModel project) {
     return GestureDetector(
       onTap: () => _openProjectBottomSheet(project),
-      child: Card(
+      child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        elevation: 0.25,
-        color: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// Title + Type
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      project.title,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// Top Row: Posted Time & Job Type Badge
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 13,
+                      color: Colors.black26,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      _getTimeAgo(project.postedDate),
                       style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        color: Colors.black38,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
                       ),
                     ),
-                  ),
-                  _typeBadge(project.type),
-                ],
+                  ],
+                ),
+                _typeBadge(project.type),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            /// Title
+            Text(
+              project.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+                color: Color(0xFF111827),
+                height: 1.3,
               ),
+            ),
+            const SizedBox(height: 12),
 
-              const SizedBox(height: 6),
-
-              /// Posted Date with Time Ago Format
-              Row(
-                children: [
-                  const Icon(Icons.schedule, size: 14, color: Colors.black54),
-                  const SizedBox(width: 4),
-                  Text(
-                    _getTimeAgo(project.postedDate),
-                    style: const TextStyle(fontSize: 12, color: Colors.black45),
+            /// Badges: Budget (if present)
+            if (project.budget != null &&
+                project.budget!.isNotEmpty &&
+                project.budget != "null") ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0xFFDBEAFE)),
+                ),
+                child: Text(
+                  "Budget: \$${double.tryParse(project.budget!)?.toStringAsFixed(2) ?? project.budget}",
+                  style: const TextStyle(
+                    color: Color(0xFF1D4ED8),
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
                   ),
-                ],
+                ),
               ),
-
               const SizedBox(height: 12),
+            ],
 
-              /// Stats
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            const Divider(height: 1, color: Color(0xFFF3F4F6)),
+            const SizedBox(height: 12),
+
+            /// Stats Row
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      _statItem(t('bids', fallback: "Bids"), project.bids),
-                      const SizedBox(width: 30),
-                      _statItem(
-                        t('messages', fallback: "Messages"),
-                        project.messages,
-                      ),
-                      const SizedBox(width: 30),
-                      _statItem(t('hired', fallback: "Hired"), project.hired),
-                    ],
+                  _statItemBadge(
+                    icon: Icons.gavel_rounded,
+                    label: "${project.bids} ${t('bids', fallback: 'Bids')}",
+                    color: const Color(0xFF4B5563),
+                    bgColor: const Color(0xFFF3F4F6),
+                  ),
+                  const SizedBox(width: 8),
+                  _statItemBadge(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    label:
+                        "${project.messages} ${t('messages', fallback: 'Messages')}",
+                    color: const Color(0xFF2563EB),
+                    bgColor: const Color(0xFFEFF6FF),
+                  ),
+                  const SizedBox(width: 8),
+                  _statItemBadge(
+                    icon: Icons.check_circle_outline_rounded,
+                    label: "${project.hired} ${t('hired', fallback: 'Hired')}",
+                    color: const Color(0xFF059669),
+                    bgColor: const Color(0xFFECFDF5),
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _statItemBadge({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color bgColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withOpacity(0.15)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -563,21 +648,6 @@ class _AllPostingState extends State<AllPosting> {
           fontWeight: FontWeight.w500,
         ),
       ),
-    );
-  }
-
-  Widget _statItem(String label, int value) {
-    return Column(
-      children: [
-        Text(
-          value.toString(),
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: Colors.black54),
-        ),
-      ],
     );
   }
 }

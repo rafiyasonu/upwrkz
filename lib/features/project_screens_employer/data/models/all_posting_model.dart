@@ -10,6 +10,7 @@ class AllPostingModel {
   final int hired;
   final int messages;
   final bool isFav;
+  final String? budget; // ✅ NEW FIELD
 
   AllPostingModel({
     required this.id,
@@ -20,7 +21,8 @@ class AllPostingModel {
     required this.bids,
     required this.hired,
     required this.messages,
-    required this.isFav
+    required this.isFav,
+    this.budget, // ✅ NEW
   });
 
   factory AllPostingModel.fromJson(Map<String, dynamic> json) {
@@ -34,6 +36,7 @@ class AllPostingModel {
       hired: int.tryParse(json["hired"].toString()) ?? 0,
       messages: int.tryParse(json["message"].toString()) ?? 0,
       isFav: json['is_fav']?.toString() == "1",
+      budget: json['budget']?.toString(), // ✅ NEW
     );
   }
 

@@ -78,9 +78,7 @@ class AllOffersServices {
       final response = await _auth.callApi(
         method: "GET",
         api: "/project/offer_client",
-        data: {
-          "page": page.toString(),
-        },
+        data: {"page": page.toString()},
         requireAuth: true,
       );
 
@@ -92,7 +90,8 @@ class AllOffersServices {
         return AllOffersResponse(
           list: offers,
           totalPage: int.tryParse(data["total_page"]?.toString() ?? "1") ?? 1,
-          currentPage: int.tryParse(data["current_page"]?.toString() ?? "1") ?? 1,
+          currentPage:
+              int.tryParse(data["current_page"]?.toString() ?? "1") ?? 1,
         );
       }
 
@@ -194,7 +193,7 @@ class _AllOffersState extends State<AllOffers> {
   /// 🔹 Scroll listener for infinite scrolling
   void _onScroll() {
     if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 100 &&
+            _scrollController.position.maxScrollExtent - 100 &&
         !isLoadMore &&
         hasMorePages &&
         !isRefreshing) {
@@ -212,7 +211,7 @@ class _AllOffersState extends State<AllOffers> {
         children: [
           /// Header
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 5),
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 40, 15, 5),
             child: Row(
               children: [
                 /// Back
@@ -237,7 +236,6 @@ class _AllOffersState extends State<AllOffers> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-
               ],
             ),
           ),
@@ -251,19 +249,22 @@ class _AllOffersState extends State<AllOffers> {
               child: SingleChildScrollView(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 15,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     // Loading state
                     if (isLoading && !isRefreshing)
                       Container(
                         height: 300,
                         alignment: Alignment.center,
-                        child: const CircularProgressIndicator(color: AppColors.primary),
+                        child: const CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
                       )
-
                     // Empty state
                     else if (offers.isEmpty && !isRefreshing)
                       Container(
@@ -299,14 +300,14 @@ class _AllOffersState extends State<AllOffers> {
                           ],
                         ),
                       )
-
                     // Offers list
                     else
                       Column(
                         children: [
                           ...offers.map((offer) {
                             final DateTime parsedDate =
-                                DateTime.tryParse(offer.contractDate) ?? DateTime.now();
+                                DateTime.tryParse(offer.contractDate) ??
+                                DateTime.now();
 
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 2),
@@ -315,9 +316,11 @@ class _AllOffersState extends State<AllOffers> {
                                 onTap: () {
                                   Navigator.push(
                                     context,
-                                    smoothRoute(OfferDetailEmployer(
-                                      contractId: offer.contractId,
-                                    ),),
+                                    smoothRoute(
+                                      OfferDetailEmployer(
+                                        contractId: offer.contractId,
+                                      ),
+                                    ),
                                   );
                                 },
                                 child: MyOfferCard(
@@ -328,13 +331,16 @@ class _AllOffersState extends State<AllOffers> {
                                       ? "\$${offer.amount}/hr"
                                       : "\$${offer.amount}",
 
-
                                   /// Pass original string (NOT parsedDate)
-                                  date: DateFormatter.formatDateTime(offer.contractDate),
+                                  date: DateFormatter.formatDateTime(
+                                    offer.contractDate,
+                                  ),
 
                                   status: offer.statusText,
                                   statusBg: _statusBg(offer.contractStatus),
-                                  statusColor: _statusColor(offer.contractStatus),
+                                  statusColor: _statusColor(
+                                    offer.contractStatus,
+                                  ),
                                   isFreelancer: false,
                                 ),
                               ),
@@ -346,7 +352,9 @@ class _AllOffersState extends State<AllOffers> {
                             Container(
                               padding: const EdgeInsets.symmetric(vertical: 20),
                               child: const Center(
-                                child: CircularProgressIndicator(color: AppColors.primary),
+                                child: CircularProgressIndicator(
+                                  color: AppColors.primary,
+                                ),
                               ),
                             ),
 

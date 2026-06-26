@@ -172,7 +172,7 @@ class _MyProposalsState extends State<MyProposals>
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 35, 15, 22),
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 20),
             child: Row(
               children: [
                 /// Back
@@ -302,7 +302,6 @@ class _MyProposalsState extends State<MyProposals>
                             children: [
                               // Existing proposals
                               ...proposals.map((item) {
-                                final isHourly = item.isHourly;
                                 final isHired = item.isHired;
 
                                 return ProposalCard(
@@ -320,29 +319,31 @@ class _MyProposalsState extends State<MyProposals>
                                       : "N/A",
 
                                   tag1Bg: item.isHourly
-                                      ? Color(0xFFFDE6BF)
+                                      ? const Color(0xFFFFFBEB)
                                       : item.isFixed
-                                      ? Color(0xFFD7EECE)
-                                      : Colors.grey.shade200,
+                                      ? const Color(0xFFECFDF5)
+                                      : Colors.grey.shade100,
 
                                   tag1Color: item.isHourly
-                                      ? Color(0xFFFFA91D)
+                                      ? const Color(0xFFD97706)
                                       : item.isFixed
-                                      ? Color(0xFF64BE43)
-                                      : Colors.grey,
+                                      ? const Color(0xFF059669)
+                                      : Colors.grey.shade600,
 
                                   tag2: isHired
                                       ? t('hired', fallback: "Hired")
                                       : t('pending', fallback: "Pending"),
                                   tag2Bg: isHired
-                                      ? Color(0xFFD7EECE)
-                                      : Color(0xFFFDE6BF),
+                                      ? const Color(0xFFECFDF5)
+                                      : const Color(0xFFFFFBEB),
                                   tag2Color: isHired
-                                      ? Color(0xFF64BE43)
-                                      : Color(0xFFFFA91D),
+                                      ? const Color(0xFF059669)
+                                      : const Color(0xFFD97706),
 
                                   hasSubmittedProposal: true,
-                                  isHired: isHired, // ✅ ADD THIS
+                                  isHired: isHired,
+                                  bidAmount: item.bidAmount,
+                                  budget: item.budget,
 
                                   onTap: () {
                                     final job = JobModel.fromProposal(item);

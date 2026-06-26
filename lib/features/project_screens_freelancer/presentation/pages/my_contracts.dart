@@ -44,7 +44,7 @@ class _MyContractsState extends State<MyContracts> {
 
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
-          _scrollController.position.maxScrollExtent - 200 &&
+              _scrollController.position.maxScrollExtent - 200 &&
           !isFetchingMore &&
           hasMore) {
         _loadContracts();
@@ -58,7 +58,6 @@ class _MyContractsState extends State<MyContracts> {
     dashboardRefreshNotifier.value++;
     super.dispose();
   }
-
 
   /// ---------------- LOAD CONTRACTS ----------------
   Future<void> _loadContracts({bool reset = false}) async {
@@ -79,10 +78,7 @@ class _MyContractsState extends State<MyContracts> {
         ? "pending"
         : "completed";
 
-    final newContracts = await _service.fetchContracts(
-      show: show,
-      page: page,
-    );
+    final newContracts = await _service.fetchContracts(show: show, page: page);
 
     if (newContracts.length < 10) {
       hasMore = false;
@@ -96,7 +92,6 @@ class _MyContractsState extends State<MyContracts> {
       isLoading = false;
     });
   }
-
 
   /// ---------------- UI ----------------
   @override
@@ -171,16 +166,13 @@ class _MyContractsState extends State<MyContracts> {
                           decoration: BoxDecoration(
                             color: const Color(0xFF7ED321), // light green
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2,
-                            ),
+                            border: Border.all(color: Colors.white, width: 2),
                           ),
                         ),
                       ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -229,9 +221,7 @@ class _MyContractsState extends State<MyContracts> {
         decoration: BoxDecoration(
           color: isActive ? const Color(0xFF64BE43) : Colors.transparent,
           borderRadius: BorderRadius.circular(25),
-          border: isActive
-              ? null
-              : Border.all(color: Colors.grey.shade300),
+          border: isActive ? null : Border.all(color: Colors.grey.shade300),
         ),
         child: Text(
           title,
@@ -245,15 +235,16 @@ class _MyContractsState extends State<MyContracts> {
     );
   }
 
-  Widget _divider() =>
-      Container(width: 1, height: 25, color: Colors.black12);
+  Widget _divider() => Container(width: 1, height: 25, color: Colors.black12);
 
   /// ---------------- TAB CONTENT ----------------
   Widget _buildTabContent() {
     if (isLoading) {
       return const Padding(
         padding: EdgeInsets.only(top: 40),
-        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        child: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
       );
     }
 
@@ -274,8 +265,9 @@ class _MyContractsState extends State<MyContracts> {
         ...contracts.map((item) {
           final isCompleted = item.isEnded;
 
-          final progressStatus =
-          isCompleted ? t('completed', fallback: "Completed") : t('in_progress', fallback: "In Progress");
+          final progressStatus = isCompleted
+              ? t('completed', fallback: "Completed")
+              : t('in_progress', fallback: "In Progress");
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 0),
@@ -287,7 +279,7 @@ class _MyContractsState extends State<MyContracts> {
               date: DateFormatter.formatDateTime(item.contractDate),
 
               /// 🔹 Approval status (keep your existing backend value)
-              approvalStatus: item.contractStatus,
+              approvalStatus: _getApprovalStatusText(item.contractStatus),
               approvalBg: _approvalBg(item.contractStatus),
               approvalText: _approvalColor(item.contractStatus),
 
@@ -303,12 +295,14 @@ class _MyContractsState extends State<MyContracts> {
               onTap: () {
                 Navigator.push(
                   context,
-                  smoothRoute(MilestoneContract(
-                    isHourly: item.isHourly,
-                    contractId: item.contractId,
-                    contractName: item.projectTitle,
-                    contractStatus: item.contractStatus,
-                  ),),
+                  smoothRoute(
+                    MilestoneContract(
+                      isHourly: item.isHourly,
+                      contractId: item.contractId,
+                      contractName: item.projectTitle,
+                      contractStatus: item.contractStatus,
+                    ),
+                  ),
                 );
               },
             ),
@@ -325,13 +319,29 @@ class _MyContractsState extends State<MyContracts> {
     );
   }
 
+  String _getApprovalStatusText(String status) {
+    switch (status) {
+      case "1":
+        return t('approved', fallback: "Approved");
+      case "0":
+        return t('pending', fallback: "Pending");
+      case "2":
+        return t('rejected', fallback: "Rejected");
+      default:
+        return status;
+    }
+  }
+
   Color _approvalBg(String status) {
     switch (status) {
       case "Approved":
+      case "1":
         return const Color(0xFFD7EECE);
       case "Pending":
+      case "0":
         return const Color(0xFFFDE6BF);
       case "Rejected":
+      case "2":
         return const Color(0xFFF8D7DA);
       default:
         return Colors.grey.shade300;
@@ -341,10 +351,13 @@ class _MyContractsState extends State<MyContracts> {
   Color _approvalColor(String status) {
     switch (status) {
       case "Approved":
+      case "1":
         return const Color(0xFF64BE43);
       case "Pending":
+      case "0":
         return const Color(0xFFFFA91D);
       case "Rejected":
+      case "2":
         return const Color(0xFFD32F2F);
       default:
         return Colors.black54;
