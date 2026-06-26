@@ -61,13 +61,13 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
   }
 
   Future<void> fetchJobList({bool loadMore = false}) async {
-    if (loadMore && isLoading) return;// 🔥 ADD THIS LINE
+    if (loadMore && isLoading) return; // 🔥 ADD THIS LINE
 
     if (loadMore && (!hasMore || isLoadMore)) return;
 
     if (!loadMore) {
-      page = 1;           // ✅ RESET PAGE HERE
-      hasMore = true;     // ✅ RESET PAGINATION
+      page = 1; // ✅ RESET PAGE HERE
+      hasMore = true; // ✅ RESET PAGINATION
     }
 
     setState(() {
@@ -114,14 +114,12 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      builder: (_) => FilterBottomSheet(
-        initialFilters: appliedFilters,
-      ),
+      builder: (_) => FilterBottomSheet(initialFilters: appliedFilters),
     );
 
     if (result != null) {
       setState(() {
-        isRefreshing = true;   // 🔥
+        isRefreshing = true; // 🔥
         appliedFilters = result;
         page = 1;
         jobs.clear();
@@ -131,10 +129,9 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
       await fetchJobList();
 
       setState(() {
-        isRefreshing = false;  // 🔥
+        isRefreshing = false; // 🔥
       });
     }
-
   }
 
   @override
@@ -149,13 +146,11 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
 
         body: Column(
           children: [
-
             /// ---------------- HEADER ----------------
             Padding(
               padding: const EdgeInsets.fromLTRB(15, 38, 15, 20),
               child: Row(
                 children: [
-
                   /// Back
                   GestureDetector(
                     onTap: () {
@@ -216,24 +211,20 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                             decoration: BoxDecoration(
                               color: const Color(0xFF7ED321), // light green
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 2,
-                              ),
+                              border: Border.all(color: Colors.white, width: 2),
                             ),
                           ),
                         ),
                       ],
                     ),
-                  )
-
+                  ),
                 ],
               ),
             ),
 
             /// ---------------- SEARCH ----------------
             Padding(
-              padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
+              padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 height: 48,
@@ -249,7 +240,10 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                       child: TextField(
                         controller: searchCtrl,
                         decoration: InputDecoration(
-                          hintText: t('search_jobs', fallback: "Search Jobs..."),
+                          hintText: t(
+                            'search_jobs',
+                            fallback: "Search Jobs...",
+                          ),
                           border: InputBorder.none,
                         ),
                         onChanged: (value) {
@@ -257,25 +251,27 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                             _searchDebounce!.cancel();
                           }
 
-                          _searchDebounce =
-                              Timer(const Duration(milliseconds: 500), () async {
-                                setState(() {
-                                  searchTerm = value.trim();
-                                  page = 1;
-                                  jobs.clear();
-                                  hasMore = true;
-                                  isRefreshing = true;
-                                });
-
-                                await fetchJobList();
-
-                                setState(() {
-                                  isRefreshing = false;
-                                });
+                          _searchDebounce = Timer(
+                            const Duration(milliseconds: 500),
+                            () async {
+                              setState(() {
+                                searchTerm = value.trim();
+                                page = 1;
+                                jobs.clear();
+                                hasMore = true;
+                                isRefreshing = true;
                               });
+
+                              await fetchJobList();
+
+                              setState(() {
+                                isRefreshing = false;
+                              });
+                            },
+                          );
                         },
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
@@ -287,51 +283,55 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                 padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: isLoading
                     ? const Center(
-                  child: CircularProgressIndicator(
-                    valueColor:
-                    AlwaysStoppedAnimation(AppColors.primary),
-                  ),
-                )
-                    : jobs.isEmpty
-                    ? Center(child: Text(t('no_jobs_found', fallback: "No jobs found")))
-                    : ListView.separated(
-                  controller: _scrollController,
-                  itemCount: jobs.length + (hasMore ? 1 : 0),
-                  separatorBuilder: (_, __) =>
-                  const SizedBox(height: 0),
-                  itemBuilder: (context, index) {
-                    if (index < jobs.length) {
-                      final job = jobs[index];
-                      final isExpanded =
-                          _expandedCards[job.id] ?? false;
-
-                      return JobCard(
-                        job: job,
-                        isExpanded: isExpanded,
-                        onExpandToggle: () {
-                          setState(() {
-                            _expandedCards[job.id] = !isExpanded;
-                          });
-                        },
-                        onFavoriteToggle: () {
-                          setState(() {
-                            job.isFav = !job.isFav; // 🔥 instant UI update
-                          });
-                        },
-                      );
-                    }
-
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
-                      child: Center(
                         child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation(
-                              AppColors.primary),
+                          valueColor: AlwaysStoppedAnimation(AppColors.primary),
                         ),
+                      )
+                    : jobs.isEmpty
+                    ? Center(
+                        child: Text(
+                          t('no_jobs_found', fallback: "No jobs found"),
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.only(top: 8),
+                        controller: _scrollController,
+                        itemCount: jobs.length + (hasMore ? 1 : 0),
+                        separatorBuilder: (_, __) => const SizedBox(height: 0),
+                        itemBuilder: (context, index) {
+                          if (index < jobs.length) {
+                            final job = jobs[index];
+                            final isExpanded = _expandedCards[job.id] ?? false;
+
+                            return JobCard(
+                              job: job,
+                              isExpanded: isExpanded,
+                              onExpandToggle: () {
+                                setState(() {
+                                  _expandedCards[job.id] = !isExpanded;
+                                });
+                              },
+                              onFavoriteToggle: () {
+                                setState(() {
+                                  job.isFav =
+                                      !job.isFav; // 🔥 instant UI update
+                                });
+                              },
+                            );
+                          }
+
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 20),
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation(
+                                  AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
               ),
             ),
 
@@ -340,13 +340,10 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
               height: 60,
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(
-                  top: BorderSide(color: Colors.black12),
-                ),
+                border: Border(top: BorderSide(color: Colors.black12)),
               ),
               child: Row(
                 children: [
-
                   /// Sort
                   Expanded(
                     child: InkWell(
@@ -356,25 +353,35 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                         final value = await showModalBottomSheet<String>(
                           context: context,
                           shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(22),
+                            ),
                           ),
                           builder: (context) {
                             return StatefulBuilder(
                               builder: (context, setModalState) {
                                 return Padding(
-                                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    10,
+                                    20,
+                                    20,
+                                  ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-
                                       /// drag handle
                                       Container(
                                         width: 40,
                                         height: 4,
-                                        margin: const EdgeInsets.only(bottom: 15),
+                                        margin: const EdgeInsets.only(
+                                          bottom: 15,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.grey.shade300,
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                         ),
                                       ),
 
@@ -392,21 +399,36 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
 
                                       const SizedBox(height: 0),
 
-                                      Divider(color: Colors.black12,),
+                                      Divider(color: Colors.black12),
 
                                       /// Relevance
                                       Theme(
                                         data: Theme.of(context).copyWith(
-                                            unselectedWidgetColor: const Color(0xFF64BE43) // inactive radio color
+                                          unselectedWidgetColor: const Color(
+                                            0xFF64BE43,
+                                          ), // inactive radio color
                                         ),
                                         child: Column(
                                           children: [
                                             RadioListTile<String>(
-                                              value: t('relevance', fallback: "Relevance"),
+                                              value: t(
+                                                'relevance',
+                                                fallback: "Relevance",
+                                              ),
                                               groupValue: tempSort,
-                                              activeColor: const Color(0xFF64BE43),
-                                              title: Text(t('relevance', fallback: "Relevance"),
-                                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                              activeColor: const Color(
+                                                0xFF64BE43,
+                                              ),
+                                              title: Text(
+                                                t(
+                                                  'relevance',
+                                                  fallback: "Relevance",
+                                                ),
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
                                               onChanged: (v) {
                                                 setModalState(() {
                                                   tempSort = v!;
@@ -416,11 +438,21 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
 
                                             /// Newest
                                             RadioListTile<String>(
-                                              value: t('newest', fallback: "Newest"),
+                                              value: t(
+                                                'newest',
+                                                fallback: "Newest",
+                                              ),
                                               groupValue: tempSort,
-                                              activeColor: const Color(0xFF64BE43),
-                                              title: Text(t('newest', fallback: "Newest"),
-                                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                              activeColor: const Color(
+                                                0xFF64BE43,
+                                              ),
+                                              title: Text(
+                                                t('newest', fallback: "Newest"),
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
                                               onChanged: (v) {
                                                 setModalState(() {
                                                   tempSort = v!;
@@ -430,11 +462,21 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
 
                                             /// Oldest
                                             RadioListTile<String>(
-                                              value: t('oldest', fallback: "Oldest"),
+                                              value: t(
+                                                'oldest',
+                                                fallback: "Oldest",
+                                              ),
                                               groupValue: tempSort,
-                                              activeColor: const Color(0xFF64BE43),
-                                              title: Text(t('oldest', fallback: "Oldest"),
-                                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),),
+                                              activeColor: const Color(
+                                                0xFF64BE43,
+                                              ),
+                                              title: Text(
+                                                t('oldest', fallback: "Oldest"),
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
                                               onChanged: (v) {
                                                 setModalState(() {
                                                   tempSort = v!;
@@ -443,9 +485,7 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                                             ),
                                           ],
                                         ),
-
                                       ),
-
 
                                       const SizedBox(height: 15),
 
@@ -455,9 +495,12 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                                         height: 44,
                                         child: ElevatedButton(
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: const Color(0xFF64BE43),
+                                            backgroundColor: const Color(
+                                              0xFF64BE43,
+                                            ),
                                             shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(30),
+                                              borderRadius:
+                                                  BorderRadius.circular(30),
                                             ),
                                           ),
                                           onPressed: () {
@@ -485,11 +528,14 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                           setState(() {
                             selectedSortLabel = value;
 
-                            if (value == t('relevance', fallback: "Relevance")) {
+                            if (value ==
+                                t('relevance', fallback: "Relevance")) {
                               selectedOrderBy = "default";
-                            } else if (value == t('newest', fallback: "Newest")) {
+                            } else if (value ==
+                                t('newest', fallback: "Newest")) {
                               selectedOrderBy = "latest";
-                            } else if (value == t('oldest', fallback: "Oldest")) {
+                            } else if (value ==
+                                t('oldest', fallback: "Oldest")) {
                               selectedOrderBy = "old";
                             }
 
@@ -535,11 +581,10 @@ class _JobListState extends State<JobList> with SingleTickerProviderStateMixin {
                   ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),
     );
   }
-
 }
