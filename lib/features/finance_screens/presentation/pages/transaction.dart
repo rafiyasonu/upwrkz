@@ -36,23 +36,6 @@ class _TransactionState extends State<Transaction> {
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  Widget _label(String text) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 2),
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-            color: Colors.black87,
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   void initState() {
     super.initState();
@@ -340,13 +323,13 @@ class _TransactionState extends State<Transaction> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFFF6F4F1),
+      backgroundColor: const Color.fromARGB(255, 253, 252, 250),
       drawer: const Sidebar(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 10),
+            padding: const EdgeInsets.fromLTRB(15, 45, 15, 20),
             child: Row(
               children: [
                 /// Back
@@ -356,18 +339,19 @@ class _TransactionState extends State<Transaction> {
                   },
                   child: const Icon(
                     Icons.arrow_back,
-                    size: 24,
+                    size: 20,
                     color: Colors.black,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 15),
 
                 /// Title
                 Text(
                   t('transaction_history', fallback: "Transaction History"),
                   style: const TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF111827),
                   ),
                 ),
               ],
@@ -376,13 +360,20 @@ class _TransactionState extends State<Transaction> {
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsetsGeometry.fromSTEB(15, 20, 15, 30),
+                padding: const EdgeInsetsGeometry.fromSTEB(15, 10, 15, 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // ---------------- DATE FILTER LABEL ----------------
-                    _label(t('select_duration', fallback: "Select duration")),
-                    const SizedBox(height: 8),
+                    Text(
+                      t('select_duration', fallback: "Select duration"),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF111827),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
 
                     // ---------------- DATE FIELDS ----------------
                     Row(
@@ -408,18 +399,33 @@ class _TransactionState extends State<Transaction> {
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.black12),
-                              ),
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                startDate == null
-                                    ? t('from', fallback: "From")
-                                    : "${startDate!.day}/${startDate!.month}/${startDate!.year}",
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFFF1F3F5),
+                                  width: 1.5,
                                 ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.calendar_today_rounded,
+                                    size: 16,
+                                    color: Colors.black26,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      startDate == null
+                                          ? t('from', fallback: "From")
+                                          : "${startDate!.day}/${startDate!.month}/${startDate!.year}",
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        color: Colors.black54,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -446,25 +452,40 @@ class _TransactionState extends State<Transaction> {
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.black12),
-                              ),
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                endDate == null
-                                    ? t('to', fallback: "To")
-                                    : "${endDate!.day}/${endDate!.month}/${endDate!.year}",
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFFF1F3F5),
+                                  width: 1.5,
                                 ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.calendar_today_rounded,
+                                    size: 16,
+                                    color: Colors.black26,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      endDate == null
+                                          ? t('too', fallback: "To")
+                                          : "${endDate!.day}/${endDate!.month}/${endDate!.year}",
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        color: Colors.black54,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 18),
 
                     // ---------------- SHOW TRANSACTION BUTTON ----------------
                     FullWidthButton(
@@ -483,15 +504,15 @@ class _TransactionState extends State<Transaction> {
                     GestureDetector(
                       onTap: isDownloading ? null : downloadCSV,
                       child: Container(
-                        height: 48,
+                        height: 46,
                         decoration: BoxDecoration(
                           color: isDownloading
                               ? Colors.grey.shade300
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(40),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: AppColors.primary,
-                            width: 2,
+                            width: 1.5,
                           ),
                         ),
                         alignment: Alignment.center,
@@ -508,49 +529,71 @@ class _TransactionState extends State<Transaction> {
                               )
                             : Text(
                                 t('download_csv', fallback: "Download CSV"),
-                                style: TextStyle(
+                                style: const TextStyle(
                                   color: AppColors.primary,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 25),
 
                     // ---------------- SUMMARY CARDS ----------------
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _summaryCard(
-                          imagePath: "assets/images/money1.png",
-                          title: t('balance', fallback: "Balance"),
-                          amount: "\$$balance",
-                        ),
-                        _summaryCard(
-                          imagePath: "assets/images/money2.png",
-                          title: t('total_credit', fallback: "Total Credit"),
-                          amount: "\$$totalCredit",
-                        ),
-                        _summaryCard(
-                          imagePath: "assets/images/money3.png",
-                          title: t('total_debit', fallback: "Total Debit"),
-                          amount: "\$$totalDebit",
-                        ),
-                      ],
+                    IntrinsicHeight(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: _summaryCard(
+                              imagePath: "assets/images/money1.png",
+                              title: t('balance', fallback: "Balance"),
+                              amount: "\$$balance",
+                              bgColor: const Color(0xFFF5F3FF),
+                              borderColor: const Color(0xFFE9D5FF),
+                              textColor: const Color(0xFF6D28D9),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _summaryCard(
+                              imagePath: "assets/images/money2.png",
+                              title: t(
+                                'total_credit',
+                                fallback: "Total Credit",
+                              ),
+                              amount: "\$$totalCredit",
+                              bgColor: const Color(0xFFECFDF5),
+                              borderColor: const Color(0xFFD1FAE5),
+                              textColor: const Color(0xFF047857),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _summaryCard(
+                              imagePath: "assets/images/money3.png",
+                              title: t('total_debit', fallback: "Total Debit"),
+                              amount: "\$$totalDebit",
+                              bgColor: const Color(0xFFEFF6FF),
+                              borderColor: const Color(0xFFDBEAFE),
+                              textColor: const Color(0xFF1E40AF),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 25),
 
                     // ---------------- TRANSACTION DETAILS HEADING ----------------
                     Text(
                       t('transaction_details', fallback: "Transaction Details"),
                       style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF111827),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
 
                     // ---------------- TRANSACTION LIST ----------------
                     if (isLoading)
@@ -580,7 +623,7 @@ class _TransactionState extends State<Transaction> {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: transactions.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 15),
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final item = transactions[index];
                           final amount =
@@ -589,9 +632,11 @@ class _TransactionState extends State<Transaction> {
 
                           return transactionCard(
                             title: item["description"] ?? "",
-                            amountText:
-                                "${isCredit ? t('credit', fallback: "Credit") : t('debit', fallback: "Debit")}: \$${amount.abs().toStringAsFixed(2)}, "
-                                "${t('date', fallback: "Date")}: ${DateFormatter.formatDateTime(item["transaction_date"])}",
+                            amount: amount.abs(),
+                            isCredit: isCredit,
+                            date: DateFormatter.formatDateTime(
+                              item["transaction_date"],
+                            ),
                             status: item["status"] == "1"
                                 ? t('success', fallback: "Success")
                                 : t('pending', fallback: "Pending"),
@@ -619,38 +664,47 @@ class _TransactionState extends State<Transaction> {
     required String imagePath,
     required String title,
     required String amount,
+    required Color bgColor,
+    required Color borderColor,
+    required Color textColor,
   }) {
     return Container(
-      width: 105,
-      padding: const EdgeInsets.all(10),
+      height: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: textColor.withValues(alpha: 0.04),
             blurRadius: 10,
-            spreadRadius: 1,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset(imagePath, height: 28, width: 28, fit: BoxFit.contain),
-          const SizedBox(height: 5),
+          Image.asset(imagePath, height: 26, width: 26, fit: BoxFit.contain),
+          const SizedBox(height: 8),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: textColor.withValues(alpha: 0.7),
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             amount,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
-              color: Colors.black,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+              color: textColor,
             ),
           ),
         ],
@@ -661,7 +715,9 @@ class _TransactionState extends State<Transaction> {
   // ---------------- TRANSACTION CARD ----------------
   Widget transactionCard({
     required String title,
-    required String amountText,
+    required double amount,
+    required bool isCredit,
+    required String date,
     required String status,
     required Color statusBg,
     required Color statusColor,
@@ -671,46 +727,112 @@ class _TransactionState extends State<Transaction> {
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 10,
-            spreadRadius: 1,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          /// Top Row: Date & Status
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_today_rounded,
+                    size: 13,
+                    color: Colors.black26,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    date,
+                    style: const TextStyle(
+                      color: Colors.black38,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: statusBg,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.2)),
+                ),
+                child: Text(
+                  status,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+
           Text(
             title,
             style: const TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Colors.black,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF111827),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            amountText,
-            style: const TextStyle(fontSize: 13, color: Colors.black87),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          const Divider(height: 1, color: Color(0xFFF3F4F6)),
+          const SizedBox(height: 10),
+
+          /// Bottom Row: Credit/Debit Badge
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: statusBg,
-              borderRadius: BorderRadius.circular(40),
-            ),
-            child: Text(
-              status,
-              style: TextStyle(
-                color: statusColor,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+              color: isCredit
+                  ? const Color(0xFFECFDF5)
+                  : const Color(0xFFFEF2F2),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: isCredit
+                    ? const Color(0xFFD1FAE5)
+                    : const Color(0xFFFEE2E2),
               ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.payments_outlined,
+                  size: 13,
+                  color: isCredit
+                      ? const Color(0xFF047857)
+                      : const Color(0xFFEF4444),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  "${isCredit ? t('credit', fallback: "Credit") : t('debit', fallback: "Debit")}: \$${amount.toStringAsFixed(2)}",
+                  style: TextStyle(
+                    color: isCredit
+                        ? const Color(0xFF047857)
+                        : const Color(0xFFEF4444),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

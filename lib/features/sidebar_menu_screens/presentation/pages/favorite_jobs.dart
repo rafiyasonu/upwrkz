@@ -59,7 +59,8 @@ class FavoriteJobModel {
 
     final now = DateTime.now();
 
-    if (posted.isAfter(now)) return t('posted_just_now', fallback: "Posted just now");
+    if (posted.isAfter(now))
+      return t('posted_just_now', fallback: "Posted just now");
 
     final diff = now.difference(posted);
 
@@ -68,7 +69,10 @@ class FavoriteJobModel {
     }
 
     if (diff.inMinutes < 60) {
-      return t('posted_minutes_ago', fallback: "Posted ${diff.inMinutes} min ago");
+      return t(
+        'posted_minutes_ago',
+        fallback: "Posted ${diff.inMinutes} min ago",
+      );
     }
 
     if (diff.inHours < 24) {
@@ -76,7 +80,10 @@ class FavoriteJobModel {
     }
 
     if (diff.inDays < 30) {
-      return t('posted_days_ago', fallback: "Posted ${diff.inDays} day${diff.inDays > 1 ? 's' : ''} ago");
+      return t(
+        'posted_days_ago',
+        fallback: "Posted ${diff.inDays} day${diff.inDays > 1 ? 's' : ''} ago",
+      );
     }
 
     /// ✅ Accurate month calculation
@@ -88,7 +95,10 @@ class FavoriteJobModel {
     }
 
     if (months < 12) {
-      return t('posted_months_ago', fallback: "Posted $months month${months > 1 ? 's' : ''} ago");
+      return t(
+        'posted_months_ago',
+        fallback: "Posted $months month${months > 1 ? 's' : ''} ago",
+      );
     }
 
     /// ✅ Accurate year calculation
@@ -100,7 +110,10 @@ class FavoriteJobModel {
       years--;
     }
 
-    return t('posted_years_ago', fallback: "Posted $years year${years > 1 ? 's' : ''} ago");
+    return t(
+      'posted_years_ago',
+      fallback: "Posted $years year${years > 1 ? 's' : ''} ago",
+    );
   }
 
   JobModel toJobModel() {
@@ -122,7 +135,6 @@ class FavoriteJobModel {
       isFav: false,
     );
   }
-
 }
 
 class FavoriteJobs extends StatefulWidget {
@@ -150,22 +162,17 @@ class _FavoriteJobsState extends State<FavoriteJobs> {
     final response = await _authUser.callApi(
       method: "GET",
       api: "/user/favorite_project",
-      extraQuery: {
-        "page": "1",
-      },
+      extraQuery: {"page": "1"},
     );
 
     if (response != null && response['status'] == 1) {
       final list = response['response']?['data']?['list'] ?? [];
 
-      jobs = (list as List)
-          .map((e) => FavoriteJobModel.fromJson(e))
-          .toList();
+      jobs = (list as List).map((e) => FavoriteJobModel.fromJson(e)).toList();
     }
 
     setState(() => isLoading = false);
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +183,7 @@ class _FavoriteJobsState extends State<FavoriteJobs> {
           children: [
             /// HEADER
             Padding(
-              padding: const EdgeInsets.fromLTRB(15, 20, 15, 20),
+              padding: const EdgeInsets.fromLTRB(15, 15, 15, 20),
               child: Row(
                 children: [
                   GestureDetector(
@@ -203,8 +210,8 @@ class _FavoriteJobsState extends State<FavoriteJobs> {
                       clipBehavior: Clip.none,
                       children: [
                         Container(
-                          height: 40,
-                          width: 40,
+                          height: 37,
+                          width: 37,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: Color(0xFF1F5F1A), // dark green background
@@ -212,7 +219,7 @@ class _FavoriteJobsState extends State<FavoriteJobs> {
                           child: const Icon(
                             Icons.notifications_none,
                             color: Colors.white,
-                            size: 22,
+                            size: 20,
                           ),
                         ),
 
@@ -221,21 +228,18 @@ class _FavoriteJobsState extends State<FavoriteJobs> {
                           top: -2,
                           right: -2,
                           child: Container(
-                            height: 14,
-                            width: 14,
+                            height: 13,
+                            width: 13,
                             decoration: BoxDecoration(
                               color: const Color(0xFF7ED321), // light green
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 2,
-                              ),
+                              border: Border.all(color: Colors.white, width: 2),
                             ),
                           ),
                         ),
                       ],
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -243,21 +247,31 @@ class _FavoriteJobsState extends State<FavoriteJobs> {
             /// LIST
             Expanded(
               child: isLoading
-                  ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
+                    )
                   : jobs.isEmpty
-                  ? Center(child: Text(t('no_favorite_jobs_found', fallback: "No favorite jobs found")))
+                  ? Center(
+                      child: Text(
+                        t(
+                          'no_favorite_jobs_found',
+                          fallback: "No favorite jobs found",
+                        ),
+                      ),
+                    )
                   : RefreshIndicator(
-                onRefresh: fetchJobs,
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  itemCount: jobs.length,
-                  separatorBuilder: (_, __) =>
-                  const SizedBox(height: 15),
-                  itemBuilder: (context, index) {
-                    return FavoriteJobCard(job: jobs[index]);
-                  },
-                ),
-              ),
+                      onRefresh: fetchJobs,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        itemCount: jobs.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 15),
+                        itemBuilder: (context, index) {
+                          return FavoriteJobCard(job: jobs[index]);
+                        },
+                      ),
+                    ),
             ),
           ],
         ),
@@ -275,114 +289,207 @@ class FavoriteJobCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          smoothRoute(
-            JobDetails(
-              job: job.toJobModel(),
-            ),
-          ),
-        );
+        Navigator.push(context, smoothRoute(JobDetails(job: job.toJobModel())));
       },
       child: Container(
         padding: const EdgeInsets.all(15),
+        margin: const EdgeInsets.only(bottom: 0),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.02),
               blurRadius: 12,
-              offset: const Offset(0, 4),
-            )
+              offset: const Offset(0, 6),
+            ),
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Posted Time
-            Text(
-              job.postedAgo,
-              style: const TextStyle(
-                color: Colors.black54,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            /// Title
+            /// TITLE
             Text(
               job.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF111827),
+                height: 1.35,
               ),
             ),
 
-            const SizedBox(height: 2),
+            const SizedBox(height: 1),
 
             /// Category
             Text(
               job.category,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Colors.black54,
+                color: Colors.black38,
               ),
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 13),
 
-            /// Budget + Experience
-            Row(
-              children: [
-                const Icon(Icons.account_balance_wallet_outlined,
-                    size: 18, color: Colors.green),
-                const SizedBox(width: 6),
-                Text(
-                  job.budget,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: Colors.green,
-                  ),
-                ),
-                const SizedBox(width: 10),
+            /// BUDGET, PROJECT TYPE & EXPERIENCE LEVEL PILLS
+            Builder(
+              builder: (context) {
+                final showBudget =
+                    job.budget.isNotEmpty && job.budget.toLowerCase() != "n/a";
+                final showLevel = job.experienceLevel.isNotEmpty;
+                final showProjectType =
+                    job.projectType.isNotEmpty &&
+                    job.projectType.toLowerCase() != "not sure";
 
-                Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Text(
-                    job.experienceLevel,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.orange,
+                final pills = <Widget>[
+                  if (showBudget)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F3FF),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFE9D5FF)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.payments_outlined,
+                            size: 14,
+                            color: Color(0xFF6D28D9),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            job.budget,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              color: Color(0xFF6D28D9),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  if (showProjectType)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFECFDF5),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFD1FAE5)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.work_outline_rounded,
+                            size: 14,
+                            color: Color(0xFF047857),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            job.projectType,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              color: Color(0xFF047857),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (showLevel)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFDBEAFE)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.trending_up_rounded,
+                            size: 14,
+                            color: Color(0xFF1E40AF),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            job.experienceLevel,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              color: Color(0xFF1E40AF),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ];
+
+                if (pills.isEmpty) return const SizedBox.shrink();
+
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: Row(
+                    children: List.generate(pills.length * 2 - 1, (index) {
+                      if (index.isOdd) return const SizedBox(width: 8);
+                      return pills[index ~/ 2];
+                    }),
                   ),
-                ),
-              ],
+                );
+              },
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 14),
+            const Divider(height: 1, color: Color(0xFFF3F4F6)),
+            const SizedBox(height: 10),
 
             /// Description
-            Text(
-              job.description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.black87,
-                height: 1.4,
+            if (job.description.isNotEmpty) ...[
+              Text(
+                job.description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color.fromARGB(255, 60, 68, 78),
+                  height: 1.5,
+                ),
               ),
-            ),
+            ],
+
+            /// Posted Ago
+            if (job.postedAgo.isNotEmpty) ...[
+              const SizedBox(height: 0),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  job.postedAgo,
+                  style: const TextStyle(
+                    color: Colors.black26,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

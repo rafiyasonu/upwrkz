@@ -226,35 +226,31 @@ class _DisputeListState extends State<DisputeList> {
     }
   }
 
-  Color _getStatusColor(String statusCode) {
-    // Open = Blue, Closed = Green
-    switch (statusCode) {
-      case '0':
-        return Colors.blue;
-      case '1':
-        return Colors.green;
-      default:
-        return Colors.blue;
-    }
-  }
-
   Widget _buildStatusBadge(String statusCode) {
     final statusText = _getStatusText(statusCode);
-    final statusColor = _getStatusColor(statusCode);
+    final isOpen = statusCode == '0';
+
+    final bgColor = isOpen ? const Color(0xFFEFF6FF) : const Color(0xFFECFDF5);
+    final borderColor = isOpen
+        ? const Color(0xFFDBEAFE)
+        : const Color(0xFFD1FAE5);
+    final textColor = isOpen
+        ? const Color(0xFF1E40AF)
+        : const Color(0xFF047857);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: statusColor.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: statusColor, width: 1),
+        color: bgColor,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: borderColor),
       ),
       child: Text(
         statusText,
         style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: statusColor,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+          color: textColor,
         ),
       ),
     );
@@ -281,18 +277,18 @@ class _DisputeListState extends State<DisputeList> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F4F1),
+      backgroundColor: const Color.fromARGB(255, 253, 252, 250),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF6F4F1),
+        backgroundColor: const Color.fromARGB(255, 253, 252, 250),
         elevation: 0,
         scrolledUnderElevation: 0,
-        toolbarHeight: 40,
+        toolbarHeight: 50,
         title: Text(
           t('dispute_list', fallback: 'Dispute List'),
           style: const TextStyle(
             fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF111827),
           ),
         ),
         iconTheme: const IconThemeData(color: Colors.black),
@@ -305,17 +301,24 @@ class _DisputeListState extends State<DisputeList> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: Colors.grey.shade300),
+                border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: t(
-                    'search_by_title_or_description',
-                    fallback: 'Search by title or description',
+                  hintText: t('search_here', fallback: 'Search Here'),
+                  hintStyle: const TextStyle(
+                    color: Colors.black26,
+                    fontSize: 14,
                   ),
-                  hintStyle: TextStyle(color: Colors.grey.shade500),
-                  prefixIcon: Icon(Icons.search, color: Colors.grey.shade500),
+                  prefixIcon: const Icon(Icons.search, color: Colors.black26),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -325,8 +328,6 @@ class _DisputeListState extends State<DisputeList> {
               ),
             ),
           ),
-
-          const SizedBox(height: 0),
 
           // Dispute List
           Expanded(
@@ -346,7 +347,7 @@ class _DisputeListState extends State<DisputeList> {
                             'loading_disputes',
                             fallback: 'Loading disputes...',
                           ),
-                          style: const TextStyle(color: Colors.black),
+                          style: const TextStyle(color: Colors.black54),
                         ),
                       ],
                     ),
@@ -434,7 +435,7 @@ class _DisputeListState extends State<DisputeList> {
                         return false;
                       },
                       child: ListView.builder(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
                         itemCount:
                             filteredDisputes.length + (hasMoreData ? 1 : 0),
                         itemBuilder: (context, index) {
@@ -480,11 +481,20 @@ class _DisputeListState extends State<DisputeList> {
     // Format the amount
     String formattedAmount = _formatAmount(dispute['amount'] ?? 0.0);
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      color: Colors.white,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
       child: InkWell(
         onTap: () {
           Navigator.push(
@@ -498,84 +508,62 @@ class _DisputeListState extends State<DisputeList> {
             ),
           );
         },
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.all(15),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              /// Top Row: Date & Status
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_today_rounded,
+                        size: 13,
+                        color: Colors.black26,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        displayDate,
+                        style: const TextStyle(
+                          color: Colors.black38,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                  _buildStatusBadge(dispute['dispute_status']),
+                ],
+              ),
+              const SizedBox(height: 8),
+
               // Title
               Text(
                 displayTitle,
                 style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF111827),
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
 
-              const SizedBox(height: 6),
-
-              // Amount - Dynamic from API
-              Text(
-                formattedAmount,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // Date and Status
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Text(
-                      displayDate,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade600,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _buildStatusBadge(dispute['dispute_status']),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text(
-                      'View',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
               // Show project/contract info when searching
               if (_searchController.text.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 if (dispute['project_title']?.isNotEmpty == true)
                   Text(
                     'Project: ${dispute['project_title']}',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.black45,
+                      fontWeight: FontWeight.w500,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -583,11 +571,73 @@ class _DisputeListState extends State<DisputeList> {
                     dispute['project_title'] != dispute['contract_title'])
                   Text(
                     'Contract: ${dispute['contract_title']}',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.black45,
+                      fontWeight: FontWeight.w500,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
               ],
+              const SizedBox(height: 10),
+
+              const Divider(height: 1, color: Color(0xFFF3F4F6)),
+              const SizedBox(height: 10),
+
+              /// Bottom Row: Amount & Action Link
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFAF5FF),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: const Color(0xFFF3E8FF)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.payments_outlined,
+                          size: 13,
+                          color: Color(0xFF7E22CE),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          formattedAmount,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF7E22CE),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      Text(
+                        t('view_details', fallback: 'View Details'),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.primary,
+                        size: 16,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ],
           ),
         ),

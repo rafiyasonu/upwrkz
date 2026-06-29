@@ -11,11 +11,7 @@ class InvoiceService {
     final response = await _authUser.callApi(
       method: "GET",
       api: "/user/invoice",
-      data: {
-        "page": page.toString(),
-        "show": show,
-        "get_all_invoice": "1",
-      },
+      data: {"page": page.toString(), "show": show, "get_all_invoice": "1"},
     );
 
     if (response != null &&

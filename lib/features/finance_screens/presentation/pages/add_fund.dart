@@ -547,7 +547,7 @@ class _AddFundState extends State<AddFund> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: Color(0xFFF6F4F1),
+      backgroundColor: const Color.fromARGB(255, 253, 252, 250),
       extendBody: true,
       drawer: const Sidebar(),
       body: Stack(
@@ -558,7 +558,7 @@ class _AddFundState extends State<AddFund> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(15, 38, 15, 15),
+                  padding: const EdgeInsets.fromLTRB(15, 45, 15, 22),
                   child: Row(
                     children: [
                       /// Back
@@ -568,12 +568,12 @@ class _AddFundState extends State<AddFund> {
                         },
                         child: const Icon(
                           Icons.arrow_back,
-                          size: 24,
+                          size: 20,
                           color: Colors.black,
                         ),
                       ),
 
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 15),
 
                       /// Title
                       Text(
@@ -583,74 +583,119 @@ class _AddFundState extends State<AddFund> {
                         ),
                         style: const TextStyle(
                           fontSize: 20,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF111827),
                         ),
                       ),
                     ],
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(15),
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Amount field with currency prefix
                       Container(
                         decoration: BoxDecoration(
-                          color: Colors.transparent,
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.grey.shade300),
+                          border: Border.all(
+                            color: const Color(0xFFF1F3F5),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.02),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 2,
+                          vertical: 4,
                         ),
                         child: Row(
                           children: [
-                            const Text("\$", style: TextStyle(fontSize: 18)),
-                            const SizedBox(width: 8),
+                            const Text(
+                              "\$",
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF111827),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: TextField(
                                 controller: _amountController,
-                                keyboardType: TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
                                 decoration: InputDecoration(
                                   hintText: t('amount_hint', fallback: "0.00"),
                                   border: InputBorder.none,
                                   contentPadding: EdgeInsets.zero,
+                                  hintStyle: const TextStyle(
+                                    color: Colors.black26,
+                                  ),
                                 ),
-                                style: const TextStyle(fontSize: 18),
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF111827),
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
 
-                      // Processing fee
-                      Row(
-                        children: [
-                          Text(
-                            t('processing_fee', fallback: "Processing Fee:"),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
+                      /// Processing fee badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEFF6FF),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFDBEAFE)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.info_outline_rounded,
+                              size: 14,
+                              color: Color(0xFF1E40AF),
                             ),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            t(
-                              'processing_fee_percentage',
-                              fallback: "2.9% + \$0.30",
+                            const SizedBox(width: 6),
+                            Text(
+                              t('processing_fee', fallback: "Processing Fee:"),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                                color: Color(0xFF1E40AF),
+                              ),
                             ),
-                            style: const TextStyle(
-                              color: Colors.black54,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
+                            const SizedBox(width: 4),
+                            Text(
+                              t(
+                                'processing_fee_percentage',
+                                fallback: "2.9% + \$0.30",
+                              ),
+                              style: const TextStyle(
+                                color: Color(0xFF1E40AF),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
 
                       const SizedBox(height: 25),
@@ -659,8 +704,9 @@ class _AddFundState extends State<AddFund> {
                       Text(
                         t('payment_options', fallback: "Payment options"),
                         style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF111827),
                         ),
                       ),
 
@@ -670,11 +716,12 @@ class _AddFundState extends State<AddFund> {
                       ..._paymentMethods.map(
                         (method) => _buildPaymentMethodCard(method),
                       ),
-                      const SizedBox(height: 35),
+                      const SizedBox(height: 22),
 
                       // Pay Now button
                       SizedBox(
                         width: double.infinity,
+                        height: 50,
                         child: ElevatedButton(
                           onPressed:
                               (selectedMethod == null ||
@@ -683,12 +730,15 @@ class _AddFundState extends State<AddFund> {
                               ? null
                               : _handleAddFunds,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Color(0xFF64BE43),
+                            backgroundColor: AppColors.primary,
                             disabledBackgroundColor: Colors.grey.shade400,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
+                              borderRadius: BorderRadius.circular(12),
                             ),
+                            elevation: 0,
+                            shadowColor: const Color(
+                              0xFF10B981,
+                            ).withValues(alpha: 0.2),
                           ),
                           child: _isLoading
                               ? const SizedBox(
@@ -708,8 +758,8 @@ class _AddFundState extends State<AddFund> {
                                   ),
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                         ),
@@ -736,23 +786,30 @@ class _AddFundState extends State<AddFund> {
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFF0F8FF) : Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppColors.primary : Colors.grey.shade300,
-            width: 1,
+            color: isSelected ? Colors.blue : const Color(0xFFF1F3F5),
+            width: isSelected ? 1.5 : 1.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
                 color: method['color'],
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Center(
                 child: Text(
@@ -765,10 +822,25 @@ class _AddFundState extends State<AddFund> {
               ),
             ),
             const SizedBox(width: 15),
-            Text(
-              method['name'],
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            Expanded(
+              child: Text(
+                method['name'],
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF111827),
+                ),
+              ),
             ),
+            if (isSelected)
+              Container(
+                padding: const EdgeInsets.all(2),
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 14),
+              ),
           ],
         ),
       ),
@@ -840,7 +912,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
   void _checkUrl(String url) {
     if (_isPopped) return;
     final lowerUrl = url.toLowerCase();
-    
+
     // Check if the URL indicates payment success
     if (lowerUrl.contains('success') ||
         lowerUrl.contains('thank-you') ||
@@ -869,16 +941,16 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
         int count = 0;
         Navigator.of(context).popUntil((_) => count++ >= 2);
       }
-    } 
+    }
     // Check if the URL indicates payment cancellation or failure
     else if (lowerUrl.contains('cancel') ||
-             lowerUrl.contains('error') ||
-             lowerUrl.contains('failed')) {
+        lowerUrl.contains('error') ||
+        lowerUrl.contains('failed')) {
       _isPopped = true;
       if (mounted) {
         // Pop the WebView screen
         Navigator.of(context).pop();
-        
+
         // Show error snackbar
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

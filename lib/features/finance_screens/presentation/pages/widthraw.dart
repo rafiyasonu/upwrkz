@@ -92,81 +92,158 @@ class _WithdrawState extends State<Withdraw> {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
+        return Dialog(
+          backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
-          title: Text(
-            t('delete_withdraw_method', fallback: "Delete Withdraw Method"),
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-          ),
-          content: Text(
-            t(
-              'confirm_delete_withdraw_method',
-              fallback: "Are you sure you want to delete this withdraw method?",
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(t('cancel', fallback: "Cancel")),
-            ),
-            TextButton(
-              onPressed: () async {
-                Navigator.pop(context);
-
-                // Find the item to remove
-                final removedItem = withdrawAccounts.firstWhere(
-                  (e) => e.accountId == accountId,
-                );
-
-                // Optimistic update
-                setState(() {
-                  withdrawAccounts.removeWhere((e) => e.accountId == accountId);
-                });
-
-                // Call API
-                final success = await _withdrawService.removeWithdrawAccount(
-                  accountId: accountId,
-                );
-
-                // Rollback if failed
-                if (!success) {
-                  setState(() {
-                    withdrawAccounts.add(removedItem);
-                  });
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        t(
-                          'failed_to_delete_account',
-                          fallback: "Failed to delete account",
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF2F2),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: const Color(0xFFFEE2E2),
+                      width: 2,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.warning_amber_rounded,
+                    color: Color(0xFFEF4444),
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  t(
+                    'delete_withdraw_method',
+                    fallback: "Delete Withdraw Method",
+                  ),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF111827),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  t(
+                    'confirm_delete_withdraw_method',
+                    fallback:
+                        "Are you sure you want to delete this withdraw method?",
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF6B7280),
+                    height: 1.3,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF4B5563),
+                          side: const BorderSide(color: Color(0xFFE5E7EB)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                        ),
+                        child: Text(
+                          t('cancel', fallback: "Cancel"),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
-                      backgroundColor: Colors.red,
                     ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        t(
-                          'account_removed_successfully',
-                          fallback: "Account removed successfully",
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          Navigator.pop(context);
+
+                          // Find the item to remove
+                          final removedItem = withdrawAccounts.firstWhere(
+                            (e) => e.accountId == accountId,
+                          );
+
+                          // Optimistic update
+                          setState(() {
+                            withdrawAccounts.removeWhere(
+                              (e) => e.accountId == accountId,
+                            );
+                          });
+
+                          // Call API
+                          final success = await _withdrawService
+                              .removeWithdrawAccount(accountId: accountId);
+
+                          // Rollback if failed
+                          if (!success) {
+                            setState(() {
+                              withdrawAccounts.add(removedItem);
+                            });
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  t(
+                                    'failed_to_delete_account',
+                                    fallback: "Failed to delete account",
+                                  ),
+                                ),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  t(
+                                    'account_removed_successfully',
+                                    fallback: "Account removed successfully",
+                                  ),
+                                ),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFEF4444),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                        ),
+                        child: Text(
+                          t('delete', fallback: "Delete"),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
-                      backgroundColor: Colors.green,
                     ),
-                  );
-                }
-              },
-              child: Text(
-                t('delete', fallback: "Delete"),
-                style: const TextStyle(color: Colors.red),
-              ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
@@ -188,12 +265,12 @@ class _WithdrawState extends State<Withdraw> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFFF6F4F1),
+      backgroundColor: const Color.fromARGB(255, 253, 252, 250),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 10),
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 45, 15, 20),
             child: Row(
               children: [
                 GestureDetector(
@@ -202,16 +279,17 @@ class _WithdrawState extends State<Withdraw> {
                   },
                   child: const Icon(
                     Icons.arrow_back,
-                    size: 24,
+                    size: 20,
                     color: Colors.black,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 15),
                 Text(
                   t('withdraw_amount', fallback: "Withdraw Amount"),
                   style: const TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF111827),
                   ),
                 ),
               ],
@@ -221,53 +299,79 @@ class _WithdrawState extends State<Withdraw> {
             child: SingleChildScrollView(
               scrollDirection: Axis.vertical,
               child: Padding(
-                padding: const EdgeInsets.all(15),
+                padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 5),
-                    _sectionTitle(
-                      t('add', fallback: "Add "),
-                      t('amount', fallback: "Amount"),
+                    Text(
+                      t('add_amount', fallback: "Add Amount"),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF111827),
+                      ),
                     ),
                     const SizedBox(height: 10),
                     PillTextField(
                       controller: _amountCtrl,
                       hintText: t('amount', fallback: "Amount"),
                     ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Text(
-                          t('processing_fee', fallback: "Processing Fee:"),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                    const SizedBox(height: 12),
+
+                    /// Processing fee badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFDBEAFE)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            size: 14,
+                            color: Color(0xFF1E40AF),
                           ),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          t(
-                            'processing_fee_percentage',
-                            fallback: "2.9% + \$0.30",
+                          const SizedBox(width: 6),
+                          Text(
+                            t('processing_fee', fallback: "Processing Fee:"),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              color: Color(0xFF1E40AF),
+                            ),
                           ),
-                          style: const TextStyle(
-                            color: Colors.black54,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
+                          const SizedBox(width: 4),
+                          Text(
+                            t(
+                              'processing_fee_percentage',
+                              fallback: "2.9% + \$0.30",
+                            ),
+                            style: const TextStyle(
+                              color: Color(0xFF1E40AF),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 25),
                     Text(
                       t('payment_options', fallback: "Payment options"),
                       style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF111827),
                       ),
                     ),
-                    const SizedBox(height: 15),
+                    const SizedBox(height: 10),
                     if (isCheckingAuth)
                       const Center(
                         child: CircularProgressIndicator(
@@ -277,33 +381,49 @@ class _WithdrawState extends State<Withdraw> {
                     else if (!isCheckingAuth &&
                         !isLoading &&
                         withdrawAccounts.isEmpty)
-                      Column(
-                        children: [
-                          const Icon(
-                            Icons.payment,
-                            size: 64,
-                            color: Colors.grey,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            t(
-                              'no_payment_methods_found',
-                              fallback: "No payment methods found",
+                      Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const SizedBox(height: 30),
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF3F4F6),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.payment_rounded,
+                                size: 48,
+                                color: Colors.black26,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            t(
-                              'tap_add_more_to_add_payment_method',
-                              fallback:
-                                  "Tap 'Add More' to add a payment method",
+                            const SizedBox(height: 15),
+                            Text(
+                              t(
+                                'no_payment_methods_found',
+                                fallback: "No payment methods found",
+                              ),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black54,
+                              ),
                             ),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey,
+                            const SizedBox(height: 5),
+                            Text(
+                              t(
+                                'tap_add_more_to_add_payment_method',
+                                fallback:
+                                    "Tap 'Add More' to add a payment method",
+                              ),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.black38,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       )
                     else if (isLoading)
                       const Center(
@@ -333,7 +453,7 @@ class _WithdrawState extends State<Withdraw> {
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(15, 0, 15, 10),
+              padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
               child: Row(
                 children: [
                   Expanded(
@@ -341,10 +461,13 @@ class _WithdrawState extends State<Withdraw> {
                       borderRadius: BorderRadius.circular(12),
                       onTap: _showAddPaymentMethodPopup,
                       child: Container(
-                        height: 52,
+                        height: 48,
                         decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.primary),
-                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.primary,
+                            width: 1.5,
+                          ),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         alignment: Alignment.center,
                         child: Row(
@@ -361,7 +484,7 @@ class _WithdrawState extends State<Withdraw> {
                               style: const TextStyle(
                                 color: AppColors.primary,
                                 fontSize: 15,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
@@ -445,15 +568,17 @@ class _WithdrawState extends State<Withdraw> {
                               }
                             },
                       child: Container(
-                        height: 52,
+                        height: 48,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF64BE43),
-                          borderRadius: BorderRadius.circular(12),
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(10),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF64BE43).withOpacity(0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
+                              color: const Color(
+                                0xFF10B981,
+                              ).withValues(alpha: 0.2),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
                             ),
                           ],
                         ),
@@ -481,7 +606,7 @@ class _WithdrawState extends State<Withdraw> {
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 15,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ],
@@ -515,57 +640,64 @@ class _WithdrawState extends State<Withdraw> {
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: isSelected ? AppColors.primary : Colors.transparent,
-            width: 2,
+            color: isSelected ? AppColors.primary : const Color(0xFFF1F3F5),
+            width: isSelected ? 2 : 1.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
           children: [
-            Image.asset(img, width: 30, height: 30),
-            const SizedBox(width: 10),
+            Image.asset(img, width: 32, height: 32),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 title,
                 style: const TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF111827),
                 ),
               ),
             ),
+            if (isSelected)
+              Container(
+                margin: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.all(2),
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 14),
+              ),
             GestureDetector(
               onTap: () => _showDeleteDialog(value),
-              child: const Icon(Icons.delete_outline, color: Colors.red),
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: Color(0xFFEF4444),
+                  size: 20,
+                ),
+              ),
             ),
           ],
         ),
       ),
     );
   }
-}
-
-Widget _sectionTitle(String normal, String bold) {
-  return RichText(
-    text: TextSpan(
-      text: normal,
-      style: const TextStyle(
-        fontSize: 14,
-        color: Colors.black87,
-        fontWeight: FontWeight.w600,
-      ),
-      children: [
-        TextSpan(
-          text: bold,
-          style: const TextStyle(
-            color: Colors.black87,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    ),
-  );
 }

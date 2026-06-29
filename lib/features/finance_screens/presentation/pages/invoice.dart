@@ -208,12 +208,12 @@ class _InvoiceState extends State<Invoice> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFFF6F4F1),
+      backgroundColor: const Color.fromARGB(255, 253, 252, 250),
       drawer: const Sidebar(),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsetsGeometry.fromSTEB(15, 38, 15, 30),
+            padding: const EdgeInsetsGeometry.fromSTEB(15, 40, 15, 30),
             child: Row(
               children: [
                 GestureDetector(
@@ -226,7 +226,7 @@ class _InvoiceState extends State<Invoice> {
                     color: Colors.black,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 15),
                 Text(
                   t('invoice_list', fallback: "Invoice List"),
                   style: const TextStyle(

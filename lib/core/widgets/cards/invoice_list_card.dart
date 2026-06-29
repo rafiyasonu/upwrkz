@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../constants/colors.dart';
-import 'rounded_card.dart';
-import 'status_chip.dart';
 
 class InvoiceListCard extends StatelessWidget {
   final String title;
@@ -23,114 +21,143 @@ class InvoiceListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RoundedCard(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          /// Top Row: Date & Status Badge
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_today_rounded,
+                    size: 13,
+                    color: Colors.black26,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    date,
+                    style: const TextStyle(
+                      color: Colors.black38,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: statusBg,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.2)),
+                ),
+                child: Text(
+                  status,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                const Icon(Icons.keyboard_arrow_right, color: AppColors.primary),
-                /// Triple dot when PENDING
-                // status.toLowerCase() == "pending"
-                //     ? GestureDetector(
-                //   onTapDown: (TapDownDetails details) {
-                //     _showInvoiceMenu(context, details.globalPosition);
-                //   },
-                //   child: const Icon(Icons.more_vert, color: AppColors.primary),
-                // )
-                //     : const Icon(Icons.keyboard_arrow_right, color: AppColors.primary),
-              ],
-            ),
-
-            const SizedBox(height: 4),
-
-            Text(
-              "Budget: $budget, Date: $date",
-              style: const TextStyle(
-                fontSize: 13,
-                color: Colors.black54,
               ),
-            ),
+            ],
+          ),
+          const SizedBox(height: 10),
 
-            const SizedBox(height: 10),
-
-            StatusChip(
-              label: status,
-              bgColor: statusBg,
-              textColor: statusColor,
+          /// Title
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+              color: Color(0xFF111827),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 10),
+
+          const Divider(height: 1, color: Color(0xFFF3F4F6)),
+          const SizedBox(height: 12),
+
+          /// Bottom Row: Budget & View Details Link
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              /// Invoice Budget
+              if (budget.isNotEmpty && budget != "null")
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5F3FF),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFE9D5FF)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.payments_outlined,
+                        size: 13,
+                        color: Color(0xFF6D28D9),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        budget,
+                        style: const TextStyle(
+                          color: Color(0xFF6D28D9),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                const SizedBox(),
+
+              /// View Details
+              const Row(
+                children: [
+                  Text(
+                    "View Invoice",
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(width: 4),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 10,
+                    color: AppColors.primary,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
-  }
-
-  /// ----------------- POPUP MENU -----------------
-  void _showInvoiceMenu(BuildContext context, Offset position) async {
-    final selected = await showMenu(
-      context: context,
-      position: RelativeRect.fromLTRB(
-        position.dx,
-        position.dy,
-        position.dx,
-        position.dy,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(2),
-      ),
-      color: Colors.white,
-      items: [
-        PopupMenuItem(
-          value: "view",
-          child: Text(
-            "View Invoice",
-            style: TextStyle(
-              color: Colors.blue,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        PopupMenuItem(
-          value: "accept",
-          child: Text(
-            "Accept Invoice",
-            style: TextStyle(
-              color: Colors.green,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        PopupMenuItem(
-          value: "reject",
-          child: Text(
-            "Reject Invoice",
-            style: TextStyle(
-              color: Colors.red,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-
-    if (selected == null) return;
-
-    if (selected == "view") {
-      print("View Invoice");
-    } else if (selected == "accept") {
-      print("Accept Invoice");
-    } else if (selected == "reject") {
-      print("Reject Invoice");
-    }
   }
 }
+
