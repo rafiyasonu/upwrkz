@@ -208,102 +208,57 @@ class _PublicProfileState extends State<PublicProfile>
     final media = MediaQuery.of(context).size;
 
     if (isLoading) {
-      return Scaffold(
-        backgroundColor: const Color(0xFFF6F4F1),
-        body: const Center(
+      return const Scaffold(
+        backgroundColor: Color(0xFFF9FAFB),
+        body: Center(
           child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F4F1),
+      backgroundColor: const Color.fromARGB(255, 253, 252, 250),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Column(
             children: [
-              // Header with Back Button (matching EditProfile style)
+              // Header with Back Button
               Padding(
-                padding: const EdgeInsets.only(bottom: 20),
+                padding: const EdgeInsets.only(bottom: 16),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        /// Back
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.pop(context);
-                          },
-                          child: const Icon(
-                            Icons.arrow_back,
-                            size: 24,
-                            color: Colors.black,
-                          ),
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.02),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
-
-                        const SizedBox(width: 12),
-
-                        /// Title
-                        Text(
-                          t('profile', fallback: "Profile"),
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        child: const Icon(
+                          Icons.arrow_back_rounded,
+                          size: 20,
+                          color: Color(0xFF1F2937),
                         ),
-                        //
-                        // const Spacer(),
-                        //
-                        // /// Notification icon
-                        // GestureDetector(
-                        //   onTap: () {
-                        //     Navigator.push(
-                        //       context,
-                        //       MaterialPageRoute(
-                        //         builder: (context) => const NotificationScreen(),
-                        //       ),
-                        //     );
-                        //   },
-                        //   child: Stack(
-                        //     clipBehavior: Clip.none,
-                        //     children: [
-                        //       Container(
-                        //         height: 40,
-                        //         width: 40,
-                        //         decoration: const BoxDecoration(
-                        //           shape: BoxShape.circle,
-                        //           color: Color(0xFF1F5F1A), // dark green background
-                        //         ),
-                        //         child: const Icon(
-                        //           Icons.notifications_none,
-                        //           color: Colors.white,
-                        //           size: 22,
-                        //         ),
-                        //       ),
-                        //
-                        //       /// Notification Dot
-                        //       Positioned(
-                        //         top: -2,
-                        //         right: -2,
-                        //         child: Container(
-                        //           height: 14,
-                        //           width: 14,
-                        //           decoration: BoxDecoration(
-                        //             color: const Color(0xFF7ED321), // light green
-                        //             shape: BoxShape.circle,
-                        //             border: Border.all(
-                        //               color: Colors.white,
-                        //               width: 2,
-                        //             ),
-                        //           ),
-                        //         ),
-                        //       ),
-                        //     ],
-                        //   ),
-                        // )
-                      ],
+                      ),
+                    ),
+                    const SizedBox(width: 15),
+                    Text(
+                      t('profile', fallback: "Profile"),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF111827),
+                      ),
                     ),
                   ],
                 ),
@@ -311,18 +266,31 @@ class _PublicProfileState extends State<PublicProfile>
 
               Expanded(
                 child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Profile Card (matching EditProfile design)
+                      // Profile Card
                       Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(13),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: const Color(0xFFF1F3F5),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.02),
+                              blurRadius: 12,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(12),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildAvatar(),
                               const SizedBox(width: 15),
@@ -332,37 +300,37 @@ class _PublicProfileState extends State<PublicProfile>
                         ),
                       ),
 
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
 
-                      // Earnings Summary Card (matching EditProfile design)
+                      // Earnings Summary Card
                       _earningsSummaryCard(),
 
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
 
-                      // Bio Card (matching EditProfile design)
+                      // Bio Card
                       _memberOverviewCard(),
 
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 16),
 
-                      // Tab selector (matching EditProfile design)
+                      // Tab selector
                       _segmentedTabs(),
 
                       // Tab Content
                       AnimatedSize(
-                        duration: const Duration(milliseconds: 300),
+                        duration: const Duration(milliseconds: 250),
                         curve: Curves.easeInOut,
                         child: Padding(
-                          padding: const EdgeInsets.only(top: 10),
+                          padding: const EdgeInsets.only(top: 12),
                           child: _getSelectedTab(),
                         ),
                       ),
 
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 10),
 
-                      // Reviews Section (matching EditProfile design)
+                      // Reviews Section
                       if (!isReviewsLoading && reviews.isNotEmpty) ...[
                         Padding(
-                          padding: const EdgeInsets.only(left: 5, right: 5),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: _sectionTitle(
                             t('reviews_ratings', fallback: "Reviews & Ratings"),
                             onTap: reviews.length > 2
@@ -377,10 +345,10 @@ class _PublicProfileState extends State<PublicProfile>
                                 : null,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         _infoCard(
                           child: Padding(
-                            padding: const EdgeInsets.all(15),
+                            padding: const EdgeInsets.all(12),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -391,16 +359,18 @@ class _PublicProfileState extends State<PublicProfile>
                                     vertical: 12,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.transparent,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: Colors.black12),
+                                    color: const Color(0xFFFFFDF9),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: const Color(0xFFFDE68A),
+                                    ),
                                   ),
                                   child: Row(
                                     children: [
                                       const Icon(
-                                        Icons.star,
-                                        color: Colors.orange,
-                                        size: 32,
+                                        Icons.star_rounded,
+                                        color: Colors.amber,
+                                        size: 28,
                                       ),
                                       const SizedBox(width: 10),
                                       Column(
@@ -412,35 +382,69 @@ class _PublicProfileState extends State<PublicProfile>
                                               Text(
                                                 avgRating,
                                                 style: const TextStyle(
-                                                  fontSize: 22,
-                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 20,
+                                                  fontWeight: FontWeight.w900,
+                                                  color: Color(0xFF111827),
                                                 ),
                                               ),
                                               const SizedBox(width: 6),
                                               Text(
-                                                t(
-                                                  'very_satisfied',
-                                                  fallback: "Very Satisfied",
-                                                ),
+                                                () {
+                                                  final ratingVal =
+                                                      double.tryParse(
+                                                        avgRating,
+                                                      ) ??
+                                                      0.0;
+                                                  if (ratingVal >= 4.5) {
+                                                    return t(
+                                                      'very_satisfied',
+                                                      fallback:
+                                                          "Very Satisfied",
+                                                    );
+                                                  } else if (ratingVal >= 4.0) {
+                                                    return t(
+                                                      'satisfied',
+                                                      fallback: "Satisfied",
+                                                    );
+                                                  } else if (ratingVal >= 3.0) {
+                                                    return t(
+                                                      'average',
+                                                      fallback: "Average",
+                                                    );
+                                                  } else if (ratingVal >= 2.0) {
+                                                    return t(
+                                                      'dissatisfied',
+                                                      fallback: "Dissatisfied",
+                                                    );
+                                                  } else {
+                                                    return t(
+                                                      'very_dissatisfied',
+                                                      fallback:
+                                                          "Very Dissatisfied",
+                                                    );
+                                                  }
+                                                }(),
                                                 style: const TextStyle(
-                                                  fontSize: 13,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
                                                   color: Colors.black54,
                                                 ),
                                               ),
                                               const SizedBox(width: 4),
                                               const Icon(
-                                                Icons.verified,
-                                                color: Colors.orange,
+                                                Icons.verified_rounded,
+                                                color: Colors.amber,
                                                 size: 16,
                                               ),
                                             ],
                                           ),
+                                          const SizedBox(height: 2),
                                           Text(
                                             "${t('based_on', fallback: "Based on")} $noOfReviews ${t('reviews', fallback: "reviews")}",
                                             style: const TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.black54,
-                                              fontWeight: FontWeight.w900,
+                                              fontSize: 11,
+                                              color: Colors.black38,
+                                              fontWeight: FontWeight.bold,
                                             ),
                                           ),
                                         ],
@@ -470,43 +474,22 @@ class _PublicProfileState extends State<PublicProfile>
                                     avatar: reviews[i]["logo"],
                                   ),
                                   if (i != reviews.take(2).length - 1)
-                                    const Divider(color: Color(0xFFEDEDED)),
+                                    const Divider(
+                                      color: Color(0xFFF1F3F5),
+                                      height: 20,
+                                    ),
                                 ],
-
-                                // if (reviews.length > 2)
-                                //   Align(
-                                //     alignment: Alignment.centerRight,
-                                //     child: TextButton(
-                                //       onPressed: () {
-                                //         Navigator.push(
-                                //           context,
-                                //           MaterialPageRoute(
-                                //             builder: (_) => Reviews(
-                                //               memberId: widget.memberId,
-                                //             ),
-                                //           ),
-                                //         );
-                                //       },
-                                //       child: const Text(
-                                //         'See all reviews →',
-                                //         style: TextStyle(
-                                //           color: AppColors.primary,
-                                //           fontWeight: FontWeight.w600,
-                                //         ),
-                                //       ),
-                                //     ),
-                                //   ),
                               ],
                             ),
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 15),
                       ],
 
-                      // Portfolio Section (matching EditProfile design)
+                      // Portfolio Section
                       if (portfolios.isNotEmpty) ...[
                         Padding(
-                          padding: const EdgeInsets.only(left: 5, right: 5),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: _sectionTitle(
                             t('portfolio', fallback: "Portfolio"),
                             onTap: portfolios.length > 1 ? () {} : null,
@@ -534,25 +517,25 @@ class _PublicProfileState extends State<PublicProfile>
       children: [
         Center(
           child: Container(
-            width: 70,
-            height: 70,
-            decoration: const BoxDecoration(
+            width: 55,
+            height: 55,
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white,
+              color: const Color(0xFFE5E7EB),
             ),
             child: ClipOval(child: _profileImageWidget()),
           ),
         ),
-        // Online indicator (matching EditProfile's notification dot style)
+        // Online indicator
         if (memberInfo?["is_available"]?.toString() == "1")
           Positioned(
-            right: -2,
+            right: 0,
             bottom: 0,
             child: Container(
-              height: 14,
-              width: 14,
+              height: 12,
+              width: 12,
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: const Color(0xFF10B981),
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 2),
               ),
@@ -582,10 +565,10 @@ class _PublicProfileState extends State<PublicProfile>
         profileImageUrl!,
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) =>
-            const Icon(Icons.person, size: 50, color: Colors.grey),
+            const Icon(Icons.person, size: 38, color: Colors.black26),
       );
     }
-    return const Icon(Icons.person, size: 50, color: Colors.grey);
+    return const Icon(Icons.person, size: 38, color: Colors.black26);
   }
 
   Widget _buildBasicInfo() {
@@ -594,28 +577,32 @@ class _PublicProfileState extends State<PublicProfile>
       children: [
         Text(
           memberInfo?["member_name"] ?? "",
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w900,
+            color: Color(0xFF111827),
+          ),
         ),
         const SizedBox(height: 1),
         // Badges row
-        if (badges.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Row(
-              children: [
-                for (final badge in badges)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 4),
-                    child: Image.network(
-                      badge["url"],
-                      width: 16,
-                      height: 16,
-                      errorBuilder: (_, __, ___) => const SizedBox(),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        // if (badges.isNotEmpty)
+        //   Padding(
+        //     padding: const EdgeInsets.only(bottom: 6),
+        //     child: Row(
+        //       children: [
+        //         for (final badge in badges)
+        //           Padding(
+        //             padding: const EdgeInsets.only(right: 5),
+        //             child: Image.network(
+        //               badge["url"],
+        //               width: 16,
+        //               height: 16,
+        //               errorBuilder: (_, __, ___) => const SizedBox(),
+        //             ),
+        //           ),
+        //       ],
+        //     ),
+        //   ),
         Text(
           memberInfo?["member_heading"] ?? "",
           style: const TextStyle(
@@ -624,59 +611,64 @@ class _PublicProfileState extends State<PublicProfile>
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Row(
           children: [
             // Rating Chip
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFF6F4F1),
+                color: const Color(0xFFFFFBEB),
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFFDE68A)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.star, color: Colors.amber, size: 16),
+                  const Icon(Icons.star_rounded, color: Colors.amber, size: 15),
                   const SizedBox(width: 4),
                   Text(
-                    "$avgRating ($noOfReviews ${t('reviews', fallback: "reviews")})",
+                    "$avgRating ($noOfReviews)",
                     style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.black54,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFD97706),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             // Country Chip
             if (displayCountryCode != null && displayCountryCode!.isNotEmpty)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF6F4F1),
+                  color: const Color(0xFFEFF6FF),
                   borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFDBEAFE)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (displayCountryCode!.length == 2)
-                      SizedBox(
-                        width: 18,
-                        height: 12,
-                        child: CountryFlag.fromCountryCode(
-                          displayCountryCode!.toUpperCase(),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: SizedBox(
+                          width: 16,
+                          height: 11,
+                          child: CountryFlag.fromCountryCode(
+                            displayCountryCode!.toUpperCase(),
+                          ),
                         ),
                       ),
                     const SizedBox(width: 5),
                     Text(
                       displayCountryName ?? "",
                       style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black54,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E40AF),
                       ),
                     ),
                   ],
@@ -691,126 +683,225 @@ class _PublicProfileState extends State<PublicProfile>
   Widget _earningsSummaryCard() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Top Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                t('total_earnings', fallback: "Total Earnings"),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Total Earnings Banner
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFECFDF5), Color(0xFFD1FAE5)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFA7F3D0)),
               ),
-              Text(
-                "\$ $totalEarned",
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF64BE43),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 18),
-
-          // Middle Stats
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _circleStat(
-                Icons.access_time_outlined,
-                "\$ $hourlyRate",
-                t('hourly_rate', fallback: "Hourly Rate"),
-              ),
-              _circleStat(
-                Icons.verified_outlined,
-                "$successRate%",
-                t('success_rate', fallback: "Success Rate"),
-              ),
-              _circleStat(
-                Icons.hourglass_empty_outlined,
-                totalHours,
-                t('total_hours', fallback: "Total Hours"),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 18),
-
-          // Bottom Row - Jobs Completed
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFC107),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.trending_up,
-                  size: 12,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Row(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    totalJobs,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF64BE43),
-                      fontWeight: FontWeight.w900,
-                    ),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.payments_rounded,
+                        color: Color(0xFF059669),
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        t('total_earnings', fallback: "Total Earnings"),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF059669),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
                   Text(
-                    t('jobs_completed', fallback: "Jobs Completed"),
+                    "\$ $totalEarned",
                     style: const TextStyle(
-                      fontSize: 13,
-                      color: Colors.black87,
+                      fontSize: 18,
                       fontWeight: FontWeight.w900,
+                      color: Color(0xFF047857),
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
 
-          const SizedBox(height: 8),
+            const SizedBox(height: 14),
 
-          // Availability
-          RichText(
-            text: TextSpan(
-              style: const TextStyle(fontSize: 13, color: Colors.black87),
+            // 2x2 Grid of Stats
+            Row(
               children: [
-                TextSpan(
-                  text: "${t('availability', fallback: "Availability:")}  ",
-                  style: const TextStyle(
-                    color: Colors.black87,
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: _statGridItem(
+                    icon: Icons.monetization_on_rounded,
+                    value: "\$$hourlyRate",
+                    label: t('hourly_rate', fallback: "Hourly Rate"),
+                    color: const Color(0xFF7C3AED),
+                    bgColor: const Color(0xFFFAF5FF),
+                    borderColor: const Color(0xFFF3E8FF),
                   ),
                 ),
-                TextSpan(
-                  text: availabilityText,
-                  style: const TextStyle(
-                    color: Color(0xFF64BE43),
-                    fontWeight: FontWeight.w600,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _statGridItem(
+                    icon: Icons.verified_rounded,
+                    value: "$successRate%",
+                    label: t('success_rate', fallback: "Success Rate"),
+                    color: const Color(0xFF2563EB),
+                    bgColor: const Color(0xFFEFF6FF),
+                    borderColor: const Color(0xFFDBEAFE),
                   ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _statGridItem(
+                    icon: Icons.alarm_rounded,
+                    value: totalHours,
+                    label: t('total_hours', fallback: "Total Hours"),
+                    color: const Color(0xFFD97706),
+                    bgColor: const Color(0xFFFFFBEB),
+                    borderColor: const Color(0xFFFEF3C7),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _statGridItem(
+                    icon: Icons.assignment_turned_in_rounded,
+                    value: totalJobs,
+                    label: t('jobs_completed', fallback: "Jobs Completed"),
+                    color: const Color(0xFFE11D48),
+                    bgColor: const Color(0xFFFFF1F2),
+                    borderColor: const Color(0xFFFFE4E6),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 14),
+            const Divider(color: Color(0xFFF1F3F5), height: 1),
+            const SizedBox(height: 14),
+
+            // Availability Banner
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF9FAFB),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFE5E7EB)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_today_rounded,
+                    size: 16,
+                    color: Colors.black45,
+                  ),
+                  const SizedBox(width: 8),
+                  RichText(
+                    text: TextSpan(
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black87,
+                      ),
+                      children: [
+                        TextSpan(
+                          text:
+                              "${t('availability', fallback: "Availability:")}  ",
+                          style: const TextStyle(
+                            color: Colors.black54,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        TextSpan(
+                          text: availabilityText,
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _statGridItem({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color color,
+    required Color bgColor,
+    required Color borderColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor, width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: color,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black45,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -820,103 +911,78 @@ class _PublicProfileState extends State<PublicProfile>
     );
   }
 
-  Widget _circleStat(IconData icon, String value, String label) {
-    return Column(
-      children: [
-        Container(
-          height: 38,
-          width: 38,
-          decoration: const BoxDecoration(
-            color: Color(0xFF64BE43),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: Colors.white, size: 22),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 1),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: Colors.black87),
-        ),
-      ],
-    );
-  }
-
   Widget _infoCard({required Widget child}) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: child,
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
+      child: child,
     );
   }
 
   Widget _memberOverviewCard() {
     final overview = memberInfo?["member_overview"] ?? "";
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              t('about', fallback: "About"),
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-                color: Colors.black87,
-              ),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            t('aboutt', fallback: "About"),
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF111827),
             ),
-            const SizedBox(height: 6),
-            Text(
-              overview.isNotEmpty
-                  ? overview
-                  : t(
-                      'no_description_available',
-                      fallback: "No description available",
-                    ),
-              style: const TextStyle(
-                color: Colors.black87,
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
-                height: 1.3,
-              ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            overview.isNotEmpty
+                ? overview
+                : t(
+                    'no_description_available',
+                    fallback: "No description available",
+                  ),
+            style: const TextStyle(
+              color: Colors.black87,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              height: 1.45,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _segmentedTabs() {
     return Container(
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: const Color(0xFFF3F4F6),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Align(
         alignment: Alignment.centerLeft,
@@ -931,13 +997,21 @@ class _PublicProfileState extends State<PublicProfile>
             borderRadius: BorderRadius.circular(10),
           ),
           labelColor: Colors.white,
-          unselectedLabelColor: Colors.black87,
+          unselectedLabelColor: Colors.black54,
+          labelStyle: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+          ),
+          unselectedLabelStyle: const TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
           tabs: [
             Tab(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 5,
+                  horizontal: 16,
+                  vertical: 6,
                 ),
                 child: Text(t('education', fallback: 'Education')),
               ),
@@ -945,8 +1019,8 @@ class _PublicProfileState extends State<PublicProfile>
             Tab(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 5,
+                  horizontal: 16,
+                  vertical: 6,
                 ),
                 child: Text(t('skills', fallback: 'Skills')),
               ),
@@ -954,17 +1028,17 @@ class _PublicProfileState extends State<PublicProfile>
             Tab(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 5,
+                  horizontal: 16,
+                  vertical: 6,
                 ),
-                child: Text(t('experience', fallback: 'Experience')),
+                child: Text(t('experiencee', fallback: 'Experience')),
               ),
             ),
             Tab(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 5,
+                  horizontal: 16,
+                  vertical: 6,
                 ),
                 child: Text(t('language', fallback: 'Language')),
               ),
@@ -978,162 +1052,208 @@ class _PublicProfileState extends State<PublicProfile>
   Widget _educationTab() {
     if (educations.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
+        padding: const EdgeInsets.symmetric(vertical: 30),
         child: Center(
           child: Text(
             t('no_education_added', fallback: 'No education added yet'),
+            style: const TextStyle(
+              color: Colors.black38,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       );
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        children: [
-          for (final edu in educations)
-            Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Icon
-                  Container(
-                    height: 35,
-                    width: 35,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0xffEEF3FF),
+    return Column(
+      children: [
+        for (final edu in educations)
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.01),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Icon
+                    Container(
+                      height: 38,
+                      width: 38,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(0xFFEFF6FF),
+                      ),
+                      child: const Icon(
+                        Icons.school_rounded,
+                        color: Color(0xFF2563EB),
+                        size: 20,
+                      ),
                     ),
-                    child: const Icon(Icons.school, color: Colors.blue),
-                  ),
-                  const SizedBox(width: 12),
-                  // Text Data
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          edu["education_school"] ?? "",
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          edu["education_degree"] ?? "",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black54,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.calendar_today_outlined,
-                              size: 13,
-                              color: Colors.black87,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              "${edu["education_from_year"]} - ${(edu["education_end_year"] == null || edu["education_end_year"].toString().isEmpty) ? t('present', fallback: "Present") : edu["education_end_year"]}",
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (edu["education_area_of_study"] != null)
+                    const SizedBox(width: 14),
+                    // Text Data
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                "${t('area_of_study', fallback: "Area of study:")} ",
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.black54,
-                                  fontWeight: FontWeight.w600,
+                              Expanded(
+                                child: Text(
+                                  edu["education_school"] ?? "",
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w900,
+                                    color: Color(0xFF111827),
+                                  ),
                                 ),
                               ),
-                              Text(
-                                "${edu["education_area_of_study"]}",
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.black54,
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF3F4F6),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color(0xFFE5E7EB),
+                                  ),
+                                ),
+                                child: Text(
+                                  "${edu["education_from_year"]} - ${(edu["education_end_year"] == null || edu["education_end_year"].toString().isEmpty) ? t('present', fallback: "Present") : edu["education_end_year"]}",
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.black54,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                        if (edu["education_description"] != null &&
-                            edu["education_description"].toString().isNotEmpty)
-                          Text(
-                            "${edu["education_description"]}",
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: Colors.black54,
-                            ),
+                          const SizedBox(height: 2),
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                edu["education_degree"] ?? "",
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF2563EB),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              if (edu["education_area_of_study"] != null &&
+                                  edu["education_area_of_study"]
+                                      .toString()
+                                      .isNotEmpty) ...[
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                  child: Container(
+                                    width: 4,
+                                    height: 4,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF2563EB),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  edu["education_area_of_study"],
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF2563EB),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                      ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (edu["education_description"] != null &&
+                    edu["education_description"].toString().isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    "${edu["education_description"]}",
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Colors.black54,
+                      height: 1.35,
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 
   Widget _skillsTab() {
     if (skills.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
+        padding: const EdgeInsets.symmetric(vertical: 30),
         child: Center(
-          child: Text(t('no_skills_added', fallback: 'No skills added yet')),
+          child: Text(
+            t('no_skills_added', fallback: 'No skills added yet'),
+            style: const TextStyle(
+              color: Colors.black38,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
       );
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
         children: [
-          const SizedBox(height: 4),
           for (final skill in skills)
             Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFDBEAFE)),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      skill["skill_name"] ?? "",
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ],
+              child: Text(
+                skill["skill_name"] ?? "",
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E40AF),
+                ),
               ),
             ),
         ],
@@ -1144,178 +1264,233 @@ class _PublicProfileState extends State<PublicProfile>
   Widget _experienceTab() {
     if (experiences.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
+        padding: const EdgeInsets.symmetric(vertical: 30),
         child: Center(
           child: Text(
             t('no_experience_added', fallback: 'No experience added yet'),
+            style: const TextStyle(
+              color: Colors.black38,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       );
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        children: [
-          for (final exp in experiences)
-            Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Company Icon
-                  Container(
-                    height: 35,
-                    width: 35,
-                    decoration: const BoxDecoration(
-                      color: Colors.blue,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.work,
-                      color: Colors.white,
-                      size: 20,
-                    ),
+    return Column(
+      children: [
+        for (final exp in experiences)
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.01),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Company Icon
+                Container(
+                  height: 38,
+                  width: 38,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFECFDF5),
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(width: 12),
-                  // Text Content
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          exp["employment_title"] ?? "",
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                  child: const Icon(
+                    Icons.work_rounded,
+                    color: Color(0xFF059669),
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                // Text Content
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              exp["employment_title"] ?? "",
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF111827),
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 1),
-                        Text(
-                          exp["employment_company"] ?? "",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black54,
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF3F4F6),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFFE5E7EB),
+                              ),
+                            ),
+                            child: Text(
+                              () {
+                                final isWorkingOn =
+                                    exp["employment_is_working_on"]
+                                        .toString() ==
+                                    "1";
+                                if (isWorkingOn) {
+                                  return t('present', fallback: "Present");
+                                }
+                                final fromVal =
+                                    exp["employment_from"]?.toString() ?? "";
+                                final toVal =
+                                    exp["employment_to"]?.toString() ?? "";
+                                final fromYear =
+                                    RegExp(
+                                      r'\b\d{4}\b',
+                                    ).firstMatch(fromVal)?.group(0) ??
+                                    fromVal;
+                                final toYear =
+                                    RegExp(
+                                      r'\b\d{4}\b',
+                                    ).firstMatch(toVal)?.group(0) ??
+                                    toVal;
+                                return "$fromYear - $toYear";
+                              }(),
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: Colors.black54,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 0),
+                      Text(
+                        exp["employment_company"] ?? "",
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF059669),
+                          fontWeight: FontWeight.bold,
                         ),
+                      ),
+                      if (exp["country_name"] != null &&
+                          exp["country_name"].toString().isNotEmpty) ...[
                         const SizedBox(height: 4),
-                        Text(
-                          (exp["employment_is_working_on"].toString() == "1")
-                              ? t('present', fallback: "Present")
-                              : "${exp["employment_from"]} - ${exp["employment_to"]}",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black54,
-                          ),
-                        ),
-                        const SizedBox(height: 0),
-                        if (exp["country_name"] != null)
-                          Row(
-                            children: [
-                              if (exp["country_code_short"] != null &&
-                                  exp["country_code_short"].toString().length ==
-                                      2)
-                                SizedBox(
-                                  width: 18,
-                                  height: 12,
+                        Row(
+                          children: [
+                            if (exp["country_code_short"] != null &&
+                                exp["country_code_short"].toString().length ==
+                                    2)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(1),
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 11,
                                   child: CountryFlag.fromCountryCode(
                                     exp["country_code_short"]
                                         .toString()
                                         .toUpperCase(),
                                   ),
                                 ),
-                              const SizedBox(width: 5),
-                              Text(
-                                exp["country_name"] ?? "",
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.black54,
-                                ),
                               ),
-                            ],
-                          ),
+                            const SizedBox(width: 6),
+                            Text(
+                              exp["country_name"] ?? "",
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Colors.black45,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 
   Widget _languageTab() {
     if (languages.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
+        padding: const EdgeInsets.symmetric(vertical: 30),
         child: Center(
           child: Text(
             t('no_languages_added', fallback: 'No languages added yet'),
+            style: const TextStyle(
+              color: Colors.black38,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       );
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        children: [
-          for (final lang in languages)
-            Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
+    return Column(
+      children: [
+        for (final lang in languages)
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFF1F3F5), width: 1.5),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _resolveLanguageName(lang),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF111827),
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: _resolveLanguageName(lang),
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.black,
-                            ),
-                          ),
-                          const TextSpan(
-                            text: "  -  ",
-                            style: TextStyle(fontSize: 15, color: Colors.grey),
-                          ),
-                          TextSpan(
-                            text: lang["language_preference_name"] ?? "",
-                            style: const TextStyle(
-                              fontSize: 15,
-                              color: Colors.grey,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3F4F6),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                  ),
+                  child: Text(
+                    lang["language_preference_name"] ?? "",
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Colors.black54,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 
@@ -1326,7 +1501,13 @@ class _PublicProfileState extends State<PublicProfile>
     String text, {
     String? avatar,
   }) {
-    final dateStr = DateFormat('d MMM yyyy, hh:mm a').format(datetime);
+    final dateStr = DateFormat('d MMM yyyy').format(datetime);
+    final initials = name
+        .split(' ')
+        .map((e) => e.isNotEmpty ? e[0] : '')
+        .take(2)
+        .join()
+        .toUpperCase();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1339,14 +1520,22 @@ class _PublicProfileState extends State<PublicProfile>
               // Avatar
               CircleAvatar(
                 radius: 18,
+                backgroundColor: const Color(0xFFEFF6FF),
                 backgroundImage: avatar != null && avatar.isNotEmpty
                     ? NetworkImage(avatar)
                     : null,
                 child: avatar == null || avatar.isEmpty
-                    ? const Icon(Icons.person, size: 18)
+                    ? Text(
+                        initials,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E40AF),
+                        ),
+                      )
                     : null,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               // Review Content
               Expanded(
                 child: Column(
@@ -1358,28 +1547,32 @@ class _PublicProfileState extends State<PublicProfile>
                         Text(
                           name,
                           style: const TextStyle(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w900,
                             fontSize: 13,
+                            color: Color(0xFF111827),
                           ),
                         ),
                         Text(
                           dateStr,
                           style: const TextStyle(
                             fontSize: 10,
-                            color: Colors.black45,
+                            color: Colors.black38,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 0),
+                    const SizedBox(height: 2),
                     // Stars
                     Row(
                       children: List.generate(
                         5,
                         (i) => Icon(
-                          i < rating ? Icons.star : Icons.star_border,
-                          size: 14,
-                          color: Colors.orange,
+                          Icons.star_rounded,
+                          size: 15,
+                          color: i < rating
+                              ? Colors.amber
+                              : const Color(0xFFE5E7EB),
                         ),
                       ),
                     ),
@@ -1388,13 +1581,17 @@ class _PublicProfileState extends State<PublicProfile>
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           // Review Text
           Text(
             text,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: Colors.black87),
+            style: const TextStyle(
+              fontSize: 13,
+              color: Colors.black87,
+              height: 1.4,
+            ),
           ),
         ],
       ),
@@ -1492,21 +1689,24 @@ class _PublicProfileState extends State<PublicProfile>
         if (onTap != null)
           GestureDetector(
             onTap: onTap,
-            child: Container(
-              height: 22,
-              width: 38,
-              decoration: BoxDecoration(
-                color: const Color(0xFF1B5E20),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  t('see_all', fallback: "See All"),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 2),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 16,
+                  color: AppColors.primary,
+                ),
+              ],
             ),
           ),
       ],
