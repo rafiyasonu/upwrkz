@@ -417,20 +417,33 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
 
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(24),
+          topRight: Radius.circular(24),
+        ),
+      ),
       child: SingleChildScrollView(
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(20),
-              topRight: Radius.circular(20),
-            ),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              /// Drag handle
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 15),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE5E7EB),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+
               // Header with close button
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -438,42 +451,54 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   Text(
                     t('additional_information', fallback: 'Additional Information'),
                     style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF111827),
                     ),
                   ),
-                  IconButton(
-                    onPressed: () {
+                  GestureDetector(
+                    onTap: () {
                       debugPrint('Close button pressed');
                       Navigator.pop(context);
                     },
-                    icon: const Icon(Icons.close, size: 24),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF3F4F6),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFE5E7EB)),
+                      ),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: Colors.black54,
+                      ),
+                    ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 15),
 
               // Error message
               if (_errorMessage.isNotEmpty)
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
-                  margin: const EdgeInsets.only(bottom: 12),
+                  margin: const EdgeInsets.only(bottom: 15),
                   decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.red.withOpacity(0.3)),
+                    color: const Color(0xFFFEF2F2),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFFEE2E2)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, color: Colors.red, size: 20),
+                      const Icon(Icons.error_outline_rounded, color: Color(0xFFEF4444), size: 20),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _errorMessage,
-                          style: const TextStyle(color: Colors.red),
+                          style: const TextStyle(color: Color(0xFFEF4444), fontSize: 13, fontWeight: FontWeight.w500),
                         ),
                       ),
                     ],
@@ -483,14 +508,15 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
               // Description
               Text(
                 t('additional_info_description', fallback: 'Provide any additional information, evidence, or clarifications that support your case. This information will be reviewed and added to the case file.'),
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey.shade700,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.black54,
+                  fontWeight: FontWeight.w500,
                   height: 1.5,
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
               // Text Field with character count
               Column(
@@ -498,18 +524,26 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                 children: [
                   TextField(
                     controller: _textController,
-                    maxLines: 6,
+                    maxLines: 5,
                     maxLength: _maxCharacters,
+                    style: const TextStyle(fontSize: 14, color: Color(0xFF111827), fontWeight: FontWeight.w500),
                     decoration: InputDecoration(
                       hintText: t('type_additional_info_hint', fallback: 'Type your additional information here...'),
-                      hintStyle: TextStyle(color: Colors.grey.shade500),
+                      hintStyle: const TextStyle(color: Colors.black38, fontSize: 14),
+                      counterText: "",
+                      fillColor: const Color(0xFFF9FAFB),
+                      filled: true,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
+                        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.primary),
+                        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
                       ),
                       contentPadding: const EdgeInsets.all(16),
                     ),
@@ -517,20 +551,22 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                       debugPrint('Text field changed: length ${value.length}');
                     },
                   ),
+                  const SizedBox(height: 6),
                   Align(
                     alignment: Alignment.centerRight,
                     child: Text(
                       t('characters_count', fallback: '$_characterCount/$_maxCharacters characters'),
                       style: TextStyle(
-                        fontSize: 12,
-                        color: _characterCount > _maxCharacters ? Colors.red : Colors.grey.shade600,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: _characterCount > _maxCharacters ? const Color(0xFFEF4444) : Colors.black38,
                       ),
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 15),
 
               // Attachments Section
               Row(
@@ -539,22 +575,23 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   Text(
                     t('attachments', fallback: 'Attachments'),
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF111827),
                     ),
                   ),
                   Text(
                     t('files_count', fallback: '${uploadedFiles.length}/5 files'),
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey.shade600,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black38,
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
 
               // Upload button and loading indicator
               if (isUploading)
@@ -562,9 +599,9 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: 20,
-                        height: 20,
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
@@ -573,8 +610,10 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                       const SizedBox(width: 8),
                       Text(
                         t('uploading_files', fallback: 'Uploading files...'),
-                        style: TextStyle(
-                          color: Colors.grey.shade700,
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -582,14 +621,14 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                 ),
 
               // Attachments Grid
-              if (uploadedFiles.isNotEmpty)
+              if (uploadedFiles.isNotEmpty) ...[
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
                     childAspectRatio: 1,
                   ),
                   itemCount: uploadedFiles.length,
@@ -601,50 +640,53 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     return Stack(
                       children: [
                         Container(
+                          width: double.infinity,
+                          height: double.infinity,
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade100,
+                            color: const Color(0xFFF9FAFB),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.shade300),
+                            border: Border.all(color: const Color(0xFFE5E7EB)),
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
                                 _getFileIcon(fileType),
-                                size: 32,
-                                color: Colors.grey.shade600,
+                                size: 28,
+                                color: AppColors.primary,
                               ),
                               const SizedBox(height: 6),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: 6),
                                 child: Text(
                                   _truncateFileName(fileName),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 10,
-                                    color: Colors.grey.shade700,
-                                    overflow: TextOverflow.ellipsis,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF374151),
                                   ),
                                   maxLines: 2,
                                   textAlign: TextAlign.center,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],
                           ),
                         ),
                         Positioned(
-                          top: 4,
-                          right: 4,
+                          top: 5,
+                          right: 5,
                           child: GestureDetector(
                             onTap: () => _deleteUploadedFile(index),
                             child: Container(
-                              padding: const EdgeInsets.all(4),
+                              padding: const EdgeInsets.all(3),
                               decoration: const BoxDecoration(
-                                color: Colors.black54,
+                                color: Color(0xFFEF4444),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
-                                Icons.close,
-                                size: 14,
+                                Icons.close_rounded,
+                                size: 12,
                                 color: Colors.white,
                               ),
                             ),
@@ -654,41 +696,44 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                     );
                   },
                 ),
+                const SizedBox(height: 12),
+              ],
 
               // Add Attachment Button
               if (uploadedFiles.length < 5)
                 GestureDetector(
                   onTap: isUploading || _isSubmitting ? null : _pickFiles,
                   child: Container(
-                    margin: const EdgeInsets.only(top: 8),
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: isUploading || _isSubmitting
-                          ? Colors.grey.shade200
-                          : Colors.grey.shade50,
+                          ? const Color(0xFFF3F4F6)
+                          : const Color(0xFFF9FAFB),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Colors.grey.shade300,
+                        color: const Color(0xFFD1D5DB),
+                        style: BorderStyle.solid,
                       ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                            Icons.attach_file,
-                            size: 20,
-                            color: isUploading || _isSubmitting
-                                ? Colors.grey.shade400
-                                : Colors.grey.shade600
+                          Icons.cloud_upload_outlined,
+                          size: 20,
+                          color: isUploading || _isSubmitting
+                              ? Colors.black26
+                              : AppColors.primary,
                         ),
                         const SizedBox(width: 8),
                         Text(
                           t('add_attachment', fallback: 'Add Attachment (${uploadedFiles.length}/5)'),
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
                             color: isUploading || _isSubmitting
-                                ? Colors.grey.shade400
-                                : Colors.grey.shade600,
+                                ? Colors.black26
+                                : AppColors.primary,
                           ),
                         ),
                       ],
@@ -696,73 +741,75 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
                   ),
                 ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
 
               // Buttons
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: _isSubmitting ? null : () {
-                        debugPrint('Cancel button pressed');
-                        Navigator.pop(context);
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        side: BorderSide(color: Colors.grey.shade400),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    child: SizedBox(
+                      height: 48,
+                      child: OutlinedButton(
+                        onPressed: _isSubmitting ? null : () {
+                          debugPrint('Cancel button pressed');
+                          Navigator.pop(context);
+                        },
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Color(0xFFD1D5DB)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        t('cancel', fallback: 'Cancel'),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
+                        child: Text(
+                          t('cancel', fallback: 'Cancel'),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF374151),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: ElevatedButton(
-                      onPressed: _isSubmitEnabled() && !_isSubmitting
-                          ? _sendAdditionalInformation
-                          : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _isSubmitEnabled() && !_isSubmitting
-                            ? AppColors.primary
-                            : AppColors.primary.withOpacity(0.5),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    child: SizedBox(
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: _isSubmitEnabled() && !_isSubmitting
+                            ? _sendAdditionalInformation
+                            : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.5),
+                          elevation: 0,
+                          shadowColor: AppColors.primary.withValues(alpha: 0.2),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                      ),
-                      child: _isSubmitting
-                          ? SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                          : Text(
-                        t('submit', fallback: 'Submit'),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                        child: _isSubmitting
+                            ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                            : Text(
+                          t('submit', fallback: 'Submit'),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-
-              // Bottom padding for safe area
-              const SizedBox(height: 20),
             ],
           ),
         ),
@@ -773,21 +820,21 @@ class _AdditionalInfoBottomSheetState extends State<AdditionalInfoBottomSheet> {
   IconData _getFileIcon(String fileType) {
     debugPrint('Getting icon for file type: $fileType');
     if (fileType.contains('image')) {
-      return Icons.image;
+      return Icons.image_rounded;
     } else if (fileType.contains('pdf')) {
-      return Icons.picture_as_pdf;
+      return Icons.picture_as_pdf_rounded;
     } else if (fileType.contains('word') || fileType.contains('doc')) {
-      return Icons.description;
+      return Icons.description_rounded;
     } else if (fileType.contains('excel') || fileType.contains('sheet')) {
-      return Icons.table_chart;
+      return Icons.table_chart_rounded;
     } else if (fileType.contains('video')) {
-      return Icons.video_file;
+      return Icons.video_file_rounded;
     } else if (fileType.contains('audio')) {
-      return Icons.audio_file;
+      return Icons.audio_file_rounded;
     } else if (fileType.contains('zip') || fileType.contains('rar')) {
-      return Icons.folder_zip;
+      return Icons.folder_zip_rounded;
     } else {
-      return Icons.insert_drive_file;
+      return Icons.insert_drive_file_rounded;
     }
   }
 

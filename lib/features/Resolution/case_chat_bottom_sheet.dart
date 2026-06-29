@@ -82,10 +82,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
         method: "CUSTOM_POST",
         api: "/upload_attachment",
         requireAuth: true,
-        data: {
-          "from": "bid",
-          "fileinput": file,
-        },
+        data: {"from": "bid", "fileinput": file},
       );
 
       if (response is Map<String, dynamic> && response["status"] == 1) {
@@ -93,7 +90,9 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
 
         if (uploadResponse != null && uploadResponse is Map<String, dynamic>) {
           final uploadedFileData = {
-            "name": uploadResponse["original_name"]?.toString() ?? file.path.split('/').last,
+            "name":
+                uploadResponse["original_name"]?.toString() ??
+                file.path.split('/').last,
             "file": uploadResponse["file_name"]?.toString() ?? "",
             "file_url": "",
             "is_new": "1",
@@ -103,14 +102,31 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
             uploadedFiles.add(uploadedFileData);
           });
 
-          _showSuccess(t('file_uploaded', fallback: "File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}"));
+          _showSuccess(
+            t(
+              'file_uploaded',
+              fallback:
+                  "File uploaded: ${uploadResponse["original_name"] ?? file.path.split('/').last}",
+            ),
+          );
           return true;
         } else {
-          _showError(t('invalid_upload_response', fallback: "Invalid upload response format"));
+          _showError(
+            t(
+              'invalid_upload_response',
+              fallback: "Invalid upload response format",
+            ),
+          );
           return false;
         }
       } else {
-        _showError(t('upload_failed', fallback: "Upload failed: ${response?["message"] ?? "Unknown error"}"));
+        _showError(
+          t(
+            'upload_failed',
+            fallback:
+                "Upload failed: ${response?["message"] ?? "Unknown error"}",
+          ),
+        );
         return false;
       }
     } catch (e) {
@@ -138,7 +154,12 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
     });
 
     if (successCount > 0) {
-      _showSuccess(t('files_uploaded_success', fallback: "$successCount file(s) uploaded successfully!"));
+      _showSuccess(
+        t(
+          'files_uploaded_success',
+          fallback: "$successCount file(s) uploaded successfully!",
+        ),
+      );
     }
   }
 
@@ -166,13 +187,18 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   }
 
   // ---------------- ADD MESSAGE LOCALLY ----------------
-  void _addMessageLocally(String message, List<Map<String, dynamic>> attachments) {
+  void _addMessageLocally(
+    String message,
+    List<Map<String, dynamic>> attachments,
+  ) {
     final now = DateTime.now();
-    final formattedDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}";
+    final formattedDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}";
 
     final newMessage = {
       "submission_id": "local_${DateTime.now().millisecondsSinceEpoch}",
-      "contract_milestone_id": widget.contractDetails?['contract_milestone_id']?.toString() ?? "",
+      "contract_milestone_id":
+          widget.contractDetails?['contract_milestone_id']?.toString() ?? "",
       "submission_description": message,
       "submission_attachment": attachments.isNotEmpty ? attachments : null,
       "submission_date": formattedDate,
@@ -195,7 +221,12 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
     final message = _messageController.text.trim();
 
     if (message.isEmpty && uploadedFiles.isEmpty) {
-      _showError(t('enter_message_or_attachment', fallback: "Please enter a message or attach a file"));
+      _showError(
+        t(
+          'enter_message_or_attachment',
+          fallback: "Please enter a message or attach a file",
+        ),
+      );
       return;
     }
 
@@ -217,8 +248,10 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
         };
       }).toList();
 
-      final milestoneId = widget.contractDetails?['contract_milestone_id']?.toString() ?? '';
-      final contractId = widget.contractDetails?['contract_id']?.toString() ?? '';
+      final milestoneId =
+          widget.contractDetails?['contract_milestone_id']?.toString() ?? '';
+      final contractId =
+          widget.contractDetails?['contract_id']?.toString() ?? '';
 
       final response = await AuthUser().callApi(
         method: "CUSTOM_POST",
@@ -236,25 +269,30 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
       print('Send Message Response: $response');
 
       if (response is Map<String, dynamic> && response["status"] == 1) {
-        _showSuccess(t('message_sent_success', fallback: "Message sent successfully!"));
+        _showSuccess(
+          t('message_sent_success', fallback: "Message sent successfully!"),
+        );
         _messageController.clear();
         setState(() {
           uploadedFiles.clear();
           _isSending = false;
 
           // Update the local message to mark as sent to API
-          if (localMessages.isNotEmpty && localMessages[0]['is_local'] == true) {
+          if (localMessages.isNotEmpty &&
+              localMessages[0]['is_local'] == true) {
             localMessages[0]['is_local'] = false;
           }
         });
-
       } else {
         setState(() {
-          _errorMessage = response["message"] ?? t('failed_to_send_message', fallback: 'Failed to send message');
+          _errorMessage =
+              response["message"] ??
+              t('failed_to_send_message', fallback: 'Failed to send message');
           _isSending = false;
 
           // Remove the local message if API failed
-          if (localMessages.isNotEmpty && localMessages[0]['is_local'] == true) {
+          if (localMessages.isNotEmpty &&
+              localMessages[0]['is_local'] == true) {
             localMessages.removeAt(0);
           }
         });
@@ -262,7 +300,10 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
     } catch (e) {
       print("Error sending message: $e");
       setState(() {
-        _errorMessage = t('network_error', fallback: 'Network error. Please try again.');
+        _errorMessage = t(
+          'network_error',
+          fallback: 'Network error. Please try again.',
+        );
         _isSending = false;
 
         // Keep the local message on network error (user can retry)
@@ -285,10 +326,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   void _showError(String message) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
       );
     }
   }
@@ -296,10 +334,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   void _showSuccess(String message) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.green,
-        ),
+        SnackBar(content: Text(message), backgroundColor: Colors.green),
       );
     }
   }
@@ -320,7 +355,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.15),
             blurRadius: 20,
             spreadRadius: 0,
             offset: const Offset(0, -4),
@@ -330,19 +365,23 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
       child: Column(
         children: [
           /// Drag handle
-          Container(
-            margin: const EdgeInsets.only(top: 8, bottom: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade400,
-              borderRadius: BorderRadius.circular(2),
+          Center(
+            child: Container(
+              margin: const EdgeInsets.only(top: 10, bottom: 5),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: isDarkMode
+                    ? Colors.grey.shade700
+                    : const Color(0xFFE5E7EB),
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
           ),
 
           /// Header
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -352,47 +391,61 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            Icons.message_rounded,
-                            size: 20,
+                          const Icon(
+                            Icons.gavel_rounded,
+                            size: 18,
                             color: AppColors.primary,
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            t('resolution_center', fallback: 'Resolution Center'),
+                            t(
+                              'resolution_center',
+                              fallback: 'Resolution Center',
+                            ),
                             style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: isDarkMode ? Colors.grey.shade300 : Colors.grey.shade700,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: isDarkMode
+                                  ? Colors.grey.shade400
+                                  : Colors.black54,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         t('case_hash', fallback: 'Case #${widget.caseId}'),
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: isDarkMode ? Colors.white : Colors.black,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          color: isDarkMode
+                              ? Colors.white
+                              : const Color(0xFF111827),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: Container(
-                    padding: const EdgeInsets.all(4),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade100,
+                      color: isDarkMode
+                          ? Colors.grey.shade800
+                          : const Color(0xFFF3F4F6),
                       shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isDarkMode
+                            ? Colors.grey.shade700
+                            : const Color(0xFFE5E7EB),
+                      ),
                     ),
                     child: Icon(
-                      Icons.close,
-                      size: 20,
-                      color: isDarkMode ? Colors.grey.shade300 : Colors.grey.shade700,
+                      Icons.close_rounded,
+                      size: 18,
+                      color: isDarkMode ? Colors.grey.shade300 : Colors.black54,
                     ),
                   ),
                 ),
@@ -401,29 +454,36 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
           ),
 
           // Show other party info
-          if (_currentMemberId.isNotEmpty)
-            _buildOtherPartyInfo(isDarkMode),
+          if (_currentMemberId.isNotEmpty) _buildOtherPartyInfo(isDarkMode),
 
           // Error message
           if (_errorMessage.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.red.withOpacity(0.3)),
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFEE2E2)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline, color: Colors.red, size: 20),
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: Color(0xFFEF4444),
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _errorMessage,
-                        style: const TextStyle(color: Colors.red, fontSize: 12),
+                        style: const TextStyle(
+                          color: Color(0xFFEF4444),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -434,23 +494,26 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
           // Uploading indicator
           if (isUploading)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
               child: Row(
                 children: [
-                  SizedBox(
+                  const SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.primary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     t('uploading_files', fallback: 'Uploading files...'),
                     style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: isDarkMode ? Colors.grey.shade400 : Colors.black54,
                     ),
                   ),
                 ],
@@ -460,50 +523,79 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
           // Uploaded files preview
           if (uploadedFiles.isNotEmpty)
             SizedBox(
-              height: 80,
+              height: 75,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 6,
+                ),
                 itemCount: uploadedFiles.length,
                 itemBuilder: (context, index) {
                   final file = uploadedFiles[index];
-                  final fileName = file["name"] ?? t('file', fallback: "file_$index");
+                  final fileName =
+                      file["name"] ?? t('file', fallback: "file_$index");
 
                   return Container(
                     margin: const EdgeInsets.only(right: 8),
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
-                      color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.grey.shade300),
+                      color: isDarkMode
+                          ? Colors.grey.shade50
+                          : const Color(0xFFF9FAFB),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isDarkMode
+                            ? Colors.grey.shade700
+                            : const Color(0xFFE5E7EB),
+                      ),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           _getFileIcon(fileName),
-                          size: 16,
-                          color: Colors.grey.shade600,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: 80,
+                              child: Text(
+                                _truncateFileName(fileName),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: isDarkMode
+                                      ? Colors.white
+                                      : const Color(0xFF374151),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                maxLines: 1,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(width: 6),
-                        SizedBox(
-                          width: 80,
-                          child: Text(
-                            _truncateFileName(fileName),
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: isDarkMode ? Colors.white : Colors.black,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            maxLines: 1,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
                         GestureDetector(
                           onTap: () => _deleteUploadedFile(index),
-                          child: Icon(
-                            Icons.close,
-                            size: 12,
-                            color: Colors.red,
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFEF4444),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              size: 10,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ],
@@ -515,16 +607,19 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
 
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: ListView(
                 reverse: false,
                 children: [
                   ...localMessages.reversed.map((submission) {
-                    final submittedById = submission['submitted_by']?.toString() ?? '';
+                    final submittedById =
+                        submission['submitted_by']?.toString() ?? '';
                     final userInfo = _getUserInfo(submittedById);
                     final isFromMe = _isFromMe(submittedById);
-                    final message = submission['submission_description']?.toString() ?? '';
-                    final date = submission['submission_date']?.toString() ?? '';
+                    final message =
+                        submission['submission_description']?.toString() ?? '';
+                    final date =
+                        submission['submission_date']?.toString() ?? '';
                     final attachments = submission['submission_attachment'];
                     final isAdditional = submission['is_additional'] == '1';
                     final isLocal = submission['is_local'] == true;
@@ -541,7 +636,6 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                       isDarkMode: isDarkMode,
                     );
                   }),
-
                 ],
               ),
             ),
@@ -549,17 +643,19 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
 
           /// Message Input Area
           Container(
-            margin: const EdgeInsets.all(15),
+            margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             decoration: BoxDecoration(
-              color: isDarkMode ? Colors.grey.shade800 : Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              color: isDarkMode ? Colors.grey.shade50 : const Color(0xFFF9FAFB),
+              borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDarkMode ? Colors.grey.shade700 : Colors.grey.shade300,
+                color: isDarkMode
+                    ? Colors.grey.shade700
+                    : const Color(0xFFE5E7EB),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 12,
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 10,
                   spreadRadius: 0,
                   offset: const Offset(0, 2),
                 ),
@@ -567,43 +663,21 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
             ),
             child: Column(
               children: [
-                // File attachments preview
-                if (uploadedFiles.isNotEmpty)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isDarkMode ? Colors.grey.shade900 : Colors.grey.shade50,
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(16),
-                        topRight: Radius.circular(16),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.attach_file, size: 14, color: Colors.grey.shade600),
-                        const SizedBox(width: 6),
-                        Text(
-                          t('files_attached', fallback: '${uploadedFiles.length} file(s) attached'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
                 Row(
                   children: [
                     /// Attachment Button
                     Padding(
-                      padding: const EdgeInsets.only(left: 8),
+                      padding: const EdgeInsets.only(left: 6),
                       child: IconButton(
-                        onPressed: isUploading || _isSending ? null : _pickFiles,
+                        onPressed: isUploading || _isSending
+                            ? null
+                            : _pickFiles,
                         icon: Icon(
-                          Icons.attach_file_rounded,
-                          color: isUploading || _isSending ? Colors.grey.shade400 : Colors.grey.shade600,
-                          size: 22,
+                          Icons.add_circle_outline_rounded,
+                          color: isUploading || _isSending
+                              ? Colors.black26
+                              : AppColors.primary,
+                          size: 24,
                         ),
                       ),
                     ),
@@ -616,17 +690,26 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                           controller: _messageController,
                           enabled: !isUploading && !_isSending,
                           decoration: InputDecoration(
-                            hintText: t('type_your_message', fallback: 'Type your message...'),
-                            hintStyle: TextStyle(
-                              color: Colors.grey.shade500,
-                              fontSize: 16,
+                            hintText: t(
+                              'type_your_message',
+                              fallback: 'Type your message...',
+                            ),
+                            hintStyle: const TextStyle(
+                              color: Colors.black38,
+                              fontSize: 15,
                             ),
                             border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
                           ),
                           style: TextStyle(
-                            fontSize: 16,
-                            color: isDarkMode ? Colors.white : Colors.black,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: isDarkMode
+                                ? Colors.white
+                                : const Color(0xFF111827),
                           ),
                           maxLines: 5,
                           minLines: 1,
@@ -636,38 +719,39 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
 
                     /// Send Button
                     Container(
-                      margin: const EdgeInsets.all(8),
+                      margin: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: (_messageController.text.isNotEmpty || uploadedFiles.isNotEmpty) && !isUploading && !_isSending
+                        color:
+                            (_messageController.text.isNotEmpty ||
+                                    uploadedFiles.isNotEmpty) &&
+                                !isUploading &&
+                                !_isSending
                             ? AppColors.primary
-                            : AppColors.primary.withOpacity(0.5),
+                            : AppColors.primary.withValues(alpha: 0.5),
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withOpacity(0.3),
-                            blurRadius: 8,
-                            spreadRadius: 0,
-                          ),
-                        ],
                       ),
                       child: IconButton(
-                        onPressed: (_messageController.text.isNotEmpty || uploadedFiles.isNotEmpty) && !isUploading && !_isSending
+                        onPressed:
+                            (_messageController.text.isNotEmpty ||
+                                    uploadedFiles.isNotEmpty) &&
+                                !isUploading &&
+                                !_isSending
                             ? _sendMessage
                             : null,
                         icon: _isSending
-                            ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
                             : const Icon(
-                          Icons.send_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                                Icons.send_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
                       ),
                     ),
                   ],
@@ -680,7 +764,7 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
           SizedBox(
             height: MediaQuery.of(context).padding.bottom > 0
                 ? MediaQuery.of(context).padding.bottom
-                : 12,
+                : 8,
           ),
         ],
       ),
@@ -705,29 +789,33 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
 
     if (otherPartyInfo == null) return const SizedBox();
 
-    final otherPartyName = otherPartyInfo['member_name']?.toString() ?? t('unknown_user', fallback: 'Unknown User');
+    final otherPartyName =
+        otherPartyInfo['member_name']?.toString() ??
+        t('unknown_user', fallback: 'Unknown User');
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(12),
+          color: isDarkMode ? Colors.grey.shade50 : const Color(0xFFEFF6FF),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isDarkMode ? Colors.grey.shade700 : Colors.grey.shade200,
+            color: isDarkMode ? Colors.grey.shade700 : const Color(0xFFDBEAFE),
           ),
         ),
         child: Row(
           children: [
             CircleAvatar(
-              radius: 20,
-              backgroundColor: isDarkMode ? Colors.grey.shade700 : Colors.grey.shade300,
+              radius: 18,
+              backgroundColor: isDarkMode
+                  ? Colors.grey.shade700
+                  : AppColors.primary.withValues(alpha: 0.15),
               child: Text(
                 _getUserInitials(otherPartyName),
                 style: TextStyle(
-                  fontSize: 14,
-                  color: isDarkMode ? Colors.grey.shade300 : Colors.white,
+                  fontSize: 12,
+                  color: isDarkMode ? Colors.grey.shade300 : AppColors.primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -738,25 +826,22 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    t('chatting_with', fallback: 'Chatting with'),
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey.shade500,
-                    ),
-                  ),
-                  Text(
                     otherPartyName,
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: isDarkMode ? Colors.white : Colors.black,
+                      fontWeight: FontWeight.bold,
+                      color: isDarkMode
+                          ? Colors.white
+                          : const Color(0xFF111827),
                     ),
                   ),
+                  const SizedBox(height: 1),
                   Text(
                     otherPartyRole,
                     style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: isDarkMode ? Colors.grey.shade400 : Colors.black54,
                     ),
                   ),
                 ],
@@ -811,11 +896,17 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                 color: isDarkMode ? Colors.grey.shade900 : Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: isDarkMode ? Colors.grey.shade700 : Colors.grey.shade200,
+                  color: isDarkMode
+                      ? Colors.grey.shade700
+                      : Colors.grey.shade200,
                 ),
               ),
               child: Text(
-                t('private_chat_disclaimer', fallback: 'This is a private chat for dispute resolution. All messages will be recorded as part of the case file.'),
+                t(
+                  'private_chat_disclaimer',
+                  fallback:
+                      'This is a private chat for dispute resolution. All messages will be recorded as part of the case file.',
+                ),
                 style: TextStyle(
                   fontSize: 14,
                   color: isDarkMode ? Colors.white : Colors.black87,
@@ -841,13 +932,17 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
     required bool isDarkMode,
   }) {
     final formattedDate = _formatDate(date);
-    final userName = userInfo?['member_name']?.toString() ?? t('unknown_user', fallback: 'Unknown User');
+    final userName =
+        userInfo?['member_name']?.toString() ??
+        t('unknown_user', fallback: 'Unknown User');
     final userInitials = _getUserInitials(userName);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       child: Column(
-        crossAxisAlignment: isFromMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: isFromMe
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
         children: [
           // Message Bubble
           Container(
@@ -856,9 +951,23 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
             ),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
+              gradient: isFromMe
+                  ? LinearGradient(
+                      colors: isLocal
+                          ? [
+                              AppColors.primary.withValues(alpha: 0.6),
+                              AppColors.primary.withValues(alpha: 0.7),
+                            ]
+                          : [const Color(0xFF4F46E5), const Color(0xFF3B82F6)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : null,
               color: isFromMe
-                  ? (isLocal ? AppColors.primary.withOpacity(0.6) : AppColors.primary.withOpacity(0.9))
-                  : (isDarkMode ? Colors.grey.shade800 : Colors.grey.shade100),
+                  ? null
+                  : (isDarkMode
+                        ? Colors.grey.shade800
+                        : const Color(0xFFF3F4F6)),
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(isFromMe ? 16 : 4),
                 topRight: Radius.circular(isFromMe ? 4 : 16),
@@ -866,19 +975,28 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                 bottomRight: const Radius.circular(16),
               ),
               border: isLocal
-                  ? Border.all(color: AppColors.primary.withOpacity(0.3), width: 1)
+                  ? Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.3),
+                      width: 1,
+                    )
                   : null,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Attachments - Images displayed in actual size
-                if (attachments != null && attachments is List && attachments.isNotEmpty)
+                if (attachments != null &&
+                    attachments is List &&
+                    attachments.isNotEmpty)
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       for (var attachment in attachments)
-                        _buildAttachmentWidget(attachment, isFromMe, isDarkMode),
+                        _buildAttachmentWidget(
+                          attachment,
+                          isFromMe,
+                          isDarkMode,
+                        ),
                       const SizedBox(height: 8),
                     ],
                   ),
@@ -887,14 +1005,20 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                 if (message.isNotEmpty)
                   Padding(
                     padding: EdgeInsets.only(
-                      bottom: (attachments != null && (attachments as List).isNotEmpty) ? 8 : 0,
+                      bottom:
+                          (attachments != null &&
+                              (attachments as List).isNotEmpty)
+                          ? 8
+                          : 0,
                     ),
                     child: Text(
                       message,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
-                        color: isFromMe ? Colors.white : (isDarkMode ? Colors.white : Colors.black87),
+                        color: isFromMe
+                            ? Colors.white
+                            : (isDarkMode ? Colors.white : Colors.black87),
                         height: 1.4,
                       ),
                     ),
@@ -947,18 +1071,24 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
               right: isFromMe ? 8 : 0,
             ),
             child: Row(
-              mainAxisAlignment: isFromMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+              mainAxisAlignment: isFromMe
+                  ? MainAxisAlignment.end
+                  : MainAxisAlignment.start,
               children: [
                 CircleAvatar(
                   radius: 12,
                   backgroundColor: isFromMe
                       ? AppColors.primary.withOpacity(0.3)
-                      : (isDarkMode ? Colors.grey.shade700 : Colors.grey.shade300),
+                      : (isDarkMode
+                            ? Colors.grey.shade700
+                            : Colors.grey.shade300),
                   child: Text(
                     userInitials,
                     style: TextStyle(
                       fontSize: 10,
-                      color: isFromMe ? Colors.white : (isDarkMode ? Colors.grey.shade300 : Colors.white),
+                      color: isFromMe
+                          ? Colors.white
+                          : (isDarkMode ? Colors.grey.shade300 : Colors.white),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -969,7 +1099,9 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                     userName,
                     style: TextStyle(
                       fontSize: 12,
-                      color: isDarkMode ? Colors.grey.shade400 : Colors.grey.shade600,
+                      color: isDarkMode
+                          ? Colors.grey.shade400
+                          : Colors.grey.shade600,
                       fontWeight: FontWeight.w500,
                     ),
                   )
@@ -990,7 +1122,11 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
     );
   }
 
-  Widget _buildAttachmentWidget(Map<String, dynamic> attachment, bool isFromMe, bool isDarkMode) {
+  Widget _buildAttachmentWidget(
+    Map<String, dynamic> attachment,
+    bool isFromMe,
+    bool isDarkMode,
+  ) {
     final fileName = attachment['name']?.toString() ?? '';
     final fileUrl = attachment['file_url']?.toString() ?? '';
     final isImage = _isImageFile(fileName);
@@ -1016,13 +1152,16 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                     return Container(
                       height: 150,
                       decoration: BoxDecoration(
-                        color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade200,
+                        color: isDarkMode
+                            ? Colors.grey.shade800
+                            : Colors.grey.shade200,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Center(
                         child: CircularProgressIndicator(
                           value: loadingProgress.expectedTotalBytes != null
-                              ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                              ? loadingProgress.cumulativeBytesLoaded /
+                                    loadingProgress.expectedTotalBytes!
                               : null,
                         ),
                       ),
@@ -1032,7 +1171,9 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
                     return Container(
                       height: 100,
                       decoration: BoxDecoration(
-                        color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade200,
+                        color: isDarkMode
+                            ? Colors.grey.shade800
+                            : Colors.grey.shade200,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Center(
@@ -1142,7 +1283,8 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
 
         final dateParts = datePart.split('-');
         if (dateParts.length >= 3) {
-          return '${dateParts[2]}/${dateParts[1]}/${dateParts[0].substring(2)} ${timePart.isNotEmpty ? 'at $timePart' : ''}'.trim();
+          return '${dateParts[2]}/${dateParts[1]}/${dateParts[0].substring(2)} ${timePart.isNotEmpty ? 'at $timePart' : ''}'
+              .trim();
         }
       }
 
@@ -1174,7 +1316,10 @@ class _CaseChatBottomSheetState extends State<CaseChatBottomSheet> {
   String _truncateFileName(String fileName) {
     if (fileName.length <= 20) return fileName;
     final extension = fileName.split('.').last;
-    final nameWithoutExtension = fileName.substring(0, fileName.lastIndexOf('.'));
+    final nameWithoutExtension = fileName.substring(
+      0,
+      fileName.lastIndexOf('.'),
+    );
     final truncatedName = nameWithoutExtension.length > 15
         ? '${nameWithoutExtension.substring(0, 15)}...'
         : nameWithoutExtension;
