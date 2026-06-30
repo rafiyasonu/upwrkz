@@ -799,20 +799,35 @@ class _WorklogsContentState extends State<WorklogsContent> {
   }) {
     final String initial = title.isNotEmpty ? title[0].toUpperCase() : "?";
 
+    final Color cardBgColor = const Color(0xFFF4FBF2);
+    final Color cardBorderColor = const Color(0xFFE2F4DF);
+    final Color statusColor = const Color(0xFF2E7D32);
+    final Color badgeBgColor = const Color(0xFFE2F4DF);
+    final String statusText = "Approved";
+
+    final Widget statusCircleWidget = Container(
+      width: 24,
+      height: 24,
+      decoration: const BoxDecoration(
+        color: Color(0xFFC8E6C9),
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(Icons.check, color: Color(0xFF2E7D32), size: 17),
+    );
+
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFFEFF6FF) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: isSelected ? const Color(0xFFEFF6FF) : cardBgColor,
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isSelected ? const Color(0xFF3B82F6) : Colors.grey.shade200,
+          color: isSelected ? const Color(0xFF3B82F6) : cardBorderColor,
           width: isSelected ? 2 : 1,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top Row: Checkbox, Avatar, Title, Date
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -826,32 +841,65 @@ class _WorklogsContentState extends State<WorklogsContent> {
                 ),
                 const SizedBox(width: 4),
               ],
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: _getAvatarColor(initial),
-                child: Text(
-                  initial,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: _getAvatarTextColor(initial),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
+              statusCircleWidget,
+              const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2C3E50),
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF2C3E50),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeBgColor,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            statusText,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: statusColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 8),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // Time Info Block
+          _buildTimeBlock(
+            startDate: _formatCardDate(startDate),
+            endDate: _formatCardDate(endDate),
+            duration: duration,
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -864,61 +912,12 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   Text(
                     _formatCardDate(date),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: Colors.grey[600],
                     ),
                   ),
                 ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // Time Info Block
-          _buildTimeBlock(
-            startDate: _formatCardDate(startDate),
-            endDate: _formatCardDate(endDate),
-            duration: duration,
-          ),
-
-          // Details Section
-          if (details.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              t('details', fallback: 'Details'),
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF2C3E50),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              details,
-              style: const TextStyle(fontSize: 13, color: Colors.black87),
-            ),
-          ],
-
-          const SizedBox(height: 12),
-
-          // Bottom Row: Status Pill and Chevron
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildStatusPill("1"), // Completed status
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade200),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Icon(
-                  Icons.chevron_right,
-                  color: Colors.black54,
-                  size: 18,
-                ),
               ),
             ],
           ),
@@ -1006,16 +1005,16 @@ class _WorklogsContentState extends State<WorklogsContent> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 11,
-            color: Colors.grey[500],
+            fontSize: 10,
+            color: Colors.grey[600],
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         Text(
           value,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: FontWeight.bold,
             color: isDuration
                 ? const Color(0xFF2E7D32)
@@ -1189,51 +1188,145 @@ class _WorklogsContentState extends State<WorklogsContent> {
   }) {
     final String initial = title.isNotEmpty ? title[0].toUpperCase() : "?";
 
+    final Color cardBgColor;
+    final Color cardBorderColor;
+    final Widget statusCircleWidget;
+    final String statusText;
+    final Color statusColor;
+    final Color badgeBgColor;
+
+    if (status == "1") {
+      cardBgColor = const Color(0xFFF4FBF2);
+      cardBorderColor = const Color(0xFFE2F4DF);
+      statusColor = const Color(0xFF2E7D32);
+      badgeBgColor = const Color(0xFFE2F4DF);
+      statusText = "Approved";
+      statusCircleWidget = Container(
+        width: 24,
+        height: 24,
+        decoration: const BoxDecoration(
+          color: Color(0xFFC8E6C9),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.check, color: Color(0xFF2E7D32), size: 17),
+      );
+    } else if (status == "2") {
+      cardBgColor = const Color(0xFFFEF2F2);
+      cardBorderColor = const Color(0xFFFEE2E2);
+      statusColor = const Color(0xFFDC2626);
+      badgeBgColor = const Color(0xFFFEE2E2);
+      statusText = "Rejected";
+      statusCircleWidget = Container(
+        width: 24,
+        height: 24,
+        decoration: const BoxDecoration(
+          color: Color(0xFFFEE2E2),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.close, color: Color(0xFFDC2626), size: 17),
+      );
+    } else {
+      cardBgColor = const Color(0xFFFFFBF4);
+      cardBorderColor = const Color(0xFFFDECD2);
+      statusColor = const Color(0xFFEF6C00);
+      badgeBgColor = const Color(0xFFFFF3E0);
+      statusText = "Pending";
+      statusCircleWidget = SizedBox(
+        width: 24,
+        height: 24,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                value: 0.6,
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.orange),
+                backgroundColor: Color(0xFFFFE0B2),
+              ),
+            ),
+            Container(
+              width: 20,
+              height: 20,
+              decoration: const BoxDecoration(
+                color: Color.fromARGB(255, 253, 239, 217),
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Text(
+                  t('60%', fallback: '60%'),
+                  style: const TextStyle(
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.orange,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1),
+        color: cardBgColor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: cardBorderColor, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top Row: Avatar, Title, Date
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              statusCircleWidget,
+              const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2C3E50),
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    color: _getAvatarTextColor(initial),
-                    size: 13,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    _formatCardDate(date),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: _getAvatarTextColor(initial),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF2C3E50),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeBgColor,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            statusText,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: statusColor,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -1246,24 +1339,6 @@ class _WorklogsContentState extends State<WorklogsContent> {
             duration: duration,
           ),
 
-          // Details Section
-          if (details.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              t('details', fallback: 'Details'),
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF2C3E50),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              details,
-              style: const TextStyle(fontSize: 13, color: Colors.black87),
-            ),
-          ],
-
           // Reject Reason Card
           if (status == "2") ...[
             const SizedBox(height: 10),
@@ -1271,14 +1346,14 @@ class _WorklogsContentState extends State<WorklogsContent> {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFEBEE),
+                color: const Color(0xFFF8F9FA),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "Rejected",
+                    "Reason",
                     style: TextStyle(
                       fontSize: 12,
                       color: Color(0xFFC62828),
@@ -1287,7 +1362,7 @@ class _WorklogsContentState extends State<WorklogsContent> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "Reason: ${rejectReason.isNotEmpty ? rejectReason : "Not specified"}",
+                    "${rejectReason.isNotEmpty ? rejectReason : "Not specified"}",
                     style: const TextStyle(fontSize: 13, color: Colors.black87),
                   ),
                 ],
@@ -1295,76 +1370,69 @@ class _WorklogsContentState extends State<WorklogsContent> {
             ),
           ],
 
-          const SizedBox(height: 12),
-
-          // Bottom Row: Status Pill and Chevron
+          // Action buttons / Date Row
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (status != "2") _buildStatusPill(status) else const SizedBox(),
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade200),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Icon(
-                  Icons.chevron_right,
-                  color: Colors.black54,
-                  size: 18,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    color: Colors.grey[500],
+                    size: 13,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _formatCardDate(date),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
               ),
+              if (canApprove)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      onTap: () => _openRejectSheet(context, logId),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFEF2F2),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.close,
+                          color: Color(0xFFEF4444),
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    GestureDetector(
+                      onTap: () => _confirmAccept(context, logId),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFE8F5E9),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.check,
+                          color: Color(0xFF2E7D32),
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
-
-          // Action buttons (only show if canApprove is true)
-          if (canApprove) ...[
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _openRejectSheet(context, logId),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: Colors.grey[300]!),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: const Text(
-                      "Reject",
-                      style: TextStyle(
-                        color: Colors.red,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => _confirmAccept(context, logId),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: const Text(
-                      "Approve",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );

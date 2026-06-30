@@ -92,6 +92,18 @@ class _OverviewTabState extends State<OverviewTab> {
     return amount.toStringAsFixed(2);
   }
 
+  String _getInitials(String name) {
+    if (name.isEmpty) return "?";
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    if (parts[0].length >= 2) {
+      return parts[0].substring(0, 2).toUpperCase();
+    }
+    return parts[0][0].toUpperCase();
+  }
+
   Future<void> _pauseContract() async {
     if (isProcessing) return;
 
@@ -577,12 +589,22 @@ class _OverviewTabState extends State<OverviewTab> {
                       children: [
                         CircleAvatar(
                           radius: 22,
-                          backgroundColor: Colors.grey[200],
-                          backgroundImage:
-                              (profileLogo != null && profileLogo.isNotEmpty)
+                          backgroundColor: (profileLogo != null && profileLogo.isNotEmpty)
+                              ? Colors.grey[200]
+                              : const Color(0xFFE8F5E9),
+                          backgroundImage: (profileLogo != null && profileLogo.isNotEmpty)
                               ? NetworkImage(profileLogo)
-                              : const AssetImage("assets/images/profileimg.png")
-                                    as ImageProvider,
+                              : null,
+                          child: (profileLogo != null && profileLogo.isNotEmpty)
+                              ? null
+                              : Text(
+                                  _getInitials(profileName),
+                                  style: const TextStyle(
+                                    color: Color(0xFF2E7D32),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
                         ),
                         Positioned(
                           bottom: 0,
