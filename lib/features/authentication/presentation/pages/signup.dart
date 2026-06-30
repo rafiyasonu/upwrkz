@@ -96,7 +96,7 @@ class _SignupState extends State<Signup> {
       if (field == "username") isCheckingUsername = true;
     });
 
-    // 🛡️ To check availability WITHOUT creating an account, 
+    // 🛡️ To check availability WITHOUT creating an account,
     // we send a PARTIAL payload. The server will fail the signup
     // due to missing fields but will still report if the email/username exists.
     final data = await _authUser.callApi(
@@ -106,7 +106,8 @@ class _SignupState extends State<Signup> {
       data: {
         field: value,
         "user_type": isFreelancer ? "F" : "E",
-        "check_only": "1", // Hint for backend if supported, otherwise partial data will naturally fail signup
+        "check_only":
+            "1", // Hint for backend if supported, otherwise partial data will naturally fail signup
       },
     );
 
@@ -124,10 +125,16 @@ class _SignupState extends State<Signup> {
 
           if (firstError != null) {
             if (firstError["id"] == "email") {
-              emailError = t('email_already_exists', fallback: "This email already exist");
+              emailError = t(
+                'email_already_exists',
+                fallback: "This email already exist",
+              );
               emailAvailable = false;
             } else if (firstError["id"] == "username") {
-              usernameError = t('username_already_exists', fallback: "This username already exist");
+              usernameError = t(
+                'username_already_exists',
+                fallback: "This username already exist",
+              );
               usernameAvailable = false;
             }
           } else {
@@ -336,14 +343,20 @@ class _SignupState extends State<Signup> {
         // If email already exists, show it under the email field
         if (firstError["id"] == "email") {
           setState(() {
-            emailError = t('email_already_exists', fallback: "This email already exist");
+            emailError = t(
+              'email_already_exists',
+              fallback: "This email already exist",
+            );
             emailAvailable = false;
           });
         }
         // If username already exists, show it under the username field
         if (firstError["id"] == "username") {
           setState(() {
-            usernameError = t('username_already_exists', fallback: "This username already exist");
+            usernameError = t(
+              'username_already_exists',
+              fallback: "This username already exist",
+            );
             usernameAvailable = false;
           });
         }
@@ -489,30 +502,6 @@ class _SignupState extends State<Signup> {
                 const SizedBox(height: 15),
 
                 _loginText(),
-
-                const SizedBox(height: 20),
-                Divider(thickness: 1, color: Colors.black12),
-                const SizedBox(height: 15),
-
-                Center(
-                  child: Text(
-                    t('or_continue_with', fallback: "Or continue with"),
-                    style: const TextStyle(color: AppColors.subtitleColor),
-                  ),
-                ),
-
-                const SizedBox(height: 15),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _socialButton('assets/images/facebook.png'),
-                    const SizedBox(width: 15),
-                    _socialButton('assets/images/google.png'),
-                  ],
-                ),
-
-                const SizedBox(height: 40),
               ],
             ),
           ),
@@ -828,7 +817,9 @@ class _SignupState extends State<Signup> {
                       child: ListView.builder(
                         controller: scrollController,
                         padding: EdgeInsets.zero,
-                        itemCount: filteredCountries.isEmpty ? 1 : filteredCountries.length,
+                        itemCount: filteredCountries.isEmpty
+                            ? 1
+                            : filteredCountries.length,
                         itemBuilder: (context, index) {
                           if (filteredCountries.isEmpty) {
                             return const ListTile(

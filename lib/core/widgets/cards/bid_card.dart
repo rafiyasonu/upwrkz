@@ -275,7 +275,7 @@ class BidCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          hasSubmittedProposal ? "Already Bid" : "Place Bid",
+                          hasSubmittedProposal ? "Revised Bid" : "Place Bid",
                           style: const TextStyle(
                             color: Color(0xFF2E7D32),
                             fontWeight: FontWeight.w600,

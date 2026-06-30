@@ -494,12 +494,15 @@ class _LoginState extends State<Login> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: _navigateToForgotPassword,
-                    style: TextButton.styleFrom(
-                      splashFactory: NoSplash.splashFactory,
-                      foregroundColor: AppColors.textColor,
-                    ).copyWith(
-                      overlayColor: WidgetStateProperty.all(Colors.transparent),
-                    ),
+                    style:
+                        TextButton.styleFrom(
+                          splashFactory: NoSplash.splashFactory,
+                          foregroundColor: AppColors.textColor,
+                        ).copyWith(
+                          overlayColor: WidgetStateProperty.all(
+                            Colors.transparent,
+                          ),
+                        ),
                     child: Text(
                       t('forgot_password', fallback: "Forgot Password"),
                       style: const TextStyle(
@@ -550,34 +553,6 @@ class _LoginState extends State<Login> {
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 30),
-
-                Divider(thickness: 1, color: Colors.black12),
-
-                const SizedBox(height: 15),
-
-                Text(
-                  t('or_continue_with', fallback: "Or continue with"),
-                  style: const TextStyle(
-                    color: AppColors.subtitleColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-
-                const SizedBox(height: 15),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _socialButton('assets/images/facebook.png'),
-                    const SizedBox(width: 15),
-                    _socialButton('assets/images/google.png'),
-                  ],
-                ),
-
-                const SizedBox(height: 30),
               ],
             ),
           ),

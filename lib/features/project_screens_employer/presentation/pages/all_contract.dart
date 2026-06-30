@@ -262,6 +262,7 @@ class _AllContractState extends State<AllContract> {
                   ? "\$${c.amount}/hr"
                   : "\$${c.amount}",
               date: DateFormatter.formatDateTime(c.contractDate),
+              isHourly: c.isHourly,
               /// Approval status
               approvalStatus: c.contractStatus,
               approvalBg: _approvalBg(c.contractStatus),

@@ -718,10 +718,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                             if (offerInvites.isNotEmpty) ...[
                               _sectionTitle(
-                                t(
-                                  'invitation_for_offer',
-                                  fallback: "Invitation for offer",
-                                ),
+                                t('offer_requests', fallback: "Offer requests"),
                                 showNew: true,
                                 onTap: () async {
                                   await Navigator.push(
@@ -859,10 +856,7 @@ class _FreelancerDashboardState extends State<FreelancerDashboard>
 
                             if (bidInvites.isNotEmpty) ...[
                               _sectionTitle(
-                                t(
-                                  'invitation_for_bids',
-                                  fallback: "Invitation for bids",
-                                ),
+                                t('latest_bids', fallback: "Latest Bids"),
                                 // onTap: () {
                                 //   Navigator.push(
                                 //     context,

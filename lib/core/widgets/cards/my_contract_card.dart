@@ -14,6 +14,8 @@ class MyContractCard extends StatelessWidget {
   final Color progressBg;
   final Color progressText;
 
+  final bool? isHourly;
+
   final VoidCallback? onTap;
 
   const MyContractCard({
@@ -27,6 +29,7 @@ class MyContractCard extends StatelessWidget {
     required this.progressStatus,
     required this.progressBg,
     required this.progressText,
+    this.isHourly,
     this.onTap,
   });
 
@@ -149,44 +152,78 @@ class MyContractCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                /// Contract Budget
-                if (budget.isNotEmpty && budget != "null")
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF5F3FF),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFE9D5FF)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.payments_outlined,
-                          size: 13,
-                          color: Color(0xFF6D28D9),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (budget.isNotEmpty && budget != "null")
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          budget,
-                          style: const TextStyle(
-                            color: Color(0xFF6D28D9),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF5F3FF),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: const Color(0xFFE9D5FF)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.payments_outlined,
+                              size: 13,
+                              color: Color(0xFF6D28D9),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              budget,
+                              style: const TextStyle(
+                                color: Color(0xFF6D28D9),
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (isHourly != null) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isHourly!
+                              ? const Color(0xFFE0F2FE)
+                              : const Color(0xFFFEF3C7),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color:
+                                (isHourly!
+                                        ? const Color(0xFF0369A1)
+                                        : const Color(0xFFB45309))
+                                    .withValues(alpha: 0.2),
+                          ),
+                        ),
+                        child: Text(
+                          isHourly! ? "Hourly" : "Fixed",
+                          style: TextStyle(
+                            color: isHourly!
+                                ? const Color(0xFF0369A1)
+                                : const Color(0xFFB45309),
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                      ],
-                    ),
-                  )
-                else
-                  const SizedBox(),
+                      ),
+                    ],
+                  ],
+                ),
                 const Row(
                   children: [
                     Text(
-                      "View Details",
+                      "Workroom",
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 12,

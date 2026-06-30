@@ -7,6 +7,9 @@ import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 import 'package:upwrkz/core/constants/colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:upwrkz/features/contract/data/models/overview_model.dart' as ov;
+
 import '../../../Utils/auth_user.dart';
 import '../../../core/localization/t.dart';
 import '../../../features/chatboat/data/models/chat_message_model.dart';
@@ -45,6 +48,10 @@ class _MessagesTabState extends State<MessagesTab> {
   int _page = 1;
   bool _hasMore = true;
   bool _loadingMore = false;
+
+  ov.ContractDetails? contract;
+  String? memberType;
+  bool isOwner = false;
 
   String get chatroomId => chatResponse!.data.activeChat.conversationsId;
 
@@ -88,7 +95,37 @@ class _MessagesTabState extends State<MessagesTab> {
     }
   }
 
+  Future<void> _loadMemberType() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) {
+      setState(() {
+        memberType = prefs.getString('member_type');
+      });
+    }
+  }
+
+  Future<void> _fetchOverview() async {
+    final response = await _auth.callApi(
+      method: "GET",
+      api: "/workroom/overview",
+      extraQuery: {"contract_id": widget.contractId},
+    );
+
+    if (response != null && response['status'] == 1) {
+      final parsed = ov.WorkroomOverviewResponse.fromJson(response);
+
+      if (mounted) {
+        setState(() {
+          contract = parsed.data?.contractDetails;
+          isOwner = parsed.data?.isOwner == 1;
+        });
+      }
+    }
+  }
+
   Future<void> _init() async {
+    _loadMemberType();
+    _fetchOverview();
     await _loadChatMeta();
     await _loadMessages();
     await _initPusher();
@@ -255,6 +292,298 @@ class _MessagesTabState extends State<MessagesTab> {
     );
   }
 
+  Widget _buildProfileCard() {
+    if (contract == null) return const SizedBox();
+
+    final String profileName;
+    final String profileRole; // "Client" or "Freelancer"
+    final String? profileLogo;
+    final String avgRatingStr;
+
+    if (memberType == 'F') {
+      // I am a freelancer, show employer (owner)
+      profileName = contract!.owner.organizationName.isNotEmpty
+          ? contract!.owner.organizationName
+          : contract!.owner.memberName;
+      profileRole = "Client";
+      profileLogo = contract!.owner.logo;
+      avgRatingStr = contract!.owner.statistics?.avgRating ?? "0.0";
+    } else {
+      // I am an employer, show freelancer (contractor)
+      profileName = contract!.contractor.memberName;
+      profileRole = "Freelancer";
+      profileLogo = contract!.contractor.logo;
+      avgRatingStr = contract!.contractor.avgRating;
+    }
+
+    final double avgRating = double.tryParse(avgRatingStr) ?? 0.0;
+    final String ratingDisplay = avgRating > 0
+        ? avgRating.toStringAsFixed(1)
+        : "0.0";
+
+    final String statusText;
+    final Color statusBg;
+    final Color statusTextColor;
+
+    if (contract!.isContractEnded == "1") {
+      statusText = "Completed";
+      statusBg = const Color(0xFFE0F7FA);
+      statusTextColor = const Color(0xFF00838F);
+    } else if (contract!.isPause == "1") {
+      statusText = "Paused";
+      statusBg = const Color(0xFFFFF3E0);
+      statusTextColor = const Color(0xFFEF6C00);
+    } else {
+      statusText = "In Progress";
+      statusBg = const Color(0xFFE8F5E9);
+      statusTextColor = const Color(0xFF2E7D32);
+    }
+
+    // Calculate completion percentage
+    double progressPercent = 0.0;
+    if (contract!.isContractEnded == "1") {
+      progressPercent = 1.0;
+    } else {
+      if (contract!.milestones.isNotEmpty) {
+        double totalAmount = 0.0;
+        double approvedAmount = 0.0;
+        for (var m in contract!.milestones) {
+          double amt = double.tryParse(m.amount) ?? 0.0;
+          totalAmount += amt;
+          if (m.isApproved) {
+            approvedAmount += amt;
+          }
+        }
+        if (totalAmount > 0) {
+          progressPercent = approvedAmount / totalAmount;
+        }
+      }
+    }
+    final int progressDisplay = (progressPercent * 100).toInt();
+
+    // Calculate days left
+    String daysLeftText = "";
+    if (contract!.isContractEnded == "1") {
+      daysLeftText = "Ended";
+    } else {
+      DateTime? endDate;
+      if (contract!.contractEndDate != null &&
+          contract!.contractEndDate.toString().isNotEmpty) {
+        endDate = DateTime.tryParse(contract!.contractEndDate.toString());
+      }
+      if (endDate == null && contract!.milestones.isNotEmpty) {
+        for (var m in contract!.milestones) {
+          DateTime? mDate = DateTime.tryParse(m.dueDate);
+          if (mDate != null) {
+            if (endDate == null || mDate.isAfter(endDate)) {
+              endDate = mDate;
+            }
+          }
+        }
+      }
+      if (endDate != null) {
+        final difference = endDate.difference(DateTime.now()).inDays;
+        if (difference > 0) {
+          daysLeftText = "$difference Days Left";
+        } else if (difference == 0) {
+          daysLeftText = "Ends Today";
+        } else {
+          daysLeftText = "${difference.abs()} Days Overdue";
+        }
+      } else {
+        daysLeftText = "No Deadline";
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15, top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Top row: Avatar, Details, Status Pill
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Avatar with online status dot
+              Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: Colors.grey[200],
+                    backgroundImage:
+                        (profileLogo != null && profileLogo.isNotEmpty)
+                        ? NetworkImage(profileLogo)
+                        : const AssetImage("assets/images/profileimg.png")
+                              as ImageProvider,
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: -1,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2E7D32),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 12),
+              // Details (Role, Name, Rating badge)
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      profileRole,
+                      style: const TextStyle(
+                        color: Colors.grey,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            profileName,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2C3E50),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8F5E9),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.star,
+                                color: Color(0xFF2E7D32),
+                                size: 12,
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                ratingDisplay,
+                                style: const TextStyle(
+                                  color: Color(0xFF2E7D32),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Status badge
+              Container(
+                decoration: BoxDecoration(
+                  color: statusBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                child: Text(
+                  statusText,
+                  style: TextStyle(
+                    color: statusTextColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // Bottom row: completion % + progress bar + days left
+          Row(
+            children: [
+              // Completion percent column
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "$progressDisplay%",
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1B5E20),
+                    ),
+                  ),
+                  const Text(
+                    "Complete",
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.grey,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 10),
+              // Linear progress indicator
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(5),
+                  child: LinearProgressIndicator(
+                    value: progressPercent,
+                    backgroundColor: Colors.grey[200],
+                    color: const Color(0xFF2E7D32),
+                    minHeight: 7,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              // Remaining days indicator
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    color: Colors.grey[600],
+                    size: 13,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    daysLeftText,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading || chatResponse == null) {
@@ -266,14 +595,25 @@ class _MessagesTabState extends State<MessagesTab> {
       );
     }
 
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.78, // 👈 give height
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200, width: 1),
-      ),
-      child: _messagesView(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (contract != null) ...[
+          _buildProfileCard(),
+          const SizedBox(height: 0),
+        ],
+        Container(
+          height:
+              MediaQuery.of(context).size.height *
+              (contract != null ? 0.63 : 0.78),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.grey.shade200, width: 1),
+          ),
+          child: _messagesView(),
+        ),
+      ],
     );
   }
 

@@ -277,6 +277,7 @@ class _MyContractsState extends State<MyContracts> {
                   ? "\$${item.contractAmount}/hr"
                   : "\$${item.contractAmount}",
               date: DateFormatter.formatDateTime(item.contractDate),
+              isHourly: item.isHourly,
 
               /// 🔹 Approval status (keep your existing backend value)
               approvalStatus: _getApprovalStatusText(item.contractStatus),

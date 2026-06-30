@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../localization/t.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upwrkz/core/constants/colors.dart';
@@ -963,6 +964,16 @@ class _MilestonesTabState extends State<MilestonesTab> {
     );
   }
 
+  String _formatDate(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return "";
+    try {
+      final date = DateTime.parse(dateStr);
+      return DateFormat('d MMM yyyy').format(date);
+    } catch (e) {
+      return dateStr;
+    }
+  }
+
   Widget buildMilestonesSection(BuildContext context) {
     if (contract == null || contract!.milestones.isEmpty) {
       return Container(
@@ -1099,17 +1110,41 @@ class _MilestonesTabState extends State<MilestonesTab> {
       badgeBgColor = const Color(0xFFFFF3E0);
       statusText = "In Progress";
       labelText = "In Escrow";
-      statusCircleWidget = Container(
-        width: 24,
-        height: 24,
-        decoration: const BoxDecoration(
-          color: Color.fromARGB(255, 253, 239, 217),
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.pending_actions_outlined,
-          color: Color(0xFFEF6C00),
-          size: 17,
+      statusCircleWidget = SizedBox(
+        width: 26,
+        height: 26,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const SizedBox(
+              width: 26,
+              height: 26,
+              child: CircularProgressIndicator(
+                value: 0.6,
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.orange),
+                backgroundColor: Color(0xFFFFE0B2), // light orange background
+              ),
+            ),
+            Container(
+              width: 21,
+              height: 21,
+              decoration: const BoxDecoration(
+                color: Color.fromARGB(255, 253, 239, 217),
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Text(
+                  t('60%', fallback: '60%'),
+                  style: const TextStyle(
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.orange,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       );
     } else {
@@ -1175,7 +1210,7 @@ class _MilestonesTabState extends State<MilestonesTab> {
                               displayTitle,
                               style: const TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w900,
                                 color: Color(0xFF2C3E50),
                               ),
                               maxLines: 1,
@@ -1212,12 +1247,12 @@ class _MilestonesTabState extends State<MilestonesTab> {
                               Text(
                                 "Budget: \$${_formatCurrency(milestone.amount)}",
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 10,
                                   color: Colors.grey[600],
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 5),
                               Text(
                                 "•",
                                 style: TextStyle(
@@ -1225,11 +1260,11 @@ class _MilestonesTabState extends State<MilestonesTab> {
                                   color: Colors.grey[400],
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 5),
                               Text(
-                                "Due: ${milestone.dueDate}",
+                                "Due: ${_formatDate(milestone.dueDate)}",
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 10,
                                   color: Colors.grey[600],
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1239,9 +1274,9 @@ class _MilestonesTabState extends State<MilestonesTab> {
                           Text(
                             labelText,
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 10,
                               color: statusColor,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -1262,97 +1297,90 @@ class _MilestonesTabState extends State<MilestonesTab> {
                 memberType == 'C' &&
                 !isDisputed) ...[
               const SizedBox(height: 8),
-              SizedBox(
-                height: 32,
-                child: OutlinedButton(
-                  onPressed: () async {
-                    debugPrint(
-                      "🚨 Make Dispute clicked for milestone ${milestone.id}",
-                    );
-                    final result = await Navigator.push(
-                      context,
-                      smoothRoute(
-                        MakeDispute(
-                          milestoneId: milestone.id,
-                          contractId: widget.contractId,
-                        ),
+              TextButton(
+                onPressed: () async {
+                  debugPrint(
+                    "🚨 Make Dispute clicked for milestone ${milestone.id}",
+                  );
+                  final result = await Navigator.push(
+                    context,
+                    smoothRoute(
+                      MakeDispute(
+                        milestoneId: milestone.id,
+                        contractId: widget.contractId,
                       ),
-                    );
+                    ),
+                  );
 
-                    if (result == true && mounted) {
-                      _fetchOverview();
-                    }
-                  },
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.red),
-                    backgroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                  ),
-                  child: const Text(
-                    "Make Dispute",
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  if (result == true && mounted) {
+                    _fetchOverview();
+                  }
+                },
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text(
+                  "Make Dispute",
+                  style: TextStyle(
+                    color: Color(0xFFDC2626),
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    decoration: TextDecoration.underline,
+                    decorationColor: Color(0xFFDC2626),
                   ),
                 ),
               ),
             ],
             if (isDisputed) ...[
               const SizedBox(height: 8),
-              SizedBox(
-                height: 32,
-                child: ElevatedButton(
-                  onPressed: () {
-                    for (var disputed in contract!.disputedMilestone) {
-                      if (disputed.contractMilestoneId == milestone.id) {
-                        debugPrint(
-                          "👁️ View Dispute clicked for milestone ${milestone.id}, Dispute ID: ${disputed.projectContractDisputeId}",
-                        );
-                        Navigator.push(
-                          context,
-                          smoothRoute(
-                            DisputeDetailsScreen(
-                              disputeId: disputed.contractMilestoneId,
-                              contractId: widget.contractId,
-                              isApproved: milestone.isApproved,
-                            ),
+              TextButton(
+                onPressed: () {
+                  for (var disputed in contract!.disputedMilestone) {
+                    if (disputed.contractMilestoneId == milestone.id) {
+                      debugPrint(
+                        "👁️ View Dispute clicked for milestone ${milestone.id}, Dispute ID: ${disputed.projectContractDisputeId}",
+                      );
+                      Navigator.push(
+                        context,
+                        smoothRoute(
+                          DisputeDetailsScreen(
+                            disputeId: disputed.contractMilestoneId,
+                            contractId: widget.contractId,
+                            isApproved: milestone.isApproved,
                           ),
-                        );
-                        return;
-                      }
-                    }
-
-                    debugPrint(
-                      "⚠️ No dispute found for milestone ${milestone.id}",
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          "No dispute details found for this milestone",
                         ),
-                        backgroundColor: Colors.red,
+                      );
+                      return;
+                    }
+                  }
+
+                  debugPrint(
+                    "⚠️ No dispute found for milestone ${milestone.id}",
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        "No dispute details found for this milestone",
                       ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      backgroundColor: Colors.red,
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                  ),
-                  child: const Text(
-                    "View Dispute",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  );
+                },
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text(
+                  "View Dispute",
+                  style: TextStyle(
+                    color: Color(0xFF2563EB),
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    decoration: TextDecoration.underline,
+                    decorationColor: Color(0xFF2563EB),
                   ),
                 ),
               ),
@@ -1374,34 +1402,30 @@ class _MilestonesTabState extends State<MilestonesTab> {
                           ),
                         ),
                       )
-                    : SizedBox(
-                        height: 28,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            debugPrint(
-                              "▶️ Initiate pressed for milestone ${milestone.id}",
-                            );
-                            _showInitiateConfirmation(
-                              context,
-                              milestone.id,
-                              milestone.title,
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            backgroundColor: AppColors.primary,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
-                          child: const Text(
-                            "Initiate",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
+                    : TextButton(
+                        onPressed: () {
+                          debugPrint(
+                            "▶️ Initiate pressed for milestone ${milestone.id}",
+                          );
+                          _showInitiateConfirmation(
+                            context,
+                            milestone.id,
+                            milestone.title,
+                          );
+                        },
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text(
+                          "Initiate",
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.primary,
                           ),
                         ),
                       ),
