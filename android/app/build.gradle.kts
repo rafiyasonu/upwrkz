@@ -1,5 +1,8 @@
+
+@file:Suppress("DEPRECATION")
+
 import java.util.Properties
-import java.io.FileInputStream
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -11,7 +14,9 @@ val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 
 if (keystorePropertiesFile.exists()) {
-    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+    keystorePropertiesFile.inputStream().use {
+        keystoreProperties.load(it)
+    }
 }
 
 android {
@@ -22,10 +27,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = "11"
     }
 
     defaultConfig {
@@ -52,11 +53,7 @@ android {
 
     buildTypes {
         release {
-
-            // ✅ USE YOUR REAL SIGNING KEY
             signingConfig = signingConfigs.getByName("release")
-
-            // OPTIONAL
             isMinifyEnabled = true
             isShrinkResources = true
 
@@ -73,14 +70,17 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
+    }
+}
+
 flutter {
     source = "../.."
 }
 
 dependencies {
-    // Splash Screen
     implementation("androidx.core:core-splashscreen:1.0.1")
-
-    // ✅ FIX for uCrop / image_picker R8 crash
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }
